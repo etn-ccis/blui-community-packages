@@ -1,0 +1,24 @@
+{
+  "name": "blui-community-packages",
+  "author": "Brightlayer UI <brightlayer-ui@eaton.com> (https://github.com/etn-ccis?q=blui)",
+  "private": true,
+  "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
+  "workspaces": [
+    "packages/react-data-visualizations",
+    "demos/react-storybook"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etn-ccis/blui-community-packages.git"
+  },
+  "keywords": [
+    "Brightlayer",
+    "UI",
+    "BLUI",
+    "Community",
+    "Packages",
+    "User",
+    "Interface"
+  ],
+  "packageManager": "yarn@3.6.1"
+}
