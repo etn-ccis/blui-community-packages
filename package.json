@@ -1,5 +1,4 @@
 {
-  "name": "blui-community-packages",
   "author": "Brightlayer UI <brightlayer-ui@eaton.com> (https://github.com/etn-ccis?q=blui)",
   "private": true,
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
@@ -20,5 +19,22 @@
     "User",
     "Interface"
   ],
-  "packageManager": "yarn@3.6.1"
+  "packageManager": "yarn@3.6.1",
+  "devDependencies": {
+    "@commitlint/cli": "^17.7.1",
+    "@commitlint/config-conventional": "^17.7.0",
+    "husky": "^8.0.0"
+  },
+  "scripts": {
+    "prepare": "husky install",
+    "commit:checks": "yarn prettier:check:all && yarn lint:all",
+    "build:all": "yarn workspaces foreach -v --topological-dev run build",
+    "start:all": "yarn workspaces foreach -v run start",
+    "prettier:all": "yarn workspaces foreach -v run prettier",
+    "prettier:check:all": "yarn workspaces foreach -v run prettier:check",
+    "lint:all": "yarn workspaces foreach -v run lint",
+    "publish:packages:all": "yarn workspaces foreach -v run publish:package",
+    "tag:packages:all": "yarn workspaces foreach -v run tag:package",
+    "test:all": "yarn workspaces foreach -v run test"
+  }
 }
