@@ -9,6 +9,7 @@ const request = async <TResponse = unknown>(
         const url = `${args.resource}`;
         const response = await fetch(url, {
             method: args.method,
+            // @ts-ignore
             headers: {
                 ...('body' in args ? { 'Content-Type': 'application/json' } : {}),
                 'claim-appid': config.claimAppid,

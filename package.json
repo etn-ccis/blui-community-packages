@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/react-data-visualizations",
     "packages/blc-react-auth-workflow",
+    "demos/blc-react-auth-workflow",
     "demos/react-storybook"
   ],
   "repository": {

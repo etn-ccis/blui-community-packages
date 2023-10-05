@@ -1,6 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AuthUIContextProvider, AuthNavigationContainer } from '@etn-electrical/derms-blcloud-react-seedui';
+import { AuthUIContextProvider, AuthNavigationContainer } from '@brightlayer-ui/derms-blcloud-seedui';
 
 import { DrawerContext } from './contexts/drawerContextProvider';
 import { PageNotFound } from './component/pages/pagenotfound/PageNotFound';

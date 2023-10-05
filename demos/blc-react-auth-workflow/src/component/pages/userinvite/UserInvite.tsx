@@ -1,7 +1,7 @@
 
 import React from 'react';
 import Box from '@mui/material/Box';
-import { AdminInvite } from '@etn-electrical/derms-blcloud-react-seedui';
+import { AdminInvite } from '@brightlayer-ui/derms-blcloud-seedui';
 
 import Header from '../../layout/header';
 
