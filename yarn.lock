@@ -1760,9 +1760,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@brightlayer-ui/derms-blcloud-seedui@^0.1.8, @brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow-new":
+"@brightlayer-ui/derms-blcloud-seedui@^0.1.8, @brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow":
   version: 0.0.0-use.local
-  resolution: "@brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow-new"
+  resolution: "@brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow"
   dependencies:
     "@babel/cli": ^7.19.3
     "@babel/core": ^7.20.5
@@ -7663,9 +7663,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"blc-react-auth-workflow-2@workspace:demos/blc-react-auth-workflow-2":
+"blc-react-auth-workflow@workspace:demos/blc-react-auth-workflow":
   version: 0.0.0-use.local
-  resolution: "blc-react-auth-workflow-2@workspace:demos/blc-react-auth-workflow-2"
+  resolution: "blc-react-auth-workflow@workspace:demos/blc-react-auth-workflow"
   dependencies:
     "@babel/plugin-proposal-private-property-in-object": ^7.21.11
     "@brightlayer-ui/colors": ^3.1.1

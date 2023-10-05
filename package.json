@@ -4,8 +4,8 @@
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
   "workspaces": [
     "packages/react-data-visualizations",
-    "packages/blc-react-auth-workflow-new",
-    "demos/blc-react-auth-workflow-2",
+    "packages/blc-react-auth-workflow",
+    "demos/blc-react-auth-workflow",
     "demos/react-storybook"
   ],
   "repository": {
