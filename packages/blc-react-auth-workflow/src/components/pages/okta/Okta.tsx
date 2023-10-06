@@ -32,7 +32,7 @@ export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren
 
     const processResponse = (response: any) => {
         const { access_token, id_token } = response.response;
-        LocalStorage.setAuthTocken(access_token, '3d42846d-84df-4f7b-8b92-6cb46876bbfd', id_token);
+        LocalStorage.setAuthToken(access_token, '3d42846d-84df-4f7b-8b92-6cb46876bbfd', id_token);
         authActions().logIn(response.response);
     };
 

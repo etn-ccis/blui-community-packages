@@ -31,7 +31,7 @@ export const AdminInvite: React.FC = () => {
     const [inviteSuccess, setInviteSuccess] = useState<{ message: string }>({ message: '' });
     const url = new URL(window.location.href);
     const { email: loginUserEmail } = LocalStorage.getRememberMe();
-    const { token = '' } = LocalStorage.getAuthTocken();
+    const { token = '' } = LocalStorage.getAuthToken();
 
     const advancePage = (delta = 0): void => {
         setCurrentPage(currentPage + delta);

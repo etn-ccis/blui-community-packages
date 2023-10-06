@@ -69,15 +69,29 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
         return '';
     };
 
+    // const processResponse = (response: LoginUserType) => {
+    //     const { token, adminRoleId, id_token } = response.response;
+    //     LocalStorage.setAuthToken(token, adminRoleId, id_token);
+    //     LocalStorage.setRememberMe(rememberMe, emailInput);
+    //     authActions().logIn(response.response);
+    // };
+
     const loginTapped = async () => {
         setLoading(true);
-        const response: LoginUserType = await loginUser({ user: emailInput, password, applicationId, adopterId });
-        if (response.status === 200) {
-            processResponse(response);
+        const response: any = await authActions().logIn(
+            { user: emailInput, password, applicationId, adopterId },
+            rememberMe
+        );
+
+        console.log('response from login tapped within the package', response);
+        if (response && response.status && response.status === 200) {
+            // processResponse(response);
+            console.log('yay we logged in');
         } else {
             response.status === 404 || response.status === 0
                 ? setIsInValidCredential(true)
                 : setLoginSuccess({ message: ERROR_MSG });
+            setLoading(false);
         }
         setLoading(false);
     };
@@ -116,13 +130,6 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
     //     LocalStorage.setRememberMe(rememberMe, emailInput);
     //     window.location.href = `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/authorize?client_id=${clientid}&response_type=${response_type}&scope=${scope}&redirect_uri=${redirectUri}&state=${state}&sessionToken=${sessionToken}&code_challenge_method=${code_challenge_method}&code_challenge=${code_challenge}`;
     // }
-
-    const processResponse = (response: LoginUserType) => {
-        const { token, adminRoleId, id_token } = response.response;
-        LocalStorage.setAuthTocken(token, adminRoleId, id_token);
-        LocalStorage.setRememberMe(rememberMe, emailInput);
-        authActions().logIn(response.response);
-    };
 
     return (
         <BrandedCardContainer loading={loading}>

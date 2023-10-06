@@ -1,9 +1,17 @@
-type LoginResponseType = {
+export type LoginCredentials = {
+    user: string;
+    password: string,
+    applicationId: string,
+    adopterId: string
+}
+
+export type LoginResponseType = {
     adminRoleId?: string;
     token?: string;
-    id_token?: string; // eslint-disable-line
+    id_token?: string;
 };
+
 export type AuthUIActions = {
-    logIn: (response: LoginResponseType) => void;
+    logIn: (loginCredentials: LoginCredentials, rememberMe?: boolean) => void;
     loadEula: () => string;
 };

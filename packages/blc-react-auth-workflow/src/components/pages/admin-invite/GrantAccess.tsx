@@ -68,7 +68,7 @@ export const GrantAccess: React.FC<React.PropsWithChildren<GrantAccessPropsTypes
     const theme = useTheme();
     const showEmailError = emailInput.length !== 0 && !isValidEmail(emailInput);
 
-    const { token = '' } = LocalStorage.getAuthTocken();
+    const { token = '' } = LocalStorage.getAuthToken();
 
     useEffect(() => {
         if (searchString.length >= 1) {
