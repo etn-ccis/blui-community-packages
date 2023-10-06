@@ -6,3 +6,7 @@ export { AuthUIContextProvider, useInjectedUIContext } from './context/AuthConte
 export { AuthUIActions, LoginResponseType, LoginCredentials } from './context/AuthContextProvider/authTypes';
 
 export { BLCLogin } from './actions/BLCAuthActions';
+
+export { BLCAdminRegisterUser } from './actions/BLCRegistrationActions';
+
+export { RegistrationContextProvider, useInjectedRegistrationContext, RegistrationActions } from './context/RegistrationContextProvider';

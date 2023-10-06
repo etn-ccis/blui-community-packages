@@ -8,8 +8,3 @@ export const ProjectAuthUIActions = () => (): AuthUIActions => ({
 
 // @TODO: or import them all at once
 // export const ProjectAuthUIActions = () => (): AuthUIActions => BLCAuthActions(adopterKey);
-
-// @TODO: do the same for registration actions
-// export const ProjectRegistrationActions = () => (): RegistrationActions => ({
-
-// });

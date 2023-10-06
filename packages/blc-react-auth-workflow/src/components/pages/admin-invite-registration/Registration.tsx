@@ -35,9 +35,11 @@ import { RegistrationPage, AccountDetails as AccountDetailsTypes } from '../../.
 import { PostAdminUserRegisterType } from '../../../types/admininvite-types';
 import { SAMPLE_EULA } from './sampleEula';
 import { Spinner } from '../../common/spinner/Spinner';
+import { useInjectedRegistrationContext } from '../../../context/RegistrationContextProvider';
 
 export const Registration: React.FC = () => {
     const { authActions } = useInjectedUIContext();
+    const { registrationActions } = useInjectedRegistrationContext();
     const url = new URL(window.location.href);
     const [password, setPassword] = useState('');
     const [currentPage, setCurrentPage] = useState(0);
@@ -142,7 +144,7 @@ export const Registration: React.FC = () => {
             },
         };
         setLoading(true);
-        const response: PostAdminUserRegisterType = await postAdminUserRegister(request);
+        const response: PostAdminUserRegisterType = await registrationActions.postAdminUserRegister(request);
         setLoading(false);
         setCurrentPage(response.status === 200 ? currentScreen + 1 : currentScreen + 2);
         response && response.response && setResponseData(response.response.data);
