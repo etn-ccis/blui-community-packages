@@ -32,8 +32,8 @@ jobs:
     - run: yarn --frozen-lockfile
     - run: yarn prettier
       working-directory: packages/blc-react-auth-workflow
-    # - run: yarn lint
-    #   working-directory: packages/blc-react-auth-workflow
+    - run: yarn lint
+      working-directory: packages/blc-react-auth-workflow
 
   unit_test:
     runs-on: ubuntu-latest
