@@ -42,9 +42,11 @@ import { AccountDetails as AccountDetailsTypes } from '../../../types/registrati
 import { Spinner } from '../../common/spinner/Spinner';
 import { RegistrationExpired } from './SelfRegistrationExpired';
 import { UserAccountFound } from './UserAccountFound';
+import { useInjectedRegistrationContext } from '../../../context/RegistrationContextProvider';
 
 export const SelfRegistration: React.FC = () => {
     const { authUIConfig, authActions } = useInjectedUIContext();
+    const { registrationActions } = useInjectedRegistrationContext();
 
     const [password, setPassword] = useState('');
     const [accountDetails, setAccountDetails] = useState<AccountDetailsTypes>({
@@ -200,7 +202,7 @@ export const SelfRegistration: React.FC = () => {
             },
         };
         setLoading(true);
-        const response: PostSelfUserRegisterType = await postSelfUserRegister(request);
+        const response: PostSelfUserRegisterType = await registrationActions.postSelfUserRegister(request);
         if (response.status === 200) {
             setCurrentPage(currentPage + 1);
             response && response.response && setResponseData(response.response.data);

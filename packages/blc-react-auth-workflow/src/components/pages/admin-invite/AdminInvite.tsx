@@ -21,9 +21,11 @@ import { appConfig } from '../../../app-config';
 import { AddingUser } from './AddingUser';
 import { GrantAccess } from './GrantAccess';
 import { AdminInviteSuccess } from './AdminInviteSuccess';
+import { useInjectedRegistrationContext } from '../../../context/RegistrationContextProvider';
 
 export const AdminInvite: React.FC = () => {
     const { authUIConfig } = useInjectedUIContext();
+    const { registrationActions } = useInjectedRegistrationContext();
     const { adopterId, adopterApplicationName } = authUIConfig;
     const [currentPage, setCurrentPage] = useState(0);
     const [email, setEmail] = useState([]);
@@ -84,7 +86,10 @@ export const AdminInvite: React.FC = () => {
             siteAccessDetails: !rolesChanged ? [] : getSiteAccessDetails(visibleData),
         };
 
-        const response: PostAdminInviteResponseType = await postAdminInvite({ body: request, token });
+        const response: PostAdminInviteResponseType = await registrationActions.postAdminInvite({
+            body: request,
+            token,
+        });
         setLoading(false);
         response.status === 200 ? advancePage(1) : setInviteSuccess({ message: ERROR_MSG });
     };

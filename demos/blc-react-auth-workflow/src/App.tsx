@@ -4,7 +4,6 @@ import {
     AuthUIContextProvider,
     AuthNavigationContainer,
     RegistrationContextProvider,
-    BLCAdminRegisterUser,
 } from '@brightlayer-ui/derms-blcloud-seedui';
 
 import { DrawerContext } from './contexts/drawerContextProvider';
