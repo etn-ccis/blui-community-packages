@@ -83,4 +83,4 @@ jobs:
       with:
         name: build
         if-no-files-found: error
-        path: build
+        path: packages/blc-react-auth-workflow/build
