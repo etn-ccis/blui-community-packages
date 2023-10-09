@@ -68,7 +68,7 @@ export const AdminInvite: React.FC = () => {
     };
 
     const getSiteList = async () => {
-        const siteList: LocationSiteProps[] = await getOrgList({ adopterId, token });
+        const siteList: LocationSiteProps[] = await registrationActions.getOrgList({ adopterId, token });
         processOrgList(siteList.slice(0, 100));
     };
 

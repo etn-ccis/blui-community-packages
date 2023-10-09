@@ -4,6 +4,8 @@ import {
     BLCAdminInvite,
     BLCSelfInvite,
     BLCSelfRegisterUser,
+    BLCGetOrgListByAdopterId,
+    BLCGetAccessByEmail,
 } from '@brightlayer-ui/derms-blcloud-seedui';
 
 export const ProjectRegistrationActions: RegistrationActions = {
@@ -11,4 +13,7 @@ export const ProjectRegistrationActions: RegistrationActions = {
     postAdminInvite: BLCAdminInvite,
     postSelfInvite: BLCSelfInvite,
     postSelfUserRegister: BLCSelfRegisterUser,
+    getOrgList: BLCGetOrgListByAdopterId,
+    // @ts-ignore
+    getAccessByEmail: BLCGetAccessByEmail,
 };

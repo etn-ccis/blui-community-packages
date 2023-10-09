@@ -1,5 +1,8 @@
 import {
     AdminInviteRequestType,
+    CopyAccessResponseType,
+    CopyAccessTypes,
+    LocationSiteProps,
     PostAdminInviteResponseType,
     PostAdminUserRegisterApiProps,
     PostAdminUserRegisterType,
@@ -22,6 +25,12 @@ export type RegistrationActions = {
     postAdminInvite: (body: { body: AdminInviteRequestType; token: string }) => Promise<PostAdminInviteResponseType>;
     postSelfInvite: (body: SelfInviteApiProps) => Promise<PostSelfInviteType>;
     postSelfUserRegister: (body: SelfInviteRegisterApiProps) => Promise<PostSelfUserRegisterType>;
+    getOrgList: (body: { adopterId: string; token: string }) => Promise<LocationSiteProps[]>;
+    getAccessByEmail: (body: {
+        adopterId: string;
+        token: string;
+        email: string;
+    }) => Promise<CopyAccessTypes[] | CopyAccessResponseType>;
 };
 
 export type RegistrationContextProviderProps = {
