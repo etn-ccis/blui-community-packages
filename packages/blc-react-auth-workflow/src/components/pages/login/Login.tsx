@@ -76,60 +76,68 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
     //     authActions().logIn(response.response);
     // };
 
-    const loginTapped = async () => {
-        setLoading(true);
-        const response: any = await authActions().logIn(
-            { user: emailInput, password, applicationId, adopterId },
-            rememberMe
-        );
-
-        console.log('response from login tapped within the package', response);
-        if (response && response.status && response.status === 200) {
-            // processResponse(response);
-            console.log('yay we logged in');
-        } else {
-            response.status === 404 || response.status === 0
-                ? setIsInValidCredential(true)
-                : setLoginSuccess({ message: ERROR_MSG });
-            setLoading(false);
-        }
-        setLoading(false);
-    };
-
     // const loginTapped = async () => {
     //     setLoading(true);
-    //     const response: any = await oktaLoginUser({
-    //         username: emailInput,
-    //         password: password,
-    //         options: {
-    //             multiOptionalFactorEnroll: true,
-    //             warnBeforePasswordExpired: true,
-    //         },
-    //     });
-    //     if (response.status === 200) {
-    //         processOktaToken(response);
+    //     const response: any = await authActions().logIn(
+    //         { user: emailInput, password, applicationId, adopterId },
+    //         rememberMe
+    //     );
+
+    //     console.log('response from login tapped within the package', response);
+    //     if (response && response.status && response.status === 200) {
+    //         // processResponse(response);
+    //         console.log('yay we logged in');
     //     } else {
-    //         response.status === 404 || response.status === 0 ? setIsInValidCredential(true) : setLoginSuccess({ message: ERROR_MSG });
+    //         response.status === 404 || response.status === 0
+    //             ? setIsInValidCredential(true)
+    //             : setLoginSuccess({ message: ERROR_MSG });
+    //         setLoading(false);
     //     }
     //     setLoading(false);
     // };
 
-    // const getOktaConfig = async () => {
-    //     const { scope, state, response_type, code_challenge_method } = oktaConfig;
-    //     const code_verifier = codeVerifier();
-    //     const code_challenge: any = await codeChallenge(code_verifier);
-    //     return {
-    //         scope, state, response_type, code_challenge_method, code_verifier, code_challenge
-    //     }
-    // }
+    const loginTapped = async () => {
+        setLoading(true);
+        const response: any = await oktaLoginUser({
+            username: emailInput,
+            password: password,
+            options: {
+                multiOptionalFactorEnroll: true,
+                warnBeforePasswordExpired: true,
+            },
+        });
+        if (response.status === 200) {
+            processOktaToken(response);
+        } else {
+            response.status === 404 || response.status === 0
+                ? setIsInValidCredential(true)
+                : setLoginSuccess({ message: ERROR_MSG });
+        }
+        setLoading(false);
+    };
 
-    // const processOktaToken = async (response: any) => {
-    //     const { sessionToken } = response.response;
-    //     const { scope, state, response_type, code_challenge_method, code_verifier, code_challenge } = await getOktaConfig();
-    //     LocalStorage.setCodeVerifier(code_verifier, code_challenge);
-    //     LocalStorage.setRememberMe(rememberMe, emailInput);
-    //     window.location.href = `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/authorize?client_id=${clientid}&response_type=${response_type}&scope=${scope}&redirect_uri=${redirectUri}&state=${state}&sessionToken=${sessionToken}&code_challenge_method=${code_challenge_method}&code_challenge=${code_challenge}`;
-    // }
+    const getOktaConfig = async () => {
+        const { scope, state, response_type, code_challenge_method } = oktaConfig;
+        const code_verifier = codeVerifier();
+        const code_challenge: any = await codeChallenge(code_verifier);
+        return {
+            scope,
+            state,
+            response_type,
+            code_challenge_method,
+            code_verifier,
+            code_challenge,
+        };
+    };
+
+    const processOktaToken = async (response: any) => {
+        const { sessionToken } = response.response;
+        const { scope, state, response_type, code_challenge_method, code_verifier, code_challenge } =
+            await getOktaConfig();
+        LocalStorage.setCodeVerifier(code_verifier, code_challenge);
+        LocalStorage.setRememberMe(rememberMe, emailInput);
+        window.location.href = `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/authorize?client_id=${clientid}&response_type=${response_type}&scope=${scope}&redirect_uri=${redirectUri}&state=${state}&sessionToken=${sessionToken}&code_challenge_method=${code_challenge_method}&code_challenge=${code_challenge}`;
+    };
 
     return (
         <BrandedCardContainer loading={loading}>

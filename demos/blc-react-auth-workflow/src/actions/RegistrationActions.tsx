@@ -11,8 +11,8 @@ import {
 export const ProjectRegistrationActions: RegistrationActions = {
     postAdminUserRegister: BLCAdminRegisterUser,
     postAdminInvite: BLCAdminInvite,
-    postSelfInvite: BLCSelfInvite,
-    postSelfUserRegister: BLCSelfRegisterUser,
+    postSelfInvite: BLCSelfInvite, // should map to requestRegistrationCode
+    postSelfUserRegister: BLCSelfRegisterUser, // should map to completeRegistration
     getOrgList: BLCGetOrgListByAdopterId,
     // @ts-ignore
     getAccessByEmail: BLCGetAccessByEmail,

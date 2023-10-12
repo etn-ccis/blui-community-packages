@@ -23,11 +23,12 @@ export const BLCLogin = async (loginCredentials: LoginCredentials, rememberMe = 
             LocalStorage.setAuthToken(token, adminRoleId, id_token);
             LocalStorage.setRememberMe(rememberMe, loginCredentials.user);
         }
+        return res;
     } catch (e) {
         console.error('error from login: ', e);
     }
+};
 
-    return new Promise((resolve, reject) => {
-        resolve(res);
-    });
+export const BLCOktaLogin = (): void => {
+    window.location.href = '/dashboard';
 };
