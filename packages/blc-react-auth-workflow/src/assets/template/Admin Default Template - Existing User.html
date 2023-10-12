@@ -1,242 +1,298 @@
 ﻿<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-	<meta http-equiv='Content-Type' content='text/html; charset=utf-8' />
-	<meta name='viewport' content='width=device-width, initial-scale=1.0' />
+        <title>[Event Title] - [Device Name] - [Location]</title>
 
-	<title>[Event Title] - [Device Name] - [Location]</title>
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600" rel="stylesheet" />
 
-	<link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600' rel='stylesheet'>
+        <!-- Mostly Responsive Styling that can't be inline -->
+        <style type="text/css">
+            /* Some resets and issue fixes */
+            #outlook a {
+            	padding: 0;
+            }
 
-	<!-- Mostly Responsive Styling that can't be inline -->
-	<style type='text/css'>
-		/* Some resets and issue fixes */
-		#outlook a {
-			padding: 0;
-		}
+            body {
+            	width: 100% !important;
+            	-webkit-text;
+            	size-adjust: 100%;
+            	-ms-text-size-adjust: 100%;
+            	margin: 0;
+            	padding: 0;
+            	font-family: 'Open Sans';
+            	color: #424E54
+            }
 
-		body {
-			width: 100% !important;
-			-webkit-text;
-			size-adjust: 100%;
-			-ms-text-size-adjust: 100%;
-			margin: 0;
-			padding: 0;
-			font-family: 'Open Sans';
-			color: #424E54
-		}
+            .ReadMsgBody {
+            	width: 100%;
+            }
 
-		.ReadMsgBody {
-			width: 100%;
-		}
+            .ExternalClass {
+            	width: 100%;
+            }
 
-		.ExternalClass {
-			width: 100%;
-		}
+            .backgroundTable {
+            	margin: 0 auto;
+            	padding: 0;
+            	width: 100%;
+            }
 
-		.backgroundTable {
-			margin: 0 auto;
-			padding: 0;
-			width: 100%;
-		}
+            table td {
+            	border-collapse: collapse;
+            }
 
-		table td {
-			border-collapse: collapse;
-		}
+            .ExternalClass * {
+            	line-height: 115%;
+            }
 
-		.ExternalClass * {
-			line-height: 115%;
-		}
+            /* End reset */
 
-		/* End reset */
+            a#primary-button:hover {
+            	text-decoration: underline;
+            }
 
-		a#primary-button:hover {
-			text-decoration: underline;
-		}
+            /* Responsive */
+            @media screen and (max-width: 600px) {
 
-		/* Responsive */
-		@media screen and (max-width: 600px) {
-
-			table#email-table {
-				width: 320px !important;
-				max-width: 320px;
-			}
-
+            	table#email-table {
+            		width: 320px !important;
+            		max-width: 320px;
+            	}
 
 
-			#col-1,
-			#col-6,
-			.col-icon {
-				width: 40px !important;
-			}
 
-			#col-2,
-			#col-3,
-			#col-4,
-			#col-5 {
-				width: 60px !important;
-			}
+            	#col-1,
+            	#col-6,
+            	.col-icon {
+            		width: 40px !important;
+            	}
 
-			#icon-table,
-			#footer-table {
-				width: 320px !important;
-				width: 100% !important;
-			}
+            	#col-2,
+            	#col-3,
+            	#col-4,
+            	#col-5 {
+            		width: 60px !important;
+            	}
 
-			#icon-table-left,
-			#icon-table-right {
-				width: 100%;
-			}
-		}
-	</style>
-</head>
+            	#icon-table,
+            	#footer-table {
+            		width: 320px !important;
+            		width: 100% !important;
+            	}
 
-<body
-	style="margin:0;padding:0;background-color:#eef0f0; font-family: ' Open Sans', Helvetica, Arial, sans-serif;color:#424E54;">
-	<table width='100%' border='0' cellspacing='0' cellpadding='0'>
-		<tr>
-			<td width='100%' align='center'>
+            	#icon-table-left,
+            	#icon-table-right {
+            		width: 100%;
+            	}
+            }
+        </style>
+    </head>
 
-				<table id='email-table' cellspacing='0' cellpadding='0'
-					style='border-width:0; border-spacing:0; border-collapse:collapse; width:600px;'
-					role='presentation'>
+    <body
+        style="
+            margin: 0;
+            padding: 0;
+            background-color: #eef0f0;
+            font-family: ' Open Sans', Helvetica, Arial, sans-serif;
+            color: #424e54;
+        "
+    >
+        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+            <tr>
+                <td width="100%" align="center">
+                    <table
+                        id="email-table"
+                        cellspacing="0"
+                        cellpadding="0"
+                        style="border-width: 0; border-spacing: 0; border-collapse: collapse; width: 600px"
+                        role="presentation"
+                    >
+                        <!-- Grid Guidelines -->
+                        <thead>
+                            <tr>
+                                <td
+                                    colspan="6"
+                                    style="
+                                        display: none !important;
+                                        visibility: hidden;
+                                        mso-hide: all;
+                                        font-size: 1px;
+                                        color: #ffffff;
+                                        line-height: 1px;
+                                        max-height: 0px;
+                                        max-width: 0px;
+                                        opacity: 0;
+                                        overflow: hidden;
+                                        width: 100%;
+                                    "
+                                >
+                                    <!-- [Preheader Description] -->
+                                    You have been invited to {1}.
+                                </td>
+                            </tr>
 
-					<!-- Grid Guidelines -->
-					<thead>
-						<tr>
-							<td colspan='6' style='display:none !important;
-		           visibility:hidden;
-		           mso-hide:all;
-		           font-size:1px;
-		           color:#ffffff;
-		           line-height:1px;
-		           max-height:0px;
-		           max-width:0px;
-		           opacity:0;
-		           overflow:hidden;
-		           width:100%;'>
-								<!-- [Preheader Description] -->
-								You have been invited to {1}.
-							</td>
-						</tr>
+                            <tr id="guidelines">
+                                <th id="col-1" class="col-icon" style="width: 72px; max-width: 72px" width="72"></th>
+                                <th id="col-2" style="width: 130px; padding: 0" width="130"></th>
+                                <th id="col-3" style="width: 130px; padding: 0" width="130"></th>
+                                <th id="col-4" style="width: 130px; padding: 0" width="130"></th>
+                                <th id="col-5" style="width: 130px; padding: 0" width="130"></th>
+                                <th id="col-6" class="col-icon" style="width: 72px; max-width: 72px" width="72"></th>
+                            </tr>
 
-						<tr id='guidelines'>
-							<th id='col-1' class='col-icon' style='width:72px; max-width:72px;' width='72'></th>
-							<th id='col-2' style='width:130px; padding:0' width='130'></th>
-							<th id='col-3' style='width:130px; padding:0' width='130'></th>
-							<th id='col-4' style='width:130px; padding:0' width='130'></th>
-							<th id='col-5' style='width:130px; padding:0' width='130'></th>
-							<th id='col-6' class='col-icon' style='width:72px; max-width:72px;' width='72'></th>
-						</tr>
+                            <tr id="guidelines">
+                                <td colspan="1" style="background-color: magenta; width: 40px"></td>
+                                <td colspan="4" style="background-color: yellow"></td>
+                                <td colspan="1" style="background-color: magenta; width: 40px"></td>
+                            </tr>
+                        </thead>
 
-						<tr id='guidelines'>
-							<td colspan='1' style='background-color:magenta; width:40px;'></td>
-							<td colspan='4' style='background-color:yellow;'></td>
-							<td colspan='1' style='background-color:magenta; width:40px;'></td>
-						</tr>
-					</thead>
+                        <tbody>
+                            <!-- Header (Product) -->
+                            <tr id="header" style="color: white; background: white; width: 620px; height: 70px">
+                                <td colspan="6">
+                                    <img
+                                        id="header-desktop"
+                                        src="https://aepuistorageaccount.blob.core.windows.net/aepcontainer/MicrosoftTeams-image%20(1)%20(1).png?sp=r&st=2023-04-27T07:24:49Z&se=2033-04-27T15:24:49Z&spr=https&sv=2021-12-02&sr=b&sig=hER%2BbhE0Rg%2FjlIOb0cPQZuRXFuWuhRhroj8SNfTK70A%3D"
+                                        alt="Eaton Predict Pulse"
+                                        style="display: block; width: 620px; height: 100px"
+                                        width="620"
+                                    />
+                                </td>
+                            </tr>
 
-					<tbody>
+                            <!-- Title Information -->
+                            <tr id="title" style="background-color: white">
+                                <td colspan="6" style="padding: 0px 24px 26px 24px; word-break: break-word">
+                                    <h4 style="padding: 0px; font-size: 20px; font-weight: bold">
+                                        <!-- Hi [Name], -->
+                                        You have been invited to {1}.
+                                    </h4>
+                                    <p style="font-size: 14px; padding: 8px 0px 0px 0px; line-height: 30px">
+                                        {2} has invited you to {3} on {4}.
+                                    </p>
+                                    <p style="font-size: 14px; padding: 8px 0px 0px 0px">
+                                        Please click the button below to view details.
+                                    </p>
+                                </td>
+                            </tr>
 
-						<!-- Header (Product) -->
-						<tr id='header' style='color:white; backGround:white; width: 620px; height: 70px;'>
-							<td colspan='6'>
-								<img id='header-desktop'
-									src='https://aepuistorageaccount.blob.core.windows.net/aepcontainer/MicrosoftTeams-image%20(1)%20(1).png?sp=r&st=2023-04-27T07:24:49Z&se=2033-04-27T15:24:49Z&spr=https&sv=2021-12-02&sr=b&sig=hER%2BbhE0Rg%2FjlIOb0cPQZuRXFuWuhRhroj8SNfTK70A%3D'
-									alt='Eaton Predict Pulse'
-									style='display:block; width:620px; height: 100px' width="620" />
-							</td>
-						</tr>
+                            <!-- else if one action -->
+                            <!-- Call to Action with 1 Button -->
 
-						<!-- Title Information -->
-						<tr id='title' style='background-color:white;'>
-							<td colspan='6' style='padding:0px 24px 26px 24px; word-break:break-word;'>
-
-								<h4 style='padding: 0px; font-size: 20px; font-weight: bold;'>
-									<!-- Hi [Name], -->
-									You have been invited to {1}.
-								</h4>
-								<p style="font-size: 14px; padding: 8px 0px 0px 0px; line-height: 30px;">{2} has invited you to {3} on {4}.</p>
-								<p style="font-size: 14px; padding: 8px 0px 0px 0px;">Please click the button below to view details.</p>
-							</td>
-						</tr>
-
-						<!-- else if one action -->
-						<!-- Call to Action with 1 Button -->
-
-
-						<tr id='cta-1'>
-							<td colspan='6' style='background-color:white; padding:0;' align='center'>
-								<a href='{5}'>
-								<!--[if mso]>
-		  <v:roundrect xmlns:v='urn:schemas-microsoft-com:vml' xmlns:w='urn:schemas-microsoft-com:office:word' href='{2}' style='height:36px;v-text-anchor:middle;width:300px;mso-position-horizontal:center;margin-bottom:16px' arcsize='6%' strokecolor='#007bc1' fillcolor='#007bc1'>
-			<w:anchorlock/>
-			<center style='color:#ffffff;font-family:Open Sans, Arial, sans-serif;font-size:14px;font-weight:500;'>View Details</center>
-		  </v:roundrect>
-		  <br />
-		<![endif]-->
-		</a>
-								<a id='primary-button' href='{5}' style='text-decoration:none; 
-								width: 47%;
-		display:block; 
-		margin:16px;
-		text-align:center; 
-		font-size:14px;
-		padding:10px;
-		border-radius:4px; 
-		border-width:1px; 
-		border-style:solid; 
-		color:white; 
-		background-color:#007bc1; 
-		border-color:#007bc1;
-		box-shadow: 0px 2px 2px rgba(66, 78, 84, 0.16);
-		-webkit-text-size-adjust:none;
-		mso-hide:all;'>
-									View Details</a>
-							</td>
-						</tr>
-						<tr id='cta-1'>
-							<td colspan='6'
-								style='background-color:white; padding:0; border-bottom: 1px solid #eaeaea;'>
-								<p style=' 
-				display:block; 
-				margin:14px;
-				text-align:center; 
-				font-size:12px;
-				padding:10px;
-				color:#767778; 
-				weight: 400;
-				-webkit-text-size-adjust:none;'>
-									This request will expire in 24 hours</p>
-							</td>
-						</tr>
-						<tr id='header' style='color:white; background: #EEF0F0; width: 620px; height: 60px;'>
-							<td colspan='6' style='padding: 20px 30px 10px 30px'>
-								<p style='font-size: 13px; color: #424E54; text-align: center;'>If you weren't expecting this request
-								to create an account, you can ignore this mail or reach out to brightlayerappsupport@eaton.com</p>
-							</td>
-						</tr>
-						<tr id='header' style='color:white; background: #EEF0F0; width: 620px; height: 60px;'>
-							<td colspan='3' style='padding: 0px 0px 0px 26px' align="right">
-									<img src='https://aepuistorageaccount.blob.core.windows.net/aepcontainer/MicrosoftTeams-image%20(5).png?sp=r&st=2023-05-02T07:39:10Z&se=2033-05-02T15:39:10Z&spr=https&sv=2021-12-02&sr=b&sig=tN6ynzuJjwTKTIsoi0ypTYgL5hCLf4nkfsglALlIcRw%3D'
-										alt='Eaton Predict Pulse'
-										style='display:block; padding-right: 12px; width:80px; height: 22px' width="80"/>
-							</td>
-							<td colspan='3' align="left" style="width: 20px;">
-								<p style='color: #5E696E; font-size: 10px; width: 120'>© Copyright 2023 Company.
-									All Rights Reserved</p>
-									<!-- <img src='D:\Capture.png'
+                            <tr id="cta-1">
+                                <td colspan="6" style="background-color: white; padding: 0" align="center">
+                                    <a href="{5}">
+                                        <!--[if mso]>
+                                            <v:roundrect
+                                                xmlns:v="urn:schemas-microsoft-com:vml"
+                                                xmlns:w="urn:schemas-microsoft-com:office:word"
+                                                href="{2}"
+                                                style="
+                                                    height: 36px;
+                                                    v-text-anchor: middle;
+                                                    width: 300px;
+                                                    mso-position-horizontal: center;
+                                                    margin-bottom: 16px;
+                                                "
+                                                arcsize="6%"
+                                                strokecolor="#007bc1"
+                                                fillcolor="#007bc1"
+                                            >
+                                                <w:anchorlock />
+                                                <center
+                                                    style="
+                                                        color: #ffffff;
+                                                        font-family: Open Sans, Arial, sans-serif;
+                                                        font-size: 14px;
+                                                        font-weight: 500;
+                                                    "
+                                                >
+                                                    View Details
+                                                </center>
+                                            </v:roundrect>
+                                            <br />
+                                        <![endif]-->
+                                    </a>
+                                    <a
+                                        id="primary-button"
+                                        href="{5}"
+                                        style="
+                                            text-decoration: none;
+                                            width: 47%;
+                                            display: block;
+                                            margin: 16px;
+                                            text-align: center;
+                                            font-size: 14px;
+                                            padding: 10px;
+                                            border-radius: 4px;
+                                            border-width: 1px;
+                                            border-style: solid;
+                                            color: white;
+                                            background-color: #007bc1;
+                                            border-color: #007bc1;
+                                            box-shadow: 0px 2px 2px rgba(66, 78, 84, 0.16);
+                                            -webkit-text-size-adjust: none;
+                                            mso-hide: all;
+                                        "
+                                    >
+                                        View Details</a
+                                    >
+                                </td>
+                            </tr>
+                            <tr id="cta-1">
+                                <td
+                                    colspan="6"
+                                    style="background-color: white; padding: 0; border-bottom: 1px solid #eaeaea"
+                                >
+                                    <p
+                                        style="
+                                            display: block;
+                                            margin: 14px;
+                                            text-align: center;
+                                            font-size: 12px;
+                                            padding: 10px;
+                                            color: #767778;
+                                            weight: 400;
+                                            -webkit-text-size-adjust: none;
+                                        "
+                                    >
+                                        This request will expire in 24 hours
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr id="header" style="color: white; background: #eef0f0; width: 620px; height: 60px">
+                                <td colspan="6" style="padding: 20px 30px 10px 30px">
+                                    <p style="font-size: 13px; color: #424e54; text-align: center">
+                                        If you weren't expecting this request to create an account, you can ignore this
+                                        mail or reach out to brightlayerappsupport@eaton.com
+                                    </p>
+                                </td>
+                            </tr>
+                            <tr id="header" style="color: white; background: #eef0f0; width: 620px; height: 60px">
+                                <td colspan="3" style="padding: 0px 0px 0px 26px" align="right">
+                                    <img
+                                        src="https://aepuistorageaccount.blob.core.windows.net/aepcontainer/MicrosoftTeams-image%20(5).png?sp=r&st=2023-05-02T07:39:10Z&se=2033-05-02T15:39:10Z&spr=https&sv=2021-12-02&sr=b&sig=tN6ynzuJjwTKTIsoi0ypTYgL5hCLf4nkfsglALlIcRw%3D"
+                                        alt="Eaton Predict Pulse"
+                                        style="display: block; padding-right: 12px; width: 80px; height: 22px"
+                                        width="80"
+                                    />
+                                </td>
+                                <td colspan="3" align="left" style="width: 20px">
+                                    <p style="color: #5e696e; font-size: 10px; width: 120">
+                                        © Copyright 2023 Company. All Rights Reserved
+                                    </p>
+                                    <!-- <img src='D:\Capture.png'
 										alt='Eaton Predict Pulse'
 										style='display:block; padding-right: 12px; width:80px; height: 22px' width="80"/> -->
-							</td>
-							
-						</tr>
-
-					</tbody>
-				</table>
-			</td>
-		</tr>
-	</table>
-</body>
-
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </body>
 </html>
