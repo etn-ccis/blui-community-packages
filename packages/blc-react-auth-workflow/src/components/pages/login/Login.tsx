@@ -69,29 +69,16 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
         return '';
     };
 
-    // const processResponse = (response: LoginUserType) => {
-    //     const { token, adminRoleId, id_token } = response.response;
-    //     LocalStorage.setAuthToken(token, adminRoleId, id_token);
-    //     LocalStorage.setRememberMe(rememberMe, emailInput);
-    //     authActions().logIn(response.response);
-    // };
-
     // const loginTapped = async () => {
     //     setLoading(true);
     //     const response: any = await authActions().logIn(
     //         { user: emailInput, password, applicationId, adopterId },
     //         rememberMe
     //     );
-
-    //     console.log('response from login tapped within the package', response);
-    //     if (response && response.status && response.status === 200) {
-    //         // processResponse(response);
-    //         console.log('yay we logged in');
+    //     if (response.status === 404 || response.status === 0) {
+    //         setIsInValidCredential(true);
     //     } else {
-    //         response.status === 404 || response.status === 0
-    //             ? setIsInValidCredential(true)
-    //             : setLoginSuccess({ message: ERROR_MSG });
-    //         setLoading(false);
+    //         setLoginSuccess({ message: ERROR_MSG });
     //     }
     //     setLoading(false);
     // };

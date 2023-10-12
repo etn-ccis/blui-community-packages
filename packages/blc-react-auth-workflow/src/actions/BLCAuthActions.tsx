@@ -8,8 +8,6 @@ export const BLCLogin = async (loginCredentials: LoginCredentials, rememberMe = 
 
     try {
         res = await loginUser(loginCredentials);
-
-        console.log('response from loginUser: ', res);
         if (
             res.status &&
             res.status === 200 &&
