@@ -46,14 +46,14 @@ export type RegistrationActions = {
     postSelfUserRegister: (body: SelfInviteRegisterApiProps) => Promise<PostSelfUserRegisterType>;
 
     /**
-     *
+     * A function that returns a list of orgs a specific user can be invited to.
      * @param {{ adopterId: string; token: string }} body
      * @returns Promise<LocationSiteProps[]>
      */
     getOrgList: (body: { adopterId: string; token: string }) => Promise<LocationSiteProps[]>;
 
     /**
-     *
+     * A function that returns a specified users permissions on a list of sites.
      * @param {{ adopterId: string; token: string, email: string }} body
      * @returns Promise<CopyAccessTypes[]>
      */
