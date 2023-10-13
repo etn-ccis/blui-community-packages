@@ -1,4 +1,4 @@
-# BLUI Community 
+## BLUI Community 
 
 Welcome to the BLUI Community!
 
