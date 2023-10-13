@@ -5,20 +5,14 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
-
 import { Link } from 'react-router-dom';
-
 import { useTheme } from '@mui/material/styles';
 import { BrandedCardContainer } from '../../common/cardContainer/BrandedCardContainer';
 import { TextField } from '../../common/textField/TextField';
 import cyberBadge from '../../../assets/cybersecurity_certified.png';
 import projectImage from '../../../assets/login-logo.png';
 import { useInjectedUIContext } from '../../../index';
-import { loginUser, oktaLoginUser } from '../../../api/login';
 import { EMAIL_REGEX, ERROR_MSG } from '../../../constants/registration-constants';
-import { LoginUserType } from '../../../types/login-types';
-import { LocationSiteProps } from '../../../types/admininvite-types';
-import { getAdminInviteSite } from '../../../api/admin-invite-register';
 import {
     SupportStyles,
     LinkStyles,
@@ -28,9 +22,7 @@ import {
     ActionStyles,
 } from './loginStyle';
 import { LocalStorage } from '../../../utils/local-storage';
-import { codeChallenge, codeVerifier } from '../../../utils/common';
 import CustomizedSnackbar from '../../common/snackbar/Snackbar';
-import { config, oktaConfig } from '../../../app-config';
 
 export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unknown>>> = () => {
     const injectedContext = useInjectedUIContext();
@@ -44,7 +36,6 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
     const [loginSuccess, setLoginSuccess] = React.useState<{ message: string }>({ message: '' });
 
     const { authActions, showSelfRegistration, authUIConfig } = injectedContext;
-    const { applicationId, adopterId, clientid, redirectUri } = authUIConfig;
 
     useEffect(() => {
         const { rememberMe = false, email } = LocalStorage.getRememberMe();
@@ -85,45 +76,25 @@ export const Login: React.FC<React.PropsWithChildren<React.PropsWithChildren<unk
 
     const loginTapped = async () => {
         setLoading(true);
-        const response: any = await oktaLoginUser({
-            username: emailInput,
-            password: password,
-            options: {
-                multiOptionalFactorEnroll: true,
-                warnBeforePasswordExpired: true,
+        const response: any = await authActions().oktaLogIn(
+            {
+                username: emailInput,
+                password: password,
+                options: {
+                    multiOptionalFactorEnroll: true,
+                    warnBeforePasswordExpired: true,
+                },
             },
-        });
-        if (response.status === 200) {
-            processOktaToken(response);
+            authUIConfig,
+            rememberMe
+        );
+
+        if (response.status === 404 || response.status === 0) {
+            setIsInValidCredential(true);
         } else {
-            response.status === 404 || response.status === 0
-                ? setIsInValidCredential(true)
-                : setLoginSuccess({ message: ERROR_MSG });
+            setLoginSuccess({ message: ERROR_MSG });
         }
         setLoading(false);
-    };
-
-    const getOktaConfig = async () => {
-        const { scope, state, response_type, code_challenge_method } = oktaConfig;
-        const code_verifier = codeVerifier();
-        const code_challenge: any = await codeChallenge(code_verifier);
-        return {
-            scope,
-            state,
-            response_type,
-            code_challenge_method,
-            code_verifier,
-            code_challenge,
-        };
-    };
-
-    const processOktaToken = async (response: any) => {
-        const { sessionToken } = response.response;
-        const { scope, state, response_type, code_challenge_method, code_verifier, code_challenge } =
-            await getOktaConfig();
-        LocalStorage.setCodeVerifier(code_verifier, code_challenge);
-        LocalStorage.setRememberMe(rememberMe, emailInput);
-        window.location.href = `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/authorize?client_id=${clientid}&response_type=${response_type}&scope=${scope}&redirect_uri=${redirectUri}&state=${state}&sessionToken=${sessionToken}&code_challenge_method=${code_challenge_method}&code_challenge=${code_challenge}`;
     };
 
     return (
