@@ -43,10 +43,12 @@ import {
 import { LocalStorage } from '../../../utils/local-storage';
 import { ToggleActionComponent } from './ToggleActions';
 import { GrantAccessHeader } from './GrantAccessHeader';
+import { useInjectedRegistrationContext } from '../../../context/RegistrationContextProvider';
 
 export const GrantAccess: React.FC<React.PropsWithChildren<GrantAccessPropsTypes>> = (props: GrantAccessPropsTypes) => {
     const { advancePage, accessList, email, inviteUser } = props;
     const { authUIConfig } = useInjectedUIContext();
+    const { registrationActions } = useInjectedRegistrationContext();
     const { adopterId } = authUIConfig;
     const [searchString, setSearchString] = useState('');
     const [visibleData, setVisibleData] = useState<RoleAccessType>({
@@ -68,7 +70,7 @@ export const GrantAccess: React.FC<React.PropsWithChildren<GrantAccessPropsTypes
     const theme = useTheme();
     const showEmailError = emailInput.length !== 0 && !isValidEmail(emailInput);
 
-    const { token = '' } = LocalStorage.getAuthTocken();
+    const { token = '' } = LocalStorage.getAuthToken();
 
     useEffect(() => {
         if (searchString.length >= 1) {
@@ -146,12 +148,14 @@ export const GrantAccess: React.FC<React.PropsWithChildren<GrantAccessPropsTypes
         const { email } = LocalStorage.getRememberMe();
         setLoading(true);
         setCopyAccessModal(false);
-        const copyAccess: CopyAccessTypes[] | CopyAccessResponseType = await getAccessByEmail({
+        const copyAccess: CopyAccessTypes[] | CopyAccessResponseType = await registrationActions.getAccessByEmail({
             adopterId,
             token,
             email: !myAccess ? emailInput : email,
         });
+        // @ts-ignore
         if (copyAccess.length) {
+            //@ts-ignore
             roleSelectionCopy(copyAccess);
             setRolesChanged(false);
         }

@@ -25,9 +25,11 @@ import { useInjectedUIContext } from '../../../context/AuthContextProvider';
 import { RegistrationPage, PostSelfInviteType } from '../../../types/selfinvite-types';
 import { ConfirmModal } from '../../common/modal/ConfirmModal';
 import { appConfig } from '../../../app-config';
+import { useInjectedRegistrationContext } from '../../../context/RegistrationContextProvider';
 
 export const SelfInvite: React.FC = () => {
     const { authUIConfig } = useInjectedUIContext();
+    const { registrationActions } = useInjectedRegistrationContext();
     const { adopterId, adopterApplicationName } = authUIConfig;
 
     const [email, setEmail] = useState('');
@@ -68,7 +70,7 @@ export const SelfInvite: React.FC = () => {
             adopterApplicationRegistrationUrl: `${url.host}${appConfig.selfRegistrationUrl}`,
         };
         setLoading(true);
-        const response: PostSelfInviteType = await postSelfInvite(request);
+        const response: PostSelfInviteType = await registrationActions.postSelfInvite(request);
         response?.errorCode === 409 ? setModalData({ isOpen: true, email: email }) : setCurrentPage(currentPage + 1);
         setLoading(false);
     };

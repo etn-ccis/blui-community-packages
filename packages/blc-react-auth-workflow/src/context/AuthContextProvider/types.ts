@@ -9,7 +9,7 @@ export type UserRoles = {
     order?: number;
 };
 
-type AuthUIConfig = {
+export type AuthUIConfig = {
     adopterId: string;
     adopterApplicationName: string;
     applicationId: string;

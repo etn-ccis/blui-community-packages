@@ -9,7 +9,8 @@ export const AuthContextMap = (props: { children: React.ReactNode }) => (
         showSelfRegistration={true}
         showInviteRegistration={true}
         authActions={() => ({
-            logIn: () => {},
+            logIn: ({}) => new Promise((resolve, response) => {}),
+            oktaLogIn: ({}, {}) => new Promise((resolve, response) => {}),
             loadEula: () => SAMPLE_EULA,
         })}
     >

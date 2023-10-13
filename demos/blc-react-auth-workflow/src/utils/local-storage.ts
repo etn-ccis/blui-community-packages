@@ -1,6 +1,6 @@
 import { UserDataType, BaseInfoType } from '../types/storage-types';
 
-const getAuthTocken = (): UserDataType => {
+const getAuthToken = (): UserDataType => {
     const userData = JSON.parse(window.localStorage.getItem('user_data') || '{}');
     return userData;
 };
@@ -21,7 +21,7 @@ const clearAuthToken = (): void => {
 };
 
 export const LocalStorage = {
-    getAuthTocken,
+    getAuthToken,
     clearAuthToken,
     setBaseConfig,
     getBaseConfig,

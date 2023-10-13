@@ -1,13 +1,13 @@
 import { addMinutes } from 'date-fns';
 import { UserDataType, RememberMeType, CodeVerifierType } from '../types/storage-types';
 
-const getAuthTocken = (): UserDataType => {
+const getAuthToken = (): UserDataType => {
     const userData = JSON.parse(window.localStorage.getItem('user_data') || '{}');
     return userData;
 };
 
 // eslint-disable-next-line
-const setAuthTocken = (token: string, roleId: string, id_token: string): void => {
+const setAuthToken = (token: string, roleId: string, id_token: string): void => {
     const expirationString = addMinutes(new Date(), 55);
     const userData = { expirationString, token, roleId, id_token }; // eslint-disable-line
     window.localStorage.setItem('user_data', JSON.stringify(userData));
@@ -39,8 +39,8 @@ const getCodeVerifier = (): CodeVerifierType => {
 };
 
 export const LocalStorage = {
-    setAuthTocken,
-    getAuthTocken,
+    setAuthToken,
+    getAuthToken,
     setRememberMe,
     getRememberMe,
     clearAuthToken,
