@@ -1,14 +1,14 @@
 name: CI Run
 
 on:
-
+  push:
+    branches:
+      - '*/*'
+    paths:
+      - 'packages/blc-react-auth-workflow/**'
   pull_request_target:
     types:
       - opened
-    branches:
-      - '*(blc-react-auth-workflow)/*'
-    paths:
-      - 'packages/blc-react-auth-workflow/**'
 
 permissions:
   pull-requests: write
