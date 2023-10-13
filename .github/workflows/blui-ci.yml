@@ -6,7 +6,7 @@ on:
     types:
       - opened
     branches:
-      - '*/*'
+      - '**/**'
     paths:
       - 'packages/blc-react-auth-workflow/**'
 
