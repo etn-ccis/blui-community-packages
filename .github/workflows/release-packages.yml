@@ -25,7 +25,9 @@ jobs:
       - run: yarn --frozen-lockfile
       - run: yarn build
         working-directory: packages/blc-react-auth-workflow
-      - run: yarn npm publish
+      - run: |
+            cp package.json ./dist
+            yarn npm publish ./dist
         working-directory: packages/blc-react-auth-workflow
         env:
           NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
