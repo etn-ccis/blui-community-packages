@@ -1,6 +1,6 @@
 {
-  "name": "@brightlayer-ui/blc-react-auth-workflow",
-  "version": "1.0.0",
+  "name": "@brightlayer-ui/derms-blcloud-seedui",
+  "version": "0.1.8",
   "private": true,
   "main": "dist/index.js",
   "author": "Brightlayer UI <brightlayer-ui@eaton.com>",
