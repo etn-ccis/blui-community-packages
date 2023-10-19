@@ -1,8 +1,10 @@
 {
-  "name": "@brightlayer-ui/derms-blcloud-seedui",
-  "version": "0.1.8",
+  "name": "@brightlayer-ui/blc-react-auth-workflow",
+  "version": "1.0.0",
   "private": true,
   "main": "dist/index.js",
+  "author": "Brightlayer UI <brightlayer-ui@eaton.com>",
+  "license": "BSD-3-Clause",
   "dependencies": {
     "@babel/cli": "^7.19.3",
     "@babel/core": "^7.20.5",
@@ -83,5 +85,21 @@
     "jest-watch-typeahead": "^2.2.2",
     "prettier": "^2.8.4",
     "ts-jest": "^29.1.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/etn-ccis/blui-community-packages/tree/main"
+  },
+  "keywords": [
+    "brightlayer-ui",
+    "react",
+    "workflows",
+    "authentication",
+    "login",
+    "registration"
+  ],
+  "bugs": {
+    "url": "https://github.com/etn-ccis/blui-community-packages/issues"
+  },
+  "homepage": "https://github.com/etn-ccis/blui-community-packages/blob/main/README.md"
 }

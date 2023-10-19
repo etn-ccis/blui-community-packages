@@ -1,0 +1,31 @@
+name: Node.js Package
+
+on:
+  push:
+    branches:
+        - '*/*'
+    paths:
+        - 'packages/blc-react-auth-workflow/**'
+  release:
+    types: [published]
+
+jobs:
+  publish-gpr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 16
+          registry-url: https://npm.pkg.github.com/
+          scope: '@brightlayer-ui/blc-react-auth-workflow'
+      - run: yarn --frozen-lockfile
+      - run: yarn build
+        working-directory: packages/blc-react-auth-workflow
+      - run: yarn npm publish
+        working-directory: packages/blc-react-auth-workflow
+        env:
+          NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
