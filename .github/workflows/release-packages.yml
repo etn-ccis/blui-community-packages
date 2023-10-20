@@ -27,4 +27,4 @@ jobs:
           yarn npm publish
         working-directory: packages/blc-react-auth-workflow
         env:
-          NODE_AUTH_TOKEN: '${{secrets.GITHUB_TOKEN}}'
+          GITHUB_TOKEN: '${{secrets.GITHUB_TOKEN}}'
