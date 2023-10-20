@@ -1751,7 +1751,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@brightlayer-ui/blc-react-auth-workflow@1.0.0, @brightlayer-ui/blc-react-auth-workflow@workspace:packages/blc-react-auth-workflow":
+"@brightlayer-ui/blc-react-auth-workflow@0.2.0, @brightlayer-ui/blc-react-auth-workflow@workspace:packages/blc-react-auth-workflow":
   version: 0.0.0-use.local
   resolution: "@brightlayer-ui/blc-react-auth-workflow@workspace:packages/blc-react-auth-workflow"
   dependencies:
@@ -7700,7 +7700,7 @@ __metadata:
   resolution: "blc-react-auth-workflow@workspace:demos/blc-react-auth-workflow"
   dependencies:
     "@babel/plugin-proposal-private-property-in-object": ^7.21.11
-    "@brightlayer-ui/blc-react-auth-workflow": 1.0.0
+    "@brightlayer-ui/blc-react-auth-workflow": 0.2.0
     "@brightlayer-ui/colors": ^3.1.1
     "@brightlayer-ui/eslint-config": ^3.0.1
     "@brightlayer-ui/icons-mui": ^3.5.0
