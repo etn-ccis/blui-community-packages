@@ -1,7 +1,6 @@
 {
   "name": "@brightlayer-ui/blc-react-auth-workflow",
   "version": "0.2.0",
-  "private": true,
   "main": "dist/index.js",
   "author": "Brightlayer UI <brightlayer-ui@eaton.com>",
   "license": "BSD-3-Clause",
