@@ -1751,18 +1751,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@brightlayer-ui/colors@npm:^3.0.0, @brightlayer-ui/colors@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "@brightlayer-ui/colors@npm:3.1.1"
-  dependencies:
-    "@brightlayer-ui/types": ^2.0.0
-  checksum: 27d29a0ca9d272f2f6ac85aaa63df493859c6276e8ba66da56370ff0d6db73ab1d23f10d20097af33760fd66df7171acb2b3c0bc007e8bc394de9da0b720f2c4
-  languageName: node
-  linkType: hard
-
-"@brightlayer-ui/derms-blcloud-seedui@^0.1.8, @brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow":
+"@brightlayer-ui/blc-react-auth-workflow@1.0.0, @brightlayer-ui/blc-react-auth-workflow@workspace:packages/blc-react-auth-workflow":
   version: 0.0.0-use.local
-  resolution: "@brightlayer-ui/derms-blcloud-seedui@workspace:packages/blc-react-auth-workflow"
+  resolution: "@brightlayer-ui/blc-react-auth-workflow@workspace:packages/blc-react-auth-workflow"
   dependencies:
     "@babel/cli": ^7.19.3
     "@babel/core": ^7.20.5
@@ -1807,6 +1798,15 @@ __metadata:
     react: ^17.0.0 || ^18.0.0
   languageName: unknown
   linkType: soft
+
+"@brightlayer-ui/colors@npm:^3.0.0, @brightlayer-ui/colors@npm:^3.1.1":
+  version: 3.1.1
+  resolution: "@brightlayer-ui/colors@npm:3.1.1"
+  dependencies:
+    "@brightlayer-ui/types": ^2.0.0
+  checksum: 27d29a0ca9d272f2f6ac85aaa63df493859c6276e8ba66da56370ff0d6db73ab1d23f10d20097af33760fd66df7171acb2b3c0bc007e8bc394de9da0b720f2c4
+  languageName: node
+  linkType: hard
 
 "@brightlayer-ui/eslint-config@npm:^3.0.1":
   version: 3.0.1
@@ -7700,8 +7700,8 @@ __metadata:
   resolution: "blc-react-auth-workflow@workspace:demos/blc-react-auth-workflow"
   dependencies:
     "@babel/plugin-proposal-private-property-in-object": ^7.21.11
+    "@brightlayer-ui/blc-react-auth-workflow": 1.0.0
     "@brightlayer-ui/colors": ^3.1.1
-    "@brightlayer-ui/derms-blcloud-seedui": ^0.1.8
     "@brightlayer-ui/eslint-config": ^3.0.1
     "@brightlayer-ui/icons-mui": ^3.5.0
     "@brightlayer-ui/prettier-config": ^1.0.3
