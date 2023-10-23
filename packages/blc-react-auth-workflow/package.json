@@ -88,7 +88,7 @@
     "url": "https://github.com/etn-ccis/blui-community-packages/tree/main"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com/@brightlayer-ui/blc-react-auth-workflow"
+    "registry": "https://npm.pkg.github.com/@brightlayer-ui/blui-community-packages"
   },
   "keywords": [
     "brightlayer-ui",
