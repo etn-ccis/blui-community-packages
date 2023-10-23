@@ -24,7 +24,7 @@ jobs:
         working-directory: packages/blc-react-auth-workflow
       - run: |
           cp package.json ./dist
-          yarn npm publish
+          npm publish
         working-directory: packages/blc-react-auth-workflow
         env:
           NODE_AUTH_TOKEN: ${{secrets.GITHUB_TOKEN}}
