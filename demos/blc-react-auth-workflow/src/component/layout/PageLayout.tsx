@@ -61,7 +61,7 @@ const PageLayout: React.FC<React.PropsWithChildren> = (props) => {
             title: 'Dashboard',
             icon: <Dashboard />,
             onClick: (): void => {
-                handleNavigate('/dashboard', 'dashboard') 
+                handleNavigate('/dashboard', 'dashboard');
             },
             divider: false,
         },
@@ -70,7 +70,7 @@ const PageLayout: React.FC<React.PropsWithChildren> = (props) => {
             title: 'Invite User',
             icon: <GroupAdd />,
             onClick: (): void => {
-                handleNavigate('/invite', 'inviteUser')
+                handleNavigate('/invite', 'inviteUser');
             },
             divider: false,
         },
@@ -80,7 +80,7 @@ const PageLayout: React.FC<React.PropsWithChildren> = (props) => {
             icon: <LogoutIcon />,
             onClick: (): void => {
                 LocalStorage.clearAuthToken();
-                window.location.href = '/login'
+                window.location.href = '/login';
             },
             divider: false,
         },
@@ -103,7 +103,8 @@ const PageLayout: React.FC<React.PropsWithChildren> = (props) => {
                         },
                     }}
                     width={332}
-                    variant={isMobile ? 'temporary' : 'persistent'} activeItem={active}
+                    variant={isMobile ? 'temporary' : 'persistent'}
+                    activeItem={active}
                 >
                     <DrawerHeader
                         title="Seed UI"

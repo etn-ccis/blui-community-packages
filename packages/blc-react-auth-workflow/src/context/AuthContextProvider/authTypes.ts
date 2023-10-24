@@ -11,6 +11,7 @@ export type LoginCredentials = {
 export type LoginResponseType = {
     adminRoleId?: string;
     token?: string;
+    /* eslint-disable-next-line */
     id_token?: string;
 };
 

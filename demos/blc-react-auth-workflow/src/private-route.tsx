@@ -6,4 +6,4 @@ export const PrivateRoute = (): any => (
     <PageLayout>
         <Outlet />
     </PageLayout>
-)
+);

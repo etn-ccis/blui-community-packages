@@ -3,7 +3,7 @@ import { ThemeProvider, createTheme, StyledEngineProvider } from '@mui/material/
 import CssBaseline from '@mui/material/CssBaseline';
 import * as BLUIThemes from '@brightlayer-ui/react-themes';
 import '@brightlayer-ui/react-themes/open-sans';
-import App  from './App';
+import App from './App';
 import './index.css';
 import { createRoot } from 'react-dom/client';
 
@@ -20,5 +20,3 @@ root.render(
         </StyledEngineProvider>
     </React.StrictMode>
 );
-
-

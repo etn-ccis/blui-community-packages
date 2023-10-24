@@ -1,4 +1,3 @@
-
 import React from 'react';
 import Box from '@mui/material/Box';
 import { AdminInvite } from '@brightlayer-ui/derms-blcloud-seedui';

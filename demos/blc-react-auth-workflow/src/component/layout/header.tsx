@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography';
 import AppBar from '@mui/material/AppBar';
 import IconButton from '@mui/material/IconButton';
 import { useTheme } from '@mui/material';
-import useMediaQuery  from '@mui/material/useMediaQuery';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useDrawer } from '../../contexts/drawerContextProvider';
 import Menu from '@mui/icons-material/Menu';
 import { userNameStyle, headerContent, headerTitle } from './layoutStyle';
@@ -46,7 +46,7 @@ const Header: React.FC<React.PropsWithChildren<Props>> = (props) => {
                 </Toolbar>
             </AppBar>
         </div>
-    )
-}
+    );
+};
 
 export default Header;
