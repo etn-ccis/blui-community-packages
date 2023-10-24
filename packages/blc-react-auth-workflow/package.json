@@ -88,7 +88,7 @@
     "url": "https://github.com/etn-ccis/blui-community-packages"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://npm.pkg.github.com/@brightlayer-ui"
   },
   "keywords": [
     "brightlayer-ui",
