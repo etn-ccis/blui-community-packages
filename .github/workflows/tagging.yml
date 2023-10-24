@@ -1,0 +1,19 @@
+name: Tagging
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  CURRENT_BRANCH: ${{ github.ref_name }}
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  tag-blc-react-auth-workflow-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+        with:
+            path: 'packages/blc-react-auth-workflow'
+      - run: cd packages/blc-react-auth-workflow && yarn tag:package -b ${CURRENT_BRANCH}
