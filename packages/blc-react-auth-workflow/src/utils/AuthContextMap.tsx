@@ -11,6 +11,7 @@ export const AuthContextMap = (props: { children: React.ReactNode }) => (
         authActions={() => ({
             logIn: ({}) => new Promise((resolve, response) => {}),
             oktaLogIn: ({}, {}) => new Promise((resolve, response) => {}),
+            logInRedirectAfterOktaLogin: () => {},
             loadEula: () => SAMPLE_EULA,
         })}
     >
