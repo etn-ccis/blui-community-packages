@@ -3,7 +3,6 @@
     "version": "0.1.0",
     "private": true,
     "dependencies": {
-        "@brightlayer-ui/blc-react-auth-workflow": "0.2.0",
         "@brightlayer-ui/colors": "^3.1.1",
         "@brightlayer-ui/icons-mui": "^3.5.0",
         "@brightlayer-ui/react-components": "^6.3.0",
@@ -12,6 +11,7 @@
         "@emotion/css": "^11.11.2",
         "@emotion/react": "^11.11.1",
         "@emotion/styled": "^11.11.0",
+        "@etn-ccis/blc-react-auth-workflow": "0.2.0",
         "@mui/icons-material": "^5.14.11",
         "@mui/material": "^5.14.11",
         "date-fns": "^2.30.0",

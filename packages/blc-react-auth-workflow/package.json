@@ -1,5 +1,5 @@
 {
-  "name": "@brightlayer-ui/blc-react-auth-workflow",
+  "name": "@etn-ccis/blc-react-auth-workflow",
   "version": "0.2.0",
   "main": "dist/index.js",
   "author": "Brightlayer UI <brightlayer-ui@eaton.com>",
