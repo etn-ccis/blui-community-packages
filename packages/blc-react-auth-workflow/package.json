@@ -1,6 +1,6 @@
 {
   "name": "@etn-ccis/blc-react-auth-workflow",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "main": "dist/index.js",
   "author": "Brightlayer UI <brightlayer-ui@eaton.com>",
   "license": "BSD-3-Clause",
