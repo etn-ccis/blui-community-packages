@@ -23,7 +23,7 @@ export const DebugComponent = (): JSX.Element => {
                     position: 'relative',
                 }}
             >
-                <Box>{debugMode && <Typography variant={'h6'}>DEBUG MODE BLAH</Typography>}</Box>
+                <Box>{debugMode && <Typography variant={'h6'}>DEBUG MODE</Typography>}</Box>
                 <Button
                     sx={{
                         position: 'absolute',
