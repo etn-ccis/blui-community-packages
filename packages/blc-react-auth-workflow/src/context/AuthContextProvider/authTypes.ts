@@ -11,7 +11,7 @@ export type LoginCredentials = {
 export type LoginResponseType = {
     adminRoleId?: string;
     token?: string;
-    id_token?: string;
+    id_token?: string; // eslint-disable-line
 };
 
 export type AuthUIActions = {
