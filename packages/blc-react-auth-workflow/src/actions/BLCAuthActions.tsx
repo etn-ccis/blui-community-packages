@@ -6,8 +6,17 @@ import { LoginOktaRequestType, LoginUserType } from '../types/login-types';
 import { codeChallenge, codeVerifier } from '../utils/common';
 import { LocalStorage } from '../utils/local-storage';
 
-export const BLCLogin = async (loginCredentials: LoginCredentials, rememberMe = false): Promise<LoginUserType> => {
+export const BLCLogin = async (
+    loginCredentials: LoginCredentials,
+    rememberMe = false,
+    redirectRoute: string = '/dashboard'
+): Promise<LoginUserType> => {
     let res: LoginUserType | PromiseLike<LoginUserType>;
+
+    // eslint-disable-next-line no-console
+    console.log('logging in with the following loginCredentials: ', loginCredentials);
+    // eslint-disable-next-line no-console
+    console.log('redirecting to ', redirectRoute, ' when logged in');
 
     try {
         res = await loginUser(loginCredentials);
@@ -20,13 +29,16 @@ export const BLCLogin = async (loginCredentials: LoginCredentials, rememberMe = 
             res.response.id_token
         ) {
             const { token, adminRoleId, id_token } = res.response;
-            window.location.href = '/dashboard';
+
+            // @TODO: should these be set here or in the example project's authActions
             LocalStorage.setAuthToken(token, adminRoleId, id_token);
             LocalStorage.setRememberMe(rememberMe, loginCredentials.user);
+
+            window.location.href = redirectRoute;
         }
         return res;
     } catch (e) {
-        console.error('error from login: ', e);
+        return e;
     }
 };
 

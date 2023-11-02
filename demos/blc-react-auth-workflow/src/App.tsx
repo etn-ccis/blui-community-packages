@@ -66,11 +66,15 @@ export const App = (): JSX.Element => {
                 value={{
                     isAuthenticated,
                     onUserAuthenticated: (userData): void => {
+                        // eslint-disable-next-line no-console
+                        console.log('authenticated');
                         setIsAuthenticated(true);
                         setLoginData(userData);
                     },
                     // eslint-disable-next-line
                     onUserNotAuthenticated: (userData): void => {
+                        // eslint-disable-next-line no-console
+                        console.log('not authenticated');
                         setIsAuthenticated(false);
                     },
                     loginData,
