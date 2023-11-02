@@ -48,7 +48,8 @@
         "lint": "eslint \"src/**/**.ts\"",
         "lint:fix": "eslint \"src/**/**.ts\" --fix",
         "prettier": "prettier \"src/**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --write",
-        "test:coverage": "react-scripts test --env=jsdom --watchAll=false --coverage"
+        "test:coverage": "react-scripts test --env=jsdom --watchAll=false --coverage",
+        "watch": "nodemon --watch src --ext js,jsx,ts,tsx --exec 'yarn build'"
     },
     "prettier": "@brightlayer-ui/prettier-config",
     "eslintConfig": {
@@ -80,6 +81,7 @@
         "@types/testing-library__jest-dom": "^5.14.5",
         "eslint": "^8.51.0",
         "jest-watch-typeahead": "^2.2.2",
+        "nodemon": "^3.0.1",
         "prettier": "^2.8.4",
         "ts-jest": "^29.1.1"
     },
