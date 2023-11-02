@@ -60,9 +60,9 @@ You'll also need to add any git submodules by running `yarn initialize:submodule
 
 When working on this example project you will likely need to update the local packages to make updates to the core packages. In order to not have to rebuild after every change manually a watcher has been set up. To make use of these watchers do the following:
 
-Open a 2nd terminal and from the root of blui-community-packages run:  `cd packages/blc-react-auth-workflow && yarn watch`
+Open a 2nd terminal and from the root of blui-community-packages run: `cd packages/blc-react-auth-workflow && yarn watch`
 
-Open a 3nd terminal and from the root of blui-community-packages run: `cd packages/blc-react-auth-workflow && yarn watch`
+Open a 3nd terminal and from the root of blui-community-packages run: `cd packages/blui-react-workflows/login-workflow && yarn watch`
 
 ### Working on the example project
 
