@@ -44,3 +44,24 @@ You don’t have to ever use `eject`. The curated feature set is suitable for sm
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
 
 To learn React, check out the [React documentation](https://reactjs.org/).
+
+---
+## Developer Instructions
+
+### Initialize the yarn workspace
+
+Open a terminal at the root and run `yarn install` to install all dependencies for all packages and example projects.
+
+### Setting up packages to watch and build
+
+When working on this example project you will likely need to update the local packages to make updates to the core packages. In order to not have to rebuild after every change manually a watcher has been set up. To make use of these watchers do the following:
+
+Open a 2nd terminal and from the root of blui-community-packages run:  `cd packages/blc-react-auth-workflow && yarn watch`
+
+Open a 3nd terminal and from the root of blui-community-packages run: `cd packages/blc-react-auth-workflow && yarn watch`
+
+### Working on the example project
+
+Open a 4th terminal and `cd demos/blc-react-auth-workflow`
+
+After the 2 local packages are built you should be able to start the example project with `yarn start`
