@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/react-data-visualizations",
     "packages/blc-react-auth-workflow",
+    "packages/blui-react-workflows/login-workflow",
     "demos/blc-react-auth-workflow",
     "demos/react-storybook"
   ],
@@ -37,6 +38,7 @@
     "lint:all": "yarn workspaces foreach -v run lint",
     "publish:packages:all": "yarn workspaces foreach -v run publish:package",
     "tag:packages:all": "yarn workspaces foreach -v run tag:package",
-    "test:all": "yarn workspaces foreach -v run test"
+    "test:all": "yarn workspaces foreach -v run test",
+    "initialize:submodules": "git submodule init && git submodule update"
   }
 }
