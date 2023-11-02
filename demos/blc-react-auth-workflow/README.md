@@ -52,6 +52,10 @@ To learn React, check out the [React documentation](https://reactjs.org/).
 
 Open a terminal at the root and run `yarn install` to install all dependencies for all packages and example projects.
 
+You'll also need to add any git submodules by running `yarn initialize:submodules`
+
+> **note**: You'll need to run `yarn install` from the root once the git submodules are initialized to install all of the git submodule package dependencies.
+
 ### Setting up packages to watch and build
 
 When working on this example project you will likely need to update the local packages to make updates to the core packages. In order to not have to rebuild after every change manually a watcher has been set up. To make use of these watchers do the following:
