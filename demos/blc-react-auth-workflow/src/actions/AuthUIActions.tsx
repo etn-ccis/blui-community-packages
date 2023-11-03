@@ -85,21 +85,6 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
      *
      * @returns Resolve if credentials are valid, otherwise reject.
      */
-    // logIn: async (email: string, password: string, rememberMe: boolean): Promise<void> => {
-    //     await sleep(1000);
-
-    //     // throw new Error('My Custom Error');
-
-    //     if (isRandomFailure()) {
-    //         // reject(new Error('LOGIN.GENERIC_ERROR'));
-    //         throw new Error('LOGIN.INVALID_CREDENTIALS');
-    //     }
-
-    //     LocalStorage.saveAuthCredentials(email, email);
-    //     LocalStorage.saveRememberMeData(email, rememberMe);
-
-    //     appHelper.onUserAuthenticated({ email: email, userId: email, rememberMe: rememberMe });
-    // },
     logIn: async (username: string, password: string, rememberMe: boolean): Promise<void> => {
         const res = await BLCLogin(
             {
@@ -114,18 +99,11 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
         // eslint-disable-next-line no-console
         console.log('res: ', res);
 
-        //  response?: {
-        //     token?: string;
-        //     adminRoleId?: string;
-        //     id_token?: string;
-        //     sessionToken?: string;
-        //     access_token?: string;
-        //  };
-
         switch (res.status) {
             case 200:
                 // @TODO may need to add some other info from the response object into localStorage
                 appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
+                LocalStorage.saveAuthCredentials(username, username);
                 break;
             case 404:
             case 0:
