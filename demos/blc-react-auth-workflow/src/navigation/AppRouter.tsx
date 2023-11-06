@@ -18,6 +18,7 @@ import { routes } from './Routing';
 import { ExampleHome } from '../screens/ExampleHome';
 import i18nAppInstance from '../translations/i18n';
 import { ChangePassword } from '../components/ChangePassword';
+import { OktaLogin } from '@etn-ccis/blc-react-auth-workflow';
 
 export const AppRouter: React.FC = () => {
     const navigate = useNavigate();
@@ -46,6 +47,14 @@ export const AppRouter: React.FC = () => {
                     element={
                         <ReactRouterGuestGuard isAuthenticated={app.isAuthenticated} fallBackUrl={'/'}>
                             <Login />
+                        </ReactRouterGuestGuard>
+                    }
+                />
+                <Route
+                    path={'/callback/authcode'}
+                    element={
+                        <ReactRouterGuestGuard isAuthenticated={app.isAuthenticated} fallBackUrl={'/'}>
+                            <OktaLogin />
                         </ReactRouterGuestGuard>
                     }
                 />

@@ -2,7 +2,7 @@
 import { AuthUIActions } from '@brightlayer-ui/react-auth-workflow';
 import { AppContextType } from '../contexts/AppContextProvider';
 import { LocalStorage } from '../store/local-storage';
-import { BLCLogin } from '@etn-ccis/blc-react-auth-workflow';
+import { BLCConnectedAuthFunctions, ConnectedAuthConfig } from '@etn-ccis/blc-react-auth-workflow';
 import { authConfig } from '../config';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -15,6 +15,16 @@ function isRandomFailure(): boolean {
     const randomResponseNumber = getRandomInt(100);
     return false; // randomResponseNumber < 10;
 }
+
+const BLCAuthConfig: ConnectedAuthConfig = {
+    envName: authConfig.envName,
+    apiKey: authConfig.apiKey,
+    claimAppid: authConfig.claimAppid,
+    apiUrl: authConfig.apiUrl,
+    oktaUrl: authConfig.oktaUrl,
+};
+
+const BLCAuthFunctions = BLCConnectedAuthFunctions(BLCAuthConfig);
 
 type AuthUIActionsWithApp = (appHelper: AppContextType) => AuthUIActions;
 
@@ -86,24 +96,18 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
      * @returns Resolve if credentials are valid, otherwise reject.
      */
     logIn: async (username: string, password: string, rememberMe: boolean): Promise<void> => {
-        const res = await BLCLogin(
-            {
-                user: username,
-                password: password,
-                applicationId: authConfig.applicationId,
-                adopterId: authConfig.adopterId,
-            },
-            rememberMe,
-            '/homepage'
-        );
-        // eslint-disable-next-line no-console
-        console.log('res: ', res);
+        const res = await BLCAuthFunctions.BLCLogin({
+            user: username,
+            password: password,
+            applicationId: authConfig.applicationId,
+            adopterId: authConfig.adopterId,
+        });
 
         switch (res.status) {
             case 200:
-                // @TODO may need to add some other info from the response object into localStorage
-                appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
                 LocalStorage.saveAuthCredentials(username, username);
+                LocalStorage.saveRememberMeData(username, rememberMe);
+                appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
                 break;
             case 404:
             case 0:

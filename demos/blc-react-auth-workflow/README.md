@@ -69,3 +69,7 @@ Open a 3nd terminal and from the root of blui-community-packages run: `cd packag
 Open a 4th terminal and `cd demos/blc-react-auth-workflow`
 
 After the 2 local packages are built you should be able to start the example project with `yarn start`
+
+### Running the mock server for BLCLogin method
+
+Open an additional terminal and `cd mock-servers/blc-react-auth-workflow && npm install && npm run start`
