@@ -1,9 +1,10 @@
 import { HttpResponse, HttpRequestParams, HttpRequestBase, HttpRequestOptions } from '../types/api-types';
-import { config } from '../app-config';
+import { ConnectedAuthConfig } from '../types/login-types';
 
 const bearerToken = (token: string): string => (token ? `Bearer ${token}` : '');
 const request = async <TResponse = unknown>(
-    args: HttpRequestParams & HttpRequestBase & HttpRequestOptions & { token?: string }
+    args: HttpRequestParams & HttpRequestBase & HttpRequestOptions & { token?: string },
+    config: ConnectedAuthConfig
 ): Promise<{ status: number; response: TResponse }> => {
     try {
         const url = `${args.resource}`;
@@ -38,10 +39,12 @@ const request = async <TResponse = unknown>(
 
 export const HttpRequest = {
     post: <TBody = Record<string, never>>(
-        args: { resource: string; body: TBody; token?: string } & HttpRequestOptions & { token?: string }
-    ): Promise<HttpResponse> => request<TBody>({ method: 'POST', ...args }),
+        args: { resource: string; body: TBody; token?: string } & HttpRequestOptions & { token?: string },
+        config: ConnectedAuthConfig
+    ): Promise<HttpResponse> => request<TBody>({ method: 'POST', ...args }, config),
 
     get: <TResponse>(
-        args: { resource: string; token?: string } & HttpRequestOptions
-    ): Promise<HttpResponse<TResponse>> => request<TResponse>({ method: 'GET', ...args }),
+        args: { resource: string; token?: string } & HttpRequestOptions,
+        config: ConnectedAuthConfig
+    ): Promise<HttpResponse<TResponse>> => request<TResponse>({ method: 'GET', ...args }, config),
 };

@@ -2,6 +2,8 @@
 import { AuthUIActions } from '@brightlayer-ui/react-auth-workflow';
 import { AppContextType } from '../contexts/AppContextProvider';
 import { LocalStorage } from '../store/local-storage';
+import { BLCConnectedAuthFunctions, ConnectedAuthConfig } from '@etn-ccis/blc-react-auth-workflow';
+import { authConfig } from '../config';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -13,6 +15,16 @@ function isRandomFailure(): boolean {
     const randomResponseNumber = getRandomInt(100);
     return false; // randomResponseNumber < 10;
 }
+
+const BLCAuthConfig: ConnectedAuthConfig = {
+    envName: authConfig.envName,
+    apiKey: authConfig.apiKey,
+    claimAppid: authConfig.claimAppid,
+    apiUrl: authConfig.apiUrl,
+    oktaUrl: authConfig.oktaUrl,
+};
+
+const BLCAuthFunctions = BLCConnectedAuthFunctions(BLCAuthConfig);
 
 type AuthUIActionsWithApp = (appHelper: AppContextType) => AuthUIActions;
 
@@ -81,22 +93,31 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
      * @param password Password the user entered into the UI.
      * @param rememberMe Indicates whether the user's email should be remembered on success.
      *
-     * @returns Resolve if code is credentials are valid, otherwise reject.
+     * @returns Resolve if credentials are valid, otherwise reject.
      */
-    logIn: async (email: string, password: string, rememberMe: boolean): Promise<void> => {
-        await sleep(1000);
+    logIn: async (username: string, password: string, rememberMe: boolean): Promise<void> => {
+        const res = await BLCAuthFunctions.BLCLogin({
+            user: username,
+            password: password,
+            applicationId: authConfig.applicationId,
+            adopterId: authConfig.adopterId,
+        });
 
-        // throw new Error('My Custom Error');
-
-        if (isRandomFailure()) {
-            // reject(new Error('LOGIN.GENERIC_ERROR'));
-            throw new Error('LOGIN.INVALID_CREDENTIALS');
+        switch (res.status) {
+            case 200:
+                LocalStorage.saveAuthCredentials(username, username);
+                LocalStorage.saveRememberMeData(username, rememberMe);
+                appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
+                break;
+            case 404:
+            case 0:
+                appHelper.onUserNotAuthenticated();
+                // @ts-ignore
+                throw new Error(res?.response?.message || res?.response);
+            default:
+                appHelper.onUserNotAuthenticated();
+                throw new Error('Something went wrong.');
         }
-
-        LocalStorage.saveAuthCredentials(email, email);
-        LocalStorage.saveRememberMeData(email, rememberMe);
-
-        appHelper.onUserAuthenticated({ email: email, userId: email, rememberMe: rememberMe });
     },
     /**
      * The user has forgotten their password and wants help.

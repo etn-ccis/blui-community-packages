@@ -31,3 +31,11 @@ export type LoginOktaTokenGeneratorType = {
     clientid: string;
     codeVerifier: string;
 };
+
+export type ConnectedAuthConfig = {
+    envName: string;
+    apiKey: string;
+    claimAppid: string;
+    apiUrl: string;
+    oktaUrl: string;
+};

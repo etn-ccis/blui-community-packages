@@ -10,36 +10,47 @@ import {
 import { postSelfInvite, postSelfUserRegister } from '../api/self-user-register';
 import { loginUser, oktaLoginUser, tokenGenerator } from '../api/login';
 
+const mockAuthConfig = {
+    envName: 'dev',
+    apiKey: 'api-key-123',
+    claimAppid: 'app-id-123',
+    apiUrl: 'http://localhost:3001',
+    oktaUrl: '',
+};
+
 describe('Admin Invite Api', () => {
     it('validate Site Api', async () => {
-        const res = await getAdminInviteSite({ body: {} as any, token: 'adasd879' });
+        const res = await getAdminInviteSite({ body: {} as any, token: 'adasd879' }, mockAuthConfig);
         expect(res).toStrictEqual([]);
     });
     it('validate Post Admin Invite Api', async () => {
-        const res = await postAdminInvite({ body: {} as any, token: 'adasd879' });
+        const res = await postAdminInvite({ body: {} as any, token: 'adasd879' }, mockAuthConfig);
         expect(res).toMatchObject({ status: 400 });
     });
     it('validate Admin Register Api', async () => {
-        const res = await postAdminUserRegister({} as any);
+        const res = await postAdminUserRegister({} as any, mockAuthConfig);
         expect(res).toMatchObject({ status: 400 });
     });
     it('validate OrgList Api', async () => {
-        const res = await getOrgList({ adopterId: 'adsdadads', token: 'adasd879' });
+        const res = await getOrgList({ adopterId: 'adsdadads', token: 'adasd879' }, mockAuthConfig);
         expect(res).toMatchObject([]);
     });
     it('validate getAccessByAdmin Api', async () => {
-        const res = await getAccessByEmail({ adopterId: 'sasdadads', token: 'adasd879', email: 'test@gmail.com' });
+        const res = await getAccessByEmail(
+            { adopterId: 'sasdadads', token: 'adasd879', email: 'test@gmail.com' },
+            mockAuthConfig
+        );
         expect(res).toMatchObject({ ErrorCode: 400 });
     });
 });
 
 describe('Self Invite Api', () => {
     it('validate Self invite Api', async () => {
-        const res = await postSelfInvite({} as any);
+        const res = await postSelfInvite({} as any, mockAuthConfig);
         expect(res).toMatchObject({ ErrorCode: 400, Message: 'The adopterId field is required' });
     });
     it('validate self invite register Api', async () => {
-        const res = await postSelfUserRegister({} as any);
+        const res = await postSelfUserRegister({} as any, mockAuthConfig);
         expect(res).toMatchObject({ status: 400 });
     });
 });

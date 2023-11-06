@@ -23,7 +23,17 @@ export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren
         const { codeVerifier } = LocalStorage.getCodeVerifier();
         const { clientid, redirectUri } = authUIConfig;
         setLoading(true);
-        const response: any = await tokenGenerator({ code, clientid, redirectUri, codeVerifier });
+        const response: any = await tokenGenerator(
+            { code, clientid, redirectUri, codeVerifier },
+            {
+                envName: 'development',
+                apiKey: 'euJMkV8aG2eyWbubPX1rAT6Gczm1vj9p',
+                claimAppid: '0oa6c6ymssh6xpgS81d7',
+                // apiUrl: 'https://api-dev.eaton.com/dermsaep/user-management/v1',
+                apiUrl: 'http://localhost:3001',
+                oktaUrl: 'https://eaton-perf.oktapreview.com',
+            }
+        );
         if (response.status === 200) {
             processResponse(response);
         }

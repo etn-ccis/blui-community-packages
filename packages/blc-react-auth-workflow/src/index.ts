@@ -5,6 +5,7 @@ export { AuthUIContextProvider, useInjectedUIContext } from './context/AuthConte
 
 export { AuthUIActions, LoginResponseType, LoginCredentials } from './context/AuthContextProvider/authTypes';
 
+export * from './types/login-types';
 export * from './actions/BLCAuthActions';
 
 export * from './actions/BLCRegistrationActions';
@@ -14,3 +15,5 @@ export {
     useInjectedRegistrationContext,
     RegistrationActions,
 } from './context/RegistrationContextProvider';
+
+export { OktaLogin } from './components/pages/okta';
