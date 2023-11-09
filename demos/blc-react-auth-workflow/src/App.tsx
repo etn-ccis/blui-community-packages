@@ -66,8 +66,10 @@ export const App = (): JSX.Element => {
                 value={{
                     isAuthenticated,
                     onUserAuthenticated: (userData): void => {
-                        setIsAuthenticated(true);
+                        console.log('here');
+                        LocalStorage.saveAuthCredentials(userData.userId, userData.userId);
                         setLoginData(userData);
+                        setIsAuthenticated(true);
                     },
                     onUserNotAuthenticated: (): void => {
                         setIsAuthenticated(false);

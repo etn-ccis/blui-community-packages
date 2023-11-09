@@ -28,7 +28,7 @@ export type LoginOktaRequestType = {
 export type LoginOktaTokenGeneratorType = {
     code: string;
     redirectUri: string;
-    clientid: string;
+    clientId: string;
     codeVerifier: string;
 };
 

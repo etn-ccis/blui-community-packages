@@ -17,3 +17,4 @@ export {
 } from './context/RegistrationContextProvider';
 
 export { OktaLogin } from './components/pages/okta';
+export { OktaContextProvider } from './context/OktaContextProvider';

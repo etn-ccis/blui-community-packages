@@ -1,3 +1,4 @@
+import { addMinutes } from 'date-fns';
 import { LOCAL_USER_DATA, REMEMBER_ME_DATA } from '../constants';
 
 type AuthData = {
@@ -44,10 +45,17 @@ function clearAuthCredentials(): void {
 function clearRememberMeData(): void {
     window.localStorage.removeItem(REMEMBER_ME_DATA);
 }
+
+const setAuthToken = (token: string, roleId: string, id_token: string): void => {
+    const expirationString = addMinutes(new Date(), 55);
+    const userData = { expirationString, token, roleId, id_token }; // eslint-disable-line
+    window.localStorage.setItem('user_data', JSON.stringify(userData));
+};
 export const LocalStorage = {
     readAuthData,
     saveAuthCredentials,
     saveRememberMeData,
     clearAuthCredentials,
     clearRememberMeData,
+    setAuthToken,
 };

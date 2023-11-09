@@ -1,5 +1,5 @@
 import { HttpRequest } from './http-request';
-import { config, oktaConfig } from '../app-config';
+import { oktaConfig } from '../app-config';
 import {
     LoginUserType,
     LoginRequestType,
@@ -29,10 +29,10 @@ export const tokenGenerator = async (
     data: LoginOktaTokenGeneratorType,
     config: ConnectedAuthConfig
 ): Promise<LoginUserType> => {
-    const { code, redirectUri, clientid, codeVerifier } = data;
+    const { code, redirectUri, clientId, codeVerifier } = data;
     const res = await HttpRequest.post(
         {
-            resource: `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/token?grant_type=${oktaConfig.grant_type}&code=${code}&redirect_uri=${redirectUri}&code_verifier=${codeVerifier}&client_id=${clientid}`,
+            resource: `${config.oktaUrl}/oauth2/aus3x5jojewaRZEnQ1d7/v1/token?grant_type=${oktaConfig.grant_type}&code=${code}&redirect_uri=${redirectUri}&code_verifier=${codeVerifier}&client_id=${clientId}`,
             body: {},
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         },
