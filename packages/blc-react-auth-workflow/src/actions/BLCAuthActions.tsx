@@ -1,4 +1,4 @@
-import { loginUser, oktaLoginUser, tokenGenerator } from '../api/login';
+import { loginUser, oktaLoginUser } from '../api/login';
 import { oktaConfig } from '../app-config';
 import { LoginCredentials } from '../context/AuthContextProvider/authTypes';
 import { ConnectedAuthConfig, LoginOktaRequestType, LoginUserType } from '../types/login-types';

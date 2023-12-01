@@ -46,16 +46,28 @@ function clearRememberMeData(): void {
     window.localStorage.removeItem(REMEMBER_ME_DATA);
 }
 
-const setAuthToken = (token: string, roleId: string, id_token: string): void => {
+const getAuthToken = (): any => {
+    const userData = JSON.parse(window.localStorage.getItem('user_data') || '{}');
+    return userData;
+};
+
+const setAuthToken = (token: string, roleId: string, idToken: string): void => {
     const expirationString = addMinutes(new Date(), 55);
-    const userData = { expirationString, token, roleId, id_token }; // eslint-disable-line
+    const userData = { expirationString, token, roleId, idToken }; // eslint-disable-line
     window.localStorage.setItem('user_data', JSON.stringify(userData));
 };
+
+const clearAuthToken = (): void => {
+    window.localStorage.removeItem('user_data');
+};
+
 export const LocalStorage = {
     readAuthData,
     saveAuthCredentials,
     saveRememberMeData,
     clearAuthCredentials,
     clearRememberMeData,
+    getAuthToken,
     setAuthToken,
+    clearAuthToken,
 };

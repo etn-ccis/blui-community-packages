@@ -24,9 +24,6 @@ export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren
         if (response.status === 200) {
             processResponse(response);
         }
-        if (response.status === 400) {
-            console.log('awe boo!!!');
-        }
         setLoading(false);
     };
 
