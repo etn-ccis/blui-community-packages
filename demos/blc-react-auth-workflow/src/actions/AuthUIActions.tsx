@@ -141,7 +141,6 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
     },
 
     logInRedirectAfterOktaLogin: (): void => {
-        console.log('loginRedirectAfterOktaLogin here');
         appHelper.onUserAuthenticated({ email: 'test', userId: 'test', rememberMe: false });
         window.location.href = `/homepage`;
     },
