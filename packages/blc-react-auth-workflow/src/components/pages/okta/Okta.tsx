@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Typography } from '@mui/material';
-import { Spinner } from '../../common/spinner/Spinner';
+import { Box, CircularProgress } from '@mui/material';
 
-import { useInjectedUIContext } from '../../../index';
 import { tokenGenerator } from '../../../api/login';
 import { LocalStorage } from '../../../utils/local-storage';
+import { useOktaContext } from '../../../context/OktaContextProvider';
 
 export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren<unknown>>> = () => {
     const [loading, setLoading] = useState(false);
-    const injectedContext = useInjectedUIContext();
-    const { authUIConfig, authActions } = injectedContext;
+    const { clientId, redirectUri, authConfig, oktaActions } = useOktaContext();
     const url = new URL(window.location.href);
     const code = url.searchParams.get('code') || '';
 
@@ -21,19 +19,8 @@ export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren
 
     const getToken = async () => {
         const { codeVerifier } = LocalStorage.getCodeVerifier();
-        const { clientid, redirectUri } = authUIConfig;
         setLoading(true);
-        const response: any = await tokenGenerator(
-            { code, clientid, redirectUri, codeVerifier },
-            {
-                envName: 'development',
-                apiKey: 'euJMkV8aG2eyWbubPX1rAT6Gczm1vj9p',
-                claimAppid: '0oa6c6ymssh6xpgS81d7',
-                // apiUrl: 'https://api-dev.eaton.com/dermsaep/user-management/v1',
-                apiUrl: 'http://localhost:3001',
-                oktaUrl: 'https://eaton-perf.oktapreview.com',
-            }
-        );
+        const response: any = await tokenGenerator({ code, clientId, redirectUri, codeVerifier }, authConfig);
         if (response.status === 200) {
             processResponse(response);
         }
@@ -43,13 +30,12 @@ export const OktaLogin: React.FC<React.PropsWithChildren<React.PropsWithChildren
     const processResponse = (response: any) => {
         const { access_token, id_token } = response.response;
         LocalStorage.setAuthToken(access_token, '3d42846d-84df-4f7b-8b92-6cb46876bbfd', id_token);
-        authActions().logIn(response.response);
+        if (oktaActions.logInRedirectAfterOktaLogin) oktaActions.logInRedirectAfterOktaLogin();
     };
 
     return (
-        <>
-            <Spinner visible={loading} />
-            <Typography></Typography>
-        </>
+        <Box sx={{ width: '100vw', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {loading && <CircularProgress />}
+        </Box>
     );
 };

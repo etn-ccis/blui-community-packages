@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import i18nAppInstance from './translations/i18n';
 import { LocalStorage } from './store/local-storage';
 import { Box, CircularProgress, SxProps, Theme } from '@mui/material';
+import { isAfter } from 'date-fns';
 
 const containerStyles: SxProps<Theme> = {
     width: '100%',
@@ -28,6 +29,18 @@ const emptyStateContainerStyles = {
     justifyContent: 'center',
 };
 
+export const isValidUser = (): boolean => {
+    const { expirationString, token } = LocalStorage.getAuthToken();
+    const isValid = isAfter(new Date(expirationString), new Date());
+
+    if (!expirationString || !token || !isValid) {
+        LocalStorage.clearAuthToken();
+        return false;
+    }
+
+    return isValid;
+};
+
 export const App = (): JSX.Element => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [language, setLanguage] = useState(window.localStorage.getItem('app-i18nextLng')?.toString() ?? 'en');
@@ -44,8 +57,9 @@ export const App = (): JSX.Element => {
         const initialize = async (): Promise<void> => {
             try {
                 const userData = await LocalStorage.readAuthData();
+                const isUserAuthenticated = isValidUser();
                 setLoginData({ email: userData.rememberMeData.user, rememberMe: userData.rememberMeData.rememberMe });
-                setIsAuthenticated(Boolean(userData.userId));
+                setIsAuthenticated(isUserAuthenticated);
             } catch (e) {
                 // handle any error state, rejected promises, etc..
             } finally {
@@ -66,11 +80,13 @@ export const App = (): JSX.Element => {
                 value={{
                     isAuthenticated,
                     onUserAuthenticated: (userData): void => {
-                        setIsAuthenticated(true);
+                        LocalStorage.saveAuthCredentials(userData.userId, userData.userId);
                         setLoginData(userData);
+                        setIsAuthenticated(true);
                     },
                     onUserNotAuthenticated: (): void => {
                         setIsAuthenticated(false);
+                        LocalStorage.clearAuthToken();
                     },
                     loginData,
                     setLoginData,

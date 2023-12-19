@@ -18,7 +18,22 @@ import { routes } from './Routing';
 import { ExampleHome } from '../screens/ExampleHome';
 import i18nAppInstance from '../translations/i18n';
 import { ChangePassword } from '../components/ChangePassword';
-import { OktaLogin } from '@etn-ccis/blc-react-auth-workflow';
+import { AuthUIActions, ConnectedAuthConfig, OktaContextProvider, OktaLogin } from '@etn-ccis/blc-react-auth-workflow';
+import { authConfig } from '../config';
+
+const BLCAuthConfig: ConnectedAuthConfig = {
+    envName: authConfig.envName,
+    apiKey: authConfig.apiKey,
+    claimAppid: authConfig.claimAppid,
+    apiUrl: authConfig.apiUrl,
+    oktaUrl: authConfig.oktaUrl,
+};
+
+const BLCOktaActions: Omit<AuthUIActions, 'logIn' | 'oktaLogIn' | 'loadEula'> = {
+    logInRedirectAfterOktaLogin: () => {
+        window.location.href = `/homepage`;
+    },
+};
 
 export const AppRouter: React.FC = () => {
     const navigate = useNavigate();
@@ -54,7 +69,14 @@ export const AppRouter: React.FC = () => {
                     path={'/callback/authcode'}
                     element={
                         <ReactRouterGuestGuard isAuthenticated={app.isAuthenticated} fallBackUrl={'/'}>
-                            <OktaLogin />
+                            <OktaContextProvider
+                                clientId={authConfig.clientId}
+                                redirectUri={authConfig.oktaRedirectUri}
+                                oktaActions={BLCOktaActions}
+                                authConfig={BLCAuthConfig}
+                            >
+                                <OktaLogin />
+                            </OktaContextProvider>
                         </ReactRouterGuestGuard>
                     }
                 />

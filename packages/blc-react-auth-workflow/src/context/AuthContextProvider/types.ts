@@ -13,7 +13,7 @@ export type AuthUIConfig = {
     adopterId: string;
     adopterApplicationName: string;
     applicationId: string;
-    clientid?: string;
+    clientId?: string;
     redirectUri?: string;
     inviteCount?: number;
 };

@@ -95,30 +95,56 @@ export const ProjectAuthUIActions: AuthUIActionsWithApp = (appHelper) => ({
      *
      * @returns Resolve if credentials are valid, otherwise reject.
      */
-    logIn: async (username: string, password: string, rememberMe: boolean): Promise<void> => {
-        const res = await BLCAuthFunctions.BLCLogin({
-            user: username,
-            password: password,
-            applicationId: authConfig.applicationId,
-            adopterId: authConfig.adopterId,
-        });
+    // logIn: async (username: string, password: string, rememberMe: boolean): Promise<void> => {
+    //     const res = await BLCAuthFunctions.BLCLogin({
+    //         user: username,
+    //         password: password,
+    //         applicationId: authConfig.applicationId,
+    //         adopterId: authConfig.adopterId,
+    //     });
 
-        switch (res.status) {
-            case 200:
-                LocalStorage.saveAuthCredentials(username, username);
-                LocalStorage.saveRememberMeData(username, rememberMe);
-                appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
-                break;
-            case 404:
-            case 0:
-                appHelper.onUserNotAuthenticated();
-                // @ts-ignore
-                throw new Error(res?.response?.message || res?.response);
-            default:
-                appHelper.onUserNotAuthenticated();
-                throw new Error('Something went wrong.');
+    //     switch (res.status) {
+    //         case 200:
+    //             LocalStorage.saveAuthCredentials(username, username);
+    //             LocalStorage.saveRememberMeData(username, rememberMe);
+    //             appHelper.onUserAuthenticated({ email: username, userId: username, rememberMe: rememberMe });
+    //             break;
+    //         case 404:
+    //         case 0:
+    //             appHelper.onUserNotAuthenticated();
+    //             // @ts-ignore
+    //             throw new Error(res?.response?.message || res?.response);
+    //         default:
+    //             appHelper.onUserNotAuthenticated();
+    //             throw new Error('Something went wrong.');
+    //     }
+    // },
+    logIn: async (username, password, rememberMe): Promise<void> => {
+        const res = await BLCAuthFunctions.BLCOktaLogin(
+            {
+                username: username,
+                password: password,
+                options: {
+                    multiOptionalFactorEnroll: true,
+                    warnBeforePasswordExpired: true,
+                },
+            },
+            rememberMe,
+            authConfig.clientId,
+            authConfig.oktaRedirectUri
+        );
+
+        if (res.status === 404) {
+            // @ts-ignore
+            throw new Error(res?.response?.message);
         }
     },
+
+    logInRedirectAfterOktaLogin: (): void => {
+        appHelper.onUserAuthenticated({ email: 'test', userId: 'test', rememberMe: false });
+        window.location.href = `/homepage`;
+    },
+
     /**
      * The user has forgotten their password and wants help.
      * The application generally should call an API which will then send a password reset

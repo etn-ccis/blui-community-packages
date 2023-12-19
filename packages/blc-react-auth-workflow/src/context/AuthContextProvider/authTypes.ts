@@ -22,4 +22,5 @@ export type AuthUIActions = {
         rememberMe?: boolean
     ) => Promise<LoginUserType>;
     loadEula: () => string;
+    logInRedirectAfterOktaLogin: () => void;
 };

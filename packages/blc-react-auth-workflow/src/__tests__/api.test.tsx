@@ -81,7 +81,7 @@ describe('Self Invite Api', () => {
 //         const res = await tokenGenerator({
 //             code: 'asdasda8d6asds',
 //             redirectUri: 'http://test.com',
-//             clientid: 'aasd9a87sd98as79d',
+//             clientId: 'aasd9a87sd98as79d',
 //             codeVerifier: 'asdas8d7a98sd79',
 //         } as any);
 //         expect(res).toMatchObject({ status: 0 });
