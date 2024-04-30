@@ -3,6 +3,7 @@
   "private": true,
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
   "workspaces": [
+    "packages/react-configurable-single-line-diagram",
     "packages/react-data-visualizations",
     "demos/react-storybook"
   ],

@@ -1,0 +1,44 @@
+[
+  {
+    "title": "DERs (Distributed Energy Resources)",
+    "name": "group1",
+    "graphWidth": 275,
+    "graphHeight": 195
+  },
+  {
+    "title": "Grid",
+    "name": "group2",
+    "graphWidth": 275,
+    "graphHeight": 105
+  },
+  {
+    "title": "Load",
+    "name": "group3",
+    "graphWidth": 275,
+    "graphHeight": 105
+  },
+  {
+    "title": "(EV) Infrastructure",
+    "name": "group4",
+    "graphWidth": 275,
+    "graphHeight": 105
+  },
+  {
+    "title": "Monitoring and Control System",
+    "name": "group5",
+    "graphWidth": 275,
+    "graphHeight": 115
+  },
+  {
+    "title": "Power Conversion and Conditioning Equipment",
+    "name": "group6",
+    "graphWidth": 275,
+    "graphHeight": 105
+  },
+  {
+    "title": "Protection and Switching Device",
+    "name": "group7",
+    "graphWidth": 275,
+    "graphHeight": 220
+  }
+]

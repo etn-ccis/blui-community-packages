@@ -1,0 +1,22 @@
+[
+  {
+    "group": "Breakers",
+    "realtimes": [
+      {
+        "Status": "ON",
+        "Power": "123",
+        "Current": "12",
+        "Voltage": "110",
+        "Irradiance": "13"
+      }
+    ],
+    "info": [
+      {
+        "name": "",
+        "description": "",
+        "model": "EXXXXX-CSA",
+        "manufacturer": "Eaton"
+      }
+    ]
+  }
+]
