@@ -1,0 +1,58 @@
+import { SimpleBarChart } from '../examples/SimpleBarChart';
+import { PairedBarChart } from '../examples/PairedBarChart';
+import { StackedBarChart } from '../examples/StackedBarChart';
+import { NegativeStackedBarChart } from '../examples/NegativeStackedBarChart';
+import { InteractiveBarChart } from '../examples/InteractiveBarChart';
+import { RefLineBarChart } from '../examples/RefLineBarChart';
+import { FullConfigBarChart } from '../examples/FullConfigBarChart';
+import { DataBarChart } from '../examples/DataBarChart';
+
+## Data Setup and Structure
+
+All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format:
+
+<DataBarChart />
+
+Here is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a **name** property for the category label (e.g., days of the week) and **key-value pairs** for the data values (e.g., `Battery`, `EV Charger`).
+
+## Simple Bar Chart
+
+The `<Barchart>` is used to used to categorize and compare datasets. Colors are used to represent different categories, while the size is used to represent the category values. The default bar chart component is a basic bar chart, coded and styled to Brightlayer Charts standards.
+
+<SimpleBarChart />
+
+## Paired Bar Chart
+
+This variant features two sets of data with no negative values, with the bars placed side by side. It retains all the functionalities of the Simple Bar.
+
+<PairedBarChart />
+
+## Stacked Bar Chart
+
+This variant displays two sets of data stacked on top of each other, with no negative values. Note that only the top value is rounded, not the bottom one. It retains all the functionalities of the Simple Bar.
+
+<StackedBarChart />
+
+## Negative Stacked Bar Chart
+
+In this variant, two sets of data are stacked on top of each other, including negative values. Each bar is rounded, and the axis is positioned in the middle of the chart. This variant retains all the features of the Simple Bar chart.
+
+<NegativeStackedBarChart />
+
+## Interactive Legend Bar Chart
+
+This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.
+
+<InteractiveBarChart />
+
+## Bar Chart with Reference Line
+
+Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.
+
+<RefLineBarChart />
+
+## Bar Chart with Full Configuration
+
+The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+
+<FullConfigBarChart />

@@ -1,0 +1,213 @@
+/* eslint-disable react/no-unused-prop-types */
+import React from 'react';
+import PropTypes from 'prop-types';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Box, Typography } from '@mui/material';
+import { ChannelValue } from '@brightlayer-ui/react-components';
+
+//----------------------------------------------------------------------------------------------------
+//                                        Custom functions
+//----------------------------------------------------------------------------------------------------
+
+// changes the default legend to a colored square and then the name of the data.
+function CustomLegend({ payload }) {
+ return (
+   <Box
+     sx={{
+       display: 'flex',
+       flexDirection: 'row',
+       flexWrap: 'wrap',
+       alignItems: 'center',
+       gap: '16px',
+       fontFamily: 'Open Sans',
+       fontStyle: 'normal',
+       fontWeight: 400,
+       fontSize: '14px',
+       lineHeight: '18px',
+     }}
+   >
+     {payload.map(item => (
+       <Box
+         key={Math.random() * 1000}
+         sx={{
+           display: 'flex',
+           alignItems: 'center',
+           gap: '8px',
+         }}
+       >
+         <Box sx={{ width: '18px', height: '18px', backgroundColor: item.color, borderRadius: '10%' }} />
+         {item.value}
+       </Box>
+     ))}
+   </Box>
+ );
+}
+
+// Tooltip with a colored dot for the color of the line or bar, the name and the value.
+// The heading is the x-axis value.
+function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) {
+ if (active && payload?.length > 0) {
+   return (
+     <Box
+       sx={{
+         display: 'flex',
+         flexDirection: 'column',
+         padding: '16px',
+         gap: '8px',
+         background: '#ffffff',
+         boxShadow:
+           '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
+         borderRadius: '4px',
+         fontFamily: 'Open Sans',
+         fontStyle: 'normal',
+         fontWeight: 400,
+         fontSize: '14px',
+         lineHeight: '20px',
+         color: '#424e54',
+       }}
+     >
+       {payload[0].payload[xAxisKey]}
+       {payload.map((line, index) => (
+         <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+           <Box
+             sx={{ display: 'flex', width: '14px', height: '14px', backgroundColor: line.color, borderRadius: '50%' }}
+           />
+           <Typography sx={{ left: '10px', bottom: '3px', position: 'relative', fontSize: '14px' }}>
+             {payload[index]?.name}
+           </Typography>
+           <Box
+             sx={{
+               paddingLeft: '50px',
+               bottom: '3px',
+               position: 'relative',
+               float: 'right',
+               marginLeft: 'auto',
+               marginRight: 0,
+             }}
+           >
+             <ChannelValue
+               key={line.dataKey}
+               value={payload[0].payload[line.dataKey]}
+               units={yAxisUnit}
+               unitSpace="show"
+               color="#424E54"
+             />
+           </Box>
+           <br />
+         </Box>
+       ))}
+     </Box>
+   );
+ }
+ return null;
+}
+
+//----------------------------------------------------------------------------------------------------
+//                                        Chart Code
+//----------------------------------------------------------------------------------------------------
+
+export default function SimpleLineCharts({ lines, xAxisKey, data, yAxisUnit, dots, legend, size, tooltip }) {
+ const legendOn = legend ? (
+   <Legend verticalAlign="top" height={48} align="left" content={<CustomLegend />} />
+ ) : (
+   <Box />
+ );
+
+ const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
+ const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
+ const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
+ const tooltipon = tooltip ? (
+   <Tooltip
+     wrapperStyle={{ outline: 'none' }}
+     content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+     cursor={{
+       stroke: '#727E84',
+       strokeWidth: 1,
+       strokeDasharray: '6 6',
+     }}
+   />
+ ) : (
+   <div />
+ );
+
+ return (
+   <>
+     {/* <br /> */}
+     <Box sx={{ width: size === 'large' ? 960 : size === 'medium' ? 420 : 320, height: maxHeight }}>
+       <ResponsiveContainer height={maxHeight}>
+         <LineChart
+           layout="horizontal"
+           height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
+           data={data}
+           margin={{
+             right: 10,
+           }}
+         >
+           <CartesianGrid strokeDasharray="3 3" />
+           <XAxis
+             stroke="black"
+             tickLine={false}
+             dataKey={xAxisKey}
+             interval={tickInterval}
+             tick={{
+               fontFamily: 'Open Sans',
+               fontStyle: 'normal',
+               fontWeight: 600,
+               fontSize: size === 'large' ? '16px' : '12px',
+               lineHeight: '22px',
+               color: '#424E54',
+             }}
+           />
+           <YAxis
+             stroke="black"
+             tickLine={false}
+             tick={{
+               fontFamily: 'Open Sans',
+               fontStyle: 'normal',
+               fontWeight: 600,
+               fontSize: size === 'large' ? '16px' : '12px',
+               lineHeight: '22px',
+               color: '#424E54',
+             }}
+           />
+           {tooltipon}
+           {legendOn}
+           {lines.map(line => (
+             <Line
+               dataKey={line.dataKey}
+               key={line.dataKey}
+               stroke={line.stroke}
+               dot={
+                 dots && {
+                   fill: line.stroke,
+                 }
+               }
+               strokeDasharray={line.strokeDasharray}
+               strokeWidth={lineStroke}
+             />
+           ))}
+         </LineChart>
+       </ResponsiveContainer>
+     </Box>
+   </>
+ );
+}
+
+SimpleLineCharts.propTypes = {
+ data: PropTypes.array.isRequired,
+ lines: PropTypes.array.isRequired,
+ xAxisKey: PropTypes.string.isRequired,
+ yAxisUnit: PropTypes.string,
+ legend: PropTypes.bool,
+ dots: PropTypes.bool,
+ size: PropTypes.oneOf(['small', 'medium', 'large']),
+ yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
+};
+
+SimpleLineCharts.defaultProps = {
+ yAxisUnit: 'W',
+ legend: true,
+ dots: false,
+ size: 'medium',
+ yRefLineStyle: 'text',
+};

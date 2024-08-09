@@ -4,7 +4,8 @@
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
   "workspaces": [
     "packages/react-data-visualizations",
-    "demos/react-storybook"
+    "demos/react-storybook",
+    "docs/"
   ],
   "repository": {
     "type": "git",

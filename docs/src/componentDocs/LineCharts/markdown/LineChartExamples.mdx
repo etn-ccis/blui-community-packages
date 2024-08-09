@@ -1,0 +1,58 @@
+import { SimpleLineChart } from '../examples/SimpleLineChart';
+import { InteractiveLineChart } from '../examples/InteractiveLineChart';
+import { HorizontalUnderlayLineChart } from '../examples/HorizontalUnderlayLineChart';
+import { VerticalUnderlayLineChart } from '../examples/VerticalUnderlayLineChart';
+import { PredictiveLineChart } from '../examples/PredictiveLineChart';
+import { FullConfigLineChart } from '../examples/FullConfigLineChart';
+import { PredictiveFullConfigLineChart } from '../examples/PredictiveFullConfigLineChart';
+import { DataBarChart } from '../examples/DataBarChart';
+
+## Data Setup and Structure
+
+All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format:
+
+<DataBarChart />
+
+Here is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a **name** property for the category label (e.g., days of the week) and **key-value pairs** for the data values (e.g., `Battery`, `EV Charger`).
+
+## Simple Line Chart
+
+The `<Linechart>` typically displays data points connected by straight lines and are often used to illustrate variations in data over equal time intervals. The base axis represents categorical or time-based variables, while the vertical axis displays numeric values that determine the line's height.
+
+<SimpleLineChart />
+
+## Interactive Legend Bar Chart
+
+This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.
+
+<InteractiveLineChart />
+
+## Line Chart with Horizontal Underlay
+
+Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.
+
+<HorizontalUnderlayLineChart />
+
+## Line Chart with Vertical Underlay
+
+The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+
+<VerticalUnderlayLineChart />
+
+## Predictive Line Chart
+
+The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+
+<PredictiveLineChart />
+
+## Line Chart With Full Configuration
+
+The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+
+<FullConfigLineChart />
+
+## Predictive Line Chart With Full Configuration
+
+The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+
+<PredictiveFullConfigLineChart />

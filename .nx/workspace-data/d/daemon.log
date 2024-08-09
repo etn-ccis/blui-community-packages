@@ -1,0 +1,400 @@
+[NX Daemon Server] - 2024-07-30T16:51:31.328Z - Started listening on: /var/folders/nb/_w316nhs75x7rr9wfgmtfzym0000gn/T/a4685bfd42201ff05fd6/d.sock
+[NX Daemon Server] - 2024-07-30T16:51:31.333Z - [WATCHER]: Subscribed to changes within: /Users/e0700410/repos/blui-community-packages (native)
+[NX Daemon Server] - 2024-07-30T16:51:31.336Z - Established a connection. Number of open connections: 1
+[NX Daemon Server] - 2024-07-30T16:51:31.337Z - Established a connection. Number of open connections: 2
+[NX Daemon Server] - 2024-07-30T16:51:31.339Z - Closed a connection. Number of open connections: 1
+[NX Daemon Server] - 2024-07-30T16:51:31.340Z - [REQUEST]: Client Request for Project Graph Received
+[NX Daemon Server] - 2024-07-30T16:51:32.918Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T16:51:32.918Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T16:51:32.918Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T16:51:32.933Z - Time taken for 'loadNxPlugins' 1575.789141ms
+[NX Daemon Server] - 2024-07-30T16:51:32.936Z - Established a connection. Number of open connections: 2
+[NX Daemon Server] - 2024-07-30T16:51:32.937Z - Established a connection. Number of open connections: 3
+[NX Daemon Server] - 2024-07-30T16:51:32.937Z - Closed a connection. Number of open connections: 2
+[NX Daemon Server] - 2024-07-30T16:51:32.941Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T16:51:32.942Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T16:51:32.942Z - Handled HASH_GLOB. Handling time: 2. Response time: 1.
+[NX Daemon Server] - 2024-07-30T16:51:32.944Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T16:51:32.944Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T16:51:32.944Z - Handled HASH_GLOB. Handling time: 1. Response time: 0.
+▲ [WARNING] Cannot find base config file "../tsconfig.base.json" [tsconfig.json]
+
+    docs/tsconfig.json:41:15:
+      41 │     "extends": "../tsconfig.base.json"
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:5:16:
+      5 │ import mdx from '@mdx-js/rollup';
+        ╵                 ~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:6:22:
+      6 │ import remarkGfm from 'remark-gfm';
+        ╵                       ~~~~~~~~~~~~
+
+failed to load config from /Users/e0700410/repos/blui-community-packages/docs/vite.config.ts
+[NX Daemon Server] - 2024-07-30T16:51:33.759Z - Time taken for 'build-project-configs' 807.1818959999998ms
+[NX Daemon Server] - 2024-07-30T16:51:33.771Z - Time taken for '@nx/react-native/plugin:createDependencies' 26.83754900000031ms
+[NX Daemon Server] - 2024-07-30T16:51:33.771Z - Time taken for '@nx/vite/plugin:createDependencies' 19.313171999999668ms
+[NX Daemon Server] - 2024-07-30T16:51:33.772Z - Time taken for '@nx/detox/plugin:createDependencies' 23.862852000000203ms
+[NX Daemon Server] - 2024-07-30T16:51:33.905Z - [REQUEST]: Responding to the client with an error. Error when preparing serialized project graph. Failed to process project graph. Run "nx reset" to fix this. Please report the issue if you keep seeing it.
+Failed to process project graph. Run "nx reset" to fix this. Please report the issue if you keep seeing it.
+  An error occurred while processing files for the @nx/vite/plugin plugin.
+    - docs/vite.config.ts: Build failed with 2 errors:
+  node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+  node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+      Error: Build failed with 2 errors:
+      node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+      node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+          at failureErrorWithLog (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1651:15)
+          at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1059:25
+          at runOnEndCallbacks (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1486:45)
+          at buildResponseToResult (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1057:7)
+          at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1086:16
+          at responseCallbacks.<computed> (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:704:9)
+          at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:764:9)
+          at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+          at Socket.emit (node:events:519:28)
+          at addChunk (node:internal/streams/readable:559:12)
+[NX Daemon Server] - 2024-07-30T16:51:33.911Z - Time taken for 'total execution time for createProjectGraph()' 158.93814399999974ms
+[NX Daemon Server] - 2024-07-30T16:51:33.916Z - Done responding to the client null
+[NX Daemon Server] - 2024-07-30T16:51:33.916Z - Handled REQUEST_PROJECT_GRAPH. Handling time: 2564. Response time: 12.
+[NX Daemon Server] - 2024-07-30T16:51:33.925Z - Closed a connection. Number of open connections: 1
+[NX Daemon Server] - 2024-07-30T17:16:30.558Z - Established a connection. Number of open connections: 2
+[NX Daemon Server] - 2024-07-30T17:16:30.559Z - Closed a connection. Number of open connections: 1
+[NX Daemon Server] - 2024-07-30T17:16:30.560Z - Established a connection. Number of open connections: 2
+[NX Daemon Server] - 2024-07-30T17:16:30.562Z - [REQUEST]: Client Request for Project Graph Received
+[NX Daemon Server] - 2024-07-30T17:16:30.563Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:16:30.563Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:16:30.563Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:16:30.583Z - Time taken for 'hash changed files from watcher' 0.01018600002862513ms
+[NX Daemon Server] - 2024-07-30T17:16:30.585Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:16:30.585Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:16:30.585Z - Handled HASH_GLOB. Handling time: 1. Response time: 0.
+[NX Daemon Server] - 2024-07-30T17:16:30.587Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:16:30.587Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:16:30.587Z - Handled HASH_GLOB. Handling time: 1. Response time: 0.
+▲ [WARNING] Cannot find base config file "../tsconfig.base.json" [tsconfig.json]
+
+    docs/tsconfig.json:41:15:
+      41 │     "extends": "../tsconfig.base.json"
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:5:16:
+      5 │ import mdx from '@mdx-js/rollup';
+        ╵                 ~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:6:22:
+      6 │ import remarkGfm from 'remark-gfm';
+        ╵                       ~~~~~~~~~~~~
+
+failed to load config from /Users/e0700410/repos/blui-community-packages/docs/vite.config.ts
+[NX Daemon Server] - 2024-07-30T17:16:30.645Z - Time taken for 'build-project-configs' 46.652562000090256ms
+[NX Daemon Server] - 2024-07-30T17:16:30.656Z - Time taken for '@nx/vite/plugin:createDependencies' 20.03928599995561ms
+[NX Daemon Server] - 2024-07-30T17:16:30.659Z - Time taken for '@nx/detox/plugin:createDependencies' 27.741504000034183ms
+[NX Daemon Server] - 2024-07-30T17:16:30.660Z - Time taken for '@nx/react-native/plugin:createDependencies' 34.44595199986361ms
+[NX Daemon Server] - 2024-07-30T17:16:30.741Z - [REQUEST]: Responding to the client with an error. Error when preparing serialized project graph. Failed to process project graph. Run "nx reset" to fix this. Please report the issue if you keep seeing it.
+Failed to process project graph. Run "nx reset" to fix this. Please report the issue if you keep seeing it.
+  An error occurred while processing files for the @nx/vite/plugin plugin.
+    - docs/vite.config.ts: Build failed with 2 errors:
+  node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+  node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+      Error: Build failed with 2 errors:
+      node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+      node_modules/vite/node_modules/esbuild/lib/main.js:1374:27: ERROR: [plugin: externalize-deps] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details.
+          at failureErrorWithLog (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1651:15)
+          at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1059:25
+          at runOnEndCallbacks (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1486:45)
+          at buildResponseToResult (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1057:7)
+          at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1086:16
+          at responseCallbacks.<computed> (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:704:9)
+          at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:764:9)
+          at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+          at Socket.emit (node:events:519:28)
+          at addChunk (node:internal/streams/readable:559:12)
+[NX Daemon Server] - 2024-07-30T17:16:30.750Z - Time taken for 'total execution time for createProjectGraph()' 112.86980700003915ms
+[NX Daemon Server] - 2024-07-30T17:16:30.757Z - Done responding to the client null
+[NX Daemon Server] - 2024-07-30T17:16:30.758Z - Handled REQUEST_PROJECT_GRAPH. Handling time: 179. Response time: 17.
+[NX Daemon Server] - 2024-07-30T17:16:30.767Z - Closed a connection. Number of open connections: 1
+[NX Daemon Server] - 2024-07-30T17:20:13.950Z - [WATCHER]: .editorconfig was created or restored
+[NX Daemon Server] - 2024-07-30T17:20:13.950Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:20:14.053Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:20:14.053Z - [REQUEST]: .editorconfig
+[NX Daemon Server] - 2024-07-30T17:20:14.053Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:20:14.063Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:20:14.064Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:20:14.064Z - Handled HASH_GLOB. Handling time: 1. Response time: 1.
+[NX Daemon Server] - 2024-07-30T17:20:14.064Z - Time taken for 'hash changed files from watcher' 0.9592759998049587ms
+[NX Daemon Server] - 2024-07-30T17:20:14.066Z - [REQUEST]: Responding to the client. handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:20:14.066Z - Done responding to the client handleHashGlob
+[NX Daemon Server] - 2024-07-30T17:20:14.066Z - Handled HASH_GLOB. Handling time: 1. Response time: 0.
+▲ [WARNING] Cannot find base config file "../tsconfig.base.json" [tsconfig.json]
+
+    docs/tsconfig.json:41:15:
+      41 │     "extends": "../tsconfig.base.json"
+         ╵                ~~~~~~~~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "@mdx-js/rollup" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:5:16:
+      5 │ import mdx from '@mdx-js/rollup';
+        ╵                 ~~~~~~~~~~~~~~~~
+
+✘ [ERROR] "remark-gfm" resolved to an ESM file. ESM file cannot be loaded by `require`. See https://vitejs.dev/guide/troubleshooting.html#this-package-is-esm-only for more details. [plugin externalize-deps]
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1374:27:
+      1374 │         let result = await callback({
+           ╵                            ^
+
+    at file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68343:35
+    at requestCallbacks.on-resolve (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1374:28)
+    at handleRequest (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:732:17)
+    at handleIncomingPacket (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:757:7)
+    at Socket.readFromStdout (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:680:7)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Readable.push (node:internal/streams/readable:390:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:191:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/vite/node_modules/esbuild/lib/main.js:1293:20:
+      1293 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68307:27)
+    at handlePlugins (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:1293:21)
+    at buildOrContextImpl (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:979:5)
+    at Object.buildOrContext (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:788:5)
+    at /Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2214:15
+    at new Promise (<anonymous>)
+    at Object.build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2213:25)
+    at build (/Users/e0700410/repos/blui-community-packages/node_modules/vite/node_modules/esbuild/lib/main.js:2047:51)
+    at bundleConfigFile (file:///Users/e0700410/repos/blui-community-packages/node_modules/vite/dist/node/chunks/dep-dh3wN_2j.js:68268:26)
+
+  The plugin "externalize-deps" was triggered by this import
+
+    docs/vite.config.ts:6:22:
+      6 │ import remarkGfm from 'remark-gfm';
+        ╵                       ~~~~~~~~~~~~
+
+failed to load config from /Users/e0700410/repos/blui-community-packages/docs/vite.config.ts
+[NX Daemon Server] - 2024-07-30T17:20:14.113Z - Time taken for 'build-project-configs' 35.38907300005667ms
+[NX Daemon Server] - 2024-07-30T17:20:14.123Z - Time taken for '@nx/detox/plugin:createDependencies' 24.34382400009781ms
+[NX Daemon Server] - 2024-07-30T17:20:14.124Z - Time taken for '@nx/vite/plugin:createDependencies' 20.766241000033915ms
+[NX Daemon Server] - 2024-07-30T17:20:14.124Z - Time taken for '@nx/react-native/plugin:createDependencies' 29.885389000177383ms
+[NX Daemon Server] - 2024-07-30T17:20:14.175Z - Time taken for 'total execution time for createProjectGraph()' 76.34222400002182ms
+[NX Daemon Server] - 2024-07-30T17:35:52.877Z - [WATCHER]: nx.json was deleted
+[NX Daemon Server] - 2024-07-30T17:35:52.877Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:35:53.149Z - Closed a connection. Number of open connections: 0
+[NX Daemon Server] - 2024-07-30T17:35:53.773Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:35:53.773Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:35:53.773Z - [REQUEST]: nx.json
+[NX Daemon Server] - 2024-07-30T17:35:53.777Z - Time taken for 'loadNxPlugins' 672.4201840003952ms
+[NX Daemon Server] - 2024-07-30T17:35:54.705Z - Time taken for 'build-project-configs' 916.7155059999786ms
+[NX Daemon Server] - 2024-07-30T17:35:55.041Z - Time taken for 'total execution time for createProjectGraph()' 316.89376300014555ms
+[NX Daemon Server] - 2024-07-30T17:36:03.174Z - [WATCHER]: .prettierignore was deleted
+[NX Daemon Server] - 2024-07-30T17:36:03.174Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:36:03.408Z - [WATCHER]: 0 file(s) created or restored, 0 file(s) modified, 3 file(s) deleted
+[NX Daemon Server] - 2024-07-30T17:36:03.408Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:36:03.492Z - [WATCHER]: .editorconfig was deleted
+[NX Daemon Server] - 2024-07-30T17:36:03.492Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:36:03.575Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:36:03.575Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:36:03.575Z - [REQUEST]: .prettierignore,.eslintignore,.eslintrc.json,.prettierrc,.editorconfig
+[NX Daemon Server] - 2024-07-30T17:36:03.578Z - Time taken for 'hash changed files from watcher' 0.5368280000984669ms
+[NX Daemon Server] - 2024-07-30T17:36:03.638Z - Time taken for 'build-project-configs' 45.17019600002095ms
+[NX Daemon Server] - 2024-07-30T17:36:03.747Z - Time taken for 'total execution time for createProjectGraph()' 97.91593000013381ms
+[NX Daemon Server] - 2024-07-30T17:37:09.517Z - [WATCHER]: package.json was created or restored
+[NX Daemon Server] - 2024-07-30T17:37:09.518Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:37:09.624Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:37:09.625Z - [REQUEST]: package.json
+[NX Daemon Server] - 2024-07-30T17:37:09.625Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:37:09.636Z - Time taken for 'hash changed files from watcher' 1.1858850000426173ms
+[NX Daemon Server] - 2024-07-30T17:37:09.754Z - Time taken for 'build-project-configs' 104.10735400021076ms
+[NX Daemon Server] - 2024-07-30T17:37:09.925Z - Time taken for 'total execution time for createProjectGraph()' 151.38266899995506ms
+[NX Daemon Server] - 2024-07-30T17:39:03.525Z - [WATCHER]: docs/blui-react-native-component-library was deleted
+[NX Daemon Server] - 2024-07-30T17:39:03.526Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:39:03.728Z - [REQUEST]: Updated workspace context based on watched changes, recomputing project graph...
+[NX Daemon Server] - 2024-07-30T17:39:03.728Z - [REQUEST]: 
+[NX Daemon Server] - 2024-07-30T17:39:03.728Z - [REQUEST]: docs/blui-react-native-component-library
+[NX Daemon Server] - 2024-07-30T17:39:03.732Z - Time taken for 'hash changed files from watcher' 0.6635799999348819ms
+[NX Daemon Server] - 2024-07-30T17:39:03.777Z - Time taken for 'build-project-configs' 37.92035000026226ms
+[NX Daemon Server] - 2024-07-30T17:39:03.872Z - Time taken for 'total execution time for createProjectGraph()' 75.53254800010473ms
+[NX Daemon Server] - 2024-07-30T17:39:30.212Z - [WATCHER]: Processing file changes in outputs
+[NX Daemon Server] - 2024-07-30T17:39:30.212Z - [WATCHER]: Stopping the watcher for /Users/e0700410/repos/blui-community-packages (sources)
+[NX Daemon Server] - 2024-07-30T17:39:30.213Z - [WATCHER]: Stopping the watcher for /Users/e0700410/repos/blui-community-packages (outputs)
+[NX Daemon Server] - 2024-07-30T17:39:30.213Z - Server stopped because: "LOCK_FILES_CHANGED"
