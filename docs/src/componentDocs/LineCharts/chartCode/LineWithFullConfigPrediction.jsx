@@ -276,7 +276,7 @@ function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-export default function LineWithFullConfigPredictive({
+export default function LineWithFullConfigPrediction({
   label,
   lines,
   xAxisKey,
@@ -516,7 +516,7 @@ export default function LineWithFullConfigPredictive({
   );
 }
 
-LineWithFullConfigPredictive.propTypes = {
+LineWithFullConfigPrediction.propTypes = {
   data: PropTypes.array.isRequired,
   lines: PropTypes.array.isRequired,
   xAxisKey: PropTypes.string.isRequired,
@@ -533,7 +533,7 @@ LineWithFullConfigPredictive.propTypes = {
   xRefLabelText: PropTypes.string.isRequired,
 };
 
-LineWithFullConfigPredictive.defaultProps = {
+LineWithFullConfigPrediction.defaultProps = {
   yAxisUnit: '',
   tooltip: true,
   dots: true,

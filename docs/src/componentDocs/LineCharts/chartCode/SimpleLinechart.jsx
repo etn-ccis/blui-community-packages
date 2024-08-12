@@ -106,7 +106,7 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-export default function SimpleLineCharts({ lines, xAxisKey, data, yAxisUnit, dots, legend, size, tooltip }) {
+export default function SimpleLineChart({ lines, xAxisKey, data, yAxisUnit, dots, legend, size, tooltip }) {
  const legendOn = legend ? (
    <Legend verticalAlign="top" height={48} align="left" content={<CustomLegend />} />
  ) : (
@@ -193,7 +193,7 @@ export default function SimpleLineCharts({ lines, xAxisKey, data, yAxisUnit, dot
  );
 }
 
-SimpleLineCharts.propTypes = {
+SimpleLineChart.propTypes = {
  data: PropTypes.array.isRequired,
  lines: PropTypes.array.isRequired,
  xAxisKey: PropTypes.string.isRequired,
@@ -204,7 +204,7 @@ SimpleLineCharts.propTypes = {
  yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
 };
 
-SimpleLineCharts.defaultProps = {
+SimpleLineChart.defaultProps = {
  yAxisUnit: 'W',
  legend: true,
  dots: false,

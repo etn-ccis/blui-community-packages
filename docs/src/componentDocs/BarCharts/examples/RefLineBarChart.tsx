@@ -4,7 +4,7 @@ import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
 import { RefLineBarChartExample } from './RefLineBarChartExample';
 
 const codeSnippet =
-`<Barchart
+`<BarchartRefLine
     ...
     bars={[{ dataKey: 'Battery', stroke: '#0088f2' }]}
     xRefLabelText='XrefLine'
@@ -17,12 +17,12 @@ export const RefLineBarChart = (): JSX.Element => (
     <Box>
         <RefLineBarChartExample />
         <Box sx={{ pb: 2}}>
-            For this variant, the key properties to focus on here are the <b>xRefLabelText</b>, <b>yRefLabelText</b>, <b>xRefLineValue</b>, and the <b>yRefLineValue</b>. The xRefLineValue corresponds to the name property in our dataset, while the yRefLineValue indicates the reference for that value.
+            Alongside the renaming of the function, the key properties to focus on here are the <b>xRefLabelText</b>, <b>yRefLabelText</b>, <b>xRefLineValue</b>, and the <b>yRefLineValue</b>. The xRefLineValue corresponds to the name property in our dataset, while the yRefLineValue indicates the reference for that value.
         </Box>
-        <CodeBlock code={codeSnippet} language="jsx" />
+        <CodeBlock code={codeSnippet} language="jsx" dataLine="1,3-7"/>
         <CodeBlockActionButtonRow
             copyText={codeSnippet}
-            url="componentDocs/ChannelValue/examples/ChannelValueUnitsSpacingExample.tsx"
+            url="componentDocs/BarCharts/chartCode/BarchartRefLine.jsx"
         />
     </Box>
 );

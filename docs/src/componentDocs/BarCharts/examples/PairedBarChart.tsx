@@ -18,10 +18,10 @@ export const PairedBarChart = (): JSX.Element => (
         <Box sx={{ pb: 2}}>
             In this version, it's crucial to highlight that each bar in the barchart has a <b>unique stackId</b>. For instance, the Battery bar is assigned the stackId 'a', while the EV Charger bar is assigned the stackId 'b':
         </Box>
-        <CodeBlock code={codeSnippet} language="jsx"/>
+        <CodeBlock code={codeSnippet} language="jsx" dataLine="4-5"/>
         <CodeBlockActionButtonRow
             copyText={codeSnippet}
-            url="componentDocs/ChannelValue/examples/ChannelValueUnitsSpacingExample.tsx"
+            url="componentDocs/BarCharts/chartCode/Barchart.jsx"
         />
     </Box>
 );

@@ -187,7 +187,7 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-export default function LineWithUnderlay({
+export default function LineWithHorizontalUnderlay({
   label,
   lines,
   xAxisKey,
@@ -309,7 +309,7 @@ export default function LineWithUnderlay({
   );
 }
 
-LineWithUnderlay.propTypes = {
+LineWithHorizontalUnderlay.propTypes = {
   data: PropTypes.array.isRequired,
   lines: PropTypes.array.isRequired,
   xAxisKey: PropTypes.string.isRequired,
@@ -324,7 +324,7 @@ LineWithUnderlay.propTypes = {
   size: PropTypes.oneOf(['small', 'medium', 'large']),
 };
 
-LineWithUnderlay.defaultProps = {
+LineWithHorizontalUnderlay.defaultProps = {
   yAxisUnit: 'W',
   tooltip: true,
   legend: true,

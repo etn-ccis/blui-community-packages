@@ -18,10 +18,10 @@ export const StackedBarChart = (): JSX.Element => (
         <Box sx={{ pb: 2}}>
             In contrast to what we did prior, the main point of focus for the Stacked Bar Chart is maintaining <b>identical stackId's</b> across the bars. For instance, both the Battery and the EV Charger bar are assigned the stackId 'a'.
         </Box>
-        <CodeBlock code={codeSnippet} language="jsx" />
+        <CodeBlock code={codeSnippet} language="jsx" dataLine="4-5"/>
         <CodeBlockActionButtonRow
             copyText={codeSnippet}
-            url="componentDocs/ChannelValue/examples/ChannelValueUnitsSpacingExample.tsx"
+            url="componentDocs/BarCharts/chartCode/Barchart.jsx"
         />
     </Box>
 );

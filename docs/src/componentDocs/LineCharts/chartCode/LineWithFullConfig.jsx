@@ -265,7 +265,6 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
 //----------------------------------------------------------------------------------------------------
 
 export default function LineWithFullConfig({
-  label,
   lines,
   xAxisKey,
   data,
@@ -323,9 +322,6 @@ export default function LineWithFullConfig({
 
   return (
     <Box>
-      <Typography variant="h1" sx={{ fontFamily: 'Open Sans', fontWeight: 700, fontSize: '32px', lineHeight: '44px' }}>
-        {label}
-      </Typography>
       <Box
         className={`${size}Axis`}
         sx={{
@@ -423,7 +419,6 @@ LineWithFullConfig.propTypes = {
   data: PropTypes.array.isRequired,
   lines: PropTypes.array.isRequired,
   xAxisKey: PropTypes.string.isRequired,
-  label: PropTypes.string.isRequired,
   xRefLineValue: PropTypes.string.isRequired,
   yRefLineValue: PropTypes.number.isRequired,
   yRefLabelText: PropTypes.string.isRequired,

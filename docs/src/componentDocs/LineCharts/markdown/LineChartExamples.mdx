@@ -5,15 +5,17 @@ import { VerticalUnderlayLineChart } from '../examples/VerticalUnderlayLineChart
 import { PredictiveLineChart } from '../examples/PredictiveLineChart';
 import { FullConfigLineChart } from '../examples/FullConfigLineChart';
 import { PredictiveFullConfigLineChart } from '../examples/PredictiveFullConfigLineChart';
-import { DataBarChart } from '../examples/DataBarChart';
+import { DataLineChart } from '../examples/DataLineChart';
 
 ## Data Setup and Structure
 
-All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format:
+All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the `data2` object will only be used for the Predictive Line Charts):
 
-<DataBarChart />
+<DataLineChart />
 
-Here is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a **name** property for the category label (e.g., days of the week) and **key-value pairs** for the data values (e.g., `Battery`, `EV Charger`).
+The former is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a **name** property for the category label (e.g., days of the week) and **key-value pairs** for the data values (e.g., `Battery`, `EV Charger`).
+
+The latter is an example of a dataset containing an array of objects where each object represents a time series data point. Each object includes properties like `measured` and `forecast`, which hold arrays of key-value pairs representing the data values (e.g., power usage at specific timestamps).
 
 ## Simple Line Chart
 
@@ -23,36 +25,36 @@ The `<Linechart>` typically displays data points connected by straight lines and
 
 ## Interactive Legend Bar Chart
 
-This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.
+This variant enhances the simple line chart by including a legend with checkboxes, allowing users to toggle the visibility of lines on the graph. While no additional controls are provided, the legend itself is fully clickable, offering an interactive experience.
 
 <InteractiveLineChart />
 
 ## Line Chart with Horizontal Underlay
 
-Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.
+Horizontal underlays are used to display healthy data ranges, which might represent safe, warning, and critical levels or other important thresholds. This variant offers the option to toggle reference lines at key transition points between these levels.
 
 <HorizontalUnderlayLineChart />
 
 ## Line Chart with Vertical Underlay
 
-The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+Similar to the horizontal underlay, vertical underlays are used to highlight specific ranges within the data. For example, they might be used to mark daylight hours in a solar forecasting graph, emphasizing important periods in the dataset.
 
 <VerticalUnderlayLineChart />
 
-## Predictive Line Chart
-
-The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
-
-<PredictiveLineChart />
-
 ## Line Chart With Full Configuration
 
-The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+This variant includes all the features available for line graphs within BrightLayer Charts, designed for data without predictions. Reference lines are placed on the x and y axes, but no reference lines appear on the underlay segments.
 
 <FullConfigLineChart />
 
+## Predictive Line Chart
+
+Dashed lines on the chart represent predicted values, indicating forecasted data and projecting expected behavior. Unlike other variants, this chart uses a dataset where each line is represented by an object containing both measured and forecasted data arrays. To ensure smooth functionality and accurate tooltips, the beginning of the forecasted data and the end of the measured data have been padded. If your dataset format differs, customization of this function may be required.
+
+<PredictiveLineChart />
+
 ## Predictive Line Chart With Full Configuration
 
-The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.
+Combining all the features of BrightLayer Charts, this variant is designed for data with predictions. It includes reference lines on the underlay segments as well as an x-axis reference line, providing a comprehensive view of the data with forecasted values.
 
 <PredictiveFullConfigLineChart />
