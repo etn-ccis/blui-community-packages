@@ -33,6 +33,6 @@ const codeSnippet =
 `;
 export const DataLineChart = (): JSX.Element => (
     <Box >
-        <CodeBlock code={codeSnippet} language="jsx" width='90%' />
+        <CodeBlock code={codeSnippet} language="jsx" />
     </Box>
 );

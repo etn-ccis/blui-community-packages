@@ -65,7 +65,7 @@ function HighlightPieChartSegment({ cx, cy, innerRadius, outerRadius, startAngle
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-function PieChartSimple({ data, label, size, legend, donut }) {
+function Piechart({ data, label, size, legend, donut }) {
   const maxHeight = size === 'large' ? 600 : size === 'medium' ? 320 : 255;
   const fontSize = size === 'large' ? '16px' : size === 'medium' ? '14px' : '12px';
   const marginRight = legend === 'left' ? '50px' : '0px';
@@ -188,17 +188,17 @@ function PieChartSimple({ data, label, size, legend, donut }) {
   );
 }
 
-PieChartSimple.propTypes = {
+Piechart.propTypes = {
   data: PropTypes.array.isRequired,
   label: PropTypes.string,
   size: PropTypes.oneOf(['small', 'medium', 'large']),
   legend: PropTypes.oneOf(['off', 'left', 'right']),
 };
 
-PieChartSimple.defaultProps = {
+Piechart.defaultProps = {
   size: 'large',
   label: 'Simple Pie Chart',
   legend: 'left',
 };
 
-export default PieChartSimple;
+export default Piechart;

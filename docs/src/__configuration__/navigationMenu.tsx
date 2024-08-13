@@ -416,28 +416,6 @@ export const pageDefinitions: RouteConfig[] = [
                 path: '',
                 pages: [
                     {
-                        title: 'Time Selector',
-                        path: 'timeselector/',
-                        element: <ComponentPreviewPage title={'Time Selector'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <TimeSelectorExamples />,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
                         title: 'Dynamic Data Selector',
                         path: 'dynamicdataselector/',
                         element: <ComponentPreviewPage title={'Dynamic Data Selector'} />,

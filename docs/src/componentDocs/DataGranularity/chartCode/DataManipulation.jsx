@@ -4,7 +4,7 @@ import { Line, XAxis, YAxis, CartesianGrid, Legend, Tooltip, LineChart } from 'r
 import { Box, Typography } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import moment from 'moment';
-import TimePeriodSelector from '../TimeSelector/TimeSelector';
+import TimeSelector from './TimeSelector';
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -140,7 +140,7 @@ export default function DataManipulation({
   const chartRef = useRef();
   const [graphData, setGraphData] = useState();
   const [searchCurrent, setSearchCurrent] = useState(true);
-  const [granularity, setGranularity] = useState('week');
+  const [granularity, setGranularity] = useState('day');
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   const tickArrayMedium = [
@@ -263,13 +263,7 @@ export default function DataManipulation({
 
   return (
     <Box ref={wrapperRef} sx={{ fontFamily: 'Open Sans', fontStyle: 'normal', fontWeight: 400 }}>
-      <Box sx={{ pb: 2 }}>
-        { /* eslint-disable-next-line max-len */ }
-        <Typography className="headerLabel" variant="h1" sx={{ height: '44px', fontWeight: 500, fontSize: '32px', lineHeight: '44px' }}>
-          {label}
-        </Typography>
-      </Box>
-      <TimePeriodSelector
+      <TimeSelector
         granularity={granularity}
         setGranularity={setGranularity}
         graphWidth={graphWidth}
@@ -348,5 +342,4 @@ DataManipulation.defaultProps = {
   tooltip: true,
   dots: true,
   legend: true,
-  label: 'Line Chart',
 };
