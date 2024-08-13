@@ -62,13 +62,13 @@ export const pageDefinitions: RouteConfig[] = [
                 pages: [
                     {
                         title: 'Simple Bar Chart',
-                        path: 'simplebarchart/',
+                        path: 'simplebarchart',
                         element: <ComponentPreviewPage title={'Simple Bar Chart'} />,
                         children: [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Simple_Bar_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -90,7 +90,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Paired_Bar_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -112,7 +112,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Stacked_Bar_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -134,7 +134,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Negative_Stacked_Bar_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -156,7 +156,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Interactive_Legend_Bar_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -178,7 +178,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Bar_Chart_with_Reference_Line"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -200,7 +200,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <BarChartExamples />,
+                                element: <BarChartExamples section="Bar_Chart_with_Full_Configuration"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -228,7 +228,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <LineChartExamples />,
+                                element: <LineChartExamples section="Simple_Line_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -250,7 +250,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Interactive_Legend_Line_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -272,7 +272,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Line_Chart_with_Horizontal_Underlay"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -294,7 +294,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Line_Chart_with_Vertical_Underlay"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -316,7 +316,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Line_Chart_with_Full_Configuration"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -338,7 +338,7 @@ export const pageDefinitions: RouteConfig[] = [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Predictive_Line_Chart"/>,
                             },
                             {
                                 title: 'API Docs',
@@ -354,13 +354,13 @@ export const pageDefinitions: RouteConfig[] = [
                     },
                     {
                         title: 'Predictive Line Chart With Full Config',
-                        path: 'predictivelinechart/',
-                        element: <ComponentPreviewPage title={'Predictive Line Chart'} />,
+                        path: 'predictivelinechartfullconfig/',
+                        element: <ComponentPreviewPage title={'Predictive Line Chart With Full Configuration'} />,
                         children: [
                             {
                                 title: 'examples',
                                 path: 'examples',
-                                element: <ChannelValueExamples />,
+                                element: <LineChartExamples section="Predictive_Line_Chart_with_Full_Configuration"/>,
                             },
                             {
                                 title: 'API Docs',
