@@ -29,7 +29,7 @@ export const LineChartExamples = ({ section }) => {
   return (
     <>
       <h2 id="Simple_Line_Chart">Data Setup and Structure</h2>
-      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the <code>data2</code> object will only be used for the Predictive Line Charts):</p>
+      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the <code>dataPredictive</code> object will only be used for the Predictive Line Charts):</p>
       <DataLineChart />
       <p>The former is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a <strong>name</strong> property for the category label (e.g., days of the week) and <strong>key-value pairs</strong> for the data values (e.g., <code>Battery</code>, <code>EV Charger</code>).</p>
       <p>The latter is an example of a dataset containing an array of objects where each object represents a time series data point. Each object includes properties like <code>measured</code> and <code>forecast</code>, which hold arrays of key-value pairs representing the data values (e.g., power usage at specific timestamps).</p>

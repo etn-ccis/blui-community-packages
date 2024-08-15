@@ -6,11 +6,9 @@ import { ComponentPreviewPage, HomePage, MarkdownPage } from '../components/page
 import AllComponents from '../componentDocs/allComponents.mdx';
 
 // Examples markdown
-import ChannelValueExamples from '../componentDocs/ChannelValue/markdown/ChannelValueExamples.mdx';
 import BarChartExamples from '../componentDocs/BarCharts/markdown/BarChartExamples.mdx';
 import LineChartExamples from '../componentDocs/LineCharts/markdown/LineChartExamples.mdx';
 import PieChartExamples from '../componentDocs/PieCharts/markdown/PieChartExamples.mdx';
-import TimeSelectorExamples from '../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx';
 import DynamicDataSelectorExamples from '../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx';
 
 // API Docs markdown

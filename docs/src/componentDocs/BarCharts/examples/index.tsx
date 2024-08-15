@@ -1,3 +1,4 @@
+export * from './DataBarChart';
 export * from './SimpleBarChart';
 export * from './PairedBarChart';
 export * from './StackedBarChart';

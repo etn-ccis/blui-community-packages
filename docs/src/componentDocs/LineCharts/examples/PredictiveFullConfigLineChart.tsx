@@ -5,7 +5,7 @@ import { PredictiveFullConfigLineChartExample} from './PredictiveFullConfigLineC
 
 const codeSnippet =
 `<LineWithFullConfigPrediction 
-    data={data2.fields} 
+    data={dataPredictive.fields} 
     lines={[
         { 
             dataKey: 'Battery',
