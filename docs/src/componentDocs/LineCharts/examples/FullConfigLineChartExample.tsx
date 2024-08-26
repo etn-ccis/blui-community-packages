@@ -1,12 +1,13 @@
 import React from 'react';
 import { ExampleShowcase } from '../../../shared';
-import LineWithFullConfig from '../../LineCharts/chartCode/LineWithFullConfig';
+// import LineWithFullConfig from '../../LineCharts/chartCode/LineWithFullConfig';
+import { LinechartFullConfig } from '@blui-community/bl-charts-components';
 import { data } from '../../data/data';
 
 
 export const FullConfigLineChartExample = (): JSX.Element => (
    <ExampleShowcase sx={{ justifyContent: 'center' }}>
-      <LineWithFullConfig 
+      <LinechartFullConfig 
          data={data}
          xAxisKey='name'
          yAxisUnit='W'
