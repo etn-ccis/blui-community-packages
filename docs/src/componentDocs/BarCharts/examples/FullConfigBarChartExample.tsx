@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExampleShowcase } from '../../../shared';
-import BarchartFullConfig from '../../BarCharts/chartCode/BarchartFullConfig';
+// import BarchartFullConfig from '../../BarCharts/chartCode/BarchartFullConfig';
+import { BarchartFullConfig } from '@blui-community/bl-charts-components';
 import { data } from '../../data/data';
 
 
