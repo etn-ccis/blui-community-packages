@@ -124,7 +124,7 @@ export const NavigationDrawer: React.FC = () => {
                         <Typography variant="subtitle1">Brightlayer User Interface</Typography>
                         <Stack direction={'row'} alignItems={'center'} gap={1}>
                             <Typography variant={'body2'} paragraph={false}>
-                                Developer Docs
+                                Dev Docs
                             </Typography>
                             <Chip
                                 sx={{
@@ -133,8 +133,8 @@ export const NavigationDrawer: React.FC = () => {
                                 }}
                                 icon={<ReactIcon color={'primary'} />}
                                 label={
-                                    <Typography variant={'overline'} sx={{ fontWeight: 700, letterSpacing: 1 }}>
-                                        REACT NATIVE
+                                    <Typography variant={'overline'} sx={{ fontWeight: 600, letterSpacing: 1 }}>
+                                        BLUI COMMUNITY DOCS
                                     </Typography>
                                 }
                                 variant={'filled'}
