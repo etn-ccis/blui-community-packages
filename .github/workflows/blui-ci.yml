@@ -32,11 +32,11 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'yarn'
     - run: yarn --immutable
-      working-directory: /blui-community-packages/packages/bl-charts-components
+      working-directory: packages/bl-charts-components
     - run: yarn prettier
-      working-directory: /blui-community-packages/packages/bl-charts-components
+      working-directory: packages/bl-charts-components
     - run: yarn lint
-      working-directory: /blui-community-packages/packages/bl-charts-components
+      working-directory: packages/bl-charts-components
 
   build_project:
     runs-on: ubuntu-latest
@@ -53,15 +53,15 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'yarn'
     - run: yarn --immutable
-      working-directory: /blui-community-packages/packages/bl-charts-components
+      working-directory: packages/bl-charts-components
     - run: yarn build
-      working-directory: /blui-community-packages/packages/bl-charts-components
+      working-directory: packages/bl-charts-components
     - name: Save build
       uses: actions/upload-artifact@v3
       with:
         name: dist
         if-no-files-found: error
-        path: /blui-community-packages/packages/bl-charts-components/dist
+        path: packages/bl-charts-components/dist
 
   # publish:
   #   runs-on: ubuntu-latest
