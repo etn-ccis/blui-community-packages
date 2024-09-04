@@ -1,0 +1,88 @@
+name: Build
+
+on:
+    push:
+      branches: [ "*/development", "main" ]
+    pull_request:
+      branches: [ "*/development", "main" ]
+    pull_request_target:
+      types:
+        - opened
+      branches:
+        - '*/*'
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  prettier_lint:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'yarn'
+    - run: yarn --immutable
+      working-directory: packages/bl-charts-components
+    - run: yarn prettier
+      working-directory: packages/bl-charts-components
+    - run: yarn lint
+      working-directory: packages/bl-charts-components
+
+  build_project:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x]
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'yarn'
+    - run: yarn --immutable
+      working-directory: packages/bl-charts-components
+    - run: yarn build
+      working-directory: packages/bl-charts-components
+    - name: Save build
+      uses: actions/upload-artifact@v3
+      with:
+        name: dist
+        if-no-files-found: error
+        path: packages/bl-charts-components/dist
+
+  # publish:
+  #   runs-on: ubuntu-latest
+  #   if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development') }}
+  #   needs: [prettier_lint, build_project]
+  #   strategy:
+  #     matrix:
+  #       node-version: [20.x]
+  #   env:
+  #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+  #     BRANCH: ${{ github.ref == 'refs/heads/master' && 'main' || 'development' }}
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Download dist
+  #       uses: actions/download-artifact@v3
+  #       with:
+  #         name: dist
+  #         path: dist
+  #     - uses: actions/setup-node@v3
+  #       with:
+  #         node-version: ${{ matrix.node-version }}
+  #         registry-url: 'https://registry.npmjs.org'
+  #     - run: yarn --immutable
+  #     - run: npm run publish:package -- -b ${{env.BRANCH}}
