@@ -33,9 +33,9 @@ jobs:
         cache: 'yarn'
     - run: yarn --immutable
     - run: yarn prettier
-      working-directory: ./packages/bl-charts-components
+      working-directory: packages/bl-charts-components
     - run: yarn lint
-      working-directory: ./packages/bl-charts-components
+      working-directory: packages/bl-charts-components
 
   build_project:
     runs-on: ubuntu-latest
