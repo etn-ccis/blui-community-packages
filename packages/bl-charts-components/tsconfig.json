@@ -1,0 +1,15 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "types": ["node", "jest"],
+        "esModuleInterop": true,
+        "jsx": "react",
+        "strict": true,
+        "allowSyntheticDefaultImports": true,
+        "strictNullChecks": false,
+        "allowJs": true,
+        "moduleResolution": "NodeNext",
+        "module": "NodeNext"
+    },
+    "include": ["src/"]
+}
