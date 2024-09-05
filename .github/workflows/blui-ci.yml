@@ -62,26 +62,26 @@ jobs:
         if-no-files-found: error
         path: packages/bl-charts-components/dist
 
-  # publish:
-  #   runs-on: ubuntu-latest
-  #   if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development') }}
-  #   needs: [prettier_lint, build_project]
-  #   strategy:
-  #     matrix:
-  #       node-version: [20.x]
-  #   env:
-  #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-  #     BRANCH: ${{ github.ref == 'refs/heads/master' && 'main' || 'development' }}
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - name: Download dist
-  #       uses: actions/download-artifact@v3
-  #       with:
-  #         name: dist
-  #         path: dist
-  #     - uses: actions/setup-node@v3
-  #       with:
-  #         node-version: ${{ matrix.node-version }}
-  #         registry-url: 'https://registry.npmjs.org'
-  #     - run: yarn --immutable
-  #     - run: npm run publish:package -- -b ${{env.BRANCH}}
+  publish:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development') }}
+    needs: [prettier_lint, build_project]
+    strategy:
+      matrix:
+        node-version: [20.x]
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.BLUI_COMMUNITY_NPM_TOKEN }}
+      BRANCH: ${{ github.ref == 'refs/heads/master' && 'main' || 'development' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download dist
+        uses: actions/download-artifact@v3
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          registry-url: 'https://registry.npmjs.org'
+      - run: yarn --immutable
+      - run: npm run publish:package -- -b ${{env.BRANCH}}
