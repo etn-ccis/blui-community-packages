@@ -11,7 +11,7 @@
         "lint:fix": "eslint \"src/**/**.{tsx,ts}\" --fix",
         "prettier": "prettier \"src/**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --write",
         "prettier:check": "prettier \"src/**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --check",
-        "publish:package": "cd packages && cd bl-charts-components && npm_config_yes=true && npm pack && npm publish"
+        "publish:package": "cd packages && cd bl-charts-components && cd dist && rm -f *.tgz && set npm_config_yes=true && npx -p @brightlayer-ui/publish blui-publish"
     },
     "prettier": "@brightlayer-ui/prettier-config",
     "dependencies": {
