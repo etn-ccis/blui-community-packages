@@ -9,7 +9,8 @@
         "strictNullChecks": false,
         "allowJs": true,
         "moduleResolution": "NodeNext",
-        "module": "NodeNext"
+        "module": "NodeNext",
+        "skipLibCheck": true
     },
     "include": ["src/"]
 }

@@ -1,3 +1,3 @@
-export { default as BarchartFullConfig } from './BarchartFullConfig';
-export { default as LinechartFullConfig } from './LinechartFullConfig';
-export { default as PiechartFullConfig } from './PiechartFullConfig';
+export { default as BarchartFullConfig } from './BarchartFullConfig.jsx';
+export { default as LinechartFullConfig } from './LinechartFullConfig.jsx';
+export { default as PiechartFullConfig } from './PiechartFullConfig.jsx';
