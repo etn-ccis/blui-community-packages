@@ -3,8 +3,7 @@
   "private": true,
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
   "workspaces": [
-    "packages/react-data-visualizations",
-    "packages/bl-charts-components",
+    "packages/*",
     "demos/react-storybook",
     "docs/"
   ],
