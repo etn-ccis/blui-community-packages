@@ -55,7 +55,7 @@ then
     fi
 else
     # If this is not the master branch, do not do any 'latest' publications
-    if ! [ "$BRANCH" == "master" ];
+    if ! [ "$BRANCH" == "main" ];
     then
         echo "This is not the master branch - skipping publishing."
         exit 0;
