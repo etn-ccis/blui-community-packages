@@ -2,9 +2,9 @@ name: Build
 
 on:
     push:
-      branches: [ "**/development", "main" ]
+      branches: [ "*/development", "main" ]
     pull_request:
-      branches: [ "**/development", "main" ]
+      branches: [ "*/development", "main" ]
     pull_request_target:
       types:
         - opened
@@ -64,7 +64,7 @@ jobs:
 
   publish:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/*/development') }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/package(bl-charts-components)/development') }}
     needs: [prettier_lint, build_project]
     strategy:
       matrix:
