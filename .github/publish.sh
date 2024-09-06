@@ -13,7 +13,7 @@ PACKAGE=`node -p "require('./package.json').name"`
 CURRENT_VERSION=`node -p "require('./package.json').version"`
 
 # Parse the command line arguments and assign to variables
-# -b: branch (default: master)
+# -b: branch (default: main)
 while getopts b: flag
 do
     case "${flag}" in
