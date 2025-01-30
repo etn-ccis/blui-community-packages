@@ -4,6 +4,8 @@ import { ComponentPreviewPage, HomePage, MarkdownPage } from '../components/page
 
 // Site markdown docs
 import AllComponents from '../componentDocs/allComponents.mdx';
+import Overview from '../componentDocs/overview.mdx';
+
 
 // Examples markdown
 import BarChartExamples from '../componentDocs/BarCharts/markdown/BarChartExamples.mdx';
@@ -12,10 +14,10 @@ import PieChartExamples from '../componentDocs/PieCharts/markdown/PieChartExampl
 import DynamicDataSelectorExamples from '../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx';
 
 // API Docs markdown
-import ChannelValueAPIDocs from '../componentDocs/ChannelValue/markdown/ChannelValueAPIDocs.mdx';
+import APIDocs from '../componentDocs/markdown/APIDocs.mdx';
 
 // Playground components
-import { ChannelValuePlaygroundComponent } from '../componentDocs/ChannelValue/playground';
+import { PlaygroundComponent } from '../componentDocs/playground';
 
 export type RouteConfig = Omit<RouteProps, 'children'> & {
     title: string;
@@ -38,9 +40,9 @@ export const pageDefinitions: RouteConfig[] = [
         element: <Outlet />,
         pages: [
             {
-                title: 'Brightlayer Charts',
-                path: 'bl-charts',
-                element: <MarkdownPage title={'Brightlayer Charts'} markdown={AllComponents} />,
+                title: 'About BLUI Community',
+                path: 'about-blui-community',
+                element: <MarkdownPage title={'Overview'} markdown={Overview} />,
             },
         ]
     },
@@ -55,388 +57,394 @@ export const pageDefinitions: RouteConfig[] = [
                 element: <MarkdownPage title={'Components'} markdown={AllComponents} />,
             },
             {
-                title: 'Bar Charts',
-                path: '',
+                title: 'Brightlayer Charts',
+                path: 'charts/',
                 pages: [
                     {
-                        title: 'Simple Bar Chart',
-                        path: 'simplebarchart',
-                        element: <ComponentPreviewPage title={'Simple Bar Chart'} />,
-                        children: [
+                        title: 'Bar Charts',
+                        path: 'bar-charts/',
+                        pages: [
                             {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Simple_Bar_Chart"/>,
+                                title: 'Simple Bar Chart',
+                                path: 'simplebarchart',
+                                element: <ComponentPreviewPage title={'Simple Bar Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Simple_Bar_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
                             {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
+                                title: 'Paired Bar Chart',
+                                path: 'pairedbarchart/',
+                                element: <ComponentPreviewPage title={'Paired Bar Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Paired_Bar_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
                             {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
+                                title: 'Stacked Bar Chart',
+                                path: 'stackedbarchart/',
+                                element: <ComponentPreviewPage title={'Stacked Bar Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Stacked_Bar_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
-                        ],
+                            {
+                                title: 'Negative Stacked Bar Chart',
+                                path: 'negativebarchart/',
+                                element: <ComponentPreviewPage title={'Negative Stacked Bar Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Negative_Stacked_Bar_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Interactive Legend',
+                                path: 'interactivelegendbar/',
+                                element: <ComponentPreviewPage title={'With Interactive Legend'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Interactive_Legend_Bar_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Reference Line',
+                                path: 'referenceline/',
+                                element: <ComponentPreviewPage title={'With Reference Line'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Bar_Chart_with_Reference_Line"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Full Configuration',
+                                path: 'fullconfigbar/',
+                                element: <ComponentPreviewPage title={'With Full Configuration'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <BarChartExamples section="Bar_Chart_with_Full_Configuration"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                        ]
                     },
                     {
-                        title: 'Paired Bar Chart',
-                        path: 'pairedbarchart/',
-                        element: <ComponentPreviewPage title={'Paired Bar Chart'} />,
-                        children: [
+                        title: 'Line Charts',
+                        path: 'line-charts/',
+                        pages: [
                             {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Paired_Bar_Chart"/>,
+                                title: 'Simple Line Chart',
+                                path: 'simplelinechart/',
+                                element: <ComponentPreviewPage title={'Simple Line Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Simple_Line_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
                             {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
+                                title: 'Interactive Legend',
+                                path: 'interactivelegendline/',
+                                element: <ComponentPreviewPage title={'With Interactive Legend'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Interactive_Legend_Line_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
                             {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
+                                title: 'Horizontal Underlay',
+                                path: 'horizontalunderlay/',
+                                element: <ComponentPreviewPage title={'With Horizontal Underlay'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Line_Chart_with_Horizontal_Underlay"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
-                        ],
+                            {
+                                title: 'Vertical Underlay',
+                                path: 'verticalunderlay/',
+                                element: <ComponentPreviewPage title={'With Vertical Underlay'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Line_Chart_with_Vertical_Underlay"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Full Configuration',
+                                path: 'fullconfigline/',
+                                element: <ComponentPreviewPage title={'With Full Configuration'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Line_Chart_with_Full_Configuration"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Predictive Line Chart',
+                                path: 'predictivelinechart/',
+                                element: <ComponentPreviewPage title={'Predictive Line Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Predictive_Line_Chart"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                            {
+                                title: 'Predictive Line Chart With Full Config',
+                                path: 'predictivelinechartfullconfig/',
+                                element: <ComponentPreviewPage title={'Predictive Line Chart With Full Configuration'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <LineChartExamples section="Predictive_Line_Chart_with_Full_Configuration"/>,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
+                            },
+                        ]
                     },
                     {
-                        title: 'Stacked Bar Chart',
-                        path: 'stackedbarchart/',
-                        element: <ComponentPreviewPage title={'Stacked Bar Chart'} />,
-                        children: [
+                        title: 'Pie Charts',
+                        path: 'pie-charts/',
+                        pages: [
                             {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Stacked_Bar_Chart"/>,
+                                title: 'Simple Pie Chart',
+                                path: 'simplepiechart/',
+                                element: <ComponentPreviewPage title={'Simple Pie Chart'} />,
+                                children: [
+                                    {
+                                        title: 'examples',
+                                        path: 'examples',
+                                        element: <PieChartExamples />,
+                                    },
+                                    {
+                                        title: 'API Docs',
+                                        path: 'api-docs',
+                                        element: <APIDocs />,
+                                    },
+                                    {
+                                        title: 'playground',
+                                        path: 'playground',
+                                        element: <PlaygroundComponent />,
+                                    },
+                                ],
                             },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
+                        ]
                     },
                     {
-                        title: 'Negative Stacked Bar Chart',
-                        path: 'negativebarchart/',
-                        element: <ComponentPreviewPage title={'Negative Stacked Bar Chart'} />,
-                        children: [
+                        title: 'Shared',
+                        path: 'shared/',
+                        pages: [
                             {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Negative_Stacked_Bar_Chart"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Interactive Legend',
-                        path: 'interactivelegendbar/',
-                        element: <ComponentPreviewPage title={'With Interactive Legend'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Interactive_Legend_Bar_Chart"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
+                                title: 'Data Granularity',
+                                path: 'data-granularity/',
+                                pages: [
+                                    {
+                                        title: 'Dynamic Data Selector',
+                                        path: 'dynamicdataselector/',
+                                        element: <ComponentPreviewPage title={'Dynamic Data Selector'} />,
+                                        children: [
+                                            {
+                                                title: 'examples',
+                                                path: 'examples',
+                                                element: <DynamicDataSelectorExamples />,
+                                            },
+                                            {
+                                                title: 'API Docs',
+                                                path: 'api-docs',
+                                                element: <APIDocs />,
+                                            },
+                                            {
+                                                title: 'playground',
+                                                path: 'playground',
+                                                element: <PlaygroundComponent />,
+                                            },
+                                        ],
+                                    },
+                                ]
                             },
                         ],
-                    },
-                    {
-                        title: 'Reference Line',
-                        path: 'referenceline/',
-                        element: <ComponentPreviewPage title={'With Reference Line'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Bar_Chart_with_Reference_Line"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Full Configuration',
-                        path: 'fullconfigbar/',
-                        element: <ComponentPreviewPage title={'With Full Configuration'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <BarChartExamples section="Bar_Chart_with_Full_Configuration"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                ]
-            },
-            {
-                title: 'Line Charts',
-                path: '',
-                pages: [
-                    {
-                        title: 'Simple Line Chart',
-                        path: 'simplelinechart/',
-                        element: <ComponentPreviewPage title={'Simple Line Chart'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Simple_Line_Chart"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Interactive Legend',
-                        path: 'interactivelegendline/',
-                        element: <ComponentPreviewPage title={'With Interactive Legend'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Interactive_Legend_Line_Chart"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Horizontal Underlay',
-                        path: 'horizontalunderlay/',
-                        element: <ComponentPreviewPage title={'With Horizontal Underlay'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Line_Chart_with_Horizontal_Underlay"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Vertical Underlay',
-                        path: 'verticalunderlay/',
-                        element: <ComponentPreviewPage title={'With Vertical Underlay'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Line_Chart_with_Vertical_Underlay"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Full Configuration',
-                        path: 'fullconfigline/',
-                        element: <ComponentPreviewPage title={'With Full Configuration'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Line_Chart_with_Full_Configuration"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Predictive Line Chart',
-                        path: 'predictivelinechart/',
-                        element: <ComponentPreviewPage title={'Predictive Line Chart'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Predictive_Line_Chart"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                    {
-                        title: 'Predictive Line Chart With Full Config',
-                        path: 'predictivelinechartfullconfig/',
-                        element: <ComponentPreviewPage title={'Predictive Line Chart With Full Configuration'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <LineChartExamples section="Predictive_Line_Chart_with_Full_Configuration"/>,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                ]
-            },
-            {
-                title: 'Pie Charts',
-                path: '',
-                pages: [
-                    {
-                        title: 'Simple Pie Chart',
-                        path: 'simplepiechart/',
-                        element: <ComponentPreviewPage title={'Simple Pie Chart'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <PieChartExamples />,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                ]
+                    }
+                ],
             },
         ],
     },
-    {
-        title: 'Shared',
-        path: '/shared/',
-        element: <Outlet />,
-        pages: [
-            {
-                title: 'Data Granularity',
-                path: '',
-                pages: [
-                    {
-                        title: 'Dynamic Data Selector',
-                        path: 'dynamicdataselector/',
-                        element: <ComponentPreviewPage title={'Dynamic Data Selector'} />,
-                        children: [
-                            {
-                                title: 'examples',
-                                path: 'examples',
-                                element: <DynamicDataSelectorExamples />,
-                            },
-                            {
-                                title: 'API Docs',
-                                path: 'api-docs',
-                                element: <ChannelValueAPIDocs />,
-                            },
-                            {
-                                title: 'playground',
-                                path: 'playground',
-                                element: <ChannelValuePlaygroundComponent />,
-                            },
-                        ],
-                    },
-                ]
-            },
-        ],
-    }
+    
 ];
