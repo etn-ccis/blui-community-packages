@@ -1,9 +1,8 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock } from '../../../shared';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock } from "../../../shared";
 
-const codeSnippet = 
-`export const data = [
+const codeSnippet = `export const data = [
   partial: {
     day: [
       {
@@ -28,8 +27,8 @@ const codeSnippet =
 ]`;
 
 export const DataDynamicSelector = (): JSX.Element => (
-    <Box >
-        <CodeBlock code={codeSnippet} language="jsx" />
-        {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
-    </Box>
+  <Box>
+    <CodeBlock code={codeSnippet} language="jsx" />
+    {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
+  </Box>
 );

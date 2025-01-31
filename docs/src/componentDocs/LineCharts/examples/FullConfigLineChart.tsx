@@ -1,10 +1,9 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
-import { FullConfigLineChartExample } from './FullConfigLineChartExample';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
+import { FullConfigLineChartExample } from "./FullConfigLineChartExample";
 
-const codeSnippet =
-`<LineWithFullConfig
+const codeSnippet = `<LineWithFullConfig
     data={data}
     xAxisKey='name'
     yAxisUnit='W'
@@ -22,15 +21,17 @@ const codeSnippet =
 />`;
 
 export const FullConfigLineChart = (): JSX.Element => (
-    <Box>
-        <FullConfigLineChartExample />
-        <Box sx={{ pb: 2}}>
-            To display all the variants we've developed so far, we present the comprehensive configuration line chart, which includes the following adjustable properties:
-        </Box>
-        <CodeBlock code={codeSnippet} language="jsx" />
-        <CodeBlockActionButtonRow
-            copyText={codeSnippet}
-            url="componentDocs/LineCharts/chartCode/LineWithFullConfig.jsx"
-        />
+  <Box>
+    <FullConfigLineChartExample />
+    <Box sx={{ pb: 2 }}>
+      To display all the variants we've developed so far, we present the
+      comprehensive configuration line chart, which includes the following
+      adjustable properties:
     </Box>
+    <CodeBlock code={codeSnippet} language="jsx" />
+    <CodeBlockActionButtonRow
+      copyText={codeSnippet}
+      url="componentDocs/LineCharts/chartCode/LineWithFullConfig.jsx"
+    />
+  </Box>
 );

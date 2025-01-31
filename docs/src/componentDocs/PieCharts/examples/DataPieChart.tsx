@@ -1,9 +1,8 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock } from '../../../shared';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock } from "../../../shared";
 
-const codeSnippet = 
-`const COLOR = ['#0088f2', ' #39b620', ' #f0cb2f', '#f47721', '#983fef'];
+const codeSnippet = `const COLOR = ['#0088f2', ' #39b620', ' #f0cb2f', '#f47721', '#983fef'];
 
 export const data = [
   { name: 'Group A', value: 2400, color: COLOR[0] },
@@ -14,8 +13,8 @@ export const data = [
 ];`;
 
 export const DataPieChart = (): JSX.Element => (
-    <Box >
-        <CodeBlock code={codeSnippet} language="jsx" width="80%"/>
-        {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
-    </Box>
+  <Box>
+    <CodeBlock code={codeSnippet} language="jsx" width="80%" />
+    {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
+  </Box>
 );

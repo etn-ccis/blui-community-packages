@@ -1,10 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import PropTypes from 'prop-types';
-import { Line, XAxis, YAxis, CartesianGrid, Legend, Tooltip, LineChart } from 'recharts';
-import { Box, Typography } from '@mui/material';
-import { ChannelValue } from '@brightlayer-ui/react-components';
-import moment from 'moment';
-import TimeSelector from './TimeSelector';
+import React, { useEffect, useRef, useState } from "react";
+import PropTypes from "prop-types";
+import {
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+  Tooltip,
+  LineChart,
+} from "recharts";
+import { Box, Typography } from "@mui/material";
+import { ChannelValue } from "@brightlayer-ui/react-components";
+import moment from "moment";
+import TimeSelector from "./TimeSelector";
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -12,17 +20,20 @@ import TimeSelector from './TimeSelector';
 
 // changes the default legend to a colored square and then the name of the data.
 function CustomLegend({ payload }) {
-  return payload.map(item => (
-    <Box key={Math.random() * 1000} sx={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px' }}>
+  return payload.map((item) => (
+    <Box
+      key={Math.random() * 1000}
+      sx={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px" }}
+    >
       <Box
         sx={{
-          width: '14px',
-          height: '14px',
+          width: "14px",
+          height: "14px",
           backgroundColor: `${item.color}`,
-          borderRadius: '10%',
+          borderRadius: "10%",
         }}
       />
-      <Typography variant="body2" sx={{ fontFamily: 'Open Sans' }}>
+      <Typography variant="body2" sx={{ fontFamily: "Open Sans" }}>
         {item.value}
       </Typography>
     </Box>
@@ -31,30 +42,39 @@ function CustomLegend({ payload }) {
 
 // function to create custom tooltip for the data granularity chart.
 // This uses an epoch time and checks the granularity to display the best tooltip.
-function TooltipDataGranularity({ active, payload, xAxisKey, lines, granularity }) {
+function TooltipDataGranularity({
+  active,
+  payload,
+  xAxisKey,
+  lines,
+  granularity,
+}) {
   if (active && payload.length > 0) {
-    let time = '';
+    let time = "";
     switch (granularity) {
-      case 'day':
+      case "day":
         time = () =>
-          `${new Date(payload[0].payload[xAxisKey]).toLocaleString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
+          `${new Date(payload[0].payload[xAxisKey]).toLocaleString("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
           })}`;
         break;
-      case 'week':
+      case "week":
         time = () => payload[0].payload[xAxisKey];
         break;
-      case 'month':
-        time = () => payload[0].payload[xAxisKey] + payload[0].payload.monthName;
+      case "month":
+        time = () =>
+          payload[0].payload[xAxisKey] + payload[0].payload.monthName;
         break;
       default:
         time = () => {
           const currentYear = new Date().getFullYear();
           const initialDate = new Date(currentYear, 0);
-          const date = new Date(initialDate.setDate(payload[0].payload[xAxisKey])).toLocaleString('en-GB', {
-            day: '2-digit',
-            month: 'short',
+          const date = new Date(
+            initialDate.setDate(payload[0].payload[xAxisKey]),
+          ).toLocaleString("en-GB", {
+            day: "2-digit",
+            month: "short",
           });
           return date;
         };
@@ -66,43 +86,50 @@ function TooltipDataGranularity({ active, payload, xAxisKey, lines, granularity 
       <Box
         className="tooltip"
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          p: '16px',
-          gap: '8px',
-          backgroundColor: '#ffffff',
+          display: "flex",
+          flexDirection: "column",
+          p: "16px",
+          gap: "8px",
+          backgroundColor: "#ffffff",
           boxShadow:
-            '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-          borderRadius: '4px',
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+            "0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)",
+          borderRadius: "4px",
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 400,
-          fontSize: '14px',
-          lineHeight: '20px',
-          color: '#424e54',
+          fontSize: "14px",
+          lineHeight: "20px",
+          color: "#424e54",
         }}
       >
         {t}
         {lines.map((line, index) => (
-          <Box key={line.stroke} className="tooltip2" sx={{ display: 'flex', flexDirection: 'row', p: '5px 0' }}>
+          <Box
+            key={line.stroke}
+            className="tooltip2"
+            sx={{ display: "flex", flexDirection: "row", p: "5px 0" }}
+          >
             <Box
               sx={{
-                width: '14px',
-                height: '14px',
+                width: "14px",
+                height: "14px",
                 backgroundColor: `${line.stroke}`,
-                borderRadius: '50%',
+                borderRadius: "50%",
               }}
             />
-            <Typography variant="body2" sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
+            <Typography
+              variant="body2"
+              sx={{ left: "10px", bottom: "3px", position: "relative" }}
+            >
               {payload[index]?.name}
             </Typography>
             <Box
               sx={{
-                pl: '50px',
-                bottom: '3px',
-                position: 'relative',
-                float: 'right',
-                ml: 'auto',
+                pl: "50px",
+                bottom: "3px",
+                position: "relative",
+                float: "right",
+                ml: "auto",
                 mr: 0,
               }}
             >
@@ -140,40 +167,53 @@ export default function DataManipulation({
   const chartRef = useRef();
   const [graphData, setGraphData] = useState();
   const [searchCurrent, setSearchCurrent] = useState(true);
-  const [granularity, setGranularity] = useState('day');
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const [granularity, setGranularity] = useState("day");
+  const days = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
 
   const tickArrayMedium = [
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey],
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 4 * 3600000,
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 8 * 3600000,
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 12 * 3600000,
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 16 * 3600000,
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 20 * 3600000,
-    data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 23 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey],
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 4 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 8 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 12 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 16 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 20 * 3600000,
+    data[searchCurrent ? "partial" : "full"].day[0][xAxisKey] + 23 * 3600000,
   ];
 
   // function to convert epoch timestamp to tick value for day week month year
   function xAxistimeFormatter(tick) {
-    if (granularity === 'day') {
+    if (granularity === "day") {
       const thisDate = (num = tick) =>
-        `${new Date(num).toLocaleString('en-GB', {
-          hour: '2-digit',
-          minute: '2-digit',
+        `${new Date(num).toLocaleString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
         })}`;
 
       return thisDate();
     }
-    if (granularity === 'year') {
-      const thisDate = moment().dayOfYear(tick).format('MMM');
+    if (granularity === "year") {
+      const thisDate = moment().dayOfYear(tick).format("MMM");
       return thisDate;
     }
-    if (granularity === 'week' && tick.length > 0) return tick.substring(0, 3);
+    if (granularity === "week" && tick.length > 0) return tick.substring(0, 3);
     return tick;
   }
 
   const legendOn = legend ? (
-    <Legend verticalAlign="top" height={48} align="left" content={<CustomLegend />} />
+    <Legend
+      verticalAlign="top"
+      height={48}
+      align="left"
+      content={<CustomLegend />}
+    />
   ) : (
     <div />
   );
@@ -181,24 +221,30 @@ export default function DataManipulation({
   /* function adds dummy data to the end if the time period is not
    complete also conevrt data to required format */
   function modifyData() {
-    const deepDataCopy = JSON.parse(JSON.stringify(data[searchCurrent ? 'partial' : 'full'][granularity]));
+    const deepDataCopy = JSON.parse(
+      JSON.stringify(data[searchCurrent ? "partial" : "full"][granularity]),
+    );
 
     let startOfPadding = 0;
     // get month Name for tooltip
-    const monthName = granularity === 'month'
-      ? new Date(deepDataCopy[0][xAxisKey]).toLocaleString('default', {
-        month: 'short',
-      })
-      : '';
+    const monthName =
+      granularity === "month"
+        ? new Date(deepDataCopy[0][xAxisKey]).toLocaleString("default", {
+            month: "short",
+          })
+        : "";
     switch (granularity) {
-      case 'day': {
-        const timeInterval = deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey];
-        const noOfPoints = 86400000 / (deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey]);
+      case "day": {
+        const timeInterval =
+          deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey];
+        const noOfPoints =
+          86400000 / (deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey]);
         startOfPadding = deepDataCopy[0][xAxisKey] - timeInterval;
 
         for (let i = deepDataCopy.length - 1; i < noOfPoints; i += 1) {
           const emptyElement = {};
-          const timestamp = deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
+          const timestamp =
+            deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
           emptyElement[xAxisKey] = timestamp;
           if (deepDataCopy[i] === undefined) {
             deepDataCopy.push(emptyElement);
@@ -206,7 +252,7 @@ export default function DataManipulation({
         }
         break;
       }
-      case 'week': {
+      case "week": {
         for (let i = 0; i < 7; i += 1) {
           const emptyElement = {};
           emptyElement[xAxisKey] = days[i];
@@ -221,10 +267,10 @@ export default function DataManipulation({
       default: {
         // year or month
         let daysInPeriod = 0;
-        if (granularity === 'month') {
-          daysInPeriod = moment().subtract(1, 'days').daysInMonth();
+        if (granularity === "month") {
+          daysInPeriod = moment().subtract(1, "days").daysInMonth();
         } else {
-          daysInPeriod = moment().subtract(1, 'days').isLeapYear() ? 366 : 365;
+          daysInPeriod = moment().subtract(1, "days").isLeapYear() ? 366 : 365;
         }
         for (let i = 0; i < daysInPeriod; i += 1) {
           const emptyElement = {};
@@ -243,14 +289,16 @@ export default function DataManipulation({
     }
 
     // pad either end of week and month data so first entry shows.
-    if (granularity !== 'year') {
+    if (granularity !== "year") {
       const addFirst = JSON.parse(JSON.stringify(deepDataCopy[0]));
-      addFirst[xAxisKey] = granularity === 'day' ? startOfPadding : '';
+      addFirst[xAxisKey] = granularity === "day" ? startOfPadding : "";
       addFirst.monthName = monthName;
       deepDataCopy.unshift(addFirst);
 
-      const addLast = JSON.parse(JSON.stringify(deepDataCopy[deepDataCopy.length - 1]));
-      addLast[xAxisKey] = '';
+      const addLast = JSON.parse(
+        JSON.stringify(deepDataCopy[deepDataCopy.length - 1]),
+      );
+      addLast[xAxisKey] = "";
       deepDataCopy.push(addLast);
     }
 
@@ -262,7 +310,10 @@ export default function DataManipulation({
   }, [data, searchCurrent, granularity]);
 
   return (
-    <Box ref={wrapperRef} sx={{ fontFamily: 'Open Sans', fontStyle: 'normal', fontWeight: 400 }}>
+    <Box
+      ref={wrapperRef}
+      sx={{ fontFamily: "Open Sans", fontStyle: "normal", fontWeight: 400 }}
+    >
       <TimeSelector
         granularity={granularity}
         setGranularity={setGranularity}
@@ -288,10 +339,16 @@ export default function DataManipulation({
           allowDataOverflow
           // eslint-disable-next-line  react/jsx-no-bind
           tickFormatter={xAxistimeFormatter}
-          ticks={granularity === 'day' && tickArrayMedium}
+          ticks={granularity === "day" && tickArrayMedium}
           tickMargin={16}
           interval={
-            granularity === 'week' ? 0 : granularity === 'month' ? 3 : granularity === 'year' ? 30 : 'preserveEnd'
+            granularity === "week"
+              ? 0
+              : granularity === "month"
+                ? 3
+                : granularity === "year"
+                  ? 30
+                  : "preserveEnd"
           }
           stroke="black"
           tickLine={false}
@@ -299,13 +356,23 @@ export default function DataManipulation({
         <YAxis stroke="black" tickLine={false} />
         {tooltip && (
           <Tooltip
-            cursor={{ stroke: '#E8EAEA', strokeWidth: 1, strokeDasharray: '6 6' }}
-            wrapperStyle={{ outline: 'none' }}
-            content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
+            cursor={{
+              stroke: "#E8EAEA",
+              strokeWidth: 1,
+              strokeDasharray: "6 6",
+            }}
+            wrapperStyle={{ outline: "none" }}
+            content={
+              <TooltipDataGranularity
+                granularity={granularity}
+                lines={lines}
+                xAxisKey={xAxisKey}
+              />
+            }
           />
         )}
         {legendOn}
-        {lines.map(line => (
+        {lines.map((line) => (
           <Line
             key={line.dataKey}
             type="linear"

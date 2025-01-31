@@ -1,10 +1,9 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
-import { DynamicDataSelectorExample } from './DynamicDataSelectorExample';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
+import { DynamicDataSelectorExample } from "./DynamicDataSelectorExample";
 
-const codeSnippet =
-`<DataManipulation
+const codeSnippet = `<DataManipulation
     data={data}
     lines={[{ dataKey: 'avg',  stroke: '#0088f2' }]}
     xAxisKey='timestamp'
@@ -14,12 +13,12 @@ const codeSnippet =
 />`;
 
 export const DynamicDataSelector = (): JSX.Element => (
-    <Box>
-        <DynamicDataSelectorExample />
-        <CodeBlock code={codeSnippet} language="jsx" />
-        <CodeBlockActionButtonRow
-            copyText={codeSnippet}
-            url="componentDocs/DataGranularity/chartCode/DataManipulation.jsx"
-        />
-    </Box>
+  <Box>
+    <DynamicDataSelectorExample />
+    <CodeBlock code={codeSnippet} language="jsx" />
+    <CodeBlockActionButtonRow
+      copyText={codeSnippet}
+      url="componentDocs/DataGranularity/chartCode/DataManipulation.jsx"
+    />
+  </Box>
 );

@@ -1,9 +1,9 @@
 /* eslint-disable react/no-unused-prop-types */
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
-import { Box, Typography } from '@mui/material';
-import { ChannelValue } from '@brightlayer-ui/react-components';
-import _ from 'lodash';
+import React, { useState } from "react";
+import PropTypes from "prop-types";
+import { Box, Typography } from "@mui/material";
+import { ChannelValue } from "@brightlayer-ui/react-components";
+import _ from "lodash";
 import {
   BarChart,
   Bar,
@@ -15,7 +15,7 @@ import {
   Legend,
   CartesianAxis,
   ResponsiveContainer,
-} from 'recharts';
+} from "recharts";
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -23,23 +23,31 @@ import {
 
 // changes the default legend to a colored square and then the name of the data.
 function CustomLegend({ payload }) {
-  return payload.map(item => (
+  return payload.map((item) => (
     <Box
       sx={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: '16px',
-        gap: '8px',
-        fontFamily: 'Open Sans',
-        fontStyle: 'normal',
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        padding: "16px",
+        gap: "8px",
+        fontFamily: "Open Sans",
+        fontStyle: "normal",
         fontWeight: 400,
-        fontSize: '14px',
-        lineHeight: '18px',
+        fontSize: "14px",
+        lineHeight: "18px",
       }}
       key={Math.random() * 1000}
     >
-      <Box sx={{ display: 'flex', width: '18px', height: '18px', backgroundColor: item.color, borderRadius: '10%' }} />
+      <Box
+        sx={{
+          display: "flex",
+          width: "18px",
+          height: "18px",
+          backgroundColor: item.color,
+          borderRadius: "10%",
+        }}
+      />
       {item.value}
     </Box>
   ));
@@ -79,43 +87,64 @@ function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
 
 // Tooltip with a colored dot for the color of the line or bar, the name, and the value.
 // The heading is the x-axis value.
-function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) {
+function MultiPointTooltipWithHeading({
+  active,
+  payload,
+  xAxisKey,
+  yAxisUnit,
+}) {
   if (active && payload?.length > 0) {
     return (
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '16px',
-          gap: '8px',
-          background: '#ffffff',
+          display: "flex",
+          flexDirection: "column",
+          padding: "16px",
+          gap: "8px",
+          background: "#ffffff",
           boxShadow:
-            '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-          borderRadius: '4px',
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+            "0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)",
+          borderRadius: "4px",
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 400,
-          fontSize: '14px',
-          lineHeight: '20px',
-          color: '#424e54',
+          fontSize: "14px",
+          lineHeight: "20px",
+          color: "#424e54",
         }}
       >
         {payload[0].payload[xAxisKey]}
         {payload.map((line, index) => (
-          <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+          <Box
+            key={line.color}
+            sx={{ display: "flex", flexDirection: "row", padding: "5px 0px" }}
+          >
             <Box
-              sx={{ display: 'flex', width: '14px', height: '14px', backgroundColor: line.color, borderRadius: '50%' }}
+              sx={{
+                display: "flex",
+                width: "14px",
+                height: "14px",
+                backgroundColor: line.color,
+                borderRadius: "50%",
+              }}
             />
-            <Typography sx={{ left: '10px', bottom: '3px', position: 'relative', fontSize: '14px' }}>
+            <Typography
+              sx={{
+                left: "10px",
+                bottom: "3px",
+                position: "relative",
+                fontSize: "14px",
+              }}
+            >
               {payload[index]?.name}
             </Typography>
             <Box
               sx={{
-                paddingLeft: '50px',
-                bottom: '3px',
-                position: 'relative',
-                float: 'right',
-                marginLeft: 'auto',
+                paddingLeft: "50px",
+                bottom: "3px",
+                position: "relative",
+                float: "right",
+                marginLeft: "auto",
                 marginRight: 0,
               }}
             >
@@ -140,20 +169,39 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-export default function BarchartsCustomAxis({ label, bars, xAxisKey, data, yAxisUnit, tooltip, legend, size }) {
+export default function BarchartsCustomAxis({
+  label,
+  bars,
+  xAxisKey,
+  data,
+  yAxisUnit,
+  tooltip,
+  legend,
+  size,
+}) {
   const legendOn = legend ? (
-    <Legend verticalAlign="top" height={48} align="left" content={<CustomLegend />} />
+    <Legend
+      verticalAlign="top"
+      height={48}
+      align="left"
+      content={<CustomLegend />}
+    />
   ) : (
     <Box />
   );
-  const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-  const channelFont = size === 'large' ? 16 : 12;
-  const radiusArray = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
+  const tickInterval = Number(size === "large" ? 0 : size === "medium" ? 1 : 2);
+  const channelFont = size === "large" ? 16 : 12;
+  const radiusArray = size === "small" ? [4, 4, 0, 0] : [5, 5, 0, 0];
 
   const tooltipon = tooltip ? (
     <Tooltip
-      wrapperStyle={{ outline: 'none' }}
-      content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+      wrapperStyle={{ outline: "none" }}
+      content={
+        <MultiPointTooltipWithHeading
+          xAxisKey={xAxisKey}
+          yAxisUnit={yAxisUnit}
+        />
+      }
       cursor={false}
     />
   ) : (
@@ -162,26 +210,36 @@ export default function BarchartsCustomAxis({ label, bars, xAxisKey, data, yAxis
 
   const [focusBar, setFocusBar] = useState(null);
   const [mouseLeave, setMouseLeave] = useState(true);
-  const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
+  const maxHeight = size === "large" ? 520 : size === "medium" ? 355 : 255;
 
   return (
-    <Box data-testid="bar" sx={{ textAlign: 'left' }}>
+    <Box data-testid="bar" sx={{ textAlign: "left" }}>
       <Typography
         variant="h1"
-        sx={{ fontFamily: 'Open Sans', fontWeight: 700, fontSize: '32px', lineHeight: '44px', marginBottom: '16px' }}
+        sx={{
+          fontFamily: "Open Sans",
+          fontWeight: 700,
+          fontSize: "32px",
+          lineHeight: "44px",
+          marginBottom: "16px",
+        }}
       >
         {label}
       </Typography>
-      <Box sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
+      <Box
+        sx={{
+          maxWidth: size === "large" ? 960 : size === "medium" ? 420 : 320,
+        }}
+      >
         <ResponsiveContainer height={maxHeight}>
           <BarChart
             barCategoryGap="20%"
             barGap={0}
-            width={size === 'large' ? 960 : size === 'medium' ? 420 : 320}
-            height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
+            width={size === "large" ? 960 : size === "medium" ? 420 : 320}
+            height={size === "large" ? 600 : size === "medium" ? 355 : 255}
             data={data}
             stackOffset="sign"
-            onMouseMove={state => {
+            onMouseMove={(state) => {
               if (state?.isTooltipActive) {
                 setFocusBar(state.activeTooltipIndex);
                 setMouseLeave(false);
@@ -203,13 +261,18 @@ export default function BarchartsCustomAxis({ label, bars, xAxisKey, data, yAxis
             <YAxis
               stroke="black"
               tickLine={false}
-              tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+              tick={
+                <YChannelValueLabel
+                  yAxisUnit={yAxisUnit}
+                  channelFont={channelFont}
+                />
+              }
             />
             {tooltipon}
             {legendOn}
             {bars
-              .filter(bar => !_.includes(bar.dataKey))
-              .map(bar => (
+              .filter((bar) => !_.includes(bar.dataKey))
+              .map((bar) => (
                 <Bar
                   type="monotone"
                   dataKey={bar.dataKey}
@@ -220,7 +283,9 @@ export default function BarchartsCustomAxis({ label, bars, xAxisKey, data, yAxis
                 >
                   {data.map((entry, index) => (
                     <Cell
-                      opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
+                      opacity={
+                        focusBar !== index || mouseLeave ? "100%" : "70%"
+                      }
                       key={`${entry[xAxisKey]}${bar.dataKey}`}
                     />
                   ))}
@@ -241,5 +306,5 @@ BarchartsCustomAxis.propTypes = {
   label: PropTypes.string.isRequired,
   tooltip: PropTypes.bool.isRequired,
   legend: PropTypes.bool.isRequired,
-  size: PropTypes.oneOf(['small', 'medium', 'large']).isRequired,
+  size: PropTypes.oneOf(["small", "medium", "large"]).isRequired,
 };
