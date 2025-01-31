@@ -8,7 +8,7 @@ import { TabPanel } from './TabPanel';
 
 const hidePlaygroundTabs = ['drawer-layout', 'spacer', 'drawer-body'];
 
-function a11yProps(index: number): any {
+function a11yProps(index: number) {
     return {
         id: `simple-tab-${index}`,
         'aria-controls': `simple-tabpanel-${index}`,

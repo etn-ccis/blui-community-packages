@@ -1,8 +1,5 @@
 import React from 'react';
 import { ExampleShowcase } from '../../../shared';
-// import Barcharts from '../../BarCharts/chartCode/Barcharts';
-import { data } from '../../data/data';
-
 
 export const DataChartExample = (): JSX.Element => (
    <ExampleShowcase sx={{ justifyContent: 'center' }}>

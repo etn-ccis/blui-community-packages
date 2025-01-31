@@ -2,7 +2,6 @@ import React from 'react';
 import Button from '@mui/material/Button';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { SxProps, Theme } from '@mui/material/styles';
-import { DOCS_BRANCH } from './constants';
 
 type FullCodeOnGithubProps = {
     url: string;

@@ -1,6 +1,6 @@
 import React from 'react';
 import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
+import { CodeBlock } from '../../../shared';
 
 const codeSnippet = 
 `export const data = [

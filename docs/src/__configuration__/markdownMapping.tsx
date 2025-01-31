@@ -110,7 +110,7 @@ export const componentsMap = {
             return <ExternalLink {...tProps} />;
         }
         tProps = props as LinkProps;
-        //@ts-ignore
+        //@ts-expect-error: props.href might not be a valid LinkProps
         return <InternalLink to={props.href} {...tProps} />;
     },
     p: (props: TypographyProps): JSX.Element => (

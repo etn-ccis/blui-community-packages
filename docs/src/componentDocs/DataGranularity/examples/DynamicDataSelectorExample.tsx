@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ExampleShowcase } from '../../../shared';
-import TimeSelector from '../../DataGranularity/chartCode/TimeSelector';
 import DataManipulation from '../../DataGranularity/chartCode/DataManipulation';
 import { data } from '../../data/generatedData';
 

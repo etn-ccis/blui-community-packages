@@ -1,6 +1,6 @@
 import React from 'react';
 import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
+import { CodeBlock } from '../../../shared';
 
 const codeSnippet = 
 `const COLOR = ['#0088f2', ' #39b620', ' #f0cb2f', '#f47721', '#983fef'];

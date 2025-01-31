@@ -29,7 +29,7 @@ const convertNavItems = (
     parentUrl: string,
     depth: number,
     handleNavigate: (u: string) => void,
-    dispatch: any
+    dispatch: unknown
 ): NavItem[] => {
     const convertedItems: NavItem[] = [];
     for (let i = 0; i < navData.length; i++) {

@@ -117,7 +117,7 @@ export const getIcon = (icon: string, iconProps?: SvgIconProps): JSX.Element | u
 //             return undefined;
 //     }
 // };
-export const getRNIconSnippet = (value: any): string | undefined => {
+export const getRNIconSnippet = (value): string | undefined => {
     switch (value) {
         case 'TrendingUp':
             return JSON.stringify({ family: 'material', name: 'trending-up' });
@@ -297,8 +297,8 @@ export const getBodyFiller = (): JSX.Element => (
     </Box>
 );
 
-export const removeEmptyProps = (props: { [key: string]: any }): { [key: string]: any } => {
-    const newProps: { [key: string]: any } = {};
+export const removeEmptyProps = (props: { [key: string] }): { [key: string] } => {
+    const newProps: { [key: string] } = {};
     Object.keys(props)
         .filter((p: string) => !['', 'undefined', undefined, null].includes(props[p]))
         .forEach((p) => {

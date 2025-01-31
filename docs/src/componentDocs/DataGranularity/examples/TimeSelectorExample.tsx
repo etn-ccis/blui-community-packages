@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ExampleShowcase } from '../../../shared';
 import TimeSelector from '../../DataGranularity/chartCode/TimeSelector';
 

@@ -61,7 +61,7 @@ const ThemedApp = (): JSX.Element => {
         () => (
             <ThemeProvider theme={createTheme(theme)}>
                 <CssBaseline />
-                <MDXProvider components={componentsMap as any}>
+                <MDXProvider components={componentsMap}>
                     <App />
                 </MDXProvider>
             </ThemeProvider>

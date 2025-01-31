@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
-export const ScrollToTop = (): any => {
+export const ScrollToTop = () => {
     const { pathname, hash } = useLocation();
     useEffect(() => {
         // if an anchor link is present, scroll to the anchor link;

@@ -1,6 +1,5 @@
 import React from 'react';
 import { ExampleShowcase } from '../../../shared';
-import { ChannelValue } from '@brightlayer-ui/react-components';
 import Barchart from '../../BarCharts/chartCode/Barchart';
 import { data } from '../../data/data';
 

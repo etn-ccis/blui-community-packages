@@ -125,7 +125,7 @@ const inputConfig: InputConfig = [
 
 const ChannelValuePreview: PreviewComponent = ({ data }) => {
     const { icon, ...rest } = data as unknown as ChannelValueProps;
-    const getIcon = (value: string): any | undefined => {
+    const getIcon = (value: string) => {
         switch (value) {
             case 'TrendingUp':
                 return { family: 'material', name: 'trending-up' };
@@ -144,7 +144,7 @@ const ChannelValuePreview: PreviewComponent = ({ data }) => {
     );
 };
 
-const getIconSnippet = (value: any): string | undefined => {
+const getIconSnippet = (value): string | undefined => {
     switch (value) {
         case 'TrendingUp':
             return JSON.stringify({ family: 'material', name: 'trending-up' });
