@@ -5,6 +5,16 @@ import { MainRouter } from "./router/main";
 import { DrawerLayout } from "@brightlayer-ui/react-components";
 import { Routes } from "react-router-dom";
 
+declare global {
+  namespace React {
+      interface DOMAttributes<T> {
+          placeholder?: string | undefined;
+          onPointerEnterCapture?: string | undefined;
+          onPointerLeaveCapture?: string | undefined;
+      }
+  }
+}
+
 export const App = (): JSX.Element => {
   const [drawerOpen, setDrawerOpen] = useState(false);
 

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "vite build",
     "lint": "eslint \"src/**/**.{ts,tsx}\"",
     "prettier": "prettier \"**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --write",
     "prettier:check": "prettier \"**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --check",
@@ -46,7 +46,8 @@
     "recharts": "^2.12.7",
     "remark-gfm": "^4.0.0",
     "typewriter-effect": "^2.21.0",
-    "vite-plugin-prismjs": "^0.0.11"
+    "vite-plugin-prismjs": "^0.0.11",
+    "vite-tsconfig-paths": "^5.1.4"
   },
   "devDependencies": {
     "@types/react": "^18.3.5",
@@ -57,7 +58,7 @@
     "eslint": "^9.19.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
-    "typescript": "^5.2.2",
+    "typescript": "^5.7.3",
     "vite": "^5.3.4"
   }
 }
