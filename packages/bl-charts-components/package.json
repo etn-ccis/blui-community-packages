@@ -3,7 +3,7 @@
     "version": "1.0.0-beta.1",
     "type": "module",
     "description": "A collection of custom charting components from Brightlayer Charts",
-    "main": "dist/index.js",
+    "main": "index.js",
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1",
         "build": "tsc --p tsconfig.lib.json && cp package.json dist/",
