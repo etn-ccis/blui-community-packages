@@ -10,7 +10,8 @@
         "jsx": "react",
         "strict": true,
         "allowSyntheticDefaultImports": true,
-        "strictNullChecks": true
+        "strictNullChecks": true,
+        "allowJs": true
     },
-    "include": ["src", "images.d.ts"]
+    "include": ["src/"]
 }
