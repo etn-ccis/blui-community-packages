@@ -7,6 +7,7 @@ import prism from "vite-plugin-prismjs";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    react(),
     mdx({
       /* jsxImportSource: …, otherOptions… */
       remarkPlugins: [remarkGfm],
