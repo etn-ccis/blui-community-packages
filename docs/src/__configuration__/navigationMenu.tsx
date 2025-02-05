@@ -71,22 +71,24 @@ export const pageDefinitions: RouteConfig[] = [
                 path: 'about-blui-community',
                 element: <MarkdownPage title={'Overview'} markdown={Overview} />,
             },
+            ]
+          }
         ]
-    },
-    {
+      },
+      {
         title: 'Components',
         path: '/components/',
         element: <Outlet />,
         pages: [
-            {
-                title: 'All Components',
-                path: 'component-catalog',
-                element: <MarkdownPage title={'Components'} markdown={AllComponents} />,
-            },
-            {
-                title: 'Brightlayer Charts',
-                path: 'charts/',
-                pages: [
+          {
+            title: 'All Components',
+            path: 'component-catalog',
+            element: <MarkdownPage title={'Components'} markdown={AllComponents} />,
+          },
+          {
+            title: 'Brightlayer Charts',
+            path: 'charts/',
+            pages: [
                     {
                         title: 'Bar Charts',
                         path: 'bar-charts/',
