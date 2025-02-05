@@ -6,12 +6,14 @@ import { DrawerLayout } from "@brightlayer-ui/react-components";
 import { Routes } from "react-router-dom";
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace React {
-      interface DOMAttributes<T> {
-          placeholder?: string | undefined;
-          onPointerEnterCapture?: string | undefined;
-          onPointerLeaveCapture?: string | undefined;
-      }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface DOMAttributes<T> {
+      placeholder?: string | undefined;
+      onPointerEnterCapture?: string | undefined;
+      onPointerLeaveCapture?: string | undefined;
+    }
   }
 }
 
