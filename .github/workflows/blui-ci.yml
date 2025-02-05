@@ -62,26 +62,6 @@ jobs:
           if-no-files-found: error
           path: ./packages/bl-charts-components/dist
 
-  npm_pack:
-    runs-on: ubuntu-latest
-    needs: build_bl_charts
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Download the dist folder
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: ./packages/bl-charts-components/dist
-      - run: npm pack
-        working-directory: ./packages/bl-charts-components/dist
-      - name: Save npm pack
-        uses: actions/upload-artifact@v4
-        with:
-          name: tarball
-          if-no-files-found: error
-          path: ./packages/bl-charts-components/dist
-
   publish:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/package(bl-charts-components)/development') }}
@@ -119,27 +99,30 @@ jobs:
       PUBLIC_URL: ${{ github.ref == 'refs/heads/main' }}
 
     steps:
-      - name: Checkout
+      - name: Checkout Workspace
         uses: actions/checkout@v4
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Configure Node — Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: "yarn"
-      - run: yarn --immutable
-        working-directory: docs
-      - name: Download tarball
+      - name: Install Dependencies from lockfile
+        run: yarn --immutable
+      - name: Download BL Charts Dist
         uses: actions/download-artifact@v4
         with:
-          name: tarball
-          path: tarball
-      - run: yarn --immutable
+          name: dist
+          path: ./packages/bl-charts-components/dist
+      - name: NPM Pack BL Charts
+        run: npm pack
+        working-directory: ./packages/bl-charts-components
+      - name: Install BL Charts from local pack
+        run: |
+          PACKAGED_VERSION=`node -p "require('../packages/bl-charts-components/package.json').version"`
+          yarn add ../packages/bl-charts-components/blui-community-bl-charts-components-$PACKAGED_VERSION.tgz
         working-directory: docs
-      - run: |
-          PACKAGED_VERSION=`node -p "require('../tarball/package.json').version"`
-          yarn add ../tarball/blui-community-bl-charts-components-$PACKAGED_VERSION.tgz
-        working-directory: docs
-      - run: yarn
+      - name: Reinstall dependencies # It seems we have to have this extra yarn install at the end to clean up issues with the lockfile
+        run: yarn
         working-directory: docs
       - run: yarn build
         working-directory: docs
