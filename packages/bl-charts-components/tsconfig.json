@@ -1,16 +1,16 @@
 {
+    "plugins": [
+        // ...
+        "react-hooks"
+    ],
     "compilerOptions": {
-        "target": "ESNext",
+        "target": "es5",
         "types": ["node", "jest"],
         "esModuleInterop": true,
         "jsx": "react",
         "strict": true,
         "allowSyntheticDefaultImports": true,
-        "strictNullChecks": false,
-        "allowJs": true,
-        "moduleResolution": "NodeNext",
-        "module": "NodeNext",
-        "skipLibCheck": true
+        "strictNullChecks": true
     },
-    "include": ["src/"]
+    "include": ["src", "images.d.ts"]
 }
