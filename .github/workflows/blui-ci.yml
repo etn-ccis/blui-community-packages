@@ -80,7 +80,7 @@ jobs:
         with:
           name: tarball
           if-no-files-found: error
-          path: tarball
+          path: ./packages/bl-charts-components/dist
 
   publish:
     runs-on: ubuntu-latest
