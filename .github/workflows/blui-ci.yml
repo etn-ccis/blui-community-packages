@@ -89,7 +89,7 @@ jobs:
 
   build_community_docs:
     runs-on: ubuntu-latest
-    needs: npm_pack
+    needs: build_bl_charts
 
     strategy:
       matrix:
