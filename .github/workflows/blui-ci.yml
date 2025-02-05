@@ -74,13 +74,13 @@ jobs:
           name: dist
           path: ./packages/bl-charts-components/dist
       - run: npm pack
-        working-directory: ./packages/bl-charts-components/dist
+        working-directory: tarball
       - name: Save npm pack
         uses: actions/upload-artifact@v4
         with:
           name: tarball
           if-no-files-found: error
-          path: ./packages/bl-charts-components/dist
+          path: tarball
 
   publish:
     runs-on: ubuntu-latest
