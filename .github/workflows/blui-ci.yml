@@ -136,7 +136,7 @@ jobs:
       - run: yarn --immutable
         working-directory: docs
       - run: |
-          PACKAGED_VERSION=`node -p "require('../tarball/packages/bl-charts-components/package.json').version"`
+          PACKAGED_VERSION=`node -p "require('../tarball/package/package.json').version"`
           yarn add ../tarball/blui-community-bl-charts-components-$PACKAGED_VERSION.tgz
         working-directory: docs
       - run: yarn
