@@ -153,7 +153,7 @@ jobs:
           folder: docs/dist
           token: ${{env.DEV_DEPLOY_TOKEN}}
           repository-name: brightlayer-ui-community/brightlayer-ui-community.github.io
-          branch: main
+          branch: master
           git-config-name: Brightlayer UI Agent
           git-config-email: brightlayer-ui@eaton.com
           commit-message: "Automated deployment to GitHub Pages ${{github.sha}}"
