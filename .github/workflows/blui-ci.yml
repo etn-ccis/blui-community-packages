@@ -135,7 +135,7 @@ jobs:
 
   deploy_community_docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     needs: build_community_docs
     env:
       DEV_DEPLOY_TOKEN: ${{secrets.DEV_DEPLOY_TOKEN}}
