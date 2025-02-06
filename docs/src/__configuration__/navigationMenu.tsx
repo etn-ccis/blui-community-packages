@@ -3,7 +3,6 @@ import { RouteProps, Outlet } from 'react-router';
 import { ComponentPreviewPage, HomePage, MarkdownPage } from '../components/pages';
 
 // Site markdown docs
-import AllComponents from '../componentDocs/allComponents.mdx';
 import Overview from '../componentDocs/overview.mdx';
 
 
@@ -47,15 +46,10 @@ export const pageDefinitions: RouteConfig[] = [
         ]
     },
     {
-        title: 'Components',
-        path: '/components/',
+        title: 'Packages',
+        path: '/packages/',
         element: <Outlet />,
         pages: [
-            {
-                title: 'All Components',
-                path: 'component-catalog',
-                element: <MarkdownPage title={'Components'} markdown={AllComponents} />,
-            },
             {
                 title: 'Brightlayer Charts',
                 path: 'charts/',
