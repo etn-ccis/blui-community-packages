@@ -4,7 +4,7 @@ on:
   push:
     branches: ["*/development", "main", "master"]
   pull_request:
-    branches: ["*/development", "main", "master"]
+    branches: ["*/development", "main"]
   pull_request_target:
     types:
       - opened
