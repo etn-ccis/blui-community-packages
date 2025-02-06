@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: ["*/development", "main"]
+    branches: ["*/development", "main", "master"]
   pull_request:
     branches: ["*/development", "main"]
   pull_request_target:
@@ -135,7 +135,7 @@ jobs:
 
   deploy_community_docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     needs: build_community_docs
     env:
       DEV_DEPLOY_TOKEN: ${{secrets.DEV_DEPLOY_TOKEN}}
