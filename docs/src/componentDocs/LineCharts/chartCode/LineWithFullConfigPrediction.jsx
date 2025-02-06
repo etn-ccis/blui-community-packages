@@ -1,8 +1,8 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { ChannelValue } from '@brightlayer-ui/react-components';
-import Checkbox from '@mui/material/Checkbox';
-import { Box, Typography } from '@mui/material';
-import PropTypes from 'prop-types';
+import React, { useRef, useState, useEffect } from "react";
+import { ChannelValue } from "@brightlayer-ui/react-components";
+import Checkbox from "@mui/material/Checkbox";
+import { Box, Typography } from "@mui/material";
+import PropTypes from "prop-types";
 import {
   LineChart,
   Line,
@@ -14,8 +14,8 @@ import {
   ReferenceLine,
   ReferenceArea,
   ResponsiveContainer,
-} from 'recharts';
-import _ from 'lodash';
+} from "recharts";
+import _ from "lodash";
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -39,14 +39,25 @@ const FindMinAndMaxXAxisValues = (data, lines, xAxisKey) => {
 
   if (data) {
     min = data[0][lines[0].dataKey1][0][xAxisKey];
-    max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
+    max =
+      data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][
+        xAxisKey
+      ];
 
     data.forEach((lineData, i) => {
       if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
         min = lineData[lines[i].dataKey1][0][xAxisKey];
       }
-      if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
-        max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
+      if (
+        max <
+        lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][
+          xAxisKey
+        ]
+      ) {
+        max =
+          lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][
+            xAxisKey
+          ];
       }
     });
   }
@@ -54,7 +65,13 @@ const FindMinAndMaxXAxisValues = (data, lines, xAxisKey) => {
 };
 
 // function to return dummy values for underlay with epoch type x axis
-const UnderLayValuesForTimeData = (data, dataKey1, dataKey2, yAxisKey, xAxisKey) => {
+const UnderLayValuesForTimeData = (
+  data,
+  dataKey1,
+  dataKey2,
+  yAxisKey,
+  xAxisKey,
+) => {
   let globalMax = 0;
   let startOfRange;
   let endOfRange;
@@ -72,7 +89,15 @@ const UnderLayValuesForTimeData = (data, dataKey1, dataKey2, yAxisKey, xAxisKey)
 
 // function for label of reference line both text and chip style
 // Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
-function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }) {
+function CustomRefLabel({
+  refLineStyle,
+  pos,
+  viewBox,
+  yRefLabelText,
+  xRefLabelText,
+  width,
+  isOutside,
+}) {
   const positionRef = () => {
     if (isOutside) {
       return viewBox.width + 60;
@@ -80,58 +105,59 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
     return viewBox.width - 10;
   };
 
-  return refLineStyle === 'text' ? (
+  return refLineStyle === "text" ? (
     <g>
       <text
         x={width}
-        y={pos === 'y' ? viewBox.y : viewBox.y}
+        y={pos === "y" ? viewBox.y : viewBox.y}
         fill="#ffffff"
-        dy={pos === 'y' ? 3 : 20}
-        dx={pos === 'y' ? -65 : -25}
+        dy={pos === "y" ? 3 : 20}
+        dx={pos === "y" ? -65 : -25}
         style={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '600',
-          fontSize: '12px',
-          lineHeight: '16px',
-          textAlign: 'center',
-          borderColor: 'white',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "600",
+          fontSize: "12px",
+          lineHeight: "16px",
+          textAlign: "center",
+          borderColor: "white",
           borderWidth: 5,
-          fill: '#424e54',
-          backgroundColor: 'white',
-          textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
+          fill: "#424e54",
+          backgroundColor: "white",
+          textShadow:
+            "1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff",
         }}
       >
-        {pos === 'y' ? yRefLabelText : xRefLabelText}
+        {pos === "y" ? yRefLabelText : xRefLabelText}
       </text>
     </g>
   ) : (
     <g>
       <rect
-        x={pos === 'y' ? positionRef() : viewBox.x - 35}
-        y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
+        x={pos === "y" ? positionRef() : viewBox.x - 35}
+        y={pos === "y" ? viewBox.y - 15 : viewBox.y}
         width={70}
         height="30px"
         rx="15px"
         fill="#424e54"
       />
       <text
-        x={pos === 'y' ? positionRef() : viewBox.x}
-        y={pos === 'y' ? viewBox.y : viewBox.y}
+        x={pos === "y" ? positionRef() : viewBox.x}
+        y={pos === "y" ? viewBox.y : viewBox.y}
         fill="#111"
-        dy={pos === 'y' ? 4 : 20}
-        dx={pos === 'y' ? 11 : -23}
+        dy={pos === "y" ? 4 : 20}
+        dx={pos === "y" ? 11 : -23}
         style={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '600',
-          fontSize: '12px',
-          lineHeight: '16px',
-          textAlign: 'center',
-          fill: '#ffffff',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "600",
+          fontSize: "12px",
+          lineHeight: "16px",
+          textAlign: "center",
+          fill: "#ffffff",
         }}
       >
-        {pos === 'y' ? yRefLabelText : xRefLabelText}
+        {pos === "y" ? yRefLabelText : xRefLabelText}
       </text>
     </g>
   );
@@ -139,53 +165,65 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value converted from epoch format.
-function MultiPointTooltipWithHeadingEpoch({ active, payload, xAxisKey, yAxisUnit }) {
+function MultiPointTooltipWithHeadingEpoch({
+  active,
+  payload,
+  xAxisKey,
+  yAxisUnit,
+}) {
   if (active && payload?.length > 0) {
     const time = () =>
-      `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
+      `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
       })}`;
     const t = time();
     return (
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '16px',
-          gap: '8px',
-          background: '#ffffff',
+          display: "flex",
+          flexDirection: "column",
+          padding: "16px",
+          gap: "8px",
+          background: "#ffffff",
           boxShadow:
-            '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-          borderRadius: '4px',
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+            "0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)",
+          borderRadius: "4px",
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 400,
-          fontSize: '14px',
-          lineHeight: '20px',
-          color: '#424e54',
+          fontSize: "14px",
+          lineHeight: "20px",
+          color: "#424e54",
         }}
       >
         {t}
         {payload.map((line, index) => (
-          <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+          <Box
+            key={line.color}
+            sx={{ display: "flex", flexDirection: "row", padding: "5px 0px" }}
+          >
             <Box
               sx={{
-                display: 'flex',
-                width: '14px',
-                height: '14px',
+                display: "flex",
+                width: "14px",
+                height: "14px",
                 backgroundColor: line.color,
-                borderRadius: '50%',
+                borderRadius: "50%",
               }}
             />
-            <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Typography>
+            <Typography
+              sx={{ left: "10px", bottom: "3px", position: "relative" }}
+            >
+              {payload[index]?.name}
+            </Typography>
             <Box
               sx={{
-                paddingLeft: '50px',
-                bottom: '3px',
-                position: 'relative',
-                float: 'right',
-                marginLeft: 'auto',
+                paddingLeft: "50px",
+                bottom: "3px",
+                position: "relative",
+                float: "right",
+                marginLeft: "auto",
                 marginRight: 0,
               }}
             >
@@ -210,7 +248,7 @@ function MultiPointTooltipWithHeadingEpoch({ active, payload, xAxisKey, yAxisUni
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
 const handleLegendClick = (dataKey, disable, setDisable) => {
   if (_.includes(disable, dataKey)) {
-    setDisable([...disable.filter(obj => obj !== dataKey)]);
+    setDisable([...disable.filter((obj) => obj !== dataKey)]);
   } else {
     setDisable([...disable, dataKey]);
   }
@@ -225,21 +263,36 @@ const handleLegendChange = (index, checked, setChecked) => {
 function CheckboxLegend({ payload, disable, setDisable }) {
   const [checked, setChecked] = useState([true, true, true, true]);
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "flex-start",
+        paddingBottom: "30px",
+      }}
+    >
       {payload.map((entry, index) => {
         const { dataKey, color } = entry;
         return (
-          <Box key={dataKey} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingRight: '30px' }}>
+          <Box
+            key={dataKey}
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              paddingRight: "30px",
+            }}
+          >
             <Checkbox
               checked={checked[index]}
               name={dataKey}
               sx={{
                 color,
-                '&.Mui-checked': {
+                "&.Mui-checked": {
                   color,
                 },
-                '&:hover': {
-                  backgroundColor: 'transparent',
+                "&:hover": {
+                  backgroundColor: "transparent",
                 },
               }}
               onClick={() => {
@@ -247,7 +300,9 @@ function CheckboxLegend({ payload, disable, setDisable }) {
                 handleLegendChange(index, checked, setChecked);
               }}
             />
-            <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+            <Typography sx={{ fontWeight: 400, fontSize: "14px" }}>
+              {dataKey}
+            </Typography>
           </Box>
         );
       })}
@@ -295,17 +350,22 @@ export default function LineWithFullConfigPrediction({
   xRefLabelText,
   refLine,
 }) {
-  const channelFont = size === 'large' ? 16 : 12;
+  const channelFont = size === "large" ? 16 : 12;
   const [disable, setDisable] = useState([]);
 
   const tooltipon = tooltip ? (
     <Tooltip
-      wrapperStyle={{ outline: 'none' }}
-      content={<MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+      wrapperStyle={{ outline: "none" }}
+      content={
+        <MultiPointTooltipWithHeadingEpoch
+          xAxisKey={xAxisKey}
+          yAxisUnit={yAxisUnit}
+        />
+      }
       cursor={{
-        stroke: '#727E84',
+        stroke: "#727E84",
         strokeWidth: 1,
-        strokeDasharray: '6 6',
+        strokeDasharray: "6 6",
       }}
     />
   ) : null;
@@ -340,15 +400,10 @@ export default function LineWithFullConfigPrediction({
     data[0][lines[0].dataKey1][0][xAxisKey] + 22 * 3600,
     data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
   ];
-  const [ThresholdOne, ThresholdTwo, StartOfRange, EndOfRange] = UnderLayValuesForTimeData(
-    data,
-    dataKey1,
-    dataKey2,
-    yAxisKey,
-    xAxisKey
-  );
+  const [ThresholdOne, ThresholdTwo, StartOfRange, EndOfRange] =
+    UnderLayValuesForTimeData(data, dataKey1, dataKey2, yAxisKey, xAxisKey);
 
-  const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
+  const lineStroke = Number(size === "large" ? 3 : size === "medium" ? 2 : 1);
   const legendOn = legend && (
     <Legend
       className="legentlabel"
@@ -356,14 +411,14 @@ export default function LineWithFullConfigPrediction({
       verticalAlign="top"
       disable={disable}
       setDisable={setDisable}
-      payload={lines.map(line => ({
+      payload={lines.map((line) => ({
         dataKey: line.dataKey,
         color: line.stroke,
       }))}
       content={CheckboxLegend}
     />
   );
-  const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
+  const maxHeight = size === "large" ? 520 : size === "medium" ? 355 : 255;
   const [dotsChanged, setDotsChanged] = useState(0);
   const lowestXAxisValue = FindMinAndMaxXAxisValues(data, lines, xAxisKey).min;
   const highestXAxisValue = FindMinAndMaxXAxisValues(data, lines, xAxisKey).max;
@@ -378,11 +433,11 @@ export default function LineWithFullConfigPrediction({
       <Typography
         variant="h1"
         sx={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '700',
-          fontSize: '32px',
-          lineHeight: '44px',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "700",
+          fontSize: "32px",
+          lineHeight: "44px",
         }}
       >
         {label}
@@ -391,16 +446,17 @@ export default function LineWithFullConfigPrediction({
         className={`${size}Axis`}
         ref={wrapperRef}
         sx={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '600',
-          fontSize: size === 'large' ? '16px' : '12px',
-          lineHeight: size === 'large' ? '22px' : '16px',
-          color: '#424e54',
-          maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "600",
+          fontSize: size === "large" ? "16px" : "12px",
+          lineHeight: size === "large" ? "22px" : "16px",
+          color: "#424e54",
+          maxWidth:
+            size === "large" ? "960px" : size === "medium" ? "420px" : "320px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
         }}
       >
         <ResponsiveContainer height={maxHeight}>
@@ -413,12 +469,18 @@ export default function LineWithFullConfigPrediction({
             <XAxis
               tickLine={false}
               dataKey={xAxisKey}
-              ticks={size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall}
+              ticks={
+                size === "large"
+                  ? tickArrayLarge
+                  : size === "medium"
+                    ? tickArrayMedium
+                    : tickArraySmall
+              }
               allowDuplicatedCategory={false}
-              tickFormatter={num =>
-                `${new Date(num * 1000).toLocaleString('en-GB', {
-                  hour: '2-digit',
-                  minute: '2-digit',
+              tickFormatter={(num) =>
+                `${new Date(num * 1000).toLocaleString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
                 })}`
               }
               scale="time"
@@ -427,25 +489,52 @@ export default function LineWithFullConfigPrediction({
             <YAxis
               stroke="black"
               tickLine={false}
-              tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+              tick={
+                <YChannelValueLabel
+                  yAxisUnit={yAxisUnit}
+                  channelFont={channelFont}
+                />
+              }
             />
             {tooltipon}
             {legendOn}
-            {underlays === 'horizontal' ? (
+            {underlays === "horizontal" ? (
               <>
-                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
+                <ReferenceArea
+                  fill="#F9E8E8"
+                  fillOpacity="1"
+                  y1={ThresholdTwo}
+                />
+                <ReferenceArea
+                  fill="#FDF9E6"
+                  fillOpacity="1"
+                  y1={ThresholdOne}
+                  y2={ThresholdTwo}
+                />
+                <ReferenceArea
+                  fill="#e7f6e4"
+                  fillOpacity="1"
+                  y2={ThresholdOne}
+                />
               </>
-            ) : underlays === 'vertical' ? (
+            ) : underlays === "vertical" ? (
               <>
-                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
+                <ReferenceArea
+                  fill="#F1F8FA"
+                  fillOpacity="1"
+                  x2={StartOfRange}
+                />
+                <ReferenceArea
+                  fill="#fffcf2"
+                  fillOpacity="1"
+                  x1={StartOfRange}
+                  x2={EndOfRange}
+                />
                 <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
               </>
             ) : null}
             {lines
-              .filter(line => !_.includes(disable, line.dataKey))
+              .filter((line) => !_.includes(disable, line.dataKey))
               .map((line, i) => {
                 const { [line.dataKey1]: actual } = data[i];
                 return (
@@ -466,7 +555,7 @@ export default function LineWithFullConfigPrediction({
                 );
               })}
             {lines
-              .filter(line => !_.includes(disable, line.dataKey))
+              .filter((line) => !_.includes(disable, line.dataKey))
               .map((line, i) => {
                 const { [line.dataKey2]: predict } = data[i];
                 return (
@@ -491,20 +580,36 @@ export default function LineWithFullConfigPrediction({
               <ReferenceLine
                 y={ThresholdOne}
                 stroke="#424E54"
-                label={<CustomRefLabel pos="y" size={size} refLineStyle="text" yRefLabelText="Warning" width="100%" />}
+                label={
+                  <CustomRefLabel
+                    pos="y"
+                    size={size}
+                    refLineStyle="text"
+                    yRefLabelText="Warning"
+                    width="100%"
+                  />
+                }
               />
             )}
             {thresholdLine && (
               <ReferenceLine
                 y={ThresholdTwo}
                 stroke="#424E54"
-                label={<CustomRefLabel pos="y" size={size} refLineStyle="text" yRefLabelText="Critical" width="100%" />}
+                label={
+                  <CustomRefLabel
+                    pos="y"
+                    size={size}
+                    refLineStyle="text"
+                    yRefLabelText="Critical"
+                    width="100%"
+                  />
+                }
               />
             )}
             <ReferenceLine y={0} stroke="#424E54" />
             {refLine && (
               <ReferenceLine
-                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                x={String(xRefLineValue).length === 0 ? "Fri" : xRefLineValue}
                 stroke="#424E54"
                 label={<CustomRefLabel xRefLabelText={xRefLabelText} />}
               />
@@ -525,22 +630,22 @@ LineWithFullConfigPrediction.propTypes = {
   tooltip: PropTypes.bool,
   dots: PropTypes.bool,
   legend: PropTypes.bool,
-  size: PropTypes.oneOf(['small', 'medium', 'large']),
+  size: PropTypes.oneOf(["small", "medium", "large"]),
   thresholdLine: PropTypes.bool,
   refLine: PropTypes.bool,
-  yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
+  yRefLineStyle: PropTypes.oneOf(["text", "chip"]),
   xRefLineValue: PropTypes.number,
   xRefLabelText: PropTypes.string.isRequired,
 };
 
 LineWithFullConfigPrediction.defaultProps = {
-  yAxisUnit: '',
+  yAxisUnit: "",
   tooltip: true,
   dots: true,
   legend: true,
-  size: 'medium',
+  size: "medium",
   thresholdLine: true,
   refLine: true,
-  yRefLineStyle: 'text',
+  yRefLineStyle: "text",
   xRefLineValue: 1641061810,
 };

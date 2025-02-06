@@ -1,0 +1,42 @@
+import { defineConfig, PluginOption } from 'vite';
+import react from '@vitejs/plugin-react';
+import viteTsconfigPaths from 'vite-tsconfig-paths';
+import mdx from '@mdx-js/rollup';
+import remarkGfm from "remark-gfm";
+import prism from "vite-plugin-prismjs";
+ 
+export default defineConfig({
+    base: '/',
+    plugins: [
+        react(),
+        viteTsconfigPaths(),
+        mdx({
+            remarkPlugins: [remarkGfm],
+            providerImportSource: "@mdx-js/react",
+          }) as unknown as PluginOption,
+          prism({
+            languages: ["javascript", "css", "html", "typescript", "jsx", "tsx"],
+            plugins: ["line-numbers"],
+            theme: "tomorrow",
+            css: true,
+          }) as unknown as PluginOption,
+    ],
+    server: {
+        port: 3000,
+        host: 'localhost',
+        open: true,
+    },
+    preview: {
+        port: 3200,
+        host: 'localhost',
+        open: true,
+    },
+    root: __dirname,
+    build: {
+        emptyOutDir: true,
+        reportCompressedSize: true,
+        commonjsOptions: {
+            transformMixedEsModules: true,
+        },
+    },
+});

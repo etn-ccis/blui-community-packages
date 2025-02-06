@@ -1,2 +1,2 @@
-// @ts-ignore
+// @ts-expect-error
 export * from './core';

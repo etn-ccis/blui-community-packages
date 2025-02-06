@@ -1,10 +1,9 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
-import { PredictiveFullConfigLineChartExample} from './PredictiveFullConfigLineChartExample';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
+import { PredictiveFullConfigLineChartExample } from "./PredictiveFullConfigLineChartExample";
 
-const codeSnippet =
-`<LineWithFullConfigPrediction 
+const codeSnippet = `<LineWithFullConfigPrediction 
     data={dataPredictive.fields} 
     lines={[
         { 
@@ -37,15 +36,16 @@ const codeSnippet =
 />`;
 
 export const PredictiveFullConfigLineChart = (): JSX.Element => (
-    <Box>
-        <PredictiveFullConfigLineChartExample />
-        <Box sx={{ pb: 2}}>
-            In addition to the fully configured original line chart, we've developed a variant that integrates the predictive line chart.
-        </Box>
-        <CodeBlock code={codeSnippet} language="jsx" />
-        <CodeBlockActionButtonRow
-            copyText={codeSnippet}
-            url="componentDocs/LineCharts/chartCode/LineWithFullConfigPrediction.jsx"
-        />
+  <Box>
+    <PredictiveFullConfigLineChartExample />
+    <Box sx={{ pb: 2 }}>
+      In addition to the fully configured original line chart, we've developed a
+      variant that integrates the predictive line chart.
     </Box>
+    <CodeBlock code={codeSnippet} language="jsx" />
+    <CodeBlockActionButtonRow
+      copyText={codeSnippet}
+      url="componentDocs/LineCharts/chartCode/LineWithFullConfigPrediction.jsx"
+    />
+  </Box>
 );

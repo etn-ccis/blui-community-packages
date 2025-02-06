@@ -1,9 +1,8 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock } from "../../../shared";
 
-const codeSnippet = 
-`export const data = [
+const codeSnippet = `export const data = [
     {
       name: 'Mon',
       Battery: 4000,
@@ -21,8 +20,7 @@ const codeSnippet =
     // ...
 ]`;
 
-const codeSnippet2 = 
-`export const dataPredictive = {  
+const codeSnippet2 = `export const dataPredictive = {  
   fields: [
     {
       id: '12345678-1234-1234-0000-123456789001',
@@ -52,8 +50,14 @@ const codeSnippet2 =
 `;
 
 export const DataLineChart = (): JSX.Element => (
-  <Box display='flex' justifyContent='center' alignContent='center' gap='12%' style={{ overflowY: 'auto', maxHeight: '450px'}}>
-    <CodeBlock code={codeSnippet} language="jsx" width='35%'/>
-    <CodeBlock code={codeSnippet2} language="jsx" width='55%'/>
+  <Box
+    display="flex"
+    justifyContent="center"
+    alignContent="center"
+    gap="12%"
+    style={{ overflowY: "auto", maxHeight: "450px" }}
+  >
+    <CodeBlock code={codeSnippet} language="jsx" width="35%" />
+    <CodeBlock code={codeSnippet2} language="jsx" width="55%" />
   </Box>
 );

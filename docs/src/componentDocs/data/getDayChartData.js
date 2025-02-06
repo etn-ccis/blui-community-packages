@@ -1,12 +1,12 @@
 export const data = {
   fields: [
     {
-      id: '12345678-1234-1234-0000-123456789001',
-      dataUnit: 'kW',
-      name: 'Battery',
-      dataType: 'storage',
-      aggregate: '9.0',
-      step: '5_min',
+      id: "12345678-1234-1234-0000-123456789001",
+      dataUnit: "kW",
+      name: "Battery",
+      dataType: "storage",
+      aggregate: "9.0",
+      step: "5_min",
       measured: [
         {
           x: 1640995210,
@@ -397,12 +397,12 @@ export const data = {
       ],
     },
     {
-      id: '12345678-1234-1234-0001-123456789002',
-      dataUnit: 'kW',
-      name: 'EDF',
-      dataType: 'grid',
-      aggregate: '9.0',
-      step: '5_min',
+      id: "12345678-1234-1234-0001-123456789002",
+      dataUnit: "kW",
+      name: "EDF",
+      dataType: "grid",
+      aggregate: "9.0",
+      step: "5_min",
       measured: [
         {
           x: 1640995200,
@@ -799,11 +799,11 @@ export const data = {
   ],
   limits: [
     {
-      name: 'Capacity limit',
+      name: "Capacity limit",
       value: 3.5,
     },
     {
-      name: 'Peak shaving limit',
+      name: "Peak shaving limit",
       value: 2,
     },
   ],
