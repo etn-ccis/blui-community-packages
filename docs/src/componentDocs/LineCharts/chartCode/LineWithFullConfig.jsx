@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { ChannelValue } from '@brightlayer-ui/react-components';
-import Checkbox from '@mui/material/Checkbox';
-import { Box, Typography } from '@mui/material';
-import PropTypes from 'prop-types';
+import React, { useRef, useState } from "react";
+import { ChannelValue } from "@brightlayer-ui/react-components";
+import Checkbox from "@mui/material/Checkbox";
+import { Box, Typography } from "@mui/material";
+import PropTypes from "prop-types";
 import {
   LineChart,
   Line,
@@ -14,8 +14,8 @@ import {
   ReferenceLine,
   ReferenceArea,
   ResponsiveContainer,
-} from 'recharts';
-import _ from 'lodash';
+} from "recharts";
+import _ from "lodash";
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -24,10 +24,10 @@ import _ from 'lodash';
 // function to return the highest and lowest value for the YAxis
 const FindMinAndMaxYAxisValues = (array, lines) => {
   const allValues = [];
-  const linesDataKeyArray = lines.map(item => item.dataKey);
+  const linesDataKeyArray = lines.map((item) => item.dataKey);
 
-  array.forEach(item => {
-    linesDataKeyArray.forEach(key => {
+  array.forEach((item) => {
+    linesDataKeyArray.forEach((key) => {
       if (key in item) {
         allValues.push(item[key]);
       }
@@ -42,7 +42,15 @@ const FindMinAndMaxYAxisValues = (array, lines) => {
 
 // function for label of reference line both text and chip style
 // Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
-function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }) {
+function CustomRefLabel({
+  refLineStyle,
+  pos,
+  viewBox,
+  yRefLabelText,
+  xRefLabelText,
+  width,
+  isOutside,
+}) {
   const positionRef = () => {
     if (isOutside) {
       return viewBox.width + 60;
@@ -50,65 +58,66 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
     return viewBox.width - 10;
   };
 
-  return refLineStyle === 'text' ? (
+  return refLineStyle === "text" ? (
     <g>
       <text
         x={width}
-        y={pos === 'y' ? viewBox.y : viewBox.y}
+        y={pos === "y" ? viewBox.y : viewBox.y}
         fill="#ffffff"
-        dy={pos === 'y' ? 3 : 20}
-        dx={pos === 'y' ? -65 : -25}
+        dy={pos === "y" ? 3 : 20}
+        dx={pos === "y" ? -65 : -25}
         style={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '600',
-          fontSize: '12px',
-          lineHeight: '16px',
-          textAlign: 'center',
-          borderColor: 'white',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "600",
+          fontSize: "12px",
+          lineHeight: "16px",
+          textAlign: "center",
+          borderColor: "white",
           borderWidth: 5,
-          fill: '#424e54',
-          backgroundColor: 'white',
-          textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
+          fill: "#424e54",
+          backgroundColor: "white",
+          textShadow:
+            "1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff",
         }}
       >
-        {pos === 'y' ? yRefLabelText : xRefLabelText}
+        {pos === "y" ? yRefLabelText : xRefLabelText}
       </text>
     </g>
   ) : (
     <g>
       <rect
-        x={pos === 'y' ? positionRef() : viewBox.x - 35}
-        y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
+        x={pos === "y" ? positionRef() : viewBox.x - 35}
+        y={pos === "y" ? viewBox.y - 15 : viewBox.y}
         width={70}
         height="30px"
         rx="15px"
         fill="#424e54"
       />
       <text
-        x={pos === 'y' ? positionRef() : viewBox.x}
-        y={pos === 'y' ? viewBox.y : viewBox.y}
+        x={pos === "y" ? positionRef() : viewBox.x}
+        y={pos === "y" ? viewBox.y : viewBox.y}
         fill="#111"
-        dy={pos === 'y' ? 4 : 20}
-        dx={pos === 'y' ? 11 : -23}
+        dy={pos === "y" ? 4 : 20}
+        dx={pos === "y" ? 11 : -23}
         style={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
-          fontWeight: '600',
-          fontSize: '12px',
-          lineHeight: '16px',
-          textAlign: 'center',
-          fill: '#ffffff',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
+          fontWeight: "600",
+          fontSize: "12px",
+          lineHeight: "16px",
+          textAlign: "center",
+          fill: "#ffffff",
         }}
       >
-        {pos === 'y' ? yRefLabelText : xRefLabelText}
+        {pos === "y" ? yRefLabelText : xRefLabelText}
       </text>
     </g>
   );
 }
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-const UnderLayValues = data => {
+const UnderLayValues = (data) => {
   const dataValues = [];
   const maxTick = Math.floor(data.length / 2);
   let verTickOne;
@@ -118,9 +127,9 @@ const UnderLayValues = data => {
     const currentObject = data[i];
     verTickOne = data[maxTick - 2];
     verTickTwo = data[maxTick + 2];
-    Object.keys(currentObject).forEach(key => {
+    Object.keys(currentObject).forEach((key) => {
       if (Object.prototype.hasOwnProperty.call(currentObject, key)) {
-        if (typeof currentObject[key] === 'number') {
+        if (typeof currentObject[key] === "number") {
           dataValues.push(parseInt(currentObject[key], 10));
         }
       }
@@ -135,7 +144,7 @@ const UnderLayValues = data => {
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
 const handleLegendClick = (dataKey, disable, setDisable) => {
   if (_.includes(disable, dataKey)) {
-    setDisable([...disable.filter(obj => obj !== dataKey)]);
+    setDisable([...disable.filter((obj) => obj !== dataKey)]);
   } else {
     setDisable([...disable, dataKey]);
   }
@@ -150,21 +159,36 @@ const handleLegendChange = (index, checked, setChecked) => {
 function CheckboxLegend({ payload, disable, setDisable }) {
   const [checked, setChecked] = useState([true, true, true, true]);
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "flex-start",
+        paddingBottom: "30px",
+      }}
+    >
       {payload.map((entry, index) => {
         const { dataKey, color } = entry;
         return (
-          <Box key={dataKey} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingRight: '30px' }}>
+          <Box
+            key={dataKey}
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              alignItems: "center",
+              paddingRight: "30px",
+            }}
+          >
             <Checkbox
               checked={checked[index]}
               name={dataKey}
               sx={{
                 color,
-                '&.Mui-checked': {
+                "&.Mui-checked": {
                   color,
                 },
-                '&:hover': {
-                  backgroundColor: 'transparent',
+                "&:hover": {
+                  backgroundColor: "transparent",
                 },
               }}
               onClick={() => {
@@ -172,7 +196,9 @@ function CheckboxLegend({ payload, disable, setDisable }) {
                 handleLegendChange(index, checked, setChecked);
               }}
             />
-            <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+            <Typography sx={{ fontWeight: 400, fontSize: "14px" }}>
+              {dataKey}
+            </Typography>
           </Box>
         );
       })}
@@ -199,47 +225,59 @@ function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value.
-function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) {
+function MultiPointTooltipWithHeading({
+  active,
+  payload,
+  xAxisKey,
+  yAxisUnit,
+}) {
   if (active && payload?.length > 0) {
     return (
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '16px',
-          gap: '8px',
-          background: '#ffffff',
+          display: "flex",
+          flexDirection: "column",
+          padding: "16px",
+          gap: "8px",
+          background: "#ffffff",
           boxShadow:
-            '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-          borderRadius: '4px',
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+            "0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)",
+          borderRadius: "4px",
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 400,
-          fontSize: '14px',
-          lineHeight: '20px',
-          color: '#424e54',
+          fontSize: "14px",
+          lineHeight: "20px",
+          color: "#424e54",
         }}
       >
         {payload[0].payload[xAxisKey]}
         {payload.map((line, index) => (
-          <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+          <Box
+            key={line.color}
+            sx={{ display: "flex", flexDirection: "row", padding: "5px 0px" }}
+          >
             <Box
               sx={{
-                display: 'flex',
-                width: '14px',
-                height: '14px',
+                display: "flex",
+                width: "14px",
+                height: "14px",
                 backgroundColor: line.color,
-                borderRadius: '50%',
+                borderRadius: "50%",
               }}
             />
-            <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Typography>
+            <Typography
+              sx={{ left: "10px", bottom: "3px", position: "relative" }}
+            >
+              {payload[index]?.name}
+            </Typography>
             <Box
               sx={{
-                paddingLeft: '50px',
-                bottom: '3px',
-                position: 'relative',
-                float: 'right',
-                marginLeft: 'auto',
+                paddingLeft: "50px",
+                bottom: "3px",
+                position: "relative",
+                float: "right",
+                marginLeft: "auto",
                 marginRight: 0,
               }}
             >
@@ -281,26 +319,32 @@ export default function LineWithFullConfig({
   underlays,
   refLine,
 }) {
-  const channelFont = size === 'large' ? 16 : 12;
-  const [ThresholdOne, ThresholdTwo, StartOfRange, EndOfRange] = UnderLayValues(data);
+  const channelFont = size === "large" ? 16 : 12;
+  const [ThresholdOne, ThresholdTwo, StartOfRange, EndOfRange] =
+    UnderLayValues(data);
   const tooltipon = tooltip ? (
     <Tooltip
-      wrapperStyle={{ outline: 'none' }}
-      content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+      wrapperStyle={{ outline: "none" }}
+      content={
+        <MultiPointTooltipWithHeading
+          xAxisKey={xAxisKey}
+          yAxisUnit={yAxisUnit}
+        />
+      }
       cursor={{
-        stroke: '#727E84',
+        stroke: "#727E84",
         strokeWidth: 1,
-        strokeDasharray: '6 6',
+        strokeDasharray: "6 6",
       }}
     />
   ) : (
     <div />
   );
 
-  const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-  const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
+  const tickInterval = Number(size === "large" ? 0 : size === "medium" ? 1 : 2);
+  const lineStroke = Number(size === "large" ? 3 : size === "medium" ? 2 : 1);
   const [disable, setDisable] = useState([]);
-  const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
+  const maxHeight = size === "large" ? 520 : size === "medium" ? 355 : 255;
   const legendOn = legend && (
     <Legend
       className="legentlabel"
@@ -308,7 +352,7 @@ export default function LineWithFullConfig({
       verticalAlign="top"
       disable={disable}
       setDisable={setDisable}
-      payload={lines.map(line => ({
+      payload={lines.map((line) => ({
         dataKey: line.dataKey,
         color: line.stroke,
       }))}
@@ -325,54 +369,87 @@ export default function LineWithFullConfig({
       <Box
         className={`${size}Axis`}
         sx={{
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 600,
-          fontSize: size === 'large' ? '16px' : '12px',
-          lineHeight: size === 'large' ? '22px' : '16px',
-          color: '#424e54',
-          maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
+          fontSize: size === "large" ? "16px" : "12px",
+          lineHeight: size === "large" ? "22px" : "16px",
+          color: "#424e54",
+          maxWidth:
+            size === "large" ? "960px" : size === "medium" ? "420px" : "320px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
         }}
         ref={wrapperRef}
       >
         <ResponsiveContainer height={maxHeight}>
           <LineChart
-            height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
+            height={size === "large" ? 600 : size === "medium" ? 355 : 255}
             data={data}
             margin={{
               right: 10,
             }}
           >
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis stroke="black" tickLine={false} dataKey={xAxisKey} interval={tickInterval} />
+            <XAxis
+              stroke="black"
+              tickLine={false}
+              dataKey={xAxisKey}
+              interval={tickInterval}
+            />
             <YAxis
               stroke="black"
               tickLine={false}
-              tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+              tick={
+                <YChannelValueLabel
+                  yAxisUnit={yAxisUnit}
+                  channelFont={channelFont}
+                />
+              }
               domain={[lowestYAxisValue, highestYAxisValue]}
             />
             {legendOn}
 
-            {underlays === 'horizontal' ? (
+            {underlays === "horizontal" ? (
               <>
-                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
+                <ReferenceArea
+                  fill="#F9E8E8"
+                  fillOpacity="1"
+                  y1={ThresholdTwo}
+                />
+                <ReferenceArea
+                  fill="#FDF9E6"
+                  fillOpacity="1"
+                  y1={ThresholdOne}
+                  y2={ThresholdTwo}
+                />
+                <ReferenceArea
+                  fill="#e7f6e4"
+                  fillOpacity="1"
+                  y2={ThresholdOne}
+                />
               </>
-            ) : underlays === 'vertical' ? (
+            ) : underlays === "vertical" ? (
               <>
-                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
+                <ReferenceArea
+                  fill="#F1F8FA"
+                  fillOpacity="1"
+                  x2={StartOfRange}
+                />
+                <ReferenceArea
+                  fill="#fffcf2"
+                  fillOpacity="1"
+                  x1={StartOfRange}
+                  x2={EndOfRange}
+                />
                 <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
               </>
             ) : null}
             {tooltipon}
             {lines
-              .filter(line => !_.includes(disable, line.dataKey))
-              .map(line => (
+              .filter((line) => !_.includes(disable, line.dataKey))
+              .map((line) => (
                 <Line
                   key={`${line.dataKey}${disable.length}`}
                   dataKey={line.dataKey}
@@ -402,7 +479,7 @@ export default function LineWithFullConfig({
             )}
             {refLine && (
               <ReferenceLine
-                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                x={String(xRefLineValue).length === 0 ? "Fri" : xRefLineValue}
                 stroke="black"
                 label={<CustomRefLabel xRefLabelText={xRefLabelText} />}
               />
@@ -427,17 +504,17 @@ LineWithFullConfig.propTypes = {
   tooltip: PropTypes.bool,
   dots: PropTypes.bool,
   legend: PropTypes.bool,
-  size: PropTypes.oneOf(['small', 'medium', 'large']),
+  size: PropTypes.oneOf(["small", "medium", "large"]),
   refLine: PropTypes.bool,
-  yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
+  yRefLineStyle: PropTypes.oneOf(["text", "chip"]),
 };
 
 LineWithFullConfig.defaultProps = {
-  yAxisUnit: '',
+  yAxisUnit: "",
   tooltip: true,
   dots: true,
   legend: true,
-  size: 'medium',
+  size: "medium",
   refLine: true,
-  yRefLineStyle: 'text',
+  yRefLineStyle: "text",
 };

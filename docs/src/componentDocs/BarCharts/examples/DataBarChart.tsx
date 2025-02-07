@@ -1,9 +1,8 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import { CodeBlock, CodeBlockActionButtonRow } from '../../../shared';
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock } from "../../../shared";
 
-const codeSnippet = 
-`export const data = [
+const codeSnippet = `export const data = [
     {
       name: 'Mon',
       Battery: 4000,
@@ -22,8 +21,8 @@ const codeSnippet =
 ]`;
 
 export const DataBarChart = (): JSX.Element => (
-    <Box >
-        <CodeBlock code={codeSnippet} language="jsx" />
-        {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
-    </Box>
+  <Box>
+    <CodeBlock code={codeSnippet} language="jsx" />
+    {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
+  </Box>
 );

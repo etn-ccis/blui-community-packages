@@ -1,15 +1,36 @@
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Legend, ResponsiveContainer, Tooltip } from 'recharts';
+import React, { useState } from "react";
+import PropTypes from "prop-types";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 
-import { MultiPointTooltipWithHeading } from '../../functions';
+import { MultiPointTooltipWithHeading } from "../../functions";
 
-export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data, yAxisUnit, legend, size }) {
-  const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-  const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
+export default function LineWithSingleItemTooltip({
+  label,
+  lines,
+  xAxisKey,
+  data,
+  yAxisUnit,
+  legend,
+  size,
+}) {
+  const tickInterval = Number(size === "large" ? 0 : size === "medium" ? 1 : 2);
+  const lineStroke = Number(size === "large" ? 3 : size === "medium" ? 2 : 1);
   const [activeLine, setActiveLine] = useState([]);
-  const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
-  const legendOn = legend ? <Legend layout="horizontal" verticalAlign="top" /> : <div />;
+  const maxHeight = size === "large" ? 520 : size === "medium" ? 355 : 255;
+  const legendOn = legend ? (
+    <Legend layout="horizontal" verticalAlign="top" />
+  ) : (
+    <div />
+  );
 
   return (
     <div>
@@ -17,7 +38,7 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
       <div className={`${size}Axis`}>
         <ResponsiveContainer height={maxHeight}>
           <LineChart
-            height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
+            height={size === "large" ? 600 : size === "medium" ? 355 : 255}
             data={data}
             margin={{
               top: 5,
@@ -27,21 +48,26 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
             }}
           >
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis stroke="black" tickLine={false} dataKey={xAxisKey} interval={tickInterval} />
+            <XAxis
+              stroke="black"
+              tickLine={false}
+              dataKey={xAxisKey}
+              interval={tickInterval}
+            />
             <YAxis stroke="black" tickLine={false} unit={yAxisUnit} />
             <Tooltip
-              wrapperStyle={{ outline: 'none' }}
+              wrapperStyle={{ outline: "none" }}
               content={
                 <MultiPointTooltipWithHeading
                   xAxisKey={xAxisKey}
                   yAxisUnit={yAxisUnit}
-                  lines={size === 'large' ? lines : activeLine}
+                  lines={size === "large" ? lines : activeLine}
                 />
               }
               cursor={false}
             />
             {legendOn}
-            {lines.map(line => (
+            {lines.map((line) => (
               <Line
                 key={line.dataKey}
                 dataKey={line.dataKey}
@@ -59,7 +85,7 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
         <style jsx="true" global="true">
           {`
             .smallAxis {
-              font-family: 'Open Sans';
+              font-family: "Open Sans";
               font-style: normal;
               font-weight: 600;
               font-size: 12px;
@@ -68,7 +94,7 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
               max-width: 320px;
             }
             .mediumAxis {
-              font-family: 'Open Sans';
+              font-family: "Open Sans";
               font-style: normal;
               font-weight: 600;
               font-size: 12px;
@@ -77,7 +103,7 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
               max-width: 420px;
             }
             .largeAxis {
-              font-family: 'Open Sans';
+              font-family: "Open Sans";
               font-style: normal;
               font-weight: 600;
               font-size: 16px;
@@ -105,7 +131,7 @@ export default function LineWithSingleItemTooltip({ label, lines, xAxisKey, data
             }
             .headerLabel {
               height: 44px;
-              font-family: 'Open Sans';
+              font-family: "Open Sans";
               font-style: normal;
               font-weight: 700;
               font-size: 32px;
@@ -125,11 +151,11 @@ LineWithSingleItemTooltip.propTypes = {
   label: PropTypes.string.isRequired,
   yAxisUnit: PropTypes.string,
   legend: PropTypes.bool,
-  size: PropTypes.oneOf(['small', 'medium', 'large']),
+  size: PropTypes.oneOf(["small", "medium", "large"]),
 };
 
 LineWithSingleItemTooltip.defaultProps = {
-  yAxisUnit: 'W',
+  yAxisUnit: "W",
   legend: true,
-  size: 'medium',
+  size: "medium",
 };

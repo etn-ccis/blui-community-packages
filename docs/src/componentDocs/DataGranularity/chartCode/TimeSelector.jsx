@@ -1,9 +1,14 @@
-import { ToggleButton, ToggleButtonGroup, Box } from '@mui/material';
-import React from 'react';
-import PropTypes from 'prop-types';
+import { ToggleButton, ToggleButtonGroup, Box } from "@mui/material";
+import React from "react";
+import PropTypes from "prop-types";
 
-function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity, setGranularity }) {
-
+function TimeSelector({
+  graphWidth,
+  searchCurrent,
+  setSearchCurrent,
+  granularity,
+  setGranularity,
+}) {
   const handleGranularityChange = (event, newGranularity) => {
     if (newGranularity !== null) {
       setGranularity(newGranularity);
@@ -17,20 +22,20 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
   };
 
   const buttonStyles = {
-    padding: '8.5px 12px',
-    textTransform: 'capitalize',
-    fontFamily: 'Open Sans',
-    fontStyle: 'normal',
+    padding: "8.5px 12px",
+    textTransform: "capitalize",
+    fontFamily: "Open Sans",
+    fontStyle: "normal",
     fontWeight: 400,
-    fontSize: '14px',
-    lineHeight: '19px',
-    '&.Mui-selected': {
-      backgroundColor: '#007BC1',
-      color: '#FFFFFF',
+    fontSize: "14px",
+    lineHeight: "19px",
+    "&.Mui-selected": {
+      backgroundColor: "#007BC1",
+      color: "#FFFFFF",
     },
-    '&.Mui-selected:hover': {
-      backgroundColor: '#005f91',
-      color: '#FFFFFF',
+    "&.Mui-selected:hover": {
+      backgroundColor: "#005f91",
+      color: "#FFFFFF",
     },
   };
 
@@ -43,11 +48,11 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
           onChange={handleCurrentChange}
           aria-label="current selection"
           sx={{
-            border: '1px solid #007BC1',
-            borderRadius: '4px',
-            boxSizing: 'border-box',
-            height: '40px',
-            overflow: 'hidden',
+            border: "1px solid #007BC1",
+            borderRadius: "4px",
+            boxSizing: "border-box",
+            height: "40px",
+            overflow: "hidden",
           }}
         >
           <ToggleButton
@@ -55,10 +60,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="full"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 1px 0 0',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 1px 0 0",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Full
@@ -68,10 +73,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="partial"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 0 0 1px',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 0 0 1px",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Partial
@@ -81,8 +86,8 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
       <Box
         sx={{
           width: graphWidth - 315,
-          display: 'flex',
-          justifyContent: 'flex-end',
+          display: "flex",
+          justifyContent: "flex-end",
         }}
       >
         <ToggleButtonGroup
@@ -91,11 +96,11 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
           onChange={handleGranularityChange}
           aria-label="granularity selection"
           sx={{
-            border: '1px solid #007BC1',
-            borderRadius: '4px',
-            boxSizing: 'border-box',
-            height: '40px',
-            overflow: 'hidden',
+            border: "1px solid #007BC1",
+            borderRadius: "4px",
+            boxSizing: "border-box",
+            height: "40px",
+            overflow: "hidden",
           }}
         >
           <ToggleButton
@@ -103,10 +108,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="day"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 1px 0 0',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 1px 0 0",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Day
@@ -116,10 +121,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="week"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 1px 0 0',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 1px 0 0",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Week
@@ -129,10 +134,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="month"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 1px 0 0',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 1px 0 0",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Month
@@ -142,10 +147,10 @@ function TimeSelector({ graphWidth, searchCurrent, setSearchCurrent, granularity
             aria-label="year"
             sx={{
               ...buttonStyles,
-              border: '1px solid #007BC1',
-              borderWidth: '0 0 0 1px',
-              borderRadius: '0',
-              color: '#007BC1',
+              border: "1px solid #007BC1",
+              borderWidth: "0 0 0 1px",
+              borderRadius: "0",
+              color: "#007BC1",
             }}
           >
             Year

@@ -1,2 +1,2 @@
-export * from './DataPieChart';
-export * from './SimplePieChart';
+export * from "./DataPieChart";
+export * from "./SimplePieChart";

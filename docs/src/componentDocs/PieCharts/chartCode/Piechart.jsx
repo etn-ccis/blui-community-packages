@@ -1,7 +1,15 @@
-import React, { useState, useCallback } from 'react';
-import { Box, Typography } from '@mui/material';
-import { PieChart, Pie, Tooltip, Cell, Legend, ResponsiveContainer, Sector } from 'recharts';
-import PropTypes from 'prop-types';
+import React, { useState, useCallback } from "react";
+import { Box, Typography } from "@mui/material";
+import {
+  PieChart,
+  Pie,
+  Tooltip,
+  Cell,
+  Legend,
+  ResponsiveContainer,
+  Sector,
+} from "recharts";
+import PropTypes from "prop-types";
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions
@@ -13,33 +21,35 @@ function SinglePointTooltipNoHeading({ active, payload }) {
     return (
       <Box
         sx={{
-          display: 'flex',
-          flexDirection: 'row',
-          padding: '16px',
-          gap: '8px',
-          background: '#ffffff',
+          display: "flex",
+          flexDirection: "row",
+          padding: "16px",
+          gap: "8px",
+          background: "#ffffff",
           boxShadow:
-            '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-          borderRadius: '4px',
-          fontFamily: 'Open Sans',
-          fontStyle: 'normal',
+            "0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)",
+          borderRadius: "4px",
+          fontFamily: "Open Sans",
+          fontStyle: "normal",
           fontWeight: 400,
-          fontSize: '14px',
-          lineHeight: '20px',
-          color: '#424e54',
+          fontSize: "14px",
+          lineHeight: "20px",
+          color: "#424e54",
         }}
       >
         <Box
           sx={{
-            display: 'flex',
-            width: '20px',
-            height: '20px',
+            display: "flex",
+            width: "20px",
+            height: "20px",
             backgroundColor: payload[0].payload.fill,
-            borderRadius: '50%',
+            borderRadius: "50%",
           }}
         />
         {payload[0].name}
-        <Box sx={{ paddingLeft: '100px', position: 'relative' }}>{payload[0].value}</Box>
+        <Box sx={{ paddingLeft: "100px", position: "relative" }}>
+          {payload[0].value}
+        </Box>
       </Box>
     );
   }
@@ -47,7 +57,15 @@ function SinglePointTooltipNoHeading({ active, payload }) {
 }
 
 // adds an opacity to the segment of the pie chart that is hovered over
-function HighlightPieChartSegment({ cx, cy, innerRadius, outerRadius, startAngle, endAngle, color }) {
+function HighlightPieChartSegment({
+  cx,
+  cy,
+  innerRadius,
+  outerRadius,
+  startAngle,
+  endAngle,
+  color,
+}) {
   return (
     <Sector
       cx={cx}
@@ -66,17 +84,18 @@ function HighlightPieChartSegment({ cx, cy, innerRadius, outerRadius, startAngle
 //----------------------------------------------------------------------------------------------------
 
 function Piechart({ data, label, size, legend, donut }) {
-  const maxHeight = size === 'large' ? 600 : size === 'medium' ? 320 : 255;
-  const fontSize = size === 'large' ? '16px' : size === 'medium' ? '14px' : '12px';
-  const marginRight = legend === 'left' ? '50px' : '0px';
-  const marginLeft = legend === 'right' ? '50px' : '0px';
-  const renderLegendText = value => (
+  const maxHeight = size === "large" ? 600 : size === "medium" ? 320 : 255;
+  const fontSize =
+    size === "large" ? "16px" : size === "medium" ? "14px" : "12px";
+  const marginRight = legend === "left" ? "50px" : "0px";
+  const marginLeft = legend === "right" ? "50px" : "0px";
+  const renderLegendText = (value) => (
     <span
       style={{
-        color: '#424E54',
-        position: 'relative',
-        top: '2px',
-        left: '8px',
+        color: "#424E54",
+        position: "relative",
+        top: "2px",
+        left: "8px",
         fontSize,
         marginRight,
       }}
@@ -94,7 +113,7 @@ function Piechart({ data, label, size, legend, donut }) {
   }, []);
 
   return (
-    <Box style={{ fontFamily: 'Open Sans' }}>
+    <Box style={{ fontFamily: "Open Sans" }}>
       {/* <Typography
         variant="h1"
         sx={{
@@ -119,22 +138,29 @@ function Piechart({ data, label, size, legend, donut }) {
               onMouseOver={onMouseOver}
               onMouseLeave={onMouseLeave}
               dataKey="value"
-              innerRadius={donut ? '70%' : '0%'}
+              innerRadius={donut ? "70%" : "0%"}
               outerRadius="100%"
             >
-              {data.map(sector => (
-                <Cell key={sector.color} fill={sector.color} stroke={sector.color} />
+              {data.map((sector) => (
+                <Cell
+                  key={sector.color}
+                  fill={sector.color}
+                  stroke={sector.color}
+                />
               ))}
             </Pie>
-            <Tooltip content={<SinglePointTooltipNoHeading />} wrapperStyle={{ outline: 'none' }} />
-            {legend !== 'off' && (
+            <Tooltip
+              content={<SinglePointTooltipNoHeading />}
+              wrapperStyle={{ outline: "none" }}
+            />
+            {legend !== "off" && (
               <Legend
                 formatter={renderLegendText}
                 align={legend}
                 verticalAlign="middle"
                 layout="vertical"
                 iconSize={fontSize}
-                payload={data.map(item => ({
+                payload={data.map((item) => ({
                   id: item.name,
                   value: item.name,
                   color: item.color,
@@ -162,10 +188,12 @@ function Piechart({ data, label, size, legend, donut }) {
                   padding: 16px;
                   gap: 8px;
                   background: #ffffff;
-                  box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14),
+                  box-shadow:
+                    0px 2px 1px -1px rgba(0, 0, 0, 0.2),
+                    0px 1px 1px rgba(0, 0, 0, 0.14),
                     0px 1px 3px rgba(0, 0, 0, 0.12);
                   border-radius: 4px;
-                  font-family: 'Open Sans';
+                  font-family: "Open Sans";
                   font-style: normal;
                   font-weight: 400;
                   font-size: 14px;
@@ -191,14 +219,14 @@ function Piechart({ data, label, size, legend, donut }) {
 Piechart.propTypes = {
   data: PropTypes.array.isRequired,
   label: PropTypes.string,
-  size: PropTypes.oneOf(['small', 'medium', 'large']),
-  legend: PropTypes.oneOf(['off', 'left', 'right']),
+  size: PropTypes.oneOf(["small", "medium", "large"]),
+  legend: PropTypes.oneOf(["off", "left", "right"]),
 };
 
 Piechart.defaultProps = {
-  size: 'large',
-  label: 'Simple Pie Chart',
-  legend: 'left',
+  size: "large",
+  label: "Simple Pie Chart",
+  legend: "left",
 };
 
 export default Piechart;

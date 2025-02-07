@@ -1,3 +1,3 @@
-export * from './HomePage';
-export * from './MarkdownPage';
-export * from './componentPreviewPage';
+export * from "./HomePage";
+export * from "./MarkdownPage";
+export * from "./componentPreviewPage";
