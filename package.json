@@ -3,8 +3,9 @@
   "private": true,
   "description": "Community-developed packages to supplement the Brightlayer UI core platform resources",
   "workspaces": [
-    "packages/react-data-visualizations",
-    "demos/react-storybook"
+    "packages/*",
+    "demos/react-storybook",
+    "docs/"
   ],
   "repository": {
     "type": "git",
@@ -30,6 +31,8 @@
     "commit:checks": "yarn prettier:check:all && yarn lint:all",
     "build:all": "yarn workspaces foreach -v --topological-dev run build",
     "start:all": "yarn workspaces foreach -v run start",
+    "start:docs": "yarn install && cd docs && yarn install && yarn dev",
+    "start:storybook": "yarn install && cd demos/react-storybook && yarn install && yarn dev",
     "prettier:all": "yarn workspaces foreach -v run prettier",
     "prettier:check:all": "yarn workspaces foreach -v run prettier:check",
     "lint:all": "yarn workspaces foreach -v run lint",

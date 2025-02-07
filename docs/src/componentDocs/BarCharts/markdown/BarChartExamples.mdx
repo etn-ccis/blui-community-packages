@@ -1,0 +1,69 @@
+import React, { useEffect } from 'react';
+import { SimpleBarChart } from '../examples/SimpleBarChart';
+import { PairedBarChart } from '../examples/PairedBarChart';
+import { StackedBarChart } from '../examples/StackedBarChart';
+import { NegativeStackedBarChart } from '../examples/NegativeStackedBarChart';
+import { InteractiveBarChart } from '../examples/InteractiveBarChart';
+import { RefLineBarChart } from '../examples/RefLineBarChart';
+import { FullConfigBarChart } from '../examples/FullConfigBarChart';
+import { DataBarChart } from '../examples/DataBarChart';
+
+export const BarChartExamples = ({ section }) => {
+
+  useEffect(() => {
+    if (section) {
+      const element = document.getElementById(section);
+      if (element) {
+        const headerOffset = 150;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'instant'
+        });
+      }
+    }
+  }, [section]);
+
+  return (
+    <>
+      <h2 id="Simple_Bar_Chart">Data Setup and Structure</h2>
+      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format:</p>
+      <DataBarChart />
+      <p>Here is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a <strong>name</strong> property for the category label (e.g., days of the week) and <strong>key-value pairs</strong> for the data values (e.g., <code>Battery</code>, <code>EV Charger</code>).</p>
+      
+      <h2 id="Simple_Bar_Chart">Simple Bar Chart</h2>
+      <p>The <code>&lt;Barchart&gt;</code> is used to categorize and compare datasets. Colors are used to represent different categories, while the size is used to represent the category values. The default bar chart component is a basic bar chart, coded and styled to Brightlayer Charts standards.</p>
+      <SimpleBarChart />
+
+      <h2 id="Paired_Bar_Chart">Paired Bar Chart</h2>
+      <p>This variant features two sets of data with no negative values, with the bars placed side by side. It retains all the functionalities of the Simple Bar.</p>
+      <PairedBarChart />
+
+      <h2 id="Stacked_Bar_Chart">Stacked Bar Chart</h2>
+      <p>This variant displays two sets of data stacked on top of each other, with no negative values. Note that only the top value is rounded, not the bottom one. It retains all the functionalities of the Simple Bar.</p>
+      <StackedBarChart />
+
+      <h2 id="Negative_Stacked_Bar_Chart">Negative Stacked Bar Chart</h2>
+      <p>In this variant, two sets of data are stacked on top of each other, including negative values. Each bar is rounded, and the axis is positioned in the middle of the chart. This variant retains all the features of the Simple Bar chart.</p>
+      <NegativeStackedBarChart />
+
+      <h2 id="Interactive_Legend_Bar_Chart">Interactive Legend Bar Chart</h2>
+      <p>This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.</p>
+      <InteractiveBarChart />
+
+      <h2 id="Bar_Chart_with_Reference_Line">Bar Chart with Reference Line</h2>
+      <p>Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.</p>
+      <RefLineBarChart />
+
+      <h2 id="Bar_Chart_with_Full_Configuration">Bar Chart with Full Configuration</h2>
+      <p>The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.</p>
+      <FullConfigBarChart />
+    </>
+  );
+};
+
+export default BarChartExamples;
+
+
