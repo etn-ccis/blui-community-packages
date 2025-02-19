@@ -8,6 +8,9 @@ import Overview from '../componentDocs/overview.mdx';
 
 // Examples markdown
 import BarChartExamples from '../componentDocs/BarCharts/markdown/BarChartExamples.mdx';
+import BarChartAPIDocs from '../componentDocs/BarCharts/markdown/BarChartAPIDocs.mdx';
+import LineChartAPIDocs from '../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx';
+import PieChartAPIDocs from '../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx';
 import LineChartExamples from '../componentDocs/LineCharts/markdown/LineChartExamples.mdx';
 import PieChartExamples from '../componentDocs/PieCharts/markdown/PieChartExamples.mdx';
 import DynamicDataSelectorExamples from '../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx';
@@ -71,7 +74,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -93,7 +96,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -115,7 +118,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -137,7 +140,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -159,7 +162,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -181,7 +184,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -203,7 +206,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <BarChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -231,7 +234,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -253,7 +256,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -275,7 +278,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -297,7 +300,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -319,7 +322,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -341,7 +344,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -363,7 +366,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <LineChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',
@@ -391,7 +394,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'API Docs',
                                         path: 'api-docs',
-                                        element: <APIDocs />,
+                                        element: <PieChartAPIDocs />,
                                     },
                                     {
                                         title: 'playground',

@@ -1,0 +1,16 @@
+## Data
+
+| Key             | Description                                                                 | Type     | Example  |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|
+| `name`          | The name or label for the data segment.                                     | `string` | `'Group A'`  |
+| `value`         | The value for the data segment. The value can be positive or negative.      | `number` | `2400`   |
+| `color`         | The color for the data segment.                                             | `string` | `'#0088f2'` |
+
+## PiechartFullConfig
+
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `data`          | The dataset to be displayed in the pie chart.                                | `Array`  | Yes     |             |
+| `size`          | The size of the chart.                                                      | `string` | No       | `'large'`   |
+| `legend`        | The position of the legend (`off`, `left`, or `right`).                     | `string` | No       | `'left'`    |
+| `donut`         | Whether to display the pie chart as a donut chart.                          | `boolean`| No       |             |

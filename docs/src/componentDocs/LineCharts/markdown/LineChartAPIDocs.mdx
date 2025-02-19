@@ -1,0 +1,26 @@
+## Data
+
+| Key             | Description                                                                 | Type     | Example  |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|
+| `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
+| `<dataKey>`     | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`   |
+
+## LinechartFullConfig
+
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `data`          | The dataset to be displayed in the line chart.                              | `Array`  | Yes      |             |
+| `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
+| `lines`         | An array of objects defining the lines to be displayed, each object should contain a `dataKey` and optional styling properties (`stroke`, `dot`). | `Array`  | Yes      |             |
+| `size`          | The size of the chart.                                                      | `string` | No       | `'medium'`  |
+| `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No       | `''`        |
+| `legend`        | Whether to display the legend.                                              | `boolean`| No       | `true`      |
+| `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No       | `true`      |
+| `dots`          | Whether to display dots on the line chart.                                  | `boolean`| No       | `true`      |
+| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | Yes      |             |
+| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | Yes      |             |
+| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | Yes      |             |
+| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | Yes      |             |
+| `refLine`       | Whether to display reference lines.                                         | `boolean`| No       | `true`      |
+| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No       | `'text'`    |
+| `underlays`     | The type of underlay to display (`horizontal` or `vertical`).               | `string` | No       | `null`      |
