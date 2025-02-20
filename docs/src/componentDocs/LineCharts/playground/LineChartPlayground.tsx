@@ -38,7 +38,7 @@ const inputConfig: InputConfig = [
         id: 'size',
         type: 'select',
         typeLabel: `'small', 'medium', 'large'`,
-        description: 'Size of bar chart',
+        description: 'Size of line chart',
         required: true,
         initialValue: 'large',
         options: [
@@ -53,7 +53,7 @@ const inputConfig: InputConfig = [
         id: 'xRefLineValue',
         type: 'select',
         typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
-        description: 'Size of bar chart',
+        description: 'x ref line value',
         required: true,
         initialValue: 'large',
         options: [
@@ -100,20 +100,10 @@ const inputConfig: InputConfig = [
         category: 'Required Props',
     },
     {
-        id: 'refLine',
-        type: 'boolean',
-        initialValue: true,
-        typeLabel: 'boolean',
-        description: 'Show the ref line',
-        required: false,
-        defaultValue: false,
-        category: 'Optional Props',
-    },
-    {
         id: 'yRefLineStyle',
         type: 'select',
         typeLabel: `'text', 'chip'`,
-        description: 'Size of bar chart',
+        description: 'y ref line styles',
         required: true,
         options: [
             { label: 'text', value: 'text' },

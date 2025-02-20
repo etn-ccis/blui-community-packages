@@ -28,7 +28,7 @@ const inputConfig: InputConfig = [
         id: 'size',
         type: 'select',
         typeLabel: `'small', 'medium', 'large'`,
-        description: 'Size of bar chart',
+        description: 'Size of pie chart',
         required: true,
         initialValue: 'large',
         options: [
