@@ -9,7 +9,7 @@
 
 | Prop Name       | Description                                                                 | Type     | Required | Default     |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
-| `data`          | The dataset to be displayed in the bar chart.                               | `Array`  | Yes      |             |
+| `data`          | An array of objects representing the dataset to be displayed in the bar chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
 | `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
 | `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`stroke`, `stackId`). | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No       | `'medium'`  |

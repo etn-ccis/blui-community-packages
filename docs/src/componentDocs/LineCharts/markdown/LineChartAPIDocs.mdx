@@ -3,13 +3,13 @@
 | Key             | Description                                                                 | Type     | Example  |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|
 | `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
-| `<dataKey>`     | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`   |
+| `dataKey`     | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`   |
 
 ## LinechartFullConfig
 
 | Prop Name       | Description                                                                 | Type     | Required | Default     |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
-| `data`          | The dataset to be displayed in the line chart.                              | `Array`  | Yes      |             |
+| `data`          | An array of objects representing the dataset to be displayed in the line chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
 | `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
 | `lines`         | An array of objects defining the lines to be displayed, each object should contain a `dataKey` and optional styling properties (`stroke`, `dot`). | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No       | `'medium'`  |
