@@ -11,7 +11,16 @@ import BarChartExamples from '../componentDocs/BarCharts/markdown/BarChartExampl
 import LineChartExamples from '../componentDocs/LineCharts/markdown/LineChartExamples.mdx';
 import PieChartExamples from '../componentDocs/PieCharts/markdown/PieChartExamples.mdx';
 import DynamicDataSelectorExamples from '../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx';
-
+import AccountVerification from '../emailTemplateDocs/AccountVerification.mdx';
+import InviteUsers from '../emailTemplateDocs/InviteUsers.mdx';
+import Validation from '../emailTemplateDocs/Validation.mdx';
+import ForgotPassword from '../emailTemplateDocs/ForgotPassword.mdx';   
+import EmailVerification from '../emailTemplateDocs/EmailVerification.mdx';
+import EventClearedNotification from '../emailTemplateDocs/EventClearedNotification.mdx';
+import EventStartNotification from '../emailTemplateDocs/EventStartNotification.mdx';
+import ServiceRequestNotification from '../emailTemplateDocs/ServiceRequestNotification.mdx';
+import PredictionEvent from '../emailTemplateDocs/PredictionEvent.mdx';
+import Registration from '../emailTemplateDocs/Registration.mdx';   
 // API Docs markdown
 import APIDocs from '../componentDocs/markdown/APIDocs.mdx';
 
@@ -437,6 +446,63 @@ export const pageDefinitions: RouteConfig[] = [
                         ],
                     }
                 ],
+
+            },
+            {
+                 title:'Email Templates',
+                 path:'email-templates/',
+                 pages:[
+                    {
+                        title:'Account Verification',
+                        path:'account-verification',
+                        element:<MarkdownPage title={'Account Verficaton'} markdown={AccountVerification} />,
+                    },
+                    {
+                        title:'Invite Users',
+                        path:'invite-users',
+                        element:<MarkdownPage title={'Invite Users'} markdown={InviteUsers} />,
+                    },
+                    {
+                        title:'Validation',
+                        path:'validation',
+                        element:<MarkdownPage title={'Validation'} markdown={Validation} />,
+                    },
+                    {
+                        title:'Registration',
+                        path:'registration',
+                        element:<MarkdownPage title={'Registration'} markdown={Registration} />,
+                    },
+                    {
+                        title:'Forgot Password',
+                        path:'forgot-password',
+                        element:<MarkdownPage title={'Forgot Password'} markdown={ForgotPassword} />,
+                    },
+                    {
+                        title:'Email Verification',
+                        path:'email-verification',
+                        element:<MarkdownPage title={'Email Verification'} markdown={EmailVerification} />,
+                    },
+                    {
+                        title:'Prediction Event',
+                        path:'prediction-event',
+                        element:<MarkdownPage title={'Prediction Event'} markdown={PredictionEvent} />,
+                    },
+                    {
+                        title:'service Request Notification',
+                        path:'service-request-notification',
+                        element:<MarkdownPage title={'Service Request Notification'} markdown={ServiceRequestNotification} />,
+                    },
+                    {
+                        title:'Event Cleared Notification',
+                        path:'cleared-event',
+                        element:<MarkdownPage title={'Event Cleared Notification'} markdown={EventClearedNotification} />,
+                    },
+                    {
+                        title:'Event Started Notification',
+                        path:'started-event',
+                        element:<MarkdownPage title={'Event Start Notification'} markdown={EventStartNotification} />,
+                    }
+                 ]
             },
         ],
     },
