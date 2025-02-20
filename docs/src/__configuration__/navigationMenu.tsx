@@ -17,6 +17,9 @@ import APIDocs from '../componentDocs/markdown/APIDocs.mdx';
 
 // Playground components
 import { PlaygroundComponent } from '../componentDocs/playground';
+import { BarChartPlaygroundComponent } from '../componentDocs/BarCharts/playground';
+import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
+import { PieChartPlaygroundComponent } from '../componentDocs/PieCharts/playground';
 
 export type RouteConfig = Omit<RouteProps, 'children'> & {
     title: string;
@@ -76,7 +79,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -98,7 +101,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -120,7 +123,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -142,7 +145,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -164,7 +167,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -186,7 +189,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -208,7 +211,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <BarChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -236,7 +239,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -258,7 +261,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -280,7 +283,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -302,7 +305,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -324,7 +327,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -346,7 +349,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -368,7 +371,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <LineChartPlaygroundComponent />,
                                     },
                                 ],
                             },
@@ -396,7 +399,7 @@ export const pageDefinitions: RouteConfig[] = [
                                     {
                                         title: 'playground',
                                         path: 'playground',
-                                        element: <PlaygroundComponent />,
+                                        element: <PieChartPlaygroundComponent />,
                                     },
                                 ],
                             },
