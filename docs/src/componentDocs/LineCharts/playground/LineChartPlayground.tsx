@@ -40,7 +40,7 @@ const inputConfig: InputConfig = [
         typeLabel: `'small', 'medium', 'large'`,
         description: 'Size of line chart',
         required: true,
-        initialValue: 'large',
+        initialValue: 'medium',
         options: [
             { label: 'small', value: 'small' },
             { label: 'medium', value: 'medium' },
@@ -137,7 +137,7 @@ const inputConfig: InputConfig = [
 const LineChartPreview: PreviewComponent =({data}) => {
     const { legend, tooltip, size, yRefLabelText, xRefLabelText, xRefLineValue, yRefLineValue, ...rest } = data;
     return (
-        <Box sx={{alignItems: 'center'}}>
+        <Box sx={{alignItems: 'center', ml: 4, mt: 2}}>
             <LinechartFullConfig
                 data={chartData}
                 lines={[

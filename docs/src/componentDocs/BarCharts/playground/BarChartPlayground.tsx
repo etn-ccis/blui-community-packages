@@ -117,7 +117,7 @@ const inputConfig: InputConfig = [
 const BarChartPreview: PreviewComponent =({data}) => {
     const { legend, tooltip, size, yRefLabelText, xRefLabelText, xRefLineValue, yRefLineValue, yRefLineStyle, ...rest } = data;
     return (
-        <Box sx={{alignItems: 'center'}}>
+        <Box sx={{alignItems: 'center', ml: 4, mt: 2}}>
             <BarchartFullConfig
                 data={chartData}
                 bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}

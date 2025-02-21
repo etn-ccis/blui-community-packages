@@ -30,7 +30,7 @@ const inputConfig: InputConfig = [
         typeLabel: `'small', 'medium', 'large'`,
         description: 'Size of pie chart',
         required: true,
-        initialValue: 'large',
+        initialValue: 'medium',
         options: [
             { label: 'small', value: 'small' },
             { label: 'medium', value: 'medium' },
@@ -44,7 +44,7 @@ const inputConfig: InputConfig = [
 const PieChartPreview: PreviewComponent =({data}) => {
     const { size, donut, ...rest } = data;
     return (
-        <Box sx={{alignItems: 'center'}}>
+        <Box sx={{alignItems: 'center', ml: 4, mt: 2}}>
             <PiechartFullConfig
                 data={chartData}
                 size={size}
