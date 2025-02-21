@@ -435,6 +435,7 @@ LinechartFullConfig.propTypes = {
     size: PropTypes.oneOf(['small', 'medium', 'large']),
     refLine: PropTypes.bool,
     yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
+    underlays: PropTypes.oneOf(['horizontal', 'vertical']),
 };
 
 LinechartFullConfig.defaultProps = {
@@ -445,4 +446,5 @@ LinechartFullConfig.defaultProps = {
     size: 'medium',
     refLine: true,
     yRefLineStyle: 'text',
+    underlays: null,
 };

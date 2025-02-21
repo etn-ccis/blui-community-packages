@@ -234,9 +234,10 @@ export const componentsMap = {
           borderCollapse: "collapse",
           minWidth: "100%",
           border: (theme: Theme) => `1px solid ${theme.palette.divider}`,
+          fontSize: "1rem",
         },
         a: {
-          fontSize: "0.875rem",
+          fontSize: "1rem",
         },
         tr: {
           border: "unset",
@@ -249,7 +250,7 @@ export const componentsMap = {
           borderLeft: 0,
           borderRight: 0,
           p: "1rem",
-          fontSize: "0.875rem",
+          fontSize: "1rem",
           borderBottom: (theme: Theme) => `1px solid ${theme.palette.divider}`,
         },
         "tr:last-of-type": {
@@ -271,7 +272,7 @@ export const componentsMap = {
               : Colors.black[800],
         },
         td: {
-          fontSize: "0.875rem",
+          fontSize: "1rem",
           p: "1rem",
         },
       }}
