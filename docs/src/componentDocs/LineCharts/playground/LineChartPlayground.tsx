@@ -13,7 +13,6 @@ import { data as chartData } from "../../data/data";
 import { LinechartFullConfig } from '@blui-community/bl-charts-components';
 
 const inputConfig: InputConfig = [
-    // Required Props
     {
         id: 'legend',
         type: 'boolean',
@@ -47,7 +46,7 @@ const inputConfig: InputConfig = [
             { label: 'large', value: 'large' },
         ],
         defaultValue: 'large',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'xRefLineValue',
@@ -65,7 +64,7 @@ const inputConfig: InputConfig = [
             { label: 'Sat', value: 'Sat' },
             { label: 'Sun', value: 'Sun' },
         ],
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLineValue',
@@ -77,7 +76,7 @@ const inputConfig: InputConfig = [
         maxValue: 9800,
         valueStep: 1398,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLabelText',
@@ -87,7 +86,7 @@ const inputConfig: InputConfig = [
         description: 'The y Ref Label Text',
         required: false,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'xRefLabelText',
@@ -97,7 +96,7 @@ const inputConfig: InputConfig = [
         description: 'The x Ref Label Text',
         required: false,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLineStyle',

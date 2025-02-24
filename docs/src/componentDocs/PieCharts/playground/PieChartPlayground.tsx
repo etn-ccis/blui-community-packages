@@ -13,7 +13,16 @@ import { data as chartData } from "../../data/PieChartData";
 import { PiechartFullConfig } from '@blui-community/bl-charts-components';
 
 const inputConfig: InputConfig = [
-    // Required Props
+    {
+        id: 'legend',
+        type: 'boolean',
+        initialValue: true,
+        typeLabel: 'boolean',
+        description: 'Show the legend of chart',
+        required: false,
+        defaultValue: false,
+        category: 'Optional Props',
+    },
     {
         id: 'donut',
         type: 'boolean',
@@ -37,18 +46,19 @@ const inputConfig: InputConfig = [
             { label: 'large', value: 'large' },
         ],
         defaultValue: 'large',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
 ];
 
 const PieChartPreview: PreviewComponent =({data}) => {
-    const { size, donut, ...rest } = data;
+    const { size, donut, legend, ...rest } = data;
     return (
-        <Box sx={{alignItems: 'center', ml: 4, mt: 2}}>
+        <Box sx={{alignItems: 'center'}}>
             <PiechartFullConfig
                 data={chartData}
                 size={size}
                 donut={donut}
+                legend={legend}
                 {...removeEmptyProps(rest)} 
             />
         </Box>
