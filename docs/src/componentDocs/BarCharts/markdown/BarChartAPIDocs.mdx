@@ -1,0 +1,23 @@
+## Data
+
+| Key             | Description                                                                 | Type     | Example  |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|
+| `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
+| `dataKey`     | The value for a specific data series (e.g., `Battery`, `EV Charger`). The value can be positive or negative. | `number` | `4000`   |
+
+## BarChartFullConfig
+
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `data`          | An array of objects representing the dataset to be displayed in the bar chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
+| `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
+| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`stroke`, `stackId`). | `Array`  | Yes      |             |
+| `size`          | The size of the chart.                                                      | `string` | No       | `'medium'`  |
+| `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No       |             |
+| `legend`        | Whether to display the legend.                                              | `boolean`| No       |             |
+| `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No       |             |
+| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | No       |             |
+| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No       |             |
+| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No       |             |
+| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No       |             |
+| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No       | `'text'`    |
