@@ -1,6 +1,6 @@
 {
     "name": "@blui-community/bl-charts-components",
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0-beta.2",
     "type": "module",
     "description": "A collection of custom charting components from Brightlayer Charts",
     "main": "dist/index.js",
