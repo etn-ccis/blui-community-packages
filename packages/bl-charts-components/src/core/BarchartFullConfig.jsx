@@ -294,7 +294,10 @@ export default function BarchartFullConfig({
 
     return (
         <Box data-testid="bar">
-            <Box sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
+            <Box 
+                className={`${size}Axis`}
+                sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}
+            >
                 <ResponsiveContainer height={maxHeight}>
                     <BarChart
                         barCategoryGap="20%"
