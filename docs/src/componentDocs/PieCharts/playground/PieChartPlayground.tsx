@@ -67,7 +67,13 @@ const PieChartPreview: PreviewComponent =({data}) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
     `<PieChartFullConfig 
-    data={data}
+    data={[
+        { name: "Group A", value: 2400, color: COLOR[0] },
+        { name: "Group B", value: 4567, color: COLOR[1] },
+        { name: "Group C", value: 1398, color: COLOR[2] },
+        { name: "Group D", value: 2600, color: COLOR[3] },
+        { name: "Group E", value: 3908, color: COLOR[4] },
+    ]}
     xAxisKey="name"
     yAxisUnit="W"
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: '\n\t' })}
@@ -80,6 +86,15 @@ export const PieChartPlaygroundComponent = (): JSX.Element => (
         sx={{
             width: '100%',
             height: { xs: 'calc(100vh - 105px)', sm: 'calc(100vh - 113px)' },
+            '& .mediumAxis': {
+                maxWidth: '500px'
+            },
+            '& .smallAxis': {
+                maxWidth: '400px'
+            },
+            '& .mediumAxis, & .largeAxis, & .smallAxis': {
+                margin: 'auto',
+            }
         }}
     >
         <Playground inputConfig={inputConfig} codeSnippet={generateSnippet} previewComponent={PieChartPreview} />
