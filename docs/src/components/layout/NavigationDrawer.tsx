@@ -26,6 +26,7 @@ import { closeDrawer, toggleDrawer } from "../../redux/appState";
 import backgroundImage from "../../assets/cubes_tile.png";
 
 // const backgroundImage = '../assets/cubes_tile.png';
+// const backgroundImage = require('../assets/cubes_tile.png');
 const linearGradientOverlayImage = `linear-gradient(to right, rgba(0, 123, 193, 1) 22.4%, rgba(0, 123, 193, 0.2) 100%), url(${backgroundImage})`;
 
 const tabs = ["examples", "api-docs", "playground"];
@@ -102,7 +103,7 @@ export const NavigationDrawer: React.FC = () => {
           ? pathArray[3]
           : "";
       navigate(
-        `${id}${id.includes("/component-catalog") || !id.includes("/components/") ? "" : tabName || ""}`,
+        `${id}${id.includes("/charts") || !id.includes("/packages/") ? "" : tabName || ""}`,
       );
       dispatch(toggleDrawer());
     },

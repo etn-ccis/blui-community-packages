@@ -2258,22 +2258,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@brightlayer-ui/react-doc-components@npm:^1.0.0-alpha.12":
-  version: 1.0.0-alpha.12
-  resolution: "@brightlayer-ui/react-doc-components@npm:1.0.0-alpha.12"
+"@brightlayer-ui/react-doc-components@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "@brightlayer-ui/react-doc-components@npm:2.0.0"
   dependencies:
     color: ^4.0.0
     lodash.debounce: ^4.0.8
     lodash.groupby: ^4.6.0
   peerDependencies:
-    "@brightlayer-ui/react-components": ^6.3.0
+    "@brightlayer-ui/react-components": ^7.0.0
     "@emotion/react": ^11.11.1
     "@emotion/styled": ^11.11.0
-    "@mui/icons-material": ^5.14.16
-    "@mui/material": ^5.14.16
+    "@mui/icons-material": ^6.3.0
+    "@mui/material": ^6.3.0
     prismjs: ^1.29.0
     react: ^18.2.0
-  checksum: 582782e547f06e5483ba1e35a17e2364054edce97b7b1f923d6b8bd15b945cc68ff7025f09f580f01fe5b08cd155174bad5f4c64bd74e55c613c501752cee72a
+  checksum: 1e3d07d94c3a9b0857e75744ead531592a7b65f0ed5d7b14c99d1e2f7fe3f9d0a85f7e780eb4cf48eda1eb2cee2f6b671107508ec1b779fd88d1d7f6d7ace5e7
   languageName: node
   linkType: hard
 
@@ -8545,7 +8545,7 @@ __metadata:
     "@brightlayer-ui/icons": ^2.3.0
     "@brightlayer-ui/icons-mui": ^3.6.0
     "@brightlayer-ui/react-components": ^6.3.0
-    "@brightlayer-ui/react-doc-components": ^1.0.0-alpha.12
+    "@brightlayer-ui/react-doc-components": ^2.0.0
     "@brightlayer-ui/react-native-components": ^8.0.4
     "@brightlayer-ui/react-native-themes": ^7.0.1
     "@brightlayer-ui/react-native-vector-icons": ^2.2.0
