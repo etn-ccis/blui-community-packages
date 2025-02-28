@@ -5,8 +5,8 @@ import { VerticalUnderlayLineChartExample } from "./VerticalUnderlayLineChartExa
 
 const codeSnippet = `<LineWithVerticalUnderlay
     ...
-    thresholdOne={7000}
-    thresholdTwo={8500}
+    startOfRange="Wed"
+    endOfRange="Sat"
     lines={[
         { dataKey: 'Battery', stroke: '#0088f2' }, 
         { dataKey: 'EV Charger', stroke: '#f0cb2f' }, 

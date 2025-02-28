@@ -6,7 +6,6 @@ import remarkGfm from "remark-gfm";
 import prism from "vite-plugin-prismjs";
  
 export default defineConfig({
-    base: '/',
     plugins: [
         react(),
         viteTsconfigPaths(),
