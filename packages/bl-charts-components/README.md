@@ -2,6 +2,8 @@
 
 A collection of customizable chart components developed by Brightlayer Charts and integrated with Brightlayer UI. These components are built using Recharts and Material-UI (MUI), providing flexible, responsive design solutions. Designed to be reusable and easily integrated into new or existing applications.
 
+Test
+
 ## Installation
 
 To install the Brightlayer Charts Components from NPM as a dependency for your project, you can run the following command in your project root:
