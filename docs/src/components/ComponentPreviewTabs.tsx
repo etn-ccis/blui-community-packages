@@ -6,7 +6,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SxProps, Theme, useTheme } from "@mui/material/styles";
 import { TabPanel } from "./TabPanel";
 
-const hidePlaygroundTabs = ["drawer-layout", "spacer", "drawer-body"];
+const hidePlaygroundTabs = ["data-granularity"];
 
 function a11yProps(index: number) {
   return {
