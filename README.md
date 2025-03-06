@@ -35,7 +35,7 @@ To run the demo projects and the docs project locally, follow these steps:
     ```
 
 3. **Run the docs project**:
-    Navigate to the docs directory and start the development server:
+    Navigate to the docs directory and start the development server :
     ```sh
     cd docs
     yarn dev
