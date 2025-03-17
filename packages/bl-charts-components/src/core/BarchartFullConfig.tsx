@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import Checkbox from '@mui/material/Checkbox';
-import PropTypes from 'prop-types';
+import { Checkbox } from '@mui/material';
 import { Box, Typography } from '@mui/material';
 import {
     BarChart,
@@ -18,13 +17,18 @@ import {
 } from 'recharts';
 import _ from 'lodash';
 
-//----------------------------------------------------------------------------------------------------
-//                                        Custom functions
-//----------------------------------------------------------------------------------------------------
+type CustomRefLabelProps = {
+    refLineStyle: string;
+    pos?: string;
+    viewBox?: any;
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    width?: string;
+    isOutside?: boolean;
+    size?: string
+}
 
-// function for label of reference line both text and chip style
-// Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
-function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }) {
+function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }: CustomRefLabelProps) {
     const positionRef = () => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -91,22 +95,28 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
 
 // handleLegendClick, handleLegendChange, CheckboxLegend all work togther.  The click and change
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
-const handleLegendClick = (dataKey, disable, setDisable) => {
+const handleLegendClick = (dataKey: string | boolean, disable: Array<boolean>, setDisable: React.Dispatch<React.SetStateAction<boolean[]>>) => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
-        setDisable([...disable, dataKey]);
+        setDisable([...disable, !!dataKey]);
     }
 };
 
-const handleLegendChange = (index, checked, setChecked) => {
+const handleLegendChange = (index: number, checked: Array<boolean>, setChecked: React.Dispatch<React.SetStateAction<boolean[]>>) => {
     const newStateCheck = [...checked];
     newStateCheck[index] = !checked[index];
     setChecked(newStateCheck);
 };
 
-function CheckboxLegend({ payload, disable, setDisable }) {
-    const [checked, setChecked] = useState([true, true, true, true]);
+type CheckboxLegendProps = {
+    payload: { dataKey: string; color: string; value: string }[];
+    disable: boolean[];
+    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
+}
+
+function CheckboxLegend({ payload, disable, setDisable }: CheckboxLegendProps) {
+       const [checked, setChecked] = useState([true, true, true, true]);
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
             {payload.map((entry, index) => {
@@ -147,8 +157,14 @@ function CheckboxLegend({ payload, disable, setDisable }) {
     );
 }
 
-// Create custom y axis tick.  Uses the BLUI channel value style
-function XChannelValueLabel({ x, y, payload, channelFont }) {
+type XChannelValueLabelProps = {
+    x: number;
+    y: number;
+    payload: any;
+    channelFont: number;
+}
+
+function XChannelValueLabel({ x, y, payload, channelFont }: XChannelValueLabelProps) {
     return (
         <foreignObject x={x - 12} y={y} width="100px" height="417px">
             <ChannelValue
@@ -157,13 +173,22 @@ function XChannelValueLabel({ x, y, payload, channelFont }) {
                 unitSpace="hide"
                 justify-content="flex-start"
                 flex-wrap="wrap"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
             />
         </foreignObject>
     );
 }
 
-// Create custom y axis tick with units.  Uses the BLUI channel value style
-function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
+type YChannelValueLabelProps = {
+    y: number;
+    payload: any;
+    yAxisUnit: string;
+    channelFont: number;
+}
+
+function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) {
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
@@ -173,15 +198,23 @@ function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
                 fontSize={channelFont}
                 unitSpace="hide"
                 justify-content="flex-start"
-                flex-wrap="wrap"
+                flex-wrap="wrap" 
+                placeholder={undefined} 
+                onPointerEnterCapture={undefined} 
+                onPointerLeaveCapture={undefined}            
             />
         </foreignObject>
     );
 }
 
-// Tooltip with a colored dot for the color of the line or bar, the name and the value.
-// The heading is the x-axis value.
-function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) {
+type MultiPointTooltipWithHeadingProps = {
+    active: boolean;
+    payload: any[];
+    xAxisKey: string;
+    yAxisUnit: string;
+}
+
+function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -231,6 +264,9 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
                                 units={yAxisUnit}
                                 unitSpace="show"
                                 color="#424E54"
+                                placeholder={undefined}
+                                onPointerEnterCapture={undefined}
+                                onPointerLeaveCapture={undefined}
                             />
                         </Box>
                         <br />
@@ -242,9 +278,20 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
     return null;
 }
 
-//----------------------------------------------------------------------------------------------------
-//                                        Chart Code
-//----------------------------------------------------------------------------------------------------
+type BarchartFullConfigProps = {
+    bars: [{ dataKey: string; stackId: string; stroke: string }];
+    xAxisKey: string;
+    data: any[];
+    yAxisUnit: string;
+    tooltip: boolean;
+    legend: boolean;
+    size: 'small' | 'medium' | 'large';
+    xRefLineValue: string;
+    yRefLineValue: number;
+    yRefLabelText: string;
+    xRefLabelText: string;
+    yRefLineStyle: 'text' | 'chip';
+}
 
 export default function BarchartFullConfig({
     bars,
@@ -259,35 +306,36 @@ export default function BarchartFullConfig({
     yRefLabelText,
     xRefLabelText,
     yRefLineStyle,
-}) {
+}: BarchartFullConfigProps) {
     const channelFont = size === 'large' ? 16 : 12;
-    const radiusArray = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
+    const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
     const [disable, setDisable] = useState([]);
 
     const tooltipon = tooltip && (
         <Tooltip
             wrapperStyle={{ outline: 'none' }}
             cursor={{ fill: 'white', strokeWidth: 2, fillOpacity: '0.25' }}
-            content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+            content={<MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
         />
     );
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-
     const legendOn = legend && (
         <Legend
             className="legentlabel"
             layout="horizontal"
             verticalAlign="top"
+            //@ts-ignore
             disable={disable}
             setDisable={setDisable}
             payload={bars.map((bar) => ({
                 dataKey: bar.dataKey,
                 color: bar.stroke,
+                value: bar.dataKey,
             }))}
-            content={CheckboxLegend} // This function can be found in "functions.jsx"
+            //@ts-ignore
+            content={(props) => <CheckboxLegend {...props} disable={disable} setDisable={setDisable} />}
         />
     );
-
     const [focusBar, setFocusBar] = useState(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -318,19 +366,19 @@ export default function BarchartFullConfig({
                             }
                         }}
                     >
-                        <CartesianAxis tickMargin="4" />
+                        <CartesianAxis tickMargin={4} />
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                         <XAxis
                             stroke="black"
                             interval={tickInterval}
                             dataKey={xAxisKey}
                             tickLine={false}
-                            tick={<XChannelValueLabel channelFont={channelFont} />}
+                            tick={(props) => <XChannelValueLabel {...props} channelFont={channelFont} />}
                         />
                         <YAxis
                             stroke="black"
                             tickLine={false}
-                            tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                            tick={(props) => <YChannelValueLabel {...props} yAxisUnit={yAxisUnit} channelFont={channelFont} />}
                         />
                         {tooltipon}
                         {legendOn}
@@ -356,7 +404,17 @@ export default function BarchartFullConfig({
                         <ReferenceLine
                             x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
                             stroke="#424E54"
-                            label={<CustomRefLabel xRefLabelText={xRefLabelText} />}
+                            label={
+                                <CustomRefLabel
+                                    refLineStyle={yRefLineStyle}
+                                    pos="x"
+                                    viewBox={{ x: 0, y: 0, width: 0, height: 0 }}
+                                    yRefLabelText={yRefLabelText}
+                                    xRefLabelText={xRefLabelText}
+                                    width="100%"
+                                    isOutside={false}
+                                />
+                            }
                         />
                         <ReferenceLine
                             y={yRefLineValue}
@@ -378,21 +436,3 @@ export default function BarchartFullConfig({
         </Box>
     );
 }
-
-BarchartFullConfig.propTypes = {
-    data: PropTypes.array.isRequired,
-    bars: PropTypes.array.isRequired,
-    xAxisKey: PropTypes.string.isRequired,
-    yAxisUnit: PropTypes.string.isRequired,
-    tooltip: PropTypes.bool.isRequired,
-    legend: PropTypes.bool.isRequired,
-    size: PropTypes.oneOf(['small', 'medium', 'large']).isRequired,
-    yRefLabelText: PropTypes.string.isRequired,
-    xRefLabelText: PropTypes.string.isRequired,
-    yRefLineStyle: PropTypes.oneOf(['text', 'chip']),
-};
-
-BarchartFullConfig.defaultProps = {
-    yRefLineStyle: 'text',
-    size: 'medium',
-};
