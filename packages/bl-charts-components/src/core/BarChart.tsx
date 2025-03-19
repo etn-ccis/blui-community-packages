@@ -279,7 +279,7 @@ const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: 
 }
 
 export type BarchartProps = {
-    bars: [{ dataKey: string; stackId: string; stroke: string }];
+    bars: [{ dataKey: string; stackId?: string; stroke: string }];
     xAxisKey: string;
     data: any[];
     yAxisUnit: string;

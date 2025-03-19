@@ -10,7 +10,7 @@ import {
 } from '@brightlayer-ui/react-doc-components';
 import { removeEmptyProps } from '../../../utils';
 import { data as chartData } from "../../data/data";
-import { BluiBarChart } from '@blui-community/bl-charts-components';
+import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
 
 const inputConfig: InputConfig = [
     {
@@ -117,7 +117,7 @@ const BarChartPreview: PreviewComponent =({data}) => {
     const { legend, tooltip, size, yRefLabelText, xRefLabelText, xRefLineValue, yRefLineValue, yRefLineStyle, ...rest } = data;
     return (
         <Box sx={{alignItems: 'center', ml: 4, mt: 2}}>
-            <BluiBarChart
+            <BarChart
                 data={chartData}
                 bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
                 xAxisKey="name"
