@@ -3,7 +3,7 @@ import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Checkbox } from '@mui/material';
 import { Box, Typography } from '@mui/material';
 import {
-    BarChart,
+    BarChart as RechartsBarChart,
     Bar,
     Cell,
     XAxis,
@@ -28,7 +28,7 @@ type CustomRefLabelProps = {
     size?: string
 }
 
-function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }: CustomRefLabelProps) {
+const CustomRefLabel = ({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }: CustomRefLabelProps) => {
     const positionRef = () => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -115,8 +115,8 @@ type CheckboxLegendProps = {
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
 }
 
-function CheckboxLegend({ payload, disable, setDisable }: CheckboxLegendProps) {
-       const [checked, setChecked] = useState([true, true, true, true]);
+const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) => {
+    const [checked, setChecked] = useState([true, true, true, true]);
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
             {payload.map((entry, index) => {
@@ -164,7 +164,7 @@ type XChannelValueLabelProps = {
     channelFont: number;
 }
 
-function XChannelValueLabel({ x, y, payload, channelFont }: XChannelValueLabelProps) {
+const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps) => {
     return (
         <foreignObject x={x - 12} y={y} width="100px" height="417px">
             <ChannelValue
@@ -188,7 +188,7 @@ type YChannelValueLabelProps = {
     channelFont: number;
 }
 
-function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) => {
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
@@ -214,7 +214,7 @@ type MultiPointTooltipWithHeadingProps = {
     yAxisUnit: string;
 }
 
-function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) {
+const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) => {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -278,7 +278,7 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }: 
     return null;
 }
 
-type BarchartFullConfigProps = {
+export type BarchartProps = {
     bars: [{ dataKey: string; stackId: string; stroke: string }];
     xAxisKey: string;
     data: any[];
@@ -293,20 +293,21 @@ type BarchartFullConfigProps = {
     yRefLineStyle: 'text' | 'chip';
 }
 
-export default function BarchartFullConfig({
-    bars,
-    xAxisKey,
-    data,
-    yAxisUnit,
-    tooltip,
-    legend,
-    size,
-    xRefLineValue,
-    yRefLineValue,
-    yRefLabelText,
-    xRefLabelText,
-    yRefLineStyle,
-}: BarchartFullConfigProps) {
+export const BarChart: React.FC<BarchartProps> = (props) => {
+    const {
+        bars,
+        xAxisKey,
+        data,
+        yAxisUnit,
+        tooltip,
+        legend,
+        size,
+        xRefLineValue,
+        yRefLineValue,
+        yRefLabelText,
+        xRefLabelText,
+        yRefLineStyle
+    }= props;
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
     const [disable, setDisable] = useState([]);
@@ -347,7 +348,7 @@ export default function BarchartFullConfig({
                 sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}
             >
                 <ResponsiveContainer height={maxHeight}>
-                    <BarChart
+                    <RechartsBarChart
                         barCategoryGap="20%"
                         barGap={0}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
@@ -382,7 +383,7 @@ export default function BarchartFullConfig({
                         />
                         {tooltipon}
                         {legendOn}
-                        {bars
+                        {bars && bars
                             .filter((bar) => !_.includes(disable, bar.dataKey))
                             .map((bar) => (
                                 <Bar
@@ -430,7 +431,7 @@ export default function BarchartFullConfig({
                                 />
                             }
                         />
-                    </BarChart>
+                    </RechartsBarChart>
                 </ResponsiveContainer>
             </Box>
         </Box>

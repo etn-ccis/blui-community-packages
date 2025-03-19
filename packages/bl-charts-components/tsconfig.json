@@ -1,21 +1,16 @@
 {
     "compilerOptions": {
-        "target": "ESNext",
-        "types": [
-            "node",
-            "jest"
-        ],
+        "allowSyntheticDefaultImports": true,
+        "declaration": true,
         "esModuleInterop": true,
         "jsx": "react",
-        "strict": true,
-        "allowSyntheticDefaultImports": true,
-        "strictNullChecks": false,
-        "allowJs": true,
-        "moduleResolution": "NodeNext",
-        "module": "NodeNext",
-        "skipLibCheck": true
+        "lib": ["es6"],
+        "module": "commonjs",
+        "moduleResolution": "node",
+        // "noEmit": true,
+        "skipLibCheck": true,
+        "target": "esnext"
+        // "allowImportingTsExtensions": true
     },
-    "include": [
-        "src/"
-    ]
+    "include": ["src"]
 }
