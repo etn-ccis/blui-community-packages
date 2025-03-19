@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
 
-const codeSnippet = `<BarchartFullConfig
+const codeSnippet = `<BarChart
     data={data}
     bars={[
         { dataKey: 'Battery', stroke: '#0088f2', stackId: 'a' }, 
@@ -27,7 +27,7 @@ export const FullConfigBarChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/BarCharts/chartCode/BarchartFullConfig.jsx"
+      url="componentDocs/BarCharts/examples/FullConfigBarChartExample.tsx"
     />
   </Box>
 );

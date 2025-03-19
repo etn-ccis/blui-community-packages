@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import Barchart from "../chartCode/Barchart";
 import { data } from "../../data/data";
+import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
 
 export const SimpleBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <Barchart
+    <BarChart
       data={data}
       xAxisKey="name"
       bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}

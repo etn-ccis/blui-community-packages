@@ -137,7 +137,7 @@ const BarChartPreview: PreviewComponent =({data}) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-    `<BarchartFullConfig 
+    `<BarChart 
     data={[
     {
         name: "Mon",

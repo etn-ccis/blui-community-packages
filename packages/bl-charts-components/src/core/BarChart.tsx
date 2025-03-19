@@ -278,22 +278,23 @@ const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: 
     return null;
 }
 
-export type BarchartProps = {
-    bars: [{ dataKey: string; stackId?: string; stroke: string }];
-    xAxisKey: string;
+export type BarChartProps = {
+    bars: Array<{ dataKey: string; stackId?: string; stroke: string }>;
+    xAxisKey?: string;
     data: any[];
-    yAxisUnit: string;
-    tooltip: boolean;
-    legend: boolean;
-    size: 'small' | 'medium' | 'large';
-    xRefLineValue: string;
-    yRefLineValue: number;
-    yRefLabelText: string;
-    xRefLabelText: string;
-    yRefLineStyle: 'text' | 'chip';
+    yAxisUnit?: string;
+    tooltip?: boolean;
+    legend?: boolean;
+    size?: 'small' | 'medium' | 'large';
+    xRefLineValue?: string;
+    yRefLineValue?: number;
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    yRefLineStyle?: 'text' | 'chip';
+    negative?: boolean;
 }
 
-export const BarChart: React.FC<BarchartProps> = (props) => {
+export const BarChart: React.FC<BarChartProps> = (props) => {
     const {
         bars,
         xAxisKey,
@@ -306,7 +307,8 @@ export const BarChart: React.FC<BarchartProps> = (props) => {
         yRefLineValue,
         yRefLabelText,
         xRefLabelText,
-        yRefLineStyle
+        yRefLineStyle,
+        negative,
     }= props;
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
@@ -369,13 +371,23 @@ export const BarChart: React.FC<BarchartProps> = (props) => {
                     >
                         <CartesianAxis tickMargin={4} />
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        <XAxis
-                            stroke="black"
-                            interval={tickInterval}
-                            dataKey={xAxisKey}
-                            tickLine={false}
-                            tick={(props) => <XChannelValueLabel {...props} channelFont={channelFont} />}
-                        />
+                        {negative ? (
+                            <XAxis
+                                dataKey={xAxisKey}
+                                interval={tickInterval}
+                                tick={{ fill: "#424E54" }}
+                                strokeDasharray="3 3"
+                                tickLine={false}
+                                stroke="light gray"
+                            />
+                            ) : (
+                            <XAxis
+                                stroke="black"
+                                interval={tickInterval}
+                                dataKey={xAxisKey}
+                                tickLine={false}
+                            />
+                        )}
                         <YAxis
                             stroke="black"
                             tickLine={false}
@@ -417,7 +429,7 @@ export const BarChart: React.FC<BarchartProps> = (props) => {
                                 />
                             }
                         />
-                        <ReferenceLine
+                        {negative ? <ReferenceLine y={0} stroke="black" />:<ReferenceLine
                             y={yRefLineValue}
                             stroke="#424E54"
                             label={
@@ -430,7 +442,7 @@ export const BarChart: React.FC<BarchartProps> = (props) => {
                                     width="100%"
                                 />
                             }
-                        />
+                        />}
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </Box>

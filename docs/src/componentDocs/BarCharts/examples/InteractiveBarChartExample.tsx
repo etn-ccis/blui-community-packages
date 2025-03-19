@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import BarChartCustomLegend from "../../BarCharts/chartCode/BarChartCustomLegend";
 import { data } from "../../data/data";
+import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
 
 export const InteractiveBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <BarChartCustomLegend
+    <BarChart
       data={data}
       bars={[
         { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },

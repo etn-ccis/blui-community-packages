@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-// import { BarChart as LibBarChart } from "@blui-community/bl-charts-components";
 import { data } from "../../data/data";
+import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
 
 export const FullConfigBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    {/* <LibBarChart
+    <BarChart
       data={data}
       bars={[
         { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
@@ -16,10 +16,10 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       yRefLabelText="YrefLine"
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
-      yRefLineValue="500"
+      yRefLineValue={500}
       size="medium"
       legend={true}
       tooltip={true}
-    /> */}
+    />
   </ExampleShowcase>
 );
