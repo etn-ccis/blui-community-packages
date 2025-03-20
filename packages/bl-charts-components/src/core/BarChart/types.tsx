@@ -1,0 +1,53 @@
+export type CustomRefLabelProps = {
+    refLineStyle: string;
+    pos?: string;
+    viewBox?: any;
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    width?: string;
+    isOutside?: boolean;
+    size?: string
+}
+
+export type MultiPointTooltipWithHeadingProps = {
+    active: boolean;
+    payload: any[];
+    xAxisKey: string;
+    yAxisUnit: string;
+}
+
+export type YChannelValueLabelProps = {
+    y: number;
+    payload: any;
+    yAxisUnit: string;
+    channelFont: number;
+}
+
+export type XChannelValueLabelProps = {
+    x: number;
+    y: number;
+    payload: any;
+    channelFont: number;
+}
+
+export type CheckboxLegendProps = {
+    payload: { dataKey: string; color: string; value: string }[];
+    disable: boolean[];
+    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
+}
+
+export type BarChartProps = {
+    bars: Array<{ dataKey: string; stackId?: string; stroke: string }>;
+    xAxisKey?: string;
+    data: any[];
+    yAxisUnit?: string;
+    tooltip?: boolean;
+    legend?: boolean;
+    size?: 'small' | 'medium' | 'large';
+    xRefLineValue?: string;
+    yRefLineValue?: number;
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    yRefLineStyle?: 'text' | 'chip';
+    negative?: boolean;
+}

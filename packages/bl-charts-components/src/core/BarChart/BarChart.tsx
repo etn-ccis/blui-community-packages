@@ -16,17 +16,8 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
+import { BarChartProps, CheckboxLegendProps, CustomRefLabelProps, MultiPointTooltipWithHeadingProps, XChannelValueLabelProps, YChannelValueLabelProps } from './types';
 
-type CustomRefLabelProps = {
-    refLineStyle: string;
-    pos?: string;
-    viewBox?: any;
-    yRefLabelText?: string;
-    xRefLabelText?: string;
-    width?: string;
-    isOutside?: boolean;
-    size?: string
-}
 
 const CustomRefLabel = ({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }: CustomRefLabelProps) => {
     const positionRef = () => {
@@ -109,11 +100,7 @@ const handleLegendChange = (index: number, checked: Array<boolean>, setChecked: 
     setChecked(newStateCheck);
 };
 
-type CheckboxLegendProps = {
-    payload: { dataKey: string; color: string; value: string }[];
-    disable: boolean[];
-    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
-}
+
 
 const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) => {
     const [checked, setChecked] = useState([true, true, true, true]);
@@ -157,12 +144,6 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) =
     );
 }
 
-type XChannelValueLabelProps = {
-    x: number;
-    y: number;
-    payload: any;
-    channelFont: number;
-}
 
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps) => {
     return (
@@ -181,12 +162,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
     );
 }
 
-type YChannelValueLabelProps = {
-    y: number;
-    payload: any;
-    yAxisUnit: string;
-    channelFont: number;
-}
+
 
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) => {
     const ypos = y - 10;
@@ -205,13 +181,6 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
             />
         </foreignObject>
     );
-}
-
-type MultiPointTooltipWithHeadingProps = {
-    active: boolean;
-    payload: any[];
-    xAxisKey: string;
-    yAxisUnit: string;
 }
 
 const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) => {
@@ -276,22 +245,6 @@ const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: 
         );
     }
     return null;
-}
-
-export type BarChartProps = {
-    bars: Array<{ dataKey: string; stackId?: string; stroke: string }>;
-    xAxisKey?: string;
-    data: any[];
-    yAxisUnit?: string;
-    tooltip?: boolean;
-    legend?: boolean;
-    size?: 'small' | 'medium' | 'large';
-    xRefLineValue?: string;
-    yRefLineValue?: number;
-    yRefLabelText?: string;
-    xRefLabelText?: string;
-    yRefLineStyle?: 'text' | 'chip';
-    negative?: boolean;
 }
 
 export const BarChart: React.FC<BarChartProps> = (props) => {
@@ -386,6 +339,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 interval={tickInterval}
                                 dataKey={xAxisKey}
                                 tickLine={false}
+                                tick={(props) => <XChannelValueLabel {...props} channelFont={channelFont} />}
                             />
                         )}
                         <YAxis
