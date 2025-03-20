@@ -49,19 +49,17 @@ const HighlightPieChartSegment = ({
     startAngle,
     endAngle,
     color,
-}: HighlightPieChartSegmentProps) => {
-    return (
-        <Sector
-            cx={cx}
-            cy={cy}
-            innerRadius={innerRadius}
-            outerRadius={outerRadius}
-            startAngle={startAngle}
-            endAngle={endAngle}
-            fill={`${color}D8`}
-        />
-    );
-};
+}: HighlightPieChartSegmentProps): JSX.Element => (
+    <Sector
+        cx={cx}
+        cy={cy}
+        innerRadius={innerRadius}
+        outerRadius={outerRadius}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        fill={`${color}D8`}
+    />
+);
 
 export const PieChart: React.FC<PieChartProps> = (props) => {
     const { data, size = 'large', legend = 'left', donut = false } = props;
@@ -69,7 +67,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     const fontSize = size === 'large' ? '16px' : size === 'medium' ? '14px' : '12px';
     const marginRight = legend === 'left' ? '50px' : '0px';
     const marginLeft = legend === 'right' ? '50px' : '0px';
-    const renderLegendText = (value: string) => (
+
+    const renderLegendText = (value: string): JSX.Element => (
         <span
             style={{
                 color: '#424E54',
