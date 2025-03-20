@@ -1,14 +1,9 @@
 import React, { useState, useCallback } from 'react';
-import { Box, Typography } from '@mui/material';
-import { PieChart, Pie, Tooltip, Cell, Legend, ResponsiveContainer, Sector } from 'recharts';
-import PropTypes from 'prop-types';
+import { Box } from '@mui/material';
+import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, Legend, ResponsiveContainer, Sector } from 'recharts';
+import { PieChartProps, HighlightPieChartSegmentProps, SinglePointTooltipNoHeadingProps } from './types';
 
-//----------------------------------------------------------------------------------------------------
-//                                        Custom functions
-//----------------------------------------------------------------------------------------------------
-
-// tooltip with a colored dot for the color of the segment, the segment name and the value
-function SinglePointTooltipNoHeading({ active, payload }) {
+const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element => {
     if (active && payload && payload.length) {
         return (
             <Box
@@ -46,8 +41,15 @@ function SinglePointTooltipNoHeading({ active, payload }) {
     return null;
 }
 
-// adds an opacity to the segment of the pie chart that is hovered over
-function HighlightPieChartSegment({ cx, cy, innerRadius, outerRadius, startAngle, endAngle, color }) {
+const HighlightPieChartSegment = ({
+    cx,
+    cy,
+    innerRadius,
+    outerRadius,
+    startAngle,
+    endAngle,
+    color,
+}: HighlightPieChartSegmentProps) => {
     return (
         <Sector
             cx={cx}
@@ -61,16 +63,13 @@ function HighlightPieChartSegment({ cx, cy, innerRadius, outerRadius, startAngle
     );
 }
 
-//----------------------------------------------------------------------------------------------------
-//                                        Chart Code
-//----------------------------------------------------------------------------------------------------
-
-function PiechartFullConfig({ data, size, legend, donut }) {
+export const PieChart : React.FC<PieChartProps> = (props) => {
+    const { data, size = 'large', legend = 'left', donut = false } = props;
     const maxHeight = size === 'large' ? 600 : size === 'medium' ? 320 : 255;
     const fontSize = size === 'large' ? '16px' : size === 'medium' ? '14px' : '12px';
     const marginRight = legend === 'left' ? '50px' : '0px';
     const marginLeft = legend === 'right' ? '50px' : '0px';
-    const renderLegendText = (value) => (
+    const renderLegendText = (value: string) => (
         <span
             style={{
                 color: '#424E54',
@@ -84,9 +83,8 @@ function PiechartFullConfig({ data, size, legend, donut }) {
             {value}
         </span>
     );
-    const [activeIndex, setActiveIndex] = useState(null);
-    // eslint-disable-next-line no-shadow
-    const onMouseOver = useCallback((data, index) => {
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const onMouseOver = useCallback((_: any, index: number) => {
         setActiveIndex(index);
     }, []);
     const onMouseLeave = useCallback(() => {
@@ -97,7 +95,7 @@ function PiechartFullConfig({ data, size, legend, donut }) {
         <Box style={{ fontFamily: 'Open Sans' }}>
             <Box className={`${size}Axis`} style={{ maxHeight }}>
                 <ResponsiveContainer height={maxHeight}>
-                    <PieChart>
+                    <RechartsPieChart>
                         <Pie
                             activeIndex={activeIndex}
                             data={data}
@@ -113,14 +111,14 @@ function PiechartFullConfig({ data, size, legend, donut }) {
                                 <Cell key={sector.color} fill={sector.color} stroke={sector.color} />
                             ))}
                         </Pie>
-                        <Tooltip content={<SinglePointTooltipNoHeading />} wrapperStyle={{ outline: 'none' }} />
+                        <Tooltip content={(tooltipProps)=><SinglePointTooltipNoHeading {...tooltipProps} />} wrapperStyle={{ outline: 'none' }} />
                         {legend !== 'off' && (
                             <Legend
                                 formatter={renderLegendText}
                                 align={legend}
                                 verticalAlign="middle"
                                 layout="vertical"
-                                iconSize={fontSize}
+                                iconSize={parseInt(fontSize, 10)}
                                 payload={data.map((item) => ({
                                     id: item.name,
                                     value: item.name,
@@ -128,7 +126,7 @@ function PiechartFullConfig({ data, size, legend, donut }) {
                                 }))}
                             />
                         )}
-                        <style jsx="true" global="true">
+                        <style>
                             {`
                                 .smallAxis {
                                     max-width: 320px;
@@ -154,14 +152,14 @@ function PiechartFullConfig({ data, size, legend, donut }) {
                                         0px 1px 1px rgba(0, 0, 0, 0.14),
                                         0px 1px 3px rgba(0, 0, 0, 0.12);
                                     border-radius: 4px;
-                                    font-family: 'Open Sans';
+                                    font-family: "Open Sans";
                                     font-style: normal;
                                     font-weight: 400;
                                     font-size: 14px;
                                     line-height: 20px;
                                     color: #424e54;
                                 }
-                                .circle {
+                                    .circle {
                                     display: flex;
                                     width: 20px;
                                     height: 20px;
@@ -170,22 +168,9 @@ function PiechartFullConfig({ data, size, legend, donut }) {
                                 }
                             `}
                         </style>
-                    </PieChart>
+                    </RechartsPieChart>
                 </ResponsiveContainer>
             </Box>
         </Box>
     );
 }
-
-PiechartFullConfig.propTypes = {
-    data: PropTypes.array.isRequired,
-    size: PropTypes.oneOf(['small', 'medium', 'large']),
-    legend: PropTypes.oneOf(['off', 'left', 'right']),
-};
-
-PiechartFullConfig.defaultProps = {
-    size: 'large',
-    legend: 'left',
-};
-
-export default PiechartFullConfig;

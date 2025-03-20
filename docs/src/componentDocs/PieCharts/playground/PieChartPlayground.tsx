@@ -10,7 +10,7 @@ import {
 } from '@brightlayer-ui/react-doc-components';
 import { removeEmptyProps } from '../../../utils';
 import { data as chartData } from "../../data/PieChartData";
-import { PiechartFullConfig } from '@blui-community/bl-charts-components';
+import { PieChart } from '../../../../node_modules/@blui-community/bl-charts-components/src/core/PieChart';
 
 const inputConfig: InputConfig = [
     {
@@ -54,7 +54,7 @@ const PieChartPreview: PreviewComponent =({data}) => {
     const { size, donut, legend, ...rest } = data;
     return (
         <Box sx={{alignItems: 'center'}}>
-            <PiechartFullConfig
+            <PieChart
                 data={chartData}
                 size={size}
                 donut={donut}
@@ -66,7 +66,7 @@ const PieChartPreview: PreviewComponent =({data}) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-    `<PieChartFullConfig 
+    `<PieChart
     data={[
         { name: "Group A", value: 2400, color: COLOR[0] },
         { name: "Group B", value: 4567, color: COLOR[1] },
