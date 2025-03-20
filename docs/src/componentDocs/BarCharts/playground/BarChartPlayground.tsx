@@ -21,7 +21,7 @@ const inputConfig: InputConfig = [
         description: 'Show the legend of chart',
         required: false,
         defaultValue: false,
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'tooltip',
@@ -31,7 +31,7 @@ const inputConfig: InputConfig = [
         description: 'Show the tooltip',
         required: false,
         defaultValue: false,
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'size',
@@ -46,7 +46,7 @@ const inputConfig: InputConfig = [
             { label: 'large', value: 'large' },
         ],
         defaultValue: 'large',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'xRefLineValue',
@@ -64,7 +64,7 @@ const inputConfig: InputConfig = [
             { label: 'Sat', value: 'Sat' },
             { label: 'Sun', value: 'Sun' },
         ],
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLineValue',
@@ -76,7 +76,7 @@ const inputConfig: InputConfig = [
         maxValue: 4000,
         valueStep: 1000,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLabelText',
@@ -86,7 +86,7 @@ const inputConfig: InputConfig = [
         description: 'The y Ref Label Text',
         required: false,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'xRefLabelText',
@@ -96,7 +96,7 @@ const inputConfig: InputConfig = [
         description: 'The x Ref Label Text',
         required: false,
         defaultValue: 'inherit',
-        category: 'Required Props',
+        category: 'Optional Props',
     },
     {
         id: 'yRefLineStyle',
