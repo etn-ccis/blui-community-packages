@@ -39,7 +39,7 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
         );
     }
     return null;
-}
+};
 
 const HighlightPieChartSegment = ({
     cx,
@@ -61,9 +61,9 @@ const HighlightPieChartSegment = ({
             fill={`${color}D8`}
         />
     );
-}
+};
 
-export const PieChart : React.FC<PieChartProps> = (props) => {
+export const PieChart: React.FC<PieChartProps> = (props) => {
     const { data, size = 'large', legend = 'left', donut = false } = props;
     const maxHeight = size === 'large' ? 600 : size === 'medium' ? 320 : 255;
     const fontSize = size === 'large' ? '16px' : size === 'medium' ? '14px' : '12px';
@@ -111,7 +111,10 @@ export const PieChart : React.FC<PieChartProps> = (props) => {
                                 <Cell key={sector.color} fill={sector.color} stroke={sector.color} />
                             ))}
                         </Pie>
-                        <Tooltip content={(tooltipProps)=><SinglePointTooltipNoHeading {...tooltipProps} />} wrapperStyle={{ outline: 'none' }} />
+                        <Tooltip
+                            content={(tooltipProps) => <SinglePointTooltipNoHeading {...tooltipProps} />}
+                            wrapperStyle={{ outline: 'none' }}
+                        />
                         {legend !== 'off' && (
                             <Legend
                                 formatter={renderLegendText}
@@ -173,4 +176,4 @@ export const PieChart : React.FC<PieChartProps> = (props) => {
             </Box>
         </Box>
     );
-}
+};

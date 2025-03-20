@@ -2,14 +2,14 @@ export type PieChartData = {
     name: string;
     value: number;
     color: string;
-}
+};
 
 export type PieChartProps = {
     data: PieChartData[];
     size?: 'small' | 'medium' | 'large';
     legend?: 'off' | 'left' | 'right';
     donut?: boolean;
-}
+};
 
 export type HighlightPieChartSegmentProps = {
     cx: number;
@@ -19,9 +19,9 @@ export type HighlightPieChartSegmentProps = {
     startAngle: number;
     endAngle: number;
     color: string;
-}
+};
 
 export type SinglePointTooltipNoHeadingProps = {
     active?: boolean;
     payload?: any[];
-}
+};
