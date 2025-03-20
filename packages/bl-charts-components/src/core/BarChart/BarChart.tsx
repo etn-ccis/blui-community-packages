@@ -16,10 +16,24 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { BarChartProps, CheckboxLegendProps, CustomRefLabelProps, MultiPointTooltipWithHeadingProps, XChannelValueLabelProps, YChannelValueLabelProps } from './types';
+import {
+    BarChartProps,
+    CheckboxLegendProps,
+    CustomRefLabelProps,
+    MultiPointTooltipWithHeadingProps,
+    XChannelValueLabelProps,
+    YChannelValueLabelProps,
+} from './types';
 
-
-const CustomRefLabel = ({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }: CustomRefLabelProps) => {
+const CustomRefLabel = ({
+    refLineStyle,
+    pos,
+    viewBox,
+    yRefLabelText,
+    xRefLabelText,
+    width,
+    isOutside,
+}: CustomRefLabelProps) => {
     const positionRef = () => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -82,11 +96,15 @@ const CustomRefLabel = ({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
             </text>
         </g>
     );
-}
+};
 
 // handleLegendClick, handleLegendChange, CheckboxLegend all work togther.  The click and change
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
-const handleLegendClick = (dataKey: string | boolean, disable: Array<boolean>, setDisable: React.Dispatch<React.SetStateAction<boolean[]>>) => {
+const handleLegendClick = (
+    dataKey: string | boolean,
+    disable: Array<boolean>,
+    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
+) => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
@@ -94,13 +112,15 @@ const handleLegendClick = (dataKey: string | boolean, disable: Array<boolean>, s
     }
 };
 
-const handleLegendChange = (index: number, checked: Array<boolean>, setChecked: React.Dispatch<React.SetStateAction<boolean[]>>) => {
+const handleLegendChange = (
+    index: number,
+    checked: Array<boolean>,
+    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
+) => {
     const newStateCheck = [...checked];
     newStateCheck[index] = !checked[index];
     setChecked(newStateCheck);
 };
-
-
 
 const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) => {
     const [checked, setChecked] = useState([true, true, true, true]);
@@ -142,8 +162,7 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) =
             })}
         </Box>
     );
-}
-
+};
 
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps) => {
     return (
@@ -160,9 +179,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
             />
         </foreignObject>
     );
-}
-
-
+};
 
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) => {
     const ypos = y - 10;
@@ -174,14 +191,14 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
                 fontSize={channelFont}
                 unitSpace="hide"
                 justify-content="flex-start"
-                flex-wrap="wrap" 
-                placeholder={undefined} 
-                onPointerEnterCapture={undefined} 
-                onPointerLeaveCapture={undefined}            
+                flex-wrap="wrap"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
             />
         </foreignObject>
     );
-}
+};
 
 const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) => {
     if (active && payload?.length > 0) {
@@ -245,7 +262,7 @@ const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: 
         );
     }
     return null;
-}
+};
 
 export const BarChart: React.FC<BarChartProps> = (props) => {
     const {
@@ -262,7 +279,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         xRefLabelText,
         yRefLineStyle,
         negative,
-    }= props;
+    } = props;
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
     const [disable, setDisable] = useState([]);
@@ -271,7 +288,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         <Tooltip
             wrapperStyle={{ outline: 'none' }}
             cursor={{ fill: 'white', strokeWidth: 2, fillOpacity: '0.25' }}
-            content={<MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+            content={
+                <MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
+            }
         />
     );
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
@@ -298,10 +317,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
 
     return (
         <Box data-testid="bar">
-            <Box 
-                className={`${size}Axis`}
-                sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}
-            >
+            <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsBarChart
                         barCategoryGap="20%"
@@ -328,12 +344,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             <XAxis
                                 dataKey={xAxisKey}
                                 interval={tickInterval}
-                                tick={{ fill: "#424E54" }}
+                                tick={{ fill: '#424E54' }}
                                 strokeDasharray="3 3"
                                 tickLine={false}
                                 stroke="light gray"
                             />
-                            ) : (
+                        ) : (
                             <XAxis
                                 stroke="black"
                                 interval={tickInterval}
@@ -345,29 +361,32 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         <YAxis
                             stroke="black"
                             tickLine={false}
-                            tick={(props) => <YChannelValueLabel {...props} yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                            tick={(props) => (
+                                <YChannelValueLabel {...props} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                            )}
                         />
                         {tooltipon}
                         {legendOn}
-                        {bars && bars
-                            .filter((bar) => !_.includes(disable, bar.dataKey))
-                            .map((bar) => (
-                                <Bar
-                                    type="monotone"
-                                    dataKey={bar.dataKey}
-                                    stackId={bar.stackId}
-                                    fill={bar.stroke}
-                                    key={bar.dataKey}
-                                    radius={radiusArray}
-                                >
-                                    {data.map((entry, index) => (
-                                        <Cell
-                                            opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
-                                            key={`${entry[xAxisKey]}${bar.dataKey}`}
-                                        />
-                                    ))}
-                                </Bar>
-                            ))}
+                        {bars &&
+                            bars
+                                .filter((bar) => !_.includes(disable, bar.dataKey))
+                                .map((bar) => (
+                                    <Bar
+                                        type="monotone"
+                                        dataKey={bar.dataKey}
+                                        stackId={bar.stackId}
+                                        fill={bar.stroke}
+                                        key={bar.dataKey}
+                                        radius={radiusArray}
+                                    >
+                                        {data.map((entry, index) => (
+                                            <Cell
+                                                opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
+                                                key={`${entry[xAxisKey]}${bar.dataKey}`}
+                                            />
+                                        ))}
+                                    </Bar>
+                                ))}
                         <ReferenceLine
                             x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
                             stroke="#424E54"
@@ -383,23 +402,27 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 />
                             }
                         />
-                        {negative ? <ReferenceLine y={0} stroke="black" />:<ReferenceLine
-                            y={yRefLineValue}
-                            stroke="#424E54"
-                            label={
-                                <CustomRefLabel
-                                    pos="y"
-                                    isOutside
-                                    refLineStyle={yRefLineStyle}
-                                    size={size}
-                                    yRefLabelText={yRefLabelText}
-                                    width="100%"
-                                />
-                            }
-                        />}
+                        {negative ? (
+                            <ReferenceLine y={0} stroke="black" />
+                        ) : (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                stroke="#424E54"
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        isOutside
+                                        refLineStyle={yRefLineStyle}
+                                        size={size}
+                                        yRefLabelText={yRefLabelText}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        )}
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </Box>
         </Box>
     );
-}
+};
