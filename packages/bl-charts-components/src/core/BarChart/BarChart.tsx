@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Checkbox } from '@mui/material';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, Checkbox } from '@mui/material';
 import {
     BarChart as RechartsBarChart,
     Bar,
@@ -33,8 +32,8 @@ const CustomRefLabel = ({
     xRefLabelText,
     width,
     isOutside,
-}: CustomRefLabelProps) => {
-    const positionRef = () => {
+}: CustomRefLabelProps): JSX.Element => {
+    const positionRef = (): number => {
         if (isOutside) {
             return viewBox.width + 60;
         }
@@ -102,9 +101,9 @@ const CustomRefLabel = ({
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
 const handleLegendClick = (
     dataKey: string | boolean,
-    disable: Array<boolean>,
+    disable: boolean[],
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
-) => {
+): void => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
@@ -114,15 +113,15 @@ const handleLegendClick = (
 
 const handleLegendChange = (
     index: number,
-    checked: Array<boolean>,
+    checked: boolean[],
     setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
-) => {
+): void => {
     const newStateCheck = [...checked];
     newStateCheck[index] = !checked[index];
     setChecked(newStateCheck);
 };
 
-const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) => {
+const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): JSX.Element => {
     const [checked, setChecked] = useState([true, true, true, true]);
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
@@ -164,24 +163,22 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps) =
     );
 };
 
-const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps) => {
-    return (
-        <foreignObject x={x - 12} y={y} width="100px" height="417px">
-            <ChannelValue
-                value={payload.value}
-                fontSize={channelFont}
-                unitSpace="hide"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
-        </foreignObject>
-    );
-};
+const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 12} y={y} width="100px" height="417px">
+        <ChannelValue
+            value={payload.value}
+            fontSize={channelFont}
+            unitSpace="hide"
+            justify-content="flex-start"
+            flex-wrap="wrap"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
 
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps) => {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
@@ -200,7 +197,12 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     );
 };
 
-const MultiPointTooltipWithHeading = ({ active, payload, xAxisKey, yAxisUnit }: MultiPointTooltipWithHeadingProps) => {
+const MultiPointTooltipWithHeading = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+}: MultiPointTooltipWithHeadingProps): JSX.Element => {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -308,7 +310,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                 value: bar.dataKey,
             }))}
             //@ts-ignore
-            content={(props) => <CheckboxLegend {...props} disable={disable} setDisable={setDisable} />}
+            content={(contentProps) => <CheckboxLegend {...contentProps} disable={disable} setDisable={setDisable} />}
         />
     );
     const [focusBar, setFocusBar] = useState(null);
@@ -355,14 +357,14 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 interval={tickInterval}
                                 dataKey={xAxisKey}
                                 tickLine={false}
-                                tick={(props) => <XChannelValueLabel {...props} channelFont={channelFont} />}
+                                tick={(tickProps) => <XChannelValueLabel {...tickProps} channelFont={channelFont} />}
                             />
                         )}
                         <YAxis
                             stroke="black"
                             tickLine={false}
-                            tick={(props) => (
-                                <YChannelValueLabel {...props} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                            tick={(tickProps) => (
+                                <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
                             )}
                         />
                         {tooltipon}

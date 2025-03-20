@@ -31,7 +31,7 @@ export type XChannelValueLabelProps = {
 };
 
 export type CheckboxLegendProps = {
-    payload: { dataKey: string; color: string; value: string }[];
+    payload: Array<{ dataKey: string; color: string; value: string }>;
     disable: boolean[];
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
 };
