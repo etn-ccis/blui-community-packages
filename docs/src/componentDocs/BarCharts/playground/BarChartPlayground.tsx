@@ -10,7 +10,7 @@ import {
 } from '@brightlayer-ui/react-doc-components';
 import { removeEmptyProps } from '../../../utils';
 import { data as chartData } from "../../data/data";
-import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
+import { BarChart } from '../../../../node_modules/@blui-community/bl-charts-components/src/core/BarChart';
 
 const inputConfig: InputConfig = [
     {

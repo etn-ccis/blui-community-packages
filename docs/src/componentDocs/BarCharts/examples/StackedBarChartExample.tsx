@@ -1,6 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { BarChart } from '@blui-community/bl-charts-components/src/core/BarChart';
+import { BarChart } from '../../../../node_modules/@blui-community/bl-charts-components/src/core/BarChart';
 import { data } from "../../data/data";
 
 export const StackedBarChartExample = (): JSX.Element => (
