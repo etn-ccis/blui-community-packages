@@ -1,7 +1,7 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
-import { BarChart } from '../../../../../packages/bl-charts-components/src/core';
+import { BarChart } from "../../../../../packages/bl-charts-components/src/core";
 
 export const NegativeStackedBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>

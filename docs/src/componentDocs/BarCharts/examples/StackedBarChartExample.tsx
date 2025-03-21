@@ -1,6 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { BarChart } from '../../../../../packages/bl-charts-components/src/core';
+import { BarChart } from "../../../../../packages/bl-charts-components/src/core";
 import { data } from "../../data/data";
 
 export const StackedBarChartExample = (): JSX.Element => (

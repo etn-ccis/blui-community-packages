@@ -31,10 +31,10 @@ import Registration from "../emailTemplateDocs/Registration.mdx";
 import APIDocs from "../componentDocs/markdown/APIDocs.mdx";
 
 // Playground components
-import { PlaygroundComponent } from '../componentDocs/playground';
-import { BarChartPlaygroundComponent } from '../componentDocs/BarCharts/playground';
+import { PlaygroundComponent } from "../componentDocs/playground";
+import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 // import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
-import { PieChartPlaygroundComponent } from '../componentDocs/PieCharts/playground';
+import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
