@@ -310,8 +310,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                 color: bar.stroke,
                 value: bar.dataKey,
             }))}
-            //@ts-ignore
             content={(contentProps) => (
+                //@ts-ignore
                 <CheckboxLegend
                     {...contentProps}
                     disable={disable}
