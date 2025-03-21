@@ -49,5 +49,6 @@ export type BarChartProps = {
     yRefLabelText?: string;
     xRefLabelText?: string;
     yRefLineStyle?: 'text' | 'chip';
+    xRefLineStyle?: 'text' | 'chip';
     negative?: boolean;
 };

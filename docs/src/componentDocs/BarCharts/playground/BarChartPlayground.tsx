@@ -10,7 +10,7 @@ import {
 } from '@brightlayer-ui/react-doc-components';
 import { removeEmptyProps } from '../../../utils';
 import { data as chartData } from "../../data/data";
-import { BarChart } from '../../../../node_modules/@blui-community/bl-charts-components/src/core/BarChart';
+import { BarChart } from '../../../../../packages/bl-charts-components/src/core';
 
 const inputConfig: InputConfig = [
     {
@@ -103,6 +103,19 @@ const inputConfig: InputConfig = [
         type: 'select',
         typeLabel: `'text', 'chip'`,
         description: 'The y Ref line style',
+        required: true,
+        options: [
+            { label: 'text', value: 'text' },
+            { label: 'chip', value: 'chip' },
+        ],
+        initialValue: 'text',
+        category: 'Optional Props',
+    },
+    {
+        id: 'xRefLineStyle',
+        type: 'select',
+        typeLabel: `'text', 'chip'`,
+        description: 'The x Ref line style',
         required: true,
         options: [
             { label: 'text', value: 'text' },

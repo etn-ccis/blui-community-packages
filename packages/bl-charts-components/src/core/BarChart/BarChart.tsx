@@ -30,7 +30,6 @@ const CustomRefLabel = ({
     viewBox,
     yRefLabelText,
     xRefLabelText,
-    width,
     isOutside,
 }: CustomRefLabelProps): JSX.Element => {
     const positionRef = (): number => {
@@ -43,11 +42,11 @@ const CustomRefLabel = ({
     return refLineStyle === 'text' ? (
         <g>
             <text
-                x={width}
+                x={pos === 'y' ? positionRef() : viewBox.x}
                 y={pos === 'y' ? viewBox.y : viewBox.y}
                 fill="#ffffff"
                 dy={pos === 'y' ? 3 : 20}
-                dx={pos === 'y' ? -65 : -25}
+                dx={pos === 'y' ? 0 : -25}
                 style={{
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
@@ -104,10 +103,12 @@ const handleLegendClick = (
     disable: boolean[],
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
 ): void => {
+    console.log('handleLegendClick', dataKey, disable);
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
-        setDisable([...disable, !!dataKey]);
+        // @ts-ignore
+        setDisable([...disable, dataKey]);
     }
 };
 
@@ -280,6 +281,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         yRefLabelText,
         xRefLabelText,
         yRefLineStyle,
+        xRefLineStyle,
         negative,
     } = props;
     const channelFont = size === 'large' ? 16 : 12;
@@ -394,13 +396,13 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             stroke="#424E54"
                             label={
                                 <CustomRefLabel
-                                    refLineStyle={yRefLineStyle}
+                                    refLineStyle={xRefLineStyle}
                                     pos="x"
-                                    viewBox={{ x: 0, y: 0, width: 0, height: 0 }}
                                     yRefLabelText={yRefLabelText}
                                     xRefLabelText={xRefLabelText}
                                     width="100%"
                                     isOutside={false}
+                                    size={size}
                                 />
                             }
                         />
