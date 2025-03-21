@@ -16,6 +16,8 @@ export const InteractiveBarChartExample = (): JSX.Element => {
         size="medium"
         xAxisKey="name"
         yAxisUnit="W"
+        yRefLineStyle="text"
+        xRefLineStyle="text"
       />
     </ExampleShowcase>
   );

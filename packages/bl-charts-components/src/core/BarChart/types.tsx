@@ -34,6 +34,9 @@ export type CheckboxLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
     disable: boolean[];
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
+    checked?: boolean[];
+    setChecked?: React.Dispatch<React.SetStateAction<boolean[]>>;
+    handleLegendChange?: (index: number) => void;
 };
 
 export type BarChartProps = {

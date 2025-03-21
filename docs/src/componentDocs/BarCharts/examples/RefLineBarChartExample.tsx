@@ -14,8 +14,8 @@ export const RefLineBarChartExample = (): JSX.Element => (
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
       yRefLineValue={500}
-      yRefLineStyle="chip"
-      xRefLineStyle="chip"
+      yRefLineStyle="text"
+      xRefLineStyle="text"
     />
   </ExampleShowcase>
 );

@@ -45,7 +45,7 @@ const CustomRefLabel = ({
                 x={pos === 'y' ? positionRef() : viewBox.x}
                 y={pos === 'y' ? viewBox.y : viewBox.y}
                 fill="#ffffff"
-                dy={pos === 'y' ? 3 : 20}
+                dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : -25}
                 style={{
                     fontFamily: 'Open Sans',
@@ -96,8 +96,6 @@ const CustomRefLabel = ({
     );
 };
 
-// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.  The click and change
-// functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
 const handleLegendClick = (
     dataKey: string | boolean,
     disable: boolean[],
@@ -111,57 +109,50 @@ const handleLegendClick = (
     }
 };
 
-const handleLegendChange = (
-    index: number,
-    checked: boolean[],
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
-): void => {
-    const newStateCheck = [...checked];
-    newStateCheck[index] = !checked[index];
-    setChecked(newStateCheck);
-};
-
-const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): JSX.Element => {
-    const [checked, setChecked] = useState([true, true, true, true]);
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
-            {payload.map((entry, index) => {
-                const { dataKey, color } = entry;
-                return (
-                    <Box
-                        key={dataKey}
+const CheckboxLegend = ({
+    payload,
+    disable,
+    checked,
+    handleLegendChange,
+    setDisable,
+}: CheckboxLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+        {payload.map((entry, index) => {
+            const { dataKey, color } = entry;
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        lineHeight: '20px',
+                        height: '20px',
+                        paddingRight: '30px',
+                    }}
+                >
+                    <Checkbox
+                        checked={checked[index]}
+                        name={dataKey}
                         sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            lineHeight: '20px',
-                            height: '20px',
-                            paddingRight: '30px',
+                            color,
+                            '&.Mui-checked': {
+                                color: { color },
+                            },
+                            '&:hover': {
+                                backgroundColor: 'transparent',
+                            },
                         }}
-                    >
-                        <Checkbox
-                            checked={checked[index]}
-                            name={dataKey}
-                            sx={{
-                                color,
-                                '&.Mui-checked': {
-                                    color: { color },
-                                },
-                                '&:hover': {
-                                    backgroundColor: 'transparent',
-                                },
-                            }}
-                            onClick={() => {
-                                handleLegendClick(dataKey, disable, setDisable);
-                                handleLegendChange(index, checked, setChecked);
-                            }}
-                        />
-                        <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
-                    </Box>
-                );
-            })}
-        </Box>
-    );
-};
+                        onClick={() => {
+                            handleLegendClick(dataKey, disable, setDisable);
+                            handleLegendChange(index);
+                        }}
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
 
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
@@ -286,6 +277,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
     const [disable, setDisable] = useState([]);
+    const [checked, setChecked] = useState([true, true, true, true]);
+
+    const handleLegendChange = (index: number): void => {
+        setChecked((prevChecked) => {
+            const newStateCheck = [...prevChecked];
+            newStateCheck[index] = !prevChecked[index];
+            return newStateCheck;
+        });
+    };
 
     const tooltipon = tooltip && (
         <Tooltip
@@ -311,7 +311,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                 value: bar.dataKey,
             }))}
             //@ts-ignore
-            content={(contentProps) => <CheckboxLegend {...contentProps} disable={disable} setDisable={setDisable} />}
+            content={(contentProps) => (
+                <CheckboxLegend
+                    {...contentProps}
+                    disable={disable}
+                    setDisable={setDisable}
+                    checked={checked}
+                    handleLegendChange={handleLegendChange}
+                />
+            )}
         />
     );
     const [focusBar, setFocusBar] = useState(null);
@@ -330,6 +338,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         stackOffset="sign"
                         margin={{
                             right: 70,
+                            top: 20,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
