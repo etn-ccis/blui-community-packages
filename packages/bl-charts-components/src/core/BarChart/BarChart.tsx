@@ -103,7 +103,6 @@ const handleLegendClick = (
     disable: boolean[],
     setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
 ): void => {
-    console.log('handleLegendClick', dataKey, disable);
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
