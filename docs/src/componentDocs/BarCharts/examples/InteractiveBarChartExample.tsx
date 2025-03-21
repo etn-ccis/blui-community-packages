@@ -7,6 +7,7 @@ export const InteractiveBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
       data={data}
+      legend
       bars={[
         { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
         { dataKey: "EV Charger", stroke: "#f0cb2f", stackId: "b" },
