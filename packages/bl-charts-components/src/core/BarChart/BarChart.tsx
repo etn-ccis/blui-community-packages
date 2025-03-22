@@ -265,7 +265,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         yAxisUnit,
         tooltip,
         legend,
-        size,
+        size = 'medium',
         xRefLineValue,
         yRefLineValue,
         yRefLabelText,

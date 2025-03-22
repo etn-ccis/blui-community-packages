@@ -14,16 +14,6 @@ import { PieChart } from "../../../../../packages/bl-charts-components/src/core"
 
 const inputConfig: InputConfig = [
   {
-    id: "legend",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "donut",
     type: "boolean",
     initialValue: true,
@@ -45,7 +35,22 @@ const inputConfig: InputConfig = [
       { label: "medium", value: "medium" },
       { label: "large", value: "large" },
     ],
-    defaultValue: "large",
+    defaultValue: "medium",
+    category: "Optional Props",
+  },
+  {
+    id: "legend",
+    type: "select",
+    typeLabel: `'left', 'right', 'off'`,
+    description: "Size of pie chart",
+    required: true,
+    initialValue: "left",
+    options: [
+      { label: "left", value: "left" },
+      { label: "right", value: "right" },
+      { label: "off", value: "off" },
+    ],
+    defaultValue: "left",
     category: "Optional Props",
   },
 ];

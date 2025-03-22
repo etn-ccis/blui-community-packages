@@ -54,7 +54,7 @@ const inputConfig: InputConfig = [
     typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
     description: "x ref line value",
     required: true,
-    initialValue: "large",
+    initialValue: "Wed",
     options: [
       { label: "Mon", value: "Mon" },
       { label: "Tue", value: "Tue" },
