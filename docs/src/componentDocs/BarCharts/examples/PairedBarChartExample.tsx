@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import Barchart from "../chartCode/Barchart";
 import { data } from "../../data/data";
+import { BarChart } from "../../../../../packages/bl-charts-components/src/core";
 
 export const PairedBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <Barchart
+    <BarChart
       data={data}
       bars={[
         { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },

@@ -15,6 +15,5 @@ export const data = [
 export const DataPieChart = (): JSX.Element => (
   <Box>
     <CodeBlock code={codeSnippet} language="jsx" width="80%" />
-    {/* <CodeBlock code={codeSnippet} language="jsx" /> */}
   </Box>
 );
