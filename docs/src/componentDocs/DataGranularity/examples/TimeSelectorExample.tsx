@@ -1,9 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import TimeSelector from "../../DataGranularity/chartCode/TimeSelector";
-
-// const [searchCurrent, setSearchCurrent] = useState(true);
-// const [granularity, setGranularity] = useState('week');
+import { TimeSelector } from "../../../../../packages/bl-charts-components/src/core";
 
 export const TimeSelectorExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>

@@ -1,1 +1,1 @@
-export * from './core/BarChart';
+export * from './core';

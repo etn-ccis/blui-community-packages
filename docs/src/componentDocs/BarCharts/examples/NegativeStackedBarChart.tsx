@@ -27,7 +27,7 @@ export const NegativeStackedBarChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="4-5" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/BarCharts/chartCode/Barchart.jsx"
+      url="componentDocs/BarCharts/examples/NegativeStackedBarChartExample.tsx"
     />
   </Box>
 );

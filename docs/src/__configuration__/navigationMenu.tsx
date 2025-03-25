@@ -17,6 +17,7 @@ import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs
 // import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
+import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
 import InviteUsers from "../emailTemplateDocs/InviteUsers.mdx";
 import Validation from "../emailTemplateDocs/Validation.mdx";
@@ -170,8 +171,33 @@ export const pageDefinitions: RouteConfig[] = [
                       },
                     ],
                   },
+                  {
+                    title: "Time Selector",
+                    path: "timeselector/",
+                    element: (
+                      <ComponentPreviewPage title={"Time Selector"} />
+                    ),
+                    children: [
+                      {
+                        title: "examples",
+                        path: "examples",
+                        element: <TimeSelectorExamples />,
+                      },
+                      {
+                        title: "API Docs",
+                        path: "api-docs",
+                        element: <APIDocs />,
+                      },
+                      {
+                        title: "playground",
+                        path: "playground",
+                        element: <PlaygroundComponent />,
+                      },
+                    ],
+                  },
                 ],
               },
+              
             ],
           },
         ],
