@@ -4,6 +4,6 @@ import { TimeSelector } from "../../../../../packages/bl-charts-components/src/c
 
 export const TimeSelectorExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <TimeSelector graphWidth={900} />
+    <TimeSelector />
   </ExampleShowcase>
 );
