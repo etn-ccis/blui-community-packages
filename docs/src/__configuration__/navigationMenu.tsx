@@ -17,6 +17,7 @@ import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs
 // import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
+import DynamicDataSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorAPIDocs.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
 import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
@@ -163,7 +164,7 @@ export const pageDefinitions: RouteConfig[] = [
                       {
                         title: "API Docs",
                         path: "api-docs",
-                        element: <APIDocs />,
+                        element: <DynamicDataSelectorAPIDocs />,
                       },
                       {
                         title: "playground",
