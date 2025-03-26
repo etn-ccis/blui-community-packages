@@ -1,28 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Line, XAxis, YAxis, CartesianGrid, Legend, Tooltip, LineChart, TooltipProps } from 'recharts';
+import { Line, XAxis, YAxis, CartesianGrid, Legend, Tooltip, LineChart } from 'recharts';
 import { Box, Typography } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import moment from 'moment';
 import { TimeSelector } from '../TimeSelector';
 import { CustomLegendProps, DataManipulationProps, TooltipDataGranularityProps } from './types';
 
-const CustomLegend = ({ payload }: CustomLegendProps) => {
-    return payload.map((item) => (
-        <Box key={Math.random() * 1000} sx={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px' }}>
-            <Box
-                sx={{
-                    width: '14px',
-                    height: '14px',
-                    backgroundColor: `${item.color}`,
-                    borderRadius: '10%',
-                }}
-            />
-            <Typography variant="body2" sx={{ fontFamily: 'Open Sans' }}>
-                {item.value}
-            </Typography>
-        </Box>
-    ));
-};
+const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
+    <>
+        {payload.map((item) => (
+            <Box key={Math.random() * 1000} sx={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px' }}>
+                <Box
+                    sx={{
+                        width: '14px',
+                        height: '14px',
+                        backgroundColor: `${item.color}`,
+                        borderRadius: '10%',
+                    }}
+                />
+                <Typography variant="body2" sx={{ fontFamily: 'Open Sans' }}>
+                    {item.value}
+                </Typography>
+            </Box>
+        ))}
+    </>
+);
 
 const TooltipDataGranularity = ({
     active,
@@ -30,7 +32,7 @@ const TooltipDataGranularity = ({
     xAxisKey,
     lines,
     granularity,
-}: TooltipDataGranularityProps) => {
+}: TooltipDataGranularityProps): JSX.Element => {
     if (active && payload.length > 0) {
         let time = '';
         switch (granularity) {
@@ -47,7 +49,7 @@ const TooltipDataGranularity = ({
                 time = payload[0].payload[xAxisKey] + payload[0].payload.monthName;
                 break;
             default:
-                time = (() => {
+                time = ((): string => {
                     const currentYear = new Date().getFullYear();
                     const initialDate = new Date(currentYear, 0);
                     const date = new Date(initialDate.setDate(payload[0].payload[xAxisKey])).toLocaleString('en-GB', {
@@ -147,9 +149,9 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
     ];
 
     // function to convert epoch timestamp to tick value for day week month year
-    const xAxistimeFormatter = (tick) => {
+    const xAxistimeFormatter = (tick): string => {
         if (granularity === 'day') {
-            const thisDate = (num = tick) =>
+            const thisDate = (num = tick): string =>
                 `${new Date(num).toLocaleString('en-GB', {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -170,7 +172,7 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
             verticalAlign="top"
             height={48}
             align="left"
-            content={(props) => <CustomLegend payload={props.payload || []} />}
+            content={(contentProps) => <CustomLegend payload={contentProps.payload || []} />}
         />
     ) : (
         <div />
@@ -178,7 +180,7 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
 
     /* function adds dummy data to the end if the time period is not
    complete also conevrt data to required format */
-    const modifyData = () => {
+    const modifyData = (): void => {
         const deepDataCopy = JSON.parse(JSON.stringify(data[searchCurrent ? 'partial' : 'full'][granularity]));
 
         let startOfPadding = 0;
@@ -259,6 +261,7 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
 
     useEffect(() => {
         modifyData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, searchCurrent, granularity]);
 
     return (

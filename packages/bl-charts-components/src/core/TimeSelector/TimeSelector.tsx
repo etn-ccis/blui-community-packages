@@ -2,29 +2,25 @@ import React from 'react';
 import { ToggleButton, ToggleButtonGroup, Box } from '@mui/material';
 import { TimeSelectorProps } from './types';
 
-export const TimeSelector: React.FC<TimeSelectorProps> = ({
-    graphWidth = 900,
-    searchCurrent,
-    setSearchCurrent,
-    granularity,
-    setGranularity,
-}) => {
+export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
+    const { graphWidth = 900, searchCurrent, setSearchCurrent, granularity, setGranularity } = props;
+
     const handleGranularityChange = (
         _: React.MouseEvent<HTMLElement>,
         newGranularity: 'day' | 'week' | 'month' | 'year' | null
-    ) => {
+    ): void => {
         if (newGranularity !== null) {
             setGranularity(newGranularity);
         }
     };
 
-    const handleCurrentChange = (_: React.MouseEvent<HTMLElement>, newCurrent: boolean | null) => {
+    const handleCurrentChange = (_: React.MouseEvent<HTMLElement>, newCurrent: boolean | null): void => {
         if (newCurrent !== null) {
             setSearchCurrent(newCurrent);
         }
     };
 
-    const renderToggleButton = (value: string | boolean, label: string, isLast: boolean = false) => (
+    const renderToggleButton = (value: string | boolean, label: string, isLast: boolean = false): JSX.Element => (
         <ToggleButton
             value={value}
             aria-label={label.toLowerCase()}
