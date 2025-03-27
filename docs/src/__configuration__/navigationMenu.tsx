@@ -38,6 +38,7 @@ import { PlaygroundComponent } from "../componentDocs/playground";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 // import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
+import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/DynamicDataSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -169,7 +170,7 @@ export const pageDefinitions: RouteConfig[] = [
                       {
                         title: "playground",
                         path: "playground",
-                        element: <PlaygroundComponent />,
+                        element: <DynamicDataSelectorPlaygroundComponent />,
                       },
                     ],
                   },
