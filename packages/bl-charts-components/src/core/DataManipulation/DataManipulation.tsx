@@ -129,7 +129,16 @@ const TooltipDataGranularity = ({
 };
 
 export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
-    const { lines, xAxisKey, data, legend = true, tooltip = true, dots = true, graphWidth =900, graphHeight =500 } = props;
+    const {
+        lines,
+        xAxisKey,
+        data,
+        legend = true,
+        tooltip = true,
+        dots = true,
+        graphWidth = 900,
+        graphHeight = 500,
+    } = props;
     const wrapperRef = useRef<HTMLDivElement>(null);
     const chartRef = useRef<any>(null);
     const [graphData, setGraphData] = useState<any[]>([]);

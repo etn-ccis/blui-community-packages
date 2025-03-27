@@ -30,15 +30,11 @@ import EventStartNotification from "../emailTemplateDocs/EventStartNotification.
 import ServiceRequestNotification from "../emailTemplateDocs/ServiceRequestNotification.mdx";
 import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
-// API Docs markdown
-import APIDocs from "../componentDocs/markdown/APIDocs.mdx";
-
-// Playground components
-import { PlaygroundComponent } from "../componentDocs/playground";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 // import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/DynamicDataSelectorPlayground";
+import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -177,9 +173,7 @@ export const pageDefinitions: RouteConfig[] = [
                   {
                     title: "Time Selector",
                     path: "timeselector/",
-                    element: (
-                      <ComponentPreviewPage title={"Time Selector"} />
-                    ),
+                    element: <ComponentPreviewPage title={"Time Selector"} />,
                     children: [
                       {
                         title: "examples",
@@ -194,13 +188,12 @@ export const pageDefinitions: RouteConfig[] = [
                       {
                         title: "playground",
                         path: "playground",
-                        element: <PlaygroundComponent />,
+                        element: <TimeSelectorPlaygroundComponent />,
                       },
                     ],
                   },
                 ],
               },
-              
             ],
           },
         ],

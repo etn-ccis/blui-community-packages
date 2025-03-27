@@ -3,7 +3,7 @@ import { ToggleButton, ToggleButtonGroup, Box } from '@mui/material';
 import { TimeSelectorProps } from './types';
 
 export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
-    const { graphWidth = 900, searchCurrent, setSearchCurrent, granularity, setGranularity } = props;
+    const { graphWidth = 900, searchCurrent = false, setSearchCurrent, granularity, setGranularity } = props;
 
     const handleGranularityChange = (
         _: React.MouseEvent<HTMLElement>,

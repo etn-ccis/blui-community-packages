@@ -11,7 +11,6 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { DataManipulation } from "../../../../../packages/bl-charts-components/src/core";
 import { data as generatedData } from "../../data/generatedData";
-import { ExampleShowcase } from "../../../shared/ExampleShowcase";
 
 const inputConfig: InputConfig = [
   {
@@ -48,9 +47,9 @@ const inputConfig: InputConfig = [
     id: "graphWidth",
     type: "number",
     typeLabel: `number`,
-    description: "y ref line value",
+    description: "Graph Width",
     required: false,
-    minValue: 500,
+    minValue: 600,
     maxValue: 1000,
     valueStep: 100,
     defaultValue: 900,
@@ -61,7 +60,7 @@ const inputConfig: InputConfig = [
     id: "graphHeight",
     type: "number",
     typeLabel: `number`,
-    description: "y ref line value",
+    description: "Graph Height",
     required: false,
     minValue: 100,
     maxValue: 600,
