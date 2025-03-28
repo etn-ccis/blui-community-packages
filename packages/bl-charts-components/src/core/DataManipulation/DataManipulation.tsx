@@ -9,7 +9,7 @@ import { CustomLegendProps, DataManipulationProps, TooltipDataGranularityProps }
 const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
     <>
         {payload.map((item) => (
-            <Box key={Math.random() * 1000} sx={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px' }}>
+            <Box key={item.value} sx={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px' }}>
                 <Box
                     sx={{
                         width: '14px',
