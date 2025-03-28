@@ -13,7 +13,7 @@ export const FullCodeOnGithub: React.FC<FullCodeOnGithubProps> = (props) => (
     variant="outlined"
     target="_blank"
     // href={`https://github.com/etn-ccis/blui-react-native/blob/${DOCS_BRANCH}/docs/src/${props.url}`}
-    href={`https://github.com/etn-ccis/blui-community-packages/blob/feature/scaffold-dev-docs/docs/src/${props.url}`}
+    href={`https://github.com/etn-ccis/blui-community-packages/tree/package(bl-charts-components)/development/docs/src/${props.url}`}
     startIcon={<GitHubIcon />}
     sx={props.sx}
   >

@@ -17,6 +17,9 @@ import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
+import DynamicDataSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorAPIDocs.mdx";
+import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
+import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
 import InviteUsers from "../emailTemplateDocs/InviteUsers.mdx";
 import Validation from "../emailTemplateDocs/Validation.mdx";
@@ -27,14 +30,11 @@ import EventStartNotification from "../emailTemplateDocs/EventStartNotification.
 import ServiceRequestNotification from "../emailTemplateDocs/ServiceRequestNotification.mdx";
 import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
-// API Docs markdown
-import APIDocs from "../componentDocs/markdown/APIDocs.mdx";
-
-// Playground components
-import { PlaygroundComponent } from "../componentDocs/playground";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
+import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/DynamicDataSelectorPlayground";
+import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -161,12 +161,34 @@ export const pageDefinitions: RouteConfig[] = [
                       {
                         title: "API Docs",
                         path: "api-docs",
-                        element: <APIDocs />,
+                        element: <DynamicDataSelectorAPIDocs />,
                       },
                       {
                         title: "playground",
                         path: "playground",
-                        element: <PlaygroundComponent />,
+                        element: <DynamicDataSelectorPlaygroundComponent />,
+                      },
+                    ],
+                  },
+                  {
+                    title: "Time Selector",
+                    path: "timeselector/",
+                    element: <ComponentPreviewPage title={"Time Selector"} />,
+                    children: [
+                      {
+                        title: "examples",
+                        path: "examples",
+                        element: <TimeSelectorExamples />,
+                      },
+                      {
+                        title: "API Docs",
+                        path: "api-docs",
+                        element: <TimeSelectorAPIDocs />,
+                      },
+                      {
+                        title: "playground",
+                        path: "playground",
+                        element: <TimeSelectorPlaygroundComponent />,
                       },
                     ],
                   },
