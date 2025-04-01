@@ -96,36 +96,36 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): 
 };
 
 // changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload } : CustomLegendProps) : JSX.Element=> {
-  return payload.map((item) => (
-    <Box
-      key={Math.random() * 1000}
-      sx={{
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "center",
-        padding: "16px",
-        gap: "8px",
-        fontFamily: "Open Sans",
-        fontStyle: "normal",
-        fontWeight: 400,
-        fontSize: "14px",
-        lineHeight: "18px",
-      }}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          width: "18px",
-          height: "18px",
-          backgroundColor: item.color,
-          borderRadius: "10%",
-        }}
-      />
-      {item.value}
-    </Box>
-  ));
-}
+const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => {
+    return payload.map((item) => (
+        <Box
+            key={Math.random() * 1000}
+            sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                padding: '16px',
+                gap: '8px',
+                fontFamily: 'Open Sans',
+                fontStyle: 'normal',
+                fontWeight: 400,
+                fontSize: '14px',
+                lineHeight: '18px',
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    width: '18px',
+                    height: '18px',
+                    backgroundColor: item.color,
+                    borderRadius: '10%',
+                }}
+            />
+            {item.value}
+        </Box>
+    ));
+};
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
@@ -552,6 +552,8 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
     const isPredictiveData = data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     console.log('isPredictiveData:', isPredictiveData);
 
+    const hasNegativeDatakey = lines.some((line) => data.some((item) => item[line.dataKey] < 0));
+
     //Common
     const channelFont = size === 'large' ? 16 : 12;
     const [disable, setDisable] = useState([]);
@@ -589,17 +591,21 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         />
     ) : legend ? (
         <Legend
-        verticalAlign="top"
-        height={48}
-        align="center"
-        layout="horizontal"
-        payload={isPredictiveData ? lines?.map((line) => ({
-            value: line.dataLabel1,
-            color: line.stroke,
-        })) : undefined}
-        content={CustomLegend}
-        wrapperStyle={{ display: "flex", justifyContent: "left" }}
-      />
+            verticalAlign="top"
+            height={48}
+            align="center"
+            layout="horizontal"
+            payload={
+                isPredictiveData
+                    ? lines?.map((line) => ({
+                          value: line.dataLabel1,
+                          color: line.stroke,
+                      }))
+                    : undefined
+            }
+            content={CustomLegend}
+            wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
+        />
     ) : null;
 
     const tooltipon = tooltip ? (
@@ -948,21 +954,45 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                         }}
                     >
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                            stroke="black"
-                            tickLine={false}
-                            dataKey={xAxisKey}
-                            interval={tickInterval}
-                            tick={<XChannelValueLabel channelFont={channelFont} />}
-                        />
-                        <YAxis
-                            stroke="black"
-                            tickLine={false}
-                            tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
-                            domain={[lowestValue, highestValue]}
-                        />
-                        {legendOn}
 
+                        {!hasNegativeDatakey && (
+                            <>
+                                <XAxis
+                                    stroke="black"
+                                    tickLine={false}
+                                    dataKey={xAxisKey}
+                                    interval={tickInterval}
+                                    tick={<XChannelValueLabel channelFont={channelFont} />}
+                                />
+
+                                <YAxis
+                                    stroke="black"
+                                    tickLine={false}
+                                    tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                                    domain={[lowestValue, highestValue]}
+                                />
+                            </>
+                        )}
+                        {hasNegativeDatakey && (
+                            <>
+                                <YAxis
+                                    stroke="black"
+                                    tickLine={false}
+                                    tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                                />
+                                <XAxis
+                                    tickLine={false}
+                                    dataKey={xAxisKey}
+                                    interval={tickInterval}
+                                    tick={{ fill: '#424E54' }}
+                                    stroke="#D5D8DA"
+                                    strokeDasharray="3 3"
+                                />
+                            </>
+                        )}
+
+                        {legendOn}
+                        {tooltipon}
                         {underlays === 'horizontal' ? (
                             <>
                                 <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
@@ -976,7 +1006,6 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                 <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
                             </>
                         ) : null}
-                        {tooltipon}
                         {lines
                             .filter((line) => !_.includes(disable, line.dataKey))
                             .map((line) => (
@@ -1024,7 +1053,6 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                 />
                             </>
                         )}
-
                         {underlayLine && underlays === 'vertical' && (
                             <>
                                 <ReferenceLine
