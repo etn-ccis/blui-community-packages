@@ -12,6 +12,7 @@ export type LineChartProps = {
     tooltip?: boolean;
     dots?: boolean;
     legend?: boolean;
+    interactiveLegend?: boolean;
     size?: 'small' | 'medium' | 'large';
     yAxisKey?: string;
     underlays?: 'horizontal' | 'vertical';
@@ -70,6 +71,10 @@ export type CheckboxLegendProps = {
     setChecked?: React.Dispatch<React.SetStateAction<boolean[]>>;
     handleLegendChange?: (index: number) => void;
 };
+
+export type CustomLegendProps = {
+    payload: Array<{ dataKey: string; color: string; value: string }>;
+}
 
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];

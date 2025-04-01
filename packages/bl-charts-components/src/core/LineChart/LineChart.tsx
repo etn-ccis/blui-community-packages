@@ -28,6 +28,7 @@ import {
     MultiPointTooltipWithHeadingEpochProps,
     FindMinAndMaxXAxisValuesPredictionProps,
     UnderLayValuesForTimeDataPredictionProps,
+    CustomLegendProps,
 } from './types';
 
 //----------------------------------------------------------------------------------------------------
@@ -93,6 +94,38 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): 
         </Box>
     );
 };
+
+// changes the default legend to a colored square and then the name of the data.
+const CustomLegend = ({ payload } : CustomLegendProps) : JSX.Element=> {
+  return payload.map((item) => (
+    <Box
+      key={Math.random() * 1000}
+      sx={{
+        display: "flex",
+        flexDirection: "row",
+        alignItems: "center",
+        padding: "16px",
+        gap: "8px",
+        fontFamily: "Open Sans",
+        fontStyle: "normal",
+        fontWeight: 400,
+        fontSize: "14px",
+        lineHeight: "18px",
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          width: "18px",
+          height: "18px",
+          backgroundColor: item.color,
+          borderRadius: "10%",
+        }}
+      />
+      {item.value}
+    </Box>
+  ));
+}
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
@@ -492,6 +525,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         tooltip,
         dots,
         legend,
+        interactiveLegend,
         size = 'medium',
         yAxisKey,
         underlays,
@@ -525,9 +559,24 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
-    const legendOn = legend && (
+    // const legendOn = legend && (
+    //     <Legend
+    //         className="legentlabel"
+    //         layout="horizontal"
+    //         verticalAlign="top"
+    //         disable={disable}
+    //         setDisable={setDisable}
+    //         payload={lines?.map((line) => ({
+    //             dataKey: line.dataKey,
+    //             color: line.stroke,
+    //         }))}
+    //         content={isPredictiveData ? CheckboxLegend : CheckboxLegend}
+    //     />
+    // );
+
+    const legendOn = interactiveLegend ? (
         <Legend
-            className="legentlabel"
+            className="legend-label"
             layout="horizontal"
             verticalAlign="top"
             disable={disable}
@@ -536,9 +585,22 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 dataKey: line.dataKey,
                 color: line.stroke,
             }))}
-            content={isPredictiveData ? CheckboxLegend : CheckboxLegend}
+            content={CheckboxLegend}
         />
-    );
+    ) : legend ? (
+        <Legend
+        verticalAlign="top"
+        height={48}
+        align="center"
+        layout="horizontal"
+        payload={isPredictiveData ? lines?.map((line) => ({
+            value: line.dataLabel1,
+            color: line.stroke,
+        })) : undefined}
+        content={CustomLegend}
+        wrapperStyle={{ display: "flex", justifyContent: "left" }}
+      />
+    ) : null;
 
     const tooltipon = tooltip ? (
         <Tooltip
@@ -832,7 +894,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                     <CustomRefLabel
                                         pos="y"
                                         size={size}
-                                        // refLineStyle={yRefLineStyle}
+                                        refLineStyle={yRefLineStyle}
                                         yRefLabelText={yRefLabelText}
                                         width="100%"
                                     />
@@ -845,7 +907,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                 stroke="black"
                                 label={
                                     <CustomRefLabel
-                                        // refLineStyle={xRefLineStyle}
+                                        refLineStyle={xRefLineStyle}
                                         pos="x"
                                         xRefLabelText={xRefLabelText}
                                         width="100%"

@@ -38,6 +38,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "interactiveLegend",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Enable interactive legend",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+},
+  {
     id: "tooltip",
     type: "boolean",
     initialValue: false,
@@ -222,6 +232,7 @@ const inputConfig: InputConfig = [
 const LineChartPreview: PreviewComponent = ({ data }) => {
   const {
     legend,
+    interactiveLegend,
     tooltip,
     size,
     yRefLabelText,
@@ -277,6 +288,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         yRefLabelText={yRefLabelText}
         xRefLabelText={xRefLabelText}
         legend={legend}
+        interactiveLegend={interactiveLegend}
         tooltip={tooltip}
         size={size}
         xRefLineValue={adjustedXRefLineValue}
