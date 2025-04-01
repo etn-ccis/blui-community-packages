@@ -16,43 +16,19 @@ import {
     LineChart,
 } from 'recharts';
 import _ from 'lodash';
-
-interface LineChartProps {
-    label: string;
-    lines: Array<{
-        dataKey1: string;
-        dataKey2: string;
-        dataLabel1: string;
-        dataLabel2: string;
-        stroke: string;
-    }>;
-    xAxisKey: string;
-    data: any[];
-    yAxisUnit?: string;
-    tooltip?: boolean;
-    dots?: boolean;
-    legend?: boolean;
-    size?: 'small' | 'medium' | 'large';
-    yAxisKey: string;
-    underlays?: 'horizontal' | 'vertical';
-    // dataKey1?: string;
-    // dataKey2?: string;
-    thresholdLine?: boolean;
-    xRefLineValue?: number;
-    xRefLabelText?: string;
-    refLine?: boolean;
-
-    yRefLineValue?: number;
-    yRefLineStyle?: 'text' | 'chip';
-    yRefLabelText?: string;
-}
-
-export type XChannelValueLabelProps = {
-    x: number;
-    y: number;
-    payload: any;
-    channelFont: number;
-};
+import {
+    LineChartProps,
+    XChannelValueLabelProps,
+    YChannelValueLabelProps,
+    CustomRefLabelProps,
+    CheckboxLegendProps,
+    UnderLayValuesProps,
+    FindMinAndMaxYAxisValuesProps,
+    MultiPointTooltipWithHeadingProps,
+    MultiPointTooltipWithHeadingEpochProps,
+    FindMinAndMaxXAxisValuesPredictionProps,
+    UnderLayValuesForTimeDataPredictionProps,
+} from './types';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -60,7 +36,11 @@ export type XChannelValueLabelProps = {
 
 // handleLegendClick, handleLegendChange, CheckboxLegend all work togther.  The click and change
 // functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
-const handleLegendClick = (dataKey, disable, setDisable) => {
+const handleLegendClick = (
+    dataKey: string | boolean,
+    disable: boolean[],
+    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
+): void => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
@@ -68,13 +48,17 @@ const handleLegendClick = (dataKey, disable, setDisable) => {
     }
 };
 
-const handleLegendChange = (index, checked, setChecked) => {
+const handleLegendChange = (
+    index: number,
+    checked: boolean[],
+    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
+): void => {
     const newStateCheck = [...checked];
     newStateCheck[index] = !checked[index];
     setChecked(newStateCheck);
 };
 
-function CheckboxLegend({ payload, disable, setDisable }) {
+const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): JSX.Element => {
     const [checked, setChecked] = useState([true, true, true, true]);
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
@@ -108,10 +92,10 @@ function CheckboxLegend({ payload, disable, setDisable }) {
             })}
         </Box>
     );
-}
+};
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
-function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
@@ -122,10 +106,13 @@ function YChannelValueLabel({ y, payload, yAxisUnit, channelFont }) {
                 unitSpace="hide"
                 justify-content="flex-start"
                 flex-wrap="wrap"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
             />
         </foreignObject>
     );
-}
+};
 
 // Create custom x axis tick.  Uses the BLUI channel value style
 // function XChannelValueLabel({ x, y, payload, channelFont }) {
@@ -159,8 +146,16 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
 
 // function for label of reference line both text and chip style
 // Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
-function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelText, width, isOutside }) {
-    const positionRef = () => {
+const CustomRefLabel = ({
+    refLineStyle,
+    pos,
+    viewBox,
+    yRefLabelText,
+    xRefLabelText,
+    width,
+    isOutside,
+}: CustomRefLabelProps): JSX.Element => {
+    const positionRef = (): number => {
         if (isOutside) {
             return viewBox.width + 60;
         }
@@ -170,11 +165,11 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
     return refLineStyle === 'text' ? (
         <g>
             <text
-                x={width}
+                x={pos === 'y' ? positionRef() : viewBox.x}
                 y={pos === 'y' ? viewBox.y : viewBox.y}
                 fill="#ffffff"
-                dy={pos === 'y' ? 3 : 20}
-                dx={pos === 'y' ? -65 : -25}
+                dy={pos === 'y' ? 3 : 0}
+                dx={pos === 'y' ? 0 : -25}
                 style={{
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
@@ -222,14 +217,15 @@ function CustomRefLabel({ refLineStyle, pos, viewBox, yRefLabelText, xRefLabelTe
             </text>
         </g>
     );
-}
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions for line chart
 //----------------------------------------------------------------------------------------------------
 
 // function to return the highest and lowest value for the YAxis
-const FindMinAndMaxYAxisValues = (array, lines) => {
+// const FindMinAndMaxYAxisValues = (array, lines ) => {
+const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProps) => {
     const allValues = [];
     const linesDataKeyArray = lines.map((item) => item.dataKey);
 
@@ -248,7 +244,7 @@ const FindMinAndMaxYAxisValues = (array, lines) => {
 };
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-const UnderLayValues = (data) => {
+const UnderLayValues = (data: UnderLayValuesProps) => {
     const dataValues = [];
     const maxTick = Math.floor(data.length / 2);
     let verTickOne;
@@ -273,7 +269,12 @@ const UnderLayValues = (data) => {
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value.
-function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) {
+const MultiPointTooltipWithHeading = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+}: MultiPointTooltipWithHeadingProps): JSX.Element => {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -334,14 +335,14 @@ function MultiPointTooltipWithHeading({ active, payload, xAxisKey, yAxisUnit }) 
         );
     }
     return null;
-}
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions for predictive line chart
 //----------------------------------------------------------------------------------------------------
 
 // function to iterate through json array and return max
-function getMaxPrediction(arr, prop) {
+const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
     let max;
     for (let i = 0; i < arr.length; i += 1) {
         if (max == null || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
@@ -349,10 +350,11 @@ function getMaxPrediction(arr, prop) {
         }
     }
     return max;
-}
+};
 
 // function to return the highest and lowest value for the XAxis. This is specific to the predictive data format
-const FindMinAndMaxXAxisValuesPrediction = (data, lines, xAxisKey) => {
+// const FindMinAndMaxXAxisValuesPrediction = (data, lines, xAxisKey) => {
+const FindMinAndMaxXAxisValuesPrediction = ({ data, lines, xAxisKey }: FindMinAndMaxXAxisValuesPredictionProps) => {
     let min = 0;
     let max = 0;
 
@@ -373,7 +375,16 @@ const FindMinAndMaxXAxisValuesPrediction = (data, lines, xAxisKey) => {
 };
 
 // function to return dummy values for underlay with epoch type x axis
-const UnderLayValuesForTimeDataPrediction = (data, dataKey1, dataKey2, yAxisKey, xAxisKey) => {
+// const UnderLayValuesForTimeDataPrediction = (data, dataKey1, dataKey2, yAxisKey, xAxisKey) => {
+const UnderLayValuesForTimeDataPrediction = ({
+    data,
+    dataKey1,
+    dataKey2,
+    yAxisKey,
+    xAxisKey,
+}: UnderLayValuesForTimeDataPredictionProps) => {
+    console.error('Invalid or missing data array', data);
+
     let globalMax = 0;
     let startOfRange;
     let endOfRange;
@@ -391,7 +402,12 @@ const UnderLayValuesForTimeDataPrediction = (data, dataKey1, dataKey2, yAxisKey,
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value converted from epoch format.
-function MultiPointTooltipWithHeadingEpoch({ active, payload, xAxisKey, yAxisUnit }) {
+const MultiPointTooltipWithHeadingEpoch = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+}: MultiPointTooltipWithHeadingEpochProps): JSX.Element => {
     if (active && payload?.length > 0) {
         const time = () =>
             `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString('en-GB', {
@@ -461,7 +477,7 @@ function MultiPointTooltipWithHeadingEpoch({ active, payload, xAxisKey, yAxisUni
         );
     }
     return null;
-}
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                        Chart Code
@@ -469,27 +485,35 @@ function MultiPointTooltipWithHeadingEpoch({ active, payload, xAxisKey, yAxisUni
 
 export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
     const {
-        label,
         lines,
         xAxisKey,
         data,
         yAxisUnit = '',
-        tooltip = true,
-        dots = true,
-        legend = true,
+        tooltip,
+        dots,
+        legend,
         size = 'medium',
         yAxisKey,
         underlays,
         // dataKey1,
         // dataKey2,
-        thresholdLine = true,
-        xRefLineValue = 1641061810,
+        underlayLine = true,
+        // refLine = true,
+        xRefLineValue,
         xRefLabelText,
-        refLine = true,
 
         yRefLineValue,
         yRefLineStyle = 'text',
+        xRefLineStyle = 'text',
         yRefLabelText,
+
+        thresholdOne,
+        thresholdTwo,
+        startOfRange,
+        endOfRange,
+
+        underlayTextOne,
+        underlayTextTwo,
     } = props;
     const isPredictiveData = data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     console.log('isPredictiveData:', isPredictiveData);
@@ -534,22 +558,41 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         />
     ) : null;
 
+    // const lowestValuePredection = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min;
+    // const highestValuePrediction = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).max;
+
+    //  const lowestValue = FindMinAndMaxYAxisValues(data, lines).min;
+    // const highestValue = FindMinAndMaxYAxisValues(data, lines).max;
+
     const lowestValue = isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min
-        : FindMinAndMaxYAxisValues(data, lines).min;
+        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
+        : FindMinAndMaxYAxisValues({ array: data, lines }).min;
 
     const highestValue = isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).max
-        : FindMinAndMaxYAxisValues(data, lines).max;
+        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
+        : FindMinAndMaxYAxisValues({ array: data, lines }).max;
 
     // useEffect(() => {
     //     const lowestValue = FindMinAndMaxYAxisValues(data, lines).min;
     //     const highestValue = FindMinAndMaxYAxisValues(data, lines).max;
     // }, [data, lines]);
 
-    const [ThresholdOne, ThresholdTwo, StartOfRange, EndOfRange] = isPredictiveData
-        ? UnderLayValuesForTimeDataPrediction(data, lines[0]?.dataKey1, lines[0]?.dataKey2, yAxisKey, xAxisKey)
-        : UnderLayValues(data);
+    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
+        isPredictiveData
+            ? UnderLayValuesForTimeDataPrediction({
+                  data,
+                  dataKey1: lines[0]?.dataKey1,
+                  dataKey2: lines[0]?.dataKey2,
+                  yAxisKey,
+                  xAxisKey,
+              })
+            : UnderLayValues(data);
+
+    // Use props if provided, otherwise use calculated values
+    const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
+    const ThresholdTwo = thresholdTwo ?? calculatedThresholdTwo;
+    const StartOfRange = startOfRange ?? calculatedStartOfRange;
+    const EndOfRange = endOfRange ?? calculatedEndOfRange;
 
     //Logic Pedictive data
 
@@ -595,24 +638,12 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         setDotsChanged(dotsChanged + 1);
     }, [dots]);
 
-   //Logic for normal data
+    //Logic for normal data
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
 
     return isPredictiveData ? (
         <Box>
-            <Typography
-                variant="h1"
-                sx={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '700',
-                    fontSize: '32px',
-                    lineHeight: '44px',
-                }}
-            >
-                {label}
-            </Typography>
             <Box
                 className={`${size}Axis`}
                 ref={wrapperRef}
@@ -715,42 +746,113 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                     />
                                 );
                             })}
-                        {thresholdLine && (
-                            <ReferenceLine
-                                y={ThresholdOne}
-                                stroke="#424E54"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle="text"
-                                        yRefLabelText="Warning"
-                                        width="100%"
-                                    />
-                                }
-                            />
+                        {/* ref line boundary of underlay  */}
+                        {underlayLine && underlays === 'horizontal' && (
+                            <>
+                                <ReferenceLine
+                                    y={ThresholdOne}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="y"
+                                            size={size}
+                                            refLineStyle="text"
+                                            yRefLabelText={underlayTextOne || 'Warning'}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                                <ReferenceLine
+                                    y={ThresholdTwo}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="y"
+                                            size={size}
+                                            refLineStyle="text"
+                                            yRefLabelText={underlayTextTwo || 'Critical'}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                            </>
                         )}
-                        {thresholdLine && (
-                            <ReferenceLine
-                                y={ThresholdTwo}
-                                stroke="#424E54"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle="text"
-                                        yRefLabelText="Critical"
-                                        width="100%"
-                                    />
-                                }
-                            />
+                        {underlayLine && underlays === 'vertical' && (
+                            <>
+                                <ReferenceLine
+                                    x={StartOfRange}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="x"
+                                            size={size}
+                                            refLineStyle="text"
+                                            xRefLabelText={underlayTextOne}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                                <ReferenceLine
+                                    x={EndOfRange}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="x"
+                                            size={size}
+                                            refLineStyle="text"
+                                            xRefLabelText={underlayTextTwo}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                            </>
                         )}
                         <ReferenceLine y={0} stroke="#424E54" />
-                        {refLine && (
+                        {/* {xRefLineValue && (
                             <ReferenceLine
-                                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                                x={xRefLineValue}
+                                // x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
                                 stroke="#424E54"
                                 label={<CustomRefLabel xRefLabelText={xRefLabelText} />}
+                            />
+                        )}
+                        {yRefLineValue && (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                // x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                                stroke="#424E54"
+                                label={<CustomRefLabel yRefLabelText={yRefLabelText} />}
+                            />
+                        )} */}
+                        {yRefLineValue && (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                stroke="#424E54"
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        size={size}
+                                        // refLineStyle={yRefLineStyle}
+                                        yRefLabelText={yRefLabelText}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        )}
+                        {xRefLineValue && (
+                            <ReferenceLine
+                                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                                stroke="black"
+                                label={
+                                    <CustomRefLabel
+                                        // refLineStyle={xRefLineStyle}
+                                        pos="x"
+                                        xRefLabelText={xRefLabelText}
+                                        width="100%"
+                                        isOutside={false}
+                                        size={size}
+                                    />
+                                }
                             />
                         )}
                     </LineChart>
@@ -758,102 +860,174 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
             </Box>
         </Box>
     ) : (
-        <Box
-            className={`${size}Axis`}
-            sx={{
-                fontFamily: 'Open Sans',
-                fontStyle: 'normal',
-                fontWeight: 600,
-                fontSize: size === 'large' ? '16px' : '12px',
-                lineHeight: size === 'large' ? '22px' : '16px',
-                color: '#424e54',
-                maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-            }}
-            ref={wrapperRef}
-        >
-            <ResponsiveContainer height={maxHeight}>
-                <LineChart
-                    height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
-                    data={data}
-                    margin={{
-                        right: 10,
-                    }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis stroke="black" tickLine={false} dataKey={xAxisKey} interval={tickInterval} tick={<XChannelValueLabel channelFont={channelFont} />}/>
-                    <YAxis
-                        stroke="black"
-                        tickLine={false}
-                        tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
-                        domain={[lowestValue, highestValue]}
-                    />
-                    {legendOn}
-
-                    {underlays === 'horizontal' ? (
-                        <>
-                            <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                            <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                            <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
-                        </>
-                    ) : underlays === 'vertical' ? (
-                        <>
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                            <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
-                        </>
-                    ) : null}
-                    {tooltipon}
-                    {lines
-                        .filter((line) => !_.includes(disable, line.dataKey))
-                        .map((line) => (
-                            <Line
-                                key={`${line.dataKey}${disable.length}`}
-                                dataKey={line.dataKey}
-                                stroke={line.stroke}
-                                dot={
-                                    dots && {
-                                        fill: line.stroke,
-                                    }
-                                }
-                                strokeWidth={lineStroke}
-                            />
-                        ))}
-                    {refLine && (
-                        <ReferenceLine
-                            y={yRefLineValue}
-                            stroke="#424E54"
-                            label={
-                                <CustomRefLabel
-                                    pos="y"
-                                    size={size}
-                                    refLineStyle={yRefLineStyle}
-                                    yRefLabelText={yRefLabelText}
-                                    width="100%"
-                                />
-                            }
-                        />
-                    )}
-                    {refLine && (
-                        <ReferenceLine
-                            x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+        <Box>
+            <Box
+                className={`${size}Axis`}
+                sx={{
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: 600,
+                    fontSize: size === 'large' ? '16px' : '12px',
+                    lineHeight: size === 'large' ? '22px' : '16px',
+                    color: '#424e54',
+                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                }}
+                ref={wrapperRef}
+            >
+                <ResponsiveContainer height={maxHeight}>
+                    <LineChart
+                        height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
+                        data={data}
+                        margin={{
+                            right: 10,
+                        }}
+                    >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis
                             stroke="black"
-                            label={
-                                <CustomRefLabel
-                                    refLineStyle={yRefLineStyle}
-                                    pos="x"
-                                    xRefLabelText={xRefLabelText}
-                                    width="100%"
-                                    isOutside={false}
-                                    size={size}
-                                />}
-                                                        />
-                    )}
-                    <ReferenceLine y={0} stroke="#424E54" />
-                </LineChart>
-            </ResponsiveContainer>
+                            tickLine={false}
+                            dataKey={xAxisKey}
+                            interval={tickInterval}
+                            tick={<XChannelValueLabel channelFont={channelFont} />}
+                        />
+                        <YAxis
+                            stroke="black"
+                            tickLine={false}
+                            tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                            domain={[lowestValue, highestValue]}
+                        />
+                        {legendOn}
+
+                        {underlays === 'horizontal' ? (
+                            <>
+                                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
+                                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
+                                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
+                            </>
+                        ) : underlays === 'vertical' ? (
+                            <>
+                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
+                                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
+                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
+                            </>
+                        ) : null}
+                        {tooltipon}
+                        {lines
+                            .filter((line) => !_.includes(disable, line.dataKey))
+                            .map((line) => (
+                                <Line
+                                    key={`${line.dataKey}${disable.length}`}
+                                    dataKey={line.dataKey}
+                                    stroke={line.stroke}
+                                    dot={
+                                        dots && {
+                                            fill: line.stroke,
+                                        }
+                                    }
+                                    strokeWidth={lineStroke}
+                                />
+                            ))}
+
+                        {/* ref line boundary of underlay  */}
+                        {underlayLine && underlays === 'horizontal' && (
+                            <>
+                                <ReferenceLine
+                                    y={ThresholdOne}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="y"
+                                            size={size}
+                                            refLineStyle="text"
+                                            yRefLabelText={underlayTextOne || 'Warning'}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                                <ReferenceLine
+                                    y={ThresholdTwo}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="y"
+                                            size={size}
+                                            refLineStyle="text"
+                                            yRefLabelText={underlayTextTwo || 'Critical'}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                            </>
+                        )}
+
+                        {underlayLine && underlays === 'vertical' && (
+                            <>
+                                <ReferenceLine
+                                    x={StartOfRange}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="x"
+                                            size={size}
+                                            refLineStyle="text"
+                                            xRefLabelText={underlayTextOne}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                                <ReferenceLine
+                                    x={EndOfRange}
+                                    stroke="#424E54"
+                                    label={
+                                        <CustomRefLabel
+                                            pos="x"
+                                            size={size}
+                                            refLineStyle="text"
+                                            xRefLabelText={underlayTextTwo}
+                                            width="100%"
+                                        />
+                                    }
+                                />
+                            </>
+                        )}
+                        {yRefLineValue && (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                stroke="#424E54"
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        size={size}
+                                        refLineStyle={yRefLineStyle}
+                                        yRefLabelText={yRefLabelText}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        )}
+                        {xRefLineValue && (
+                            <ReferenceLine
+                                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                                stroke="black"
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle={xRefLineStyle}
+                                        pos="x"
+                                        xRefLabelText={xRefLabelText}
+                                        width="100%"
+                                        isOutside={false}
+                                        size={size}
+                                    />
+                                }
+                            />
+                        )}
+                        <ReferenceLine y={0} stroke="#424E54" />
+                    </LineChart>
+                </ResponsiveContainer>
+            </Box>
         </Box>
     );
 };

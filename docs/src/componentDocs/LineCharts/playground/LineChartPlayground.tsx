@@ -10,13 +10,27 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
-import { LinechartFullConfig } from "@blui-community/bl-charts-components";
+import { data as predictiveData } from "../../data/getDayChartData";
+import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 
 const inputConfig: InputConfig = [
   {
+    id: "type",
+    type: "select",
+    typeLabel: `'Standard', 'Predictive'`,
+    description: "Select the chart type to be displayed",
+    required: true,
+    initialValue: "Standard",
+    options: [
+      { label: "Standard", value: "Standard" },
+      { label: "Predictive", value: "Predictive" },
+    ],
+    category: "Chart Type",
+  },
+  {
     id: "legend",
     type: "boolean",
-    initialValue: true,
+    initialValue: false,
     typeLabel: "boolean",
     description: "Show the legend of chart",
     required: false,
@@ -26,9 +40,19 @@ const inputConfig: InputConfig = [
   {
     id: "tooltip",
     type: "boolean",
-    initialValue: true,
+    initialValue: false,
     typeLabel: "boolean",
     description: "Show the tooltip",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "dots",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Show or hide ref line",
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -49,21 +73,104 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineValue",
+    id: "underlays",
     type: "select",
-    typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
-    description: "x ref line value",
-    required: true,
-    initialValue: "Wed",
+    typeLabel: `'horizontal', 'vertical'`,
+    description: "Underlay configuration",
+    required: false,
     options: [
-      { label: "Mon", value: "Mon" },
-      { label: "Tue", value: "Tue" },
-      { label: "Wed", value: "Wed" },
-      { label: "Thu", value: "Thu" },
-      { label: "Fri", value: "Fri" },
-      { label: "Sat", value: "Sat" },
-      { label: "Sun", value: "Sun" },
+      { label: "Horizontal", value: "horizontal" },
+      { label: "Vertical", value: "vertical" },
     ],
+    category: "Optional Props",
+  },
+  {
+    id: "underlayLine",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "Show or hide underlay lines",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "underlayTextOne",
+    type: "string",
+    typeLabel: "string",
+    description: "Label for the first underlay line",
+    required: false,
+    defaultValue: "Warning",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayTextTwo",
+    type: "string",
+    typeLabel: "string",
+    description: "Label for the second underlay line",
+    required: false,
+    defaultValue: "Critical",
+    category: "Optional Props",
+  },
+  {
+    id: "thresholdOne",
+    type: "number",
+    typeLabel: "number",
+    description: "First threshold value",
+    required: false,
+    defaultValue: 0,
+    minValue: 0,
+    maxValue: 10000,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "thresholdTwo",
+    type: "number",
+    typeLabel: "number",
+    description: "Second threshold value",
+    required: false,
+    defaultValue: 0,
+    minValue: 0,
+    maxValue: 10000,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "startOfRange",
+    type: "string",
+    typeLabel: "string",
+    description: "Start of the range",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "endOfRange",
+    type: "string",
+    typeLabel: "string",
+    description: "End of the range",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLineValue",
+    type: "string",
+    typeLabel: "string or number",
+    description:
+      "x ref line value (string for Standard, number for Predictive)",
+    required: false,
+    initialValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLabelText",
+    label: "xRefLabelText",
+    type: "string",
+    typeLabel: "string",
+    description: "The x Ref Label Text",
+    required: false,
+    defaultValue: "inherit",
     category: "Optional Props",
   },
   {
@@ -72,9 +179,9 @@ const inputConfig: InputConfig = [
     typeLabel: `number`,
     description: "The size of the font",
     required: false,
-    minValue: 1398,
+    minValue: 0,
     maxValue: 9800,
-    valueStep: 1398,
+    valueStep: 1,
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -84,16 +191,6 @@ const inputConfig: InputConfig = [
     type: "string",
     typeLabel: "string",
     description: "The y Ref Label Text",
-    required: false,
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
-  {
-    id: "xRefLabelText",
-    label: "xRefLabelText",
-    type: "string",
-    typeLabel: "string",
-    description: "The x Ref Label Text",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
@@ -112,23 +209,12 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "refLine",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show or hide ref line",
+    id: "yAxisUnit",
+    type: "string",
+    typeLabel: "string",
+    description: "Unit for the Y-axis",
     required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "dots",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show or hide ref line",
-    required: false,
-    defaultValue: false,
+    defaultValue: "",
     category: "Optional Props",
   },
 ];
@@ -142,92 +228,146 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     xRefLabelText,
     xRefLineValue,
     yRefLineValue,
+    type,
+    underlayLine,
+    underlayTextOne,
+    underlayTextTwo,
     ...rest
   } = data;
+
+  const isPredictive = type === "Predictive";
+
+  const predictiveLines = [
+    {
+      dataKey: "Battery",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "BatteryMeasured",
+      dataLabel2: "BatteryPredicted",
+      stroke: "#0088f2",
+    },
+    {
+      dataKey: "EDF",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "EDFMeasured",
+      dataLabel2: "EDFPredicted",
+      stroke: "#f0cb2f",
+    },
+  ];
+
+  const nonPredictiveLines = [
+    { dataKey: "Battery", stroke: "#0088f2" },
+    { dataKey: "EV Charger", stroke: "#f0cb2f" },
+    { dataKey: "Battery1", stroke: "#f47721" },
+  ];
+
+  const adjustedXRefLineValue = isPredictive
+    ? Number(xRefLineValue) 
+    : String(xRefLineValue);
+
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
-      <LinechartFullConfig
-        data={chartData}
-        lines={[
-          { dataKey: "Battery", stroke: "#0088f2" },
-          { dataKey: "EV Charger", stroke: "#f0cb2f" },
-          { dataKey: "Battery1", stroke: "#f47721" },
-        ]}
-        xAxisKey="name"
+      <LineChartFullConfig
+        data={isPredictive ? predictiveData.fields : chartData}
+        lines={isPredictive ? predictiveLines : nonPredictiveLines}
+        xAxisKey={isPredictive ? "x" : "name"}
+        yAxisKey={isPredictive ? "y" : undefined}
         yAxisUnit="W"
         yRefLabelText={yRefLabelText}
         xRefLabelText={xRefLabelText}
         legend={legend}
         tooltip={tooltip}
         size={size}
-        xRefLineValue={xRefLineValue}
+        xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}
-        underlays="horizontal"
+        underlayLine={underlayLine}
+        underlayTextOne={underlayTextOne}
+        underlayTextTwo={underlayTextTwo}
         {...removeEmptyProps(rest)}
       />
     </Box>
   );
 };
 
-const generateSnippet: CodeSnippetFunction = (data) =>
-  `<LinechartFullConfig 
+const generateSnippet: CodeSnippetFunction = (data) => {
+  const isPredictive = data.type === "Predictive";
+
+  const predictiveSnippet = `
+<LineChartFullConfig 
     data={[
-    {
-        name: "Mon",
-        Battery: 4000,
-        "EV Charger": 2400,
-        Battery1: 2400,
-        "EV Charger1": -1000,
-    },
-    {
-        name: "Tue",
-        Battery: 3000,
-        "EV Charger": 1398,
-        Battery1: 2210,
-        "EV Charger1": -2000,
-    },
-    {
-        name: "Wed",
-        Battery: 2000,
-        "EV Charger": 9800,
-        Battery1: 2290,
-        "EV Charger1": -1245,
-    },
-    {
-        name: "Thu",
-        Battery: 2780,
-        "EV Charger": 3908,
-        Battery1: 2000,
-        "EV Charger1": -1356,
-    },
-    {
-        name: "Fri",
-        Battery: 1890,
-        "EV Charger": 4800,
-        Battery1: 2181,
-        "EV Charger1": -3452,
-    },
-    {
-        name: "Sat",
-        Battery: 2390,
-        "EV Charger": 3800,
-        Battery1: 2500,
-        "EV Charger1": -1235,
-    },
-    {
-        name: "Sun",
-        Battery: 3490,
-        "EV Charger": 4300,
-        Battery1: 2100,
-        "EV Charger1": -2300,
-    },
+        {
+            Battery: {
+                measured: [
+                    { x: 1641061810, y: 4000 },
+                    { x: 1641065410, y: 3000 },
+                ],
+                forecast: [
+                    { x: 1641069010, y: 3500 },
+                    { x: 1641072610, y: 3200 },
+                ],
+            },
+            EDF: {
+                measured: [
+                    { x: 1641061810, y: 2400 },
+                    { x: 1641065410, y: 2200 },
+                ],
+                forecast: [
+                    { x: 1641069010, y: 2500 },
+                    { x: 1641072610, y: 2300 },
+                ],
+            },
+        },
+    ]}
+    xAxisKey="x"
+    yAxisKey="y"
+    yAxisUnit="W"
+    lines={[
+        {
+            dataKey: "Battery",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "BatteryMeasured",
+            dataLabel2: "BatteryPredicted",
+            stroke: "#0088f2",
+        },
+        {
+            dataKey: "EDF",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "EDFMeasured",
+            dataLabel2: "EDFPredicted",
+            stroke: "#f0cb2f",
+        },
+    ]}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+/>`;
+
+  const standardSnippet = `
+<LineChartFullConfig 
+    data={[
+        { name: "Mon", Battery: 4000, "EV Charger": 2400, Battery1: 2400 },
+        { name: "Tue", Battery: 3000, "EV Charger": 1398, Battery1: 2210 },
+        { name: "Wed", Battery: 2000, "EV Charger": 9800, Battery1: 2290 },
+        { name: "Thu", Battery: 2780, "EV Charger": 3908, Battery1: 2000 },
+        { name: "Fri", Battery: 1890, "EV Charger": 4800, Battery1: 2181 },
+        { name: "Sat", Battery: 2390, "EV Charger": 3800, Battery1: 2500 },
+        { name: "Sun", Battery: 3490, "EV Charger": 4300, Battery1: 2100 },
     ]}
     xAxisKey="name"
     yAxisUnit="W"
+    lines={[
+        { dataKey: "Battery", stroke: "#0088f2" },
+        { dataKey: "EV Charger", stroke: "#f0cb2f" },
+        { dataKey: "Battery1", stroke: "#f47721" },
+    ]}
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
-/>`
+/>`;
+
+  return (isPredictive ? predictiveSnippet : standardSnippet)
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
+};
 
 export const LineChartPlaygroundComponent = (): JSX.Element => (
   <Box
