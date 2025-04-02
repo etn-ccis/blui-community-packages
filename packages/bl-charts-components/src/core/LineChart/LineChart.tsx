@@ -1,4 +1,4 @@
-import React, { Profiler, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
 import { Box, Typography } from '@mui/material';
@@ -35,8 +35,9 @@ import {
 //                                       Common Custom functions
 //----------------------------------------------------------------------------------------------------
 
-// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.  The click and change
-// functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend
+// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.
+//The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
+
 const handleLegendClick = (
     dataKey: string | boolean,
     disable: boolean[],
@@ -96,36 +97,38 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): 
 };
 
 // changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => {
-    return payload.map((item) => (
-        <Box
-            key={Math.random() * 1000}
-            sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                padding: '16px',
-                gap: '8px',
-                fontFamily: 'Open Sans',
-                fontStyle: 'normal',
-                fontWeight: 400,
-                fontSize: '14px',
-                lineHeight: '18px',
-            }}
-        >
+const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
+        {payload.map((item) => (
             <Box
+                key={item.dataKey}
                 sx={{
                     display: 'flex',
-                    width: '18px',
-                    height: '18px',
-                    backgroundColor: item.color,
-                    borderRadius: '10%',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    padding: '16px',
+                    gap: '8px',
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: 400,
+                    fontSize: '14px',
+                    lineHeight: '18px',
                 }}
-            />
-            {item.value}
-        </Box>
-    ));
-};
+            >
+                <Box
+                    sx={{
+                        display: 'flex',
+                        width: '18px',
+                        height: '18px',
+                        backgroundColor: item.color,
+                        borderRadius: '10%',
+                    }}
+                />
+                {item.value}
+            </Box>
+        ))}
+    </Box>
+);
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
@@ -147,6 +150,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     );
 };
 
+// Create custom x axis tick.  Uses the BLUI channel value style
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
         <ChannelValue
@@ -170,7 +174,6 @@ const CustomRefLabel = ({
     viewBox,
     yRefLabelText,
     xRefLabelText,
-    width,
     isOutside,
 }: CustomRefLabelProps): JSX.Element => {
     const positionRef = (): number => {
@@ -238,12 +241,11 @@ const CustomRefLabel = ({
 };
 
 //----------------------------------------------------------------------------------------------------
-//                                        Custom functions for line chart
+//                                    Custom functions for Standard Line Chart
 //----------------------------------------------------------------------------------------------------
 
 // function to return the highest and lowest value for the YAxis
-// const FindMinAndMaxYAxisValues = (array, lines ) => {
-const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProps) => {
+const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProps): { min: number; max: number } => {
     const allValues = [];
     const linesDataKeyArray = lines.map((item) => item.dataKey);
 
@@ -262,7 +264,7 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 };
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-const UnderLayValues = (data: UnderLayValuesProps) => {
+const UnderLayValues = (data: UnderLayValuesProps): [number, number, string, string] => {
     const dataValues = [];
     const maxTick = Math.floor(data.length / 2);
     let verTickOne;
@@ -293,7 +295,6 @@ const MultiPointTooltipWithHeading = ({
     xAxisKey,
     yAxisUnit,
 }: MultiPointTooltipWithHeadingProps): JSX.Element => {
-    console.log('payload:-----', payload, active, xAxisKey, yAxisUnit);
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -356,148 +357,7 @@ const MultiPointTooltipWithHeading = ({
     return null;
 };
 
-//----------------------------------------------------------------------------------------------------
-//                                        Custom functions for predictive line chart
-//----------------------------------------------------------------------------------------------------
-
-// function to iterate through json array and return max
-const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
-    let max;
-    for (let i = 0; i < arr.length; i += 1) {
-        if (max == null || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
-            max = arr[i];
-        }
-    }
-    return max;
-};
-
-// function to return the highest and lowest value for the XAxis. This is specific to the predictive data format
-// const FindMinAndMaxXAxisValuesPrediction = (data, lines, xAxisKey) => {
-const FindMinAndMaxXAxisValuesPrediction = ({ data, lines, xAxisKey }: FindMinAndMaxXAxisValuesPredictionProps) => {
-    let min = 0;
-    let max = 0;
-
-    if (data) {
-        min = data[0][lines[0].dataKey1][0][xAxisKey];
-        max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
-
-        data.forEach((lineData, i) => {
-            if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
-                min = lineData[lines[i].dataKey1][0][xAxisKey];
-            }
-            if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
-                max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
-            }
-        });
-    }
-    return { min, max };
-};
-
-// function to return dummy values for underlay with epoch type x axis
-// const UnderLayValuesForTimeDataPrediction = (data, dataKey1, dataKey2, yAxisKey, xAxisKey) => {
-const UnderLayValuesForTimeDataPrediction = ({
-    data,
-    dataKey1,
-    dataKey2,
-    yAxisKey,
-    xAxisKey,
-}: UnderLayValuesForTimeDataPredictionProps) => {
-    console.error('Invalid or missing data array', data);
-
-    let globalMax = 0;
-    let startOfRange;
-    let endOfRange;
-    for (let i = 0; i < data.length; i += 1) {
-        const { [dataKey1]: actual } = data[i];
-        const { [dataKey2]: predict } = data[i];
-        const maxActual = getMaxPrediction(actual, yAxisKey);
-        const maxForecast = getMaxPrediction(predict, yAxisKey);
-        globalMax = Math.max(globalMax, maxActual[yAxisKey], maxForecast[yAxisKey]);
-        startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
-        endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
-    }
-    return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
-};
-
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
-// The heading is the x-axis value converted from epoch format.
-const MultiPointTooltipWithHeadingEpoch = ({
-    active,
-    payload,
-    xAxisKey,
-    yAxisUnit,
-}: MultiPointTooltipWithHeadingEpochProps): JSX.Element => {
-    if (active && payload?.length > 0) {
-        const time = () =>
-            `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-            })}`;
-        const t = time();
-        return (
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
-                    background: '#ffffff',
-                    boxShadow:
-                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: 400,
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#424e54',
-                }}
-            >
-                {t}
-                {payload.map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload[index]?.name}
-                        </Typography>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
-                            <ChannelValue
-                                key={line.dataKey}
-                                value={payload[0].payload[line.dataKey].toFixed(2)}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color="#424E54"
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
-                            />
-                        </Box>
-                        <br />
-                    </Box>
-                ))}
-            </Box>
-        );
-    }
-    return null;
-};
-
 const SinglePointTooltipWithHeading = ({
     active,
     payload,
@@ -568,6 +428,149 @@ const SinglePointTooltipWithHeading = ({
     }
     return null;
 };
+//----------------------------------------------------------------------------------------------------
+//                                        Custom functions for Predictive Line Chart
+//----------------------------------------------------------------------------------------------------
+
+// function to iterate through json array and return max
+const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
+    let max;
+    for (let i = 0; i < arr.length; i += 1) {
+        if (max === null || max === undefined || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
+            max = arr[i];
+        }
+    }
+    return max;
+};
+
+// function to return the highest and lowest value for the XAxis. This is specific to the predictive data format
+const FindMinAndMaxXAxisValuesPrediction = ({
+    data,
+    lines,
+    xAxisKey,
+}: FindMinAndMaxXAxisValuesPredictionProps): { min: number; max: number } => {
+    let min = 0;
+    let max = 0;
+
+    if (data) {
+        min = data[0][lines[0].dataKey1][0][xAxisKey];
+        max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
+
+        data.forEach((lineData, i) => {
+            if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
+                min = lineData[lines[i].dataKey1][0][xAxisKey];
+            }
+            if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
+                max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
+            }
+        });
+    }
+    return { min, max };
+};
+
+// function to return dummy values for underlay with epoch type x axis
+const UnderLayValuesForTimeDataPrediction = ({
+    data,
+    dataKey1,
+    dataKey2,
+    yAxisKey,
+    xAxisKey,
+}: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
+    console.error('Invalid or missing data array', data);
+
+    let globalMax = 0;
+    let startOfRange;
+    let endOfRange;
+    for (let i = 0; i < data.length; i += 1) {
+        const { [dataKey1]: actual } = data[i];
+        const { [dataKey2]: predict } = data[i];
+        const maxActual = getMaxPrediction(actual, yAxisKey);
+        const maxForecast = getMaxPrediction(predict, yAxisKey);
+        globalMax = Math.max(globalMax, maxActual[yAxisKey], maxForecast[yAxisKey]);
+        startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
+        endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
+    }
+    return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
+};
+
+// Tooltip with a colored dot for the color of the line or bar, the name and the value.
+// The heading is the x-axis value converted from epoch format.
+const MultiPointTooltipWithHeadingEpoch = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+}: MultiPointTooltipWithHeadingEpochProps): JSX.Element | null => {
+    if (active && payload?.length > 0) {
+        const time = (): string =>
+            `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+            })}`;
+        const t = time();
+        return (
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '16px',
+                    gap: '8px',
+                    background: '#ffffff',
+                    boxShadow:
+                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
+                    borderRadius: '4px',
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: 400,
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    color: '#424e54',
+                }}
+            >
+                {t}
+                {payload.map((line, index) => (
+                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                width: '14px',
+                                height: '14px',
+                                backgroundColor: line.color,
+                                borderRadius: '50%',
+                            }}
+                        />
+                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
+                            {payload[index]?.name}
+                        </Typography>
+                        <Box
+                            sx={{
+                                paddingLeft: '50px',
+                                bottom: '3px',
+                                position: 'relative',
+                                float: 'right',
+                                marginLeft: 'auto',
+                                marginRight: 0,
+                            }}
+                        >
+                            <ChannelValue
+                                key={line.dataKey}
+                                value={payload[0].payload[line.dataKey].toFixed(2)}
+                                units={yAxisUnit}
+                                unitSpace="show"
+                                color="#424E54"
+                                placeholder={undefined}
+                                onPointerEnterCapture={undefined}
+                                onPointerLeaveCapture={undefined}
+                            />
+                        </Box>
+                        <br />
+                    </Box>
+                ))}
+            </Box>
+        );
+    }
+    return null;
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                        Chart Code
@@ -588,50 +591,28 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayLine = false,
         xRefLineValue,
         xRefLabelText,
-
         yRefLineValue,
         yRefLineStyle = 'text',
         xRefLineStyle = 'text',
         yRefLabelText,
-
         thresholdOne,
         thresholdTwo,
         startOfRange,
         endOfRange,
-
         underlayTextOne,
         underlayTextTwo,
-
         useMinMaxDomain = false,
     } = props;
     const isPredictiveData = data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
-    console.log('isPredictiveData:', isPredictiveData);
-
     const hasNegativeDatakey = lines.some((line) => data.some((item) => item[line.dataKey] < 0));
-
-    //Common
     const channelFont = size === 'large' ? 16 : 12;
     const [disable, setDisable] = useState([]);
+    const [activeLine, setActiveLine] = useState([]);
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
-    // const legendOn = legend && (
-    //     <Legend
-    //         className="legentlabel"
-    //         layout="horizontal"
-    //         verticalAlign="top"
-    //         disable={disable}
-    //         setDisable={setDisable}
-    //         payload={lines?.map((line) => ({
-    //             dataKey: line.dataKey,
-    //             color: line.stroke,
-    //         }))}
-    //         content={isPredictiveData ? CheckboxLegend : CheckboxLegend}
-    //     />
-    // );
-
-    const legendOn = (() => {
+    const legendOn: JSX.Element | null = ((): JSX.Element | null => {
         if (legendType === 'interactive') {
             return (
                 <Legend
@@ -667,16 +648,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 />
             );
         }
-        return null; // No legend if legendType is 'none'
+        return null;
     })();
 
-    const [activeLine, setActiveLine] = useState([]); // State to track the active line
-
-    const tooltipon = (() => {
+    const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
 
         if (isPredictiveData && tooltipType === 'single') {
-            // For predictive data, always use MultiPointTooltipWithHeadingEpoch
+            // For predictive data, use MultiPointTooltipWithHeadingEpoch
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
@@ -723,11 +702,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
         return null;
     })();
-    // const lowestValuePredection = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min;
-    // const highestValuePrediction = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).max;
-
-    //  const lowestValue = FindMinAndMaxYAxisValues(data, lines).min;
-    // const highestValue = FindMinAndMaxYAxisValues(data, lines).max;
 
     const lowestValue = isPredictiveData
         ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
@@ -736,11 +710,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const highestValue = isPredictiveData
         ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
         : FindMinAndMaxYAxisValues({ array: data, lines }).max;
-
-    // useEffect(() => {
-    //     const lowestValue = FindMinAndMaxYAxisValues(data, lines).min;
-    //     const highestValue = FindMinAndMaxYAxisValues(data, lines).max;
-    // }, [data, lines]);
 
     const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
         isPredictiveData
@@ -758,8 +727,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const ThresholdTwo = thresholdTwo ?? calculatedThresholdTwo;
     const StartOfRange = startOfRange ?? calculatedStartOfRange;
     const EndOfRange = endOfRange ?? calculatedEndOfRange;
-
-    //Logic Pedictive data
 
     let tickArraySmall = [];
     let tickArrayMedium = [];
@@ -800,10 +767,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     const [dotsChanged, setDotsChanged] = useState(0);
     useEffect(() => {
-        setDotsChanged(dotsChanged + 1);
+        setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
     }, [dots]);
-
-    //Logic for normal data
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
 
@@ -973,22 +938,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             </>
                         )}
                         <ReferenceLine y={0} stroke="#424E54" />
-                        {/* {xRefLineValue && (
-                            <ReferenceLine
-                                x={xRefLineValue}
-                                // x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
-                                stroke="#424E54"
-                                label={<CustomRefLabel xRefLabelText={xRefLabelText} />}
-                            />
-                        )}
-                        {yRefLineValue && (
-                            <ReferenceLine
-                                y={yRefLineValue}
-                                // x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
-                                stroke="#424E54"
-                                label={<CustomRefLabel yRefLabelText={yRefLabelText} />}
-                            />
-                        )} */}
                         {yRefLineValue && (
                             <ReferenceLine
                                 y={yRefLineValue}
@@ -1107,7 +1056,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             .filter((line) => !_.includes(disable, line.dataKey))
                             .map((line) => (
                                 <Line
-                                    // key={`${line.dataKey}${disable.length}`}
+                                    key={`${line.dataKey}${disable.length}`}
                                     dataKey={line.dataKey}
                                     stroke={line.stroke}
                                     dot={
@@ -1128,7 +1077,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 />
                             ))}
 
-                        {/* ref line boundary of underlay  */}
+                        {/* refline boundary of underlay  */}
                         {underlayLine && underlays === 'horizontal' && (
                             <>
                                 <ReferenceLine
