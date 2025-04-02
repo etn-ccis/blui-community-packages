@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineWithSingleItemTooltipExample } from "./LineWithSingleItemTooltipExample";
 
-const codeSnippet = `<LineWithCustomLegend
+const codeSnippet = `<LineChart
     data={data}
     lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
@@ -28,7 +28,7 @@ export const LineWithSingleItemTooltip = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1,7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/LineWithCustomLegend.jsx"
+      url="componentDocs/LineCharts/examples/LineWithSingleItemTooltipExample.tsx"
     />
   </Box>
 );

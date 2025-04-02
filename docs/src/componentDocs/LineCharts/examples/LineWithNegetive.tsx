@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineWithNegativeExample } from "./LineWithNegetiveExample";
 
-const codeSnippet = `<SimpleLineChart
+const codeSnippet = `<LineChart
     data={data}
     xAxisKey="name"
     lines={[
@@ -27,7 +27,7 @@ export const LineWithNegative = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/SimpleLineChart.jsx"
+      url="componentDocs/LineCharts/examples/LineWithNegativeExample.tsx"
     />
   </Box>
 );

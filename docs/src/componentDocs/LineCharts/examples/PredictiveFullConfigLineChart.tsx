@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { PredictiveFullConfigLineChartExample } from "./PredictiveFullConfigLineChartExample";
 
-const codeSnippet = `<LineWithFullConfigPrediction 
+const codeSnippet = `<LineChart 
     data={data.fields}
     lines={[
       {
@@ -46,7 +46,7 @@ export const PredictiveFullConfigLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/LineWithFullConfigPrediction.jsx"
+      url="componentDocs/LineCharts/examples/PredictiveFullConfigLineChartExample.tsx"
     />
   </Box>
 );

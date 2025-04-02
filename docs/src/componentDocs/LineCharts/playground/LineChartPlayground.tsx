@@ -11,7 +11,7 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import { data as predictiveData } from "../../data/getDayChartData";
-import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 
 const inputConfig: InputConfig = [
   {
@@ -290,7 +290,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
-      <LineChartFullConfig
+      <LineChart
         data={isPredictive ? predictiveData.fields : chartData}
         lines={isPredictive ? predictiveLines : nonPredictiveLines}
         xAxisKey={isPredictive ? "x" : "name"}
@@ -317,7 +317,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
   const isPredictive = data.type === "Predictive";
 
   const predictiveSnippet = `
-<LineChartFullConfig 
+<LineChart 
     data={[
         {
             Battery: {
@@ -367,7 +367,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
 />`;
 
   const standardSnippet = `
-<LineChartFullConfig 
+<LineChart 
     data={[
         { name: "Mon", Battery: 4000, "EV Charger": 2400, Battery1: 2400 },
         { name: "Tue", Battery: 3000, "EV Charger": 1398, Battery1: 2210 },

@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/data";
 
 export const SimpleLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineChartFullConfig
+    <LineChart
       data={data}
       xAxisKey="name"
       lines={[

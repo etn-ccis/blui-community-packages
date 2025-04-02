@@ -1,12 +1,12 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 // import LineWithFullConfig from '../../LineCharts/chartCode/LineWithFullConfig';
-import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/data";
 
 export const LineWithRefLineExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineChartFullConfig
+    <LineChart
       data={data}
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },

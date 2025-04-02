@@ -3,7 +3,7 @@ import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
 import { Box, Typography } from '@mui/material';
 import {
-    // LineChart as RechartsLineChart,
+    LineChart as RechartsLineChart,
     Line,
     XAxis,
     YAxis,
@@ -13,7 +13,6 @@ import {
     ReferenceLine,
     ReferenceArea,
     ResponsiveContainer,
-    LineChart,
 } from 'recharts';
 import _ from 'lodash';
 import {
@@ -574,7 +573,7 @@ const SinglePointTooltipWithHeading = ({
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
 
-export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
+export const LineChart: React.FC<LineChartProps> = (props) => {
     const {
         lines,
         xAxisKey,
@@ -675,18 +674,13 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
 
     const tooltipon = (() => {
         if (tooltipType === 'none') return null;
-    
+
         if (isPredictiveData && tooltipType === 'single') {
             // For predictive data, always use MultiPointTooltipWithHeadingEpoch
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
-                    content={
-                        <MultiPointTooltipWithHeadingEpoch
-                            xAxisKey={xAxisKey}
-                            yAxisUnit={yAxisUnit}
-                        />
-                    }
+                    content={<MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
                     cursor={{
                         stroke: '#727E84',
                         strokeWidth: 1,
@@ -695,18 +689,14 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 />
             );
         }
-    
+
         // For non-predictive data, use the appropriate tooltip based on tooltipType
         if (tooltipType === 'single') {
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
                     content={
-                        <SinglePointTooltipWithHeading
-                            xAxisKey={xAxisKey}
-                            yAxisUnit={yAxisUnit}
-                            lines={activeLine}
-                        />
+                        <SinglePointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} lines={activeLine} />
                     }
                     cursor={{
                         stroke: '#727E84',
@@ -716,17 +706,12 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 />
             );
         }
-    
+
         if (tooltipType === 'multi') {
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
-                    content={
-                        <MultiPointTooltipWithHeading
-                            xAxisKey={xAxisKey}
-                            yAxisUnit={yAxisUnit}
-                        />
-                    }
+                    content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
                     cursor={{
                         stroke: '#727E84',
                         strokeWidth: 1,
@@ -735,7 +720,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 />
             );
         }
-    
+
         return null;
     })();
     // const lowestValuePredection = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min;
@@ -841,7 +826,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 }}
             >
                 <ResponsiveContainer height={maxHeight}>
-                    <LineChart
+                    <RechartsLineChart
                         margin={{
                             right: 10,
                         }}
@@ -1035,7 +1020,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                 }
                             />
                         )}
-                    </LineChart>
+                    </RechartsLineChart>
                 </ResponsiveContainer>
             </Box>
         </Box>
@@ -1058,7 +1043,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                 ref={wrapperRef}
             >
                 <ResponsiveContainer height={maxHeight}>
-                    <LineChart
+                    <RechartsLineChart
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         margin={{
@@ -1082,7 +1067,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                     tickLine={false}
                                     tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
                                     {...(useMinMaxDomain && { domain: [lowestValue, highestValue] })}
-                                    />
+                                />
                             </>
                         )}
                         {hasNegativeDatakey && (
@@ -1236,7 +1221,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                             />
                         )}
                         <ReferenceLine y={0} stroke="#424E54" />
-                    </LineChart>
+                    </RechartsLineChart>
                 </ResponsiveContainer>
             </Box>
         </Box>

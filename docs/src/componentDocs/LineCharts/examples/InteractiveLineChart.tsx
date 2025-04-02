@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { InteractiveLineChartExample } from "./InteractiveLineChartExample";
 
-const codeSnippet = `<LineWithCustomLegend
+const codeSnippet = `<LineChart
     data={data}
     xAxisKey="name"
     lines={[
@@ -27,7 +27,7 @@ export const InteractiveLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1,7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/LineWithCustomLegend.jsx"
+      url="componentDocs/LineCharts/examples/InteractiveLineChartExample.tsx"
     />
   </Box>
 );

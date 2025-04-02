@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { HorizontalUnderlayLineChartExample } from "./HorizontalUnderlayLineChartExample";
 
-const codeSnippet = `<LineWithHorizontalUnderlay
+const codeSnippet = `<LineChart
     data={data}
     lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
@@ -35,7 +35,7 @@ export const HorizontalUnderlayLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1,3-4" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/LineWithHorizontalUnderlay.jsx"
+      url="componentDocs/LineCharts/examples/HorizontalUnderlayLineChartExample.tsx"
     />
   </Box>
 );

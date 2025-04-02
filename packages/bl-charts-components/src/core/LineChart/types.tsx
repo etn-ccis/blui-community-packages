@@ -30,7 +30,7 @@ export type LineChartProps = {
     startOfRange?: string | number;
     endOfRange?: string | number;
     underlayTextOne?: string;
-    underlayTextTwo? : string;
+    underlayTextTwo?: string;
 };
 
 export type XChannelValueLabelProps = {
@@ -76,7 +76,7 @@ export type CheckboxLegendProps = {
 
 export type CustomLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
-}
+};
 
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];
@@ -100,7 +100,7 @@ export type SinglePointTooltipWithHeadingProps = {
     xAxisKey: string;
     yAxisUnit: string;
     lines: Array<{ dataKey: string }>;
-}
+};
 
 export type FindMinAndMaxXAxisValuesPredictionProps = {
     data: any[];

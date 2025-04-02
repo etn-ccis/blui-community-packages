@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { SimpleLineChartExample } from "./SimpleLineChartExample";
 
-const codeSnippet = `<SimpleLineChart
+const codeSnippet = `<LineChart
     data={data}
     xAxisKey='name'
     lines={[
@@ -26,7 +26,7 @@ export const SimpleLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/SimpleLineChart.jsx"
+      url="componentDocs/LineCharts/examples/SimpleLineChartExample.tsx"
     />
   </Box>
 );

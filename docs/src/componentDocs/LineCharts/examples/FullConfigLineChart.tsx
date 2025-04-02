@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigLineChartExample } from "./FullConfigLineChartExample";
 
-const codeSnippet = `<LineWithFullConfig
+const codeSnippet = `<LineChart
   data={data}
     lines={[
       { dataKey: "Battery", stroke: "#0088f2" },
@@ -35,7 +35,7 @@ export const FullConfigLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/LineWithFullConfig.jsx"
+      url="componentDocs/LineCharts/examples/FullConfigLineChartExample.tsx"
     />
   </Box>
 );
