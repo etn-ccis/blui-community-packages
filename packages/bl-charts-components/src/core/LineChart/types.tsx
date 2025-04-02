@@ -9,7 +9,8 @@ export type LineChartProps = {
     xAxisKey: string;
     data: any[];
     yAxisUnit?: string;
-    tooltip?: boolean;
+    singleItemTooltip?: boolean;
+    multiItemTooltip?: boolean;
     dots?: boolean;
     legend?: boolean;
     interactiveLegend?: boolean;
@@ -91,6 +92,14 @@ export type MultiPointTooltipWithHeadingEpochProps = {
     xAxisKey: string;
     yAxisUnit: string;
 };
+
+export type SinglePointTooltipWithHeadingProps = {
+    active: boolean;
+    payload: any[];
+    xAxisKey: string;
+    yAxisUnit: string;
+    lines: Array<{ dataKey: string }>;
+}
 
 export type FindMinAndMaxXAxisValuesPredictionProps = {
     data: any[];

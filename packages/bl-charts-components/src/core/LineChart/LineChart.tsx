@@ -29,6 +29,7 @@ import {
     FindMinAndMaxXAxisValuesPredictionProps,
     UnderLayValuesForTimeDataPredictionProps,
     CustomLegendProps,
+    SinglePointTooltipWithHeadingProps,
 } from './types';
 
 //----------------------------------------------------------------------------------------------------
@@ -146,21 +147,6 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
         </foreignObject>
     );
 };
-
-// Create custom x axis tick.  Uses the BLUI channel value style
-// function XChannelValueLabel({ x, y, payload, channelFont }) {
-//     return (
-//         <foreignObject x={x - 12} y={y} width="100px" height="417px">
-//             <ChannelValue
-//                 value={payload.value}
-//                 fontSize={channelFont}
-//                 unitSpace="hide"
-//                 justify-content="flex-start"
-//                 flex-wrap="wrap"
-//             />
-//         </foreignObject>
-//     );
-// }
 
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
@@ -308,6 +294,7 @@ const MultiPointTooltipWithHeading = ({
     xAxisKey,
     yAxisUnit,
 }: MultiPointTooltipWithHeadingProps): JSX.Element => {
+    console.log('payload:-----', payload, active, xAxisKey, yAxisUnit);
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -512,6 +499,76 @@ const MultiPointTooltipWithHeadingEpoch = ({
     return null;
 };
 
+const SinglePointTooltipWithHeading = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+    lines,
+}: SinglePointTooltipWithHeadingProps): JSX.Element | null => {
+    if (active && payload?.length > 0 && lines?.length > 0) {
+        const hoveredLine = lines.find((line) => payload.some((p) => p.dataKey === line.dataKey));
+        if (!hoveredLine) return null;
+        const hoveredPayload = payload.find((p) => p.dataKey === hoveredLine.dataKey);
+        if (!hoveredPayload) return null;
+
+        return (
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '16px',
+                    gap: '8px',
+                    background: '#ffffff',
+                    boxShadow:
+                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
+                    borderRadius: '4px',
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: 400,
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    color: '#424e54',
+                }}
+            >
+                {hoveredPayload.payload[xAxisKey]}
+                <Box sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            width: '14px',
+                            height: '14px',
+                            backgroundColor: hoveredLine.stroke,
+                            borderRadius: '50%',
+                        }}
+                    />
+                    <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
+                        {hoveredLine.dataLabel || hoveredPayload.name}
+                    </Typography>
+                    <Box
+                        sx={{
+                            paddingLeft: '50px',
+                            bottom: '3px',
+                            position: 'relative',
+                            float: 'right',
+                            marginLeft: 'auto',
+                            marginRight: 0,
+                        }}
+                    >
+                        <ChannelValue
+                            key={hoveredLine.dataKey}
+                            value={hoveredPayload.value}
+                            units={yAxisUnit}
+                            unitSpace="show"
+                            color="#424E54"
+                        />
+                    </Box>
+                </Box>
+            </Box>
+        );
+    }
+    return null;
+};
 //----------------------------------------------------------------------------------------------------
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
@@ -522,7 +579,8 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         xAxisKey,
         data,
         yAxisUnit = '',
-        tooltip,
+        multiItemTooltip,
+        singleItemTooltip,
         dots,
         legend,
         interactiveLegend,
@@ -608,23 +666,28 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         />
     ) : null;
 
-    const tooltipon = tooltip ? (
-        <Tooltip
-            wrapperStyle={{ outline: 'none' }}
-            content={
-                isPredictiveData ? (
-                    <MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
-                ) : (
-                    <MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
-                )
-            }
-            cursor={{
-                stroke: '#727E84',
-                strokeWidth: 1,
-                strokeDasharray: '6 6',
-            }}
-        />
-    ) : null;
+    const [activeLine, setActiveLine] = useState([]); // State to track the active line
+
+    const tooltipon =
+        multiItemTooltip || singleItemTooltip ? (
+            <Tooltip
+                wrapperStyle={{ outline: 'none' }}
+                content={
+                    singleItemTooltip ? (
+                        <SinglePointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} lines={activeLine} />
+                    ) : isPredictiveData ? (
+                        <MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
+                    ) : (
+                        <MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
+                    )
+                }
+                cursor={{
+                    stroke: '#727E84',
+                    strokeWidth: 1,
+                    strokeDasharray: '6 6',
+                }}
+            />
+        ) : null;
 
     // const lowestValuePredection = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min;
     // const highestValuePrediction = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).max;
@@ -1010,7 +1073,7 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                             .filter((line) => !_.includes(disable, line.dataKey))
                             .map((line) => (
                                 <Line
-                                    key={`${line.dataKey}${disable.length}`}
+                                    // key={`${line.dataKey}${disable.length}`}
                                     dataKey={line.dataKey}
                                     stroke={line.stroke}
                                     dot={
@@ -1019,6 +1082,15 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                         }
                                     }
                                     strokeWidth={lineStroke}
+                                    activeDot={{
+                                        r: 6,
+                                        onMouseOver: () => {
+                                            setActiveLine([line]);
+                                        },
+                                        onMouseLeave: () => {
+                                            setActiveLine([]);
+                                        },
+                                    }}
                                 />
                             ))}
 
