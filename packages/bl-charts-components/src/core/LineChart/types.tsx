@@ -9,11 +9,12 @@ export type LineChartProps = {
     xAxisKey: string;
     data: any[];
     yAxisUnit?: string;
-    singleItemTooltip?: boolean;
-    multiItemTooltip?: boolean;
+    legendType?: 'none' | 'standard' | 'interactive';
+    tooltipType?: 'single' | 'multi' | 'none';
     dots?: boolean;
     legend?: boolean;
     interactiveLegend?: boolean;
+    useMinMaxDomain?: boolean;
     size?: 'small' | 'medium' | 'large';
     yAxisKey?: string;
     underlays?: 'horizontal' | 'vertical';

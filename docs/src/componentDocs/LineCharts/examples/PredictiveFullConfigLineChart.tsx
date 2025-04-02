@@ -4,34 +4,35 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { PredictiveFullConfigLineChartExample } from "./PredictiveFullConfigLineChartExample";
 
 const codeSnippet = `<LineWithFullConfigPrediction 
-    data={dataPredictive.fields} 
+    data={data.fields}
     lines={[
-        { 
-            dataKey: 'Battery',
-            dataKey1: 'measured',
-            dataKey2: 'forecast',
-            dataLabel1: 'BatteryMeasured',
-            dataLabel2: 'BatteryPredicted',
-            stroke: '#f47721'
-        },
-        {
-            dataKey: 'EDF',
-            dataKey1: 'measured',
-            dataKey2: 'forecast',
-            dataLabel1: 'EDFMeasured',
-            dataLabel2: 'EDFPredicted',
-            stroke: '#39b620'
-        }
+      {
+        dataKey: "Battery",
+        dataKey1: "measured",
+        dataKey2: "forecast",
+        dataLabel1: "BatteryMeasured",
+        dataLabel2: "BatteryPredicted",
+        stroke: "#f47721",
+      },
+      {
+        dataKey: "EDF",
+        dataKey1: "measured",
+        dataKey2: "forecast",
+        dataLabel1: "EDFMeasured",
+        dataLabel2: "EDFPredicted",
+        stroke: "#39b620",
+      },
     ]}
-    dataKey1='measured'
-    dataKey2='forecast'
-    tooltip={true} 
-    size='medium' 
-    xAxisKey='x'
-    yAxisKey='y'
-    yAxisUnit='W'
-    xRefLabelText='XrefLine'
-    xRefLineValue={1641061810}
+    xRefLineValue={1641054610}
+    xRefLabelText="XrefLine"
+    xRefLineStyle="chip"
+    underlays="horizontal"
+    underlayLine={true}
+    legendType="interactive"
+    tooltipType="single"
+    xAxisKey="x"
+    yAxisKey="y"
+    yAxisUnit="W"
     dots={false}
 />`;
 

@@ -5,12 +5,15 @@ import { InteractiveLineChartExample } from "./InteractiveLineChartExample";
 
 const codeSnippet = `<LineWithCustomLegend
     data={data}
-    xAxisKey='name'
+    xAxisKey="name"
     lines={[
-        { dataKey: 'Battery', stroke: '#0088f2' },
-        { dataKey: 'EV Charger', stroke: '#f0cb2f' },
-        { dataKey: 'Battery1', stroke: '#f47721' }
+        { dataKey: "Battery", stroke: "#0088f2" },
+        { dataKey: "EV Charger", stroke: "#f0cb2f" },
+        { dataKey: "Battery1", stroke: "#f47721" },
     ]}
+    legendType="interactive"
+    yAxisUnit="W"
+    dots={true}
 />`;
 
 export const InteractiveLineChart = (): JSX.Element => (

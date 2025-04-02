@@ -4,14 +4,19 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { VerticalUnderlayLineChartExample } from "./VerticalUnderlayLineChartExample";
 
 const codeSnippet = `<LineWithVerticalUnderlay
-    ...
+    data={data}
+    lines={[
+        { dataKey: "Battery", stroke: "#0088f2" },
+        { dataKey: "EV Charger", stroke: "#f0cb2f" },
+        { dataKey: "Battery1", stroke: "#f47721" },
+    ]}
+    xAxisKey="name"    
+    underlays="vertical"
     startOfRange="Wed"
     endOfRange="Sat"
-    lines={[
-        { dataKey: 'Battery', stroke: '#0088f2' }, 
-        { dataKey: 'EV Charger', stroke: '#f0cb2f' }, 
-        { dataKey: 'Battery1', stroke: '#f47721' }
-    ]}
+    legendType="standard"
+    yAxisUnit="W"
+    dots={true}
 />`;
 
 export const VerticalUnderlayLineChart = (): JSX.Element => (

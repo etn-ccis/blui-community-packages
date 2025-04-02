@@ -28,43 +28,31 @@ const inputConfig: InputConfig = [
     category: "Chart Type",
   },
   {
-    id: "legend",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
+    id: "legendType",
+    type: "select",
+    typeLabel: `'none', 'standard', 'interactive'`,
+    description: "Select the type of legend to display",
     required: false,
-    defaultValue: false,
+    initialValue: "none",
+    options: [
+      { label: "None", value: "none" },
+      { label: "Standard", value: "standard" },
+      { label: "Interactive", value: "interactive" },
+    ],
     category: "Optional Props",
   },
   {
-    id: "interactiveLegend",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Enable interactive legend",
+    id: "tooltipType",
+    type: "select",
+    typeLabel: `'single', 'multi', 'none'`,
+    description: "Select the type of tooltip to display",
     required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "multiItemTooltip",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Enable multi-item tooltip",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "singleItemTooltip",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Enable single-item tooltip",
-    required: false,
-    defaultValue: false,
+    initialValue: "none",
+    options: [
+      { label: "None", value: "none" },
+      { label: "Single Item Tooltip", value: "single" },
+      { label: "Multi Item Tooltip", value: "multi" },
+    ],
     category: "Optional Props",
   },
   {
@@ -222,10 +210,23 @@ const inputConfig: InputConfig = [
     description: "y ref line styles",
     required: true,
     options: [
-      { label: "text", value: "text" },
       { label: "chip", value: "chip" },
+      { label: "text", value: "text" },
     ],
-    initialValue: "text",
+    initialValue: "chip",
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLineStyle",
+    type: "select",
+    typeLabel: `'text', 'chip'`,
+    description: "Select the style of the X reference line",
+    required: true,
+    initialValue: "chip",
+    options: [
+      { label: "Chip", value: "chip" },
+      { label: "Text", value: "text" },
+    ],
     category: "Optional Props",
   },
   {
@@ -248,8 +249,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     xRefLabelText,
     xRefLineValue,
     yRefLineValue,
-    multiItemTooltip,
-    singleItemTooltip,
+    tooltipType,
     type,
     underlayLine,
     underlayTextOne,
@@ -300,8 +300,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         xRefLabelText={xRefLabelText}
         legend={legend}
         interactiveLegend={interactiveLegend}
-        multiItemTooltip={multiItemTooltip}
-        singleItemTooltip={singleItemTooltip}
+        tooltipType={tooltipType}
         size={size}
         xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}

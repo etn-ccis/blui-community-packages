@@ -10,6 +10,9 @@ const codeSnippet = `<SimpleLineChart
         { dataKey: 'Battery', stroke: '#0088f2' }, 
         { dataKey: 'EV Charger', stroke: '#f0cb2f' }
     ]}
+    legend={true}
+    legendType="standard"
+    yAxisUnit="W"
 />`;
 
 export const SimpleLineChart = (): JSX.Element => (

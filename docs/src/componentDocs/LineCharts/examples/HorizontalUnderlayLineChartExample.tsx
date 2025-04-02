@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import LineWithHorizontalUnderlay from "../../LineCharts/chartCode/LineWithHorizontalUnderlay";
+import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/data";
 
 export const HorizontalUnderlayLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineWithHorizontalUnderlay
+    <LineChartFullConfig
       data={data}
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
@@ -14,7 +14,12 @@ export const HorizontalUnderlayLineChartExample = (): JSX.Element => (
       ]}
       thresholdOne={7000}
       thresholdTwo={8500}
+      underlays="horizontal"
+      underlayLine={true}
       xAxisKey="name"
+      dots={true}
+      legendType="standard"
+      yAxisUnit="W"
     />
   </ExampleShowcase>
 );

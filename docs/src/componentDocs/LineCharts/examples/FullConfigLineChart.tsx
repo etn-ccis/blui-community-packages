@@ -4,20 +4,24 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigLineChartExample } from "./FullConfigLineChartExample";
 
 const codeSnippet = `<LineWithFullConfig
-    data={data}
-    xAxisKey='name'
-    yAxisUnit='W'
+  data={data}
     lines={[
-        { dataKey: 'Battery', stroke: '#0088f2' }, 
-        { dataKey: 'EV Charger', stroke: '#f0cb2f' }, 
-        { dataKey: 'Battery1', stroke: '#f47721' }
+      { dataKey: "Battery", stroke: "#0088f2" },
+      { dataKey: "EV Charger", stroke: "#f0cb2f" },
+      { dataKey: "Battery1", stroke: "#f47721" },
     ]}
-    xRefLineValue='Fri'
+    xAxisKey="name"
+    xRefLineValue="Fri"
     yRefLineValue={5000}
-    yRefLabelText='YrefLine'
-    xRefLabelText='XrefLine'
-    underlays='horizontal'
-    size='medium' 
+    xRefLabelText="XrefLine"
+    yRefLabelText="YrefLine"
+    xRefLineStyle="chip"
+    yRefLineStyle="chip"
+    legendType="interactive"
+    underlays="horizontal"
+    tooltipType="multi"
+    yAxisUnit="W"
+    dots={true}
 />`;
 
 export const FullConfigLineChart = (): JSX.Element => (

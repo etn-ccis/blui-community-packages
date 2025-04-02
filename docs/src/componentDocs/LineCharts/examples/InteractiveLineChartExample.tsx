@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import LineWithCustomLegend from "../../LineCharts/chartCode/LineWithCustomLegend";
+import { LineChartFullConfig } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/data";
 
 export const InteractiveLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineWithCustomLegend
+    <LineChartFullConfig
       data={data}
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
@@ -13,6 +13,9 @@ export const InteractiveLineChartExample = (): JSX.Element => (
         { dataKey: "Battery1", stroke: "#f47721" },
       ]}
       xAxisKey="name"
+      legendType="interactive"
+      yAxisUnit="W"
+      dots={true}
     />
   </ExampleShowcase>
 );

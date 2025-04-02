@@ -569,6 +569,7 @@ const SinglePointTooltipWithHeading = ({
     }
     return null;
 };
+
 //----------------------------------------------------------------------------------------------------
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
@@ -579,18 +580,13 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
         xAxisKey,
         data,
         yAxisUnit = '',
-        multiItemTooltip,
-        singleItemTooltip,
-        dots,
-        legend,
-        interactiveLegend,
+        tooltipType,
+        dots = false,
+        legendType = 'none',
         size = 'medium',
         yAxisKey,
         underlays,
-        // dataKey1,
-        // dataKey2,
-        underlayLine = true,
-        // refLine = true,
+        underlayLine,
         xRefLineValue,
         xRefLabelText,
 
@@ -606,6 +602,8 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
 
         underlayTextOne,
         underlayTextTwo,
+
+        useMinMaxDomain,
     } = props;
     const isPredictiveData = data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     console.log('isPredictiveData:', isPredictiveData);
@@ -634,61 +632,112 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
     //     />
     // );
 
-    const legendOn = interactiveLegend ? (
-        <Legend
-            className="legend-label"
-            layout="horizontal"
-            verticalAlign="top"
-            disable={disable}
-            setDisable={setDisable}
-            payload={lines?.map((line) => ({
-                dataKey: line.dataKey,
-                color: line.stroke,
-            }))}
-            content={CheckboxLegend}
-        />
-    ) : legend ? (
-        <Legend
-            verticalAlign="top"
-            height={48}
-            align="center"
-            layout="horizontal"
-            payload={
-                isPredictiveData
-                    ? lines?.map((line) => ({
-                          value: line.dataLabel1,
-                          color: line.stroke,
-                      }))
-                    : undefined
-            }
-            content={CustomLegend}
-            wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
-        />
-    ) : null;
+    const legendOn = (() => {
+        if (legendType === 'interactive') {
+            return (
+                <Legend
+                    className="legend-label"
+                    layout="horizontal"
+                    verticalAlign="top"
+                    disable={disable}
+                    setDisable={setDisable}
+                    payload={lines?.map((line) => ({
+                        dataKey: line.dataKey,
+                        color: line.stroke,
+                    }))}
+                    content={CheckboxLegend}
+                />
+            );
+        } else if (legendType === 'standard') {
+            return (
+                <Legend
+                    verticalAlign="top"
+                    height={48}
+                    align="center"
+                    layout="horizontal"
+                    payload={
+                        isPredictiveData
+                            ? lines?.map((line) => ({
+                                  value: line.dataLabel1,
+                                  color: line.stroke,
+                              }))
+                            : undefined
+                    }
+                    content={CustomLegend}
+                    wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
+                />
+            );
+        }
+        return null; // No legend if legendType is 'none'
+    })();
 
     const [activeLine, setActiveLine] = useState([]); // State to track the active line
 
-    const tooltipon =
-        multiItemTooltip || singleItemTooltip ? (
-            <Tooltip
-                wrapperStyle={{ outline: 'none' }}
-                content={
-                    singleItemTooltip ? (
-                        <SinglePointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} lines={activeLine} />
-                    ) : isPredictiveData ? (
-                        <MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
-                    ) : (
-                        <MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
-                    )
-                }
-                cursor={{
-                    stroke: '#727E84',
-                    strokeWidth: 1,
-                    strokeDasharray: '6 6',
-                }}
-            />
-        ) : null;
-
+    const tooltipon = (() => {
+        if (tooltipType === 'none') return null;
+    
+        if (isPredictiveData && tooltipType === 'single') {
+            // For predictive data, always use MultiPointTooltipWithHeadingEpoch
+            return (
+                <Tooltip
+                    wrapperStyle={{ outline: 'none' }}
+                    content={
+                        <MultiPointTooltipWithHeadingEpoch
+                            xAxisKey={xAxisKey}
+                            yAxisUnit={yAxisUnit}
+                        />
+                    }
+                    cursor={{
+                        stroke: '#727E84',
+                        strokeWidth: 1,
+                        strokeDasharray: '6 6',
+                    }}
+                />
+            );
+        }
+    
+        // For non-predictive data, use the appropriate tooltip based on tooltipType
+        if (tooltipType === 'single') {
+            return (
+                <Tooltip
+                    wrapperStyle={{ outline: 'none' }}
+                    content={
+                        <SinglePointTooltipWithHeading
+                            xAxisKey={xAxisKey}
+                            yAxisUnit={yAxisUnit}
+                            lines={activeLine}
+                        />
+                    }
+                    cursor={{
+                        stroke: '#727E84',
+                        strokeWidth: 1,
+                        strokeDasharray: '6 6',
+                    }}
+                />
+            );
+        }
+    
+        if (tooltipType === 'multi') {
+            return (
+                <Tooltip
+                    wrapperStyle={{ outline: 'none' }}
+                    content={
+                        <MultiPointTooltipWithHeading
+                            xAxisKey={xAxisKey}
+                            yAxisUnit={yAxisUnit}
+                        />
+                    }
+                    cursor={{
+                        stroke: '#727E84',
+                        strokeWidth: 1,
+                        strokeDasharray: '6 6',
+                    }}
+                />
+            );
+        }
+    
+        return null;
+    })();
     // const lowestValuePredection = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).min;
     // const highestValuePrediction = FindMinAndMaxXAxisValuesPrediction(data, lines, xAxisKey).max;
 
@@ -1032,8 +1081,8 @@ export const LineChartFullConfig: React.FC<LineChartProps> = (props) => {
                                     stroke="black"
                                     tickLine={false}
                                     tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
-                                    domain={[lowestValue, highestValue]}
-                                />
+                                    {...(useMinMaxDomain && { domain: [lowestValue, highestValue] })}
+                                    />
                             </>
                         )}
                         {hasNegativeDatakey && (
