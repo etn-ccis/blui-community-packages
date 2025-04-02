@@ -46,13 +46,23 @@ const inputConfig: InputConfig = [
     required: false,
     defaultValue: false,
     category: "Optional Props",
-},
+  },
   {
-    id: "tooltip",
+    id: "multiItemTooltip",
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "Show the tooltip",
+    description: "Enable multi-item tooltip",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "singleItemTooltip",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Enable single-item tooltip",
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -233,12 +243,13 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
   const {
     legend,
     interactiveLegend,
-    tooltip,
     size,
     yRefLabelText,
     xRefLabelText,
     xRefLineValue,
     yRefLineValue,
+    multiItemTooltip,
+    singleItemTooltip,
     type,
     underlayLine,
     underlayTextOne,
@@ -274,7 +285,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
   ];
 
   const adjustedXRefLineValue = isPredictive
-    ? Number(xRefLineValue) 
+    ? Number(xRefLineValue)
     : String(xRefLineValue);
 
   return (
@@ -289,7 +300,8 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         xRefLabelText={xRefLabelText}
         legend={legend}
         interactiveLegend={interactiveLegend}
-        tooltip={tooltip}
+        multiItemTooltip={multiItemTooltip}
+        singleItemTooltip={singleItemTooltip}
         size={size}
         xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}
