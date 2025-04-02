@@ -12,8 +12,6 @@ export type LineChartProps = {
     legendType?: 'none' | 'standard' | 'interactive';
     tooltipType?: 'single' | 'multi' | 'none';
     dots?: boolean;
-    legend?: boolean;
-    interactiveLegend?: boolean;
     useMinMaxDomain?: boolean;
     size?: 'small' | 'medium' | 'large';
     yAxisKey?: string;

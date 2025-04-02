@@ -578,14 +578,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         lines,
         xAxisKey,
         data,
-        yAxisUnit = '',
-        tooltipType,
+        yAxisUnit,
+        tooltipType = 'none',
         dots = false,
         legendType = 'none',
         size = 'medium',
         yAxisKey,
         underlays,
-        underlayLine,
+        underlayLine = false,
         xRefLineValue,
         xRefLabelText,
 
@@ -602,7 +602,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayTextOne,
         underlayTextTwo,
 
-        useMinMaxDomain,
+        useMinMaxDomain = false,
     } = props;
     const isPredictiveData = data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     console.log('isPredictiveData:', isPredictiveData);
