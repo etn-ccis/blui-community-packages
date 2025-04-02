@@ -18,9 +18,9 @@ export const SimpleLineChart = (): JSX.Element => (
   <Box>
     <SimpleLineChartExample />
     <Box sx={{ pb: 2 }}>
-      In the Line Chart, it's essential to correctly specify the required
-      props such as <b>xAxisKey</b> and <b>lines</b>. From our example dataset,
-      the xAxisKey is set as 'name', and the lines prop (an array of objects) is
+      In the Line Chart, it's essential to correctly specify the required props
+      such as <b>xAxisKey</b> and <b>lines</b>. From our example dataset, the
+      xAxisKey is set as 'name', and the lines prop (an array of objects) is
       defined accordingly.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3-7" />

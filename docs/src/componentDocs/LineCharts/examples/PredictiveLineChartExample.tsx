@@ -29,8 +29,7 @@ export const PredictiveLineChartExample = (): JSX.Element => (
       tooltipType="single"
       xAxisKey="x"
       yAxisKey="y"
-      yAxisUnit="W"    
-      />
-
+      yAxisUnit="W"
+    />
   </ExampleShowcase>
 );
