@@ -40,8 +40,8 @@ export const PredictiveFullConfigLineChart = (): JSX.Element => (
   <Box>
     <PredictiveFullConfigLineChartExample />
     <Box sx={{ pb: 2 }}>
-      In addition to the fully configured original line chart, we've developed a
-      variant that integrates the predictive line chart.
+      The Predictive Full Configuration Line Chart combines all the features of
+      BrightLayer Charts, specifically designed for datasets with predictions.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow

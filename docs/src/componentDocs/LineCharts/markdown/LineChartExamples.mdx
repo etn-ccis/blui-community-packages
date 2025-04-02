@@ -3,6 +3,10 @@ import { SimpleLineChart } from '../examples/SimpleLineChart';
 import { InteractiveLineChart } from '../examples/InteractiveLineChart';
 import { HorizontalUnderlayLineChart } from '../examples/HorizontalUnderlayLineChart';
 import { VerticalUnderlayLineChart } from '../examples/VerticalUnderlayLineChart';
+import { LineWithNegative } from '../examples/LineWithNegetive';
+import { LineWithRefLine } from '../examples/LineWithRefLine';
+import { LineWithSingleItemTooltip } from '../examples/LineWithSingleItemTooltip';
+import { LineWithMultipleItemTooltip } from '../examples/LineWithMultipleItemTooltip';
 import { PredictiveLineChart } from '../examples/PredictiveLineChart';
 import { FullConfigLineChart } from '../examples/FullConfigLineChart';
 import { PredictiveFullConfigLineChart } from '../examples/PredictiveFullConfigLineChart';
@@ -42,6 +46,22 @@ export const LineChartExamples = ({ section }) => {
       <p>This variant enhances the simple line chart by including a legend with checkboxes, allowing users to toggle the visibility of lines on the graph. While no additional controls are provided, the legend itself is fully clickable, offering an interactive experience.</p>
       <InteractiveLineChart />
 
+      <h2 id="Line_Chart_with_Single_Item_Tooltip">Line Chart with Single Item Tooltip</h2>
+      <p>This variant uses a single-item tooltip to display information about a single data point on the chart. When hovering over the chart, the tooltip shows the X-axis value, the Y-axis value, and the label of the hovered line. This is ideal for focusing on individual datasets.</p>
+      <LineWithSingleItemTooltip />
+
+      <h2 id="Line_Chart_with_Multiple_Item_Tooltip">Line Chart with Multiple Item Tooltip</h2>
+      <p>This variant uses a multi-item tooltip to display information about all data points at the hovered X-axis position. The tooltip shows the X-axis value, the Y-axis values for all lines, and their respective labels. This is useful for comparing multiple datasets at the same X-axis position.</p>
+      <LineWithMultipleItemTooltip />
+
+      <h2 id="Line_Chart_with_Negative_Values">Line Chart with Negative Values</h2>
+      <p>This example demonstrates how the line chart can handle datasets containing negative values. The chart automatically adjusts to display negative values on the Y-axis, ensuring accurate visualization of the data.</p>
+      <LineWithNegative />
+
+      <h2 id="Line_Chart_with_Reference_Lines">Line Chart with Reference Lines</h2>
+      <p>This example demonstrates how to use reference lines in a line chart. These reference lines help highlight specific thresholds or points of interest in the chart.</p>
+      <LineWithRefLine />
+
       <h2 id="Line_Chart_with_Horizontal_Underlay">Line Chart with Horizontal Underlay</h2>
       <p>Horizontal underlays are used to display healthy data ranges, which might represent safe, warning, and critical levels or other important thresholds. This variant offers the option to toggle reference lines at key transition points between these levels.</p>
       <HorizontalUnderlayLineChart />
@@ -51,7 +71,7 @@ export const LineChartExamples = ({ section }) => {
       <VerticalUnderlayLineChart />
 
       <h2 id="Line_Chart_with_Full_Configuration">Line Chart with Full Configuration</h2>
-      <p>This variant includes all the features available for line graphs within BrightLayer Charts, designed for data without predictions. Reference lines are placed on the x and y axes, but no reference lines appear on the underlay segments.</p>
+      <p>This example showcases all the features available for a standard line chart in BrightLayer Charts, specifically designed for datasets without predictions.</p>      
       <FullConfigLineChart />
 
       <h2 id="Predictive_Line_Chart">Predictive Line Chart</h2>

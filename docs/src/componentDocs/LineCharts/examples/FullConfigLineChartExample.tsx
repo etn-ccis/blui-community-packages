@@ -22,6 +22,7 @@ export const FullConfigLineChartExample = (): JSX.Element => (
       yRefLineStyle="chip"
       legendType="interactive"
       underlays="horizontal"
+      underlayLine={true}
       tooltipType="multi"
       yAxisUnit="W"
       dots={true}

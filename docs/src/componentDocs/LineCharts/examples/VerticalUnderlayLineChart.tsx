@@ -23,8 +23,14 @@ export const VerticalUnderlayLineChart = (): JSX.Element => (
   <Box>
     <VerticalUnderlayLineChartExample />
     <Box sx={{ pb: 2 }}>
-      Similar to our previous work with the horizontal underlay, all properties
-      remain unchanged except for the function name.
+      The Vertical Underlay chart demonstrates the use of vertical ranges to
+      highlight specific sections of the chart. In this example, the{" "}
+      <code>underlays="vertical"</code> prop is used to enable vertical
+      underlays, while the
+      <b> startOfRange</b> and <b>endOfRange</b> properties define the range
+      boundaries. Here, <b>startOfRange</b> is set to "Wed" and{" "}
+      <b>endOfRange</b> is set to "Sat", marking the highlighted range on the
+      X-axis.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1" />
     <CodeBlockActionButtonRow

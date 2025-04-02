@@ -24,10 +24,13 @@ export const HorizontalUnderlayLineChart = (): JSX.Element => (
   <Box>
     <HorizontalUnderlayLineChartExample />
     <Box sx={{ pb: 2 }}>
-      For the Horizontal Underlay chart, the main focus are the threshold
-      properties more specifically <b>thresholdOne</b> and <b>thresholdTwo</b>.
-      Note in our example below, we set the thresholdOne 7000 and thresholdTwo
-      as 8500.
+      The Horizontal Underlay chart highlights the use of threshold properties,
+      specifically <b>thresholdOne</b> and <b>thresholdTwo</b>. In the example
+      below, <b>thresholdOne</b> is set to 7000 and <b>thresholdTwo</b> is set
+      to 8500, defining the key ranges for the underlay. Additionally, the{" "}
+      <code>underlays="horizontal"</code> prop is used to enable horizontal
+      underlays, and the <code>underlayLine={true}</code>
+      prop adds reference lines at the threshold boundaries.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1,3-4" />
     <CodeBlockActionButtonRow
