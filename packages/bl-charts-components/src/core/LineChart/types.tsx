@@ -80,14 +80,14 @@ type PredictiveLine = {
 
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
-    lines: Array<StandardLine>;
+    lines: StandardLine[];
     tooltipType?: 'single' | 'multi' | 'none';
     xRefLineValue?: string;
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
-    lines: Array<PredictiveLine>;
+    lines: PredictiveLine[];
     tooltipType?: 'single' | 'none';
     xRefLineValue?: number;
     yAxisKey: string;
