@@ -65,7 +65,7 @@ type CommonLineChartProps = {
 
 type StandardLine = {
     dataKey: string;
-    stroke: string;
+    stroke?: string;
     dataLabel?: string;
     dot?: boolean;
 };
@@ -76,7 +76,7 @@ type PredictiveLine = {
     dataKey2: string;
     dataLabel1: string;
     dataLabel2: string;
-    stroke: string;
+    stroke?: string;
 };
 
 type StandardLineChartProps = CommonLineChartProps & {

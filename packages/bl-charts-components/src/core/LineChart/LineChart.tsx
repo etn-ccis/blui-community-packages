@@ -181,12 +181,8 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
 }:  LineChartCustomRefLabelProps): JSX.Element => {
-    const positionRef = (): number => {
-        if (isOutside) {
-            return viewBox.width + 60;
-        }
-        return viewBox.width - 10;
-    };
+    const positionRef = (): number =>
+        isOutside ? viewBox.width + 60 : viewBox.width - 10;
 
     return refLineStyle === 'text' ? (
         <g>
@@ -270,7 +266,6 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
 const UnderLayValues = ({data}: UnderLayValuesProps): [number, number, string, string] => {
-    console.log('data', data);
     const dataValues = [];
     const length = Object.keys(data).length;
     const maxTick = Math.floor(length / 2);
@@ -489,7 +484,6 @@ const UnderLayValuesForTimeDataPrediction = ({
     yAxisKey,
     xAxisKey,
 }: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
-    console.error('Invalid or missing data array', data);
 
     let globalMax = 0;
     let startOfRange;
@@ -627,14 +621,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
-    const legendOn: JSX.Element | null = ((): JSX.Element | null => {
+    const legendOn: JSX.Element | null = (() => {
         if (legendType === 'interactive') {
             return (
                 <Legend
                     className="legend-label"
                     layout="horizontal"
                     verticalAlign="top"
-                    content={(props) => (
+                    content={(legendProps) => (
                         <CheckboxLegend
                             payload={lines?.map((line) => ({
                                 dataKey: line.dataKey,
@@ -977,7 +971,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         )}
                         {xRefLineValue && (
                             <ReferenceLine
-                                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
+                                x={xRefLineValue}
                                 stroke="black"
                                 label={
                                     <CustomRefLabel
