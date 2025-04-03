@@ -1,59 +1,99 @@
 type CommonLineChartProps = {
-    data: Array<Record<string, any>>; // Dataset for the chart
-    xAxisKey: string; // Key for x-axis values
-    yAxisUnit?: string; // Unit for y-axis
-    dots?: boolean; // Whether to display dots
-    xRefLabelText?: string; // Label for x-axis reference line
-    yRefLabelText?: string; // Label for y-axis reference line
-    xRefLineStyle?: 'text' | 'chip'; // Style for x-axis reference line
-    yRefLineStyle?: 'text' | 'chip'; // Style for y-axis reference line
-    yRefLineValue?: number; // Y-axis reference line value
-    underlays?: 'horizontal' | 'vertical'; // Type of underlay
-    size?: 'small' | 'medium' | 'large'; // Size of the chart
-    underlayLine?: boolean; // Whether to display underlay reference lines
-    thresholdOne?: number; // First threshold value for horizontal underlays
-    thresholdTwo?: number; // Second threshold value for horizontal underlays
-    startOfRange?: string | number; // Start value for vertical underlays
-    endOfRange?: string | number; // End value for vertical underlays
-    underlayTextOne?: string; // Label for first underlay boundary
-    underlayTextTwo?: string; // Label for second underlay boundary
-    useMinMaxDomain?: boolean; // Whether to use min/max domain for y-axis
-    yAxisKey?: string; // Optional for standard charts, required for predictive charts
-    legendType?: 'standard' | 'interactive' | 'none'; // Legend type
+
+    // Dataset for the chart
+    data: Array<Record<string, any>>;
+
+    // Key for x-axis values
+    xAxisKey: string;
+
+    // Unit for y-axis
+    yAxisUnit?: string;
+
+    // Whether to display dots
+    dots?: boolean;
+
+    // Label for x-axis reference line
+    xRefLabelText?: string;
+
+    // Label for y-axis reference line
+    yRefLabelText?: string;
+
+    // Style for x-axis reference line
+    xRefLineStyle?: 'text' | 'chip';
+
+    // Style for y-axis reference line
+    yRefLineStyle?: 'text' | 'chip';
+
+    // Y-axis reference line value
+    yRefLineValue?: number;
+
+    // Type of underlay
+    underlays?: 'horizontal' | 'vertical';
+
+    // Size of the chart
+    size?: 'small' | 'medium' | 'large';
+
+    // Whether to display underlay reference lines
+    underlayLine?: boolean;
+
+    // First threshold value for horizontal underlays
+    thresholdOne?: number;
+
+    // Second threshold value for horizontal underlays
+    thresholdTwo?: number;
+
+    // Start value for vertical underlays
+    startOfRange?: string | number;
+
+    // End value for vertical underlays
+    endOfRange?: string | number;
+
+    // Label for first underlay boundary
+    underlayTextOne?: string;
+
+    // Label for second underlay boundary
+    underlayTextTwo?: string;
+
+    // Whether to use min/max domain for y-axis
+    useMinMaxDomain?: boolean;
+
+    // Optional for standard charts, required for predictive charts
+    yAxisKey?: string;
+
+    // Legend type
+    legendType?: 'standard' | 'interactive' | 'none';
 };
-// Line type for standard charts
+
 type StandardLine = {
     dataKey: string;
     stroke?: string;
     dot?: boolean;
 };
-// Line type for predictive charts
+
 type PredictiveLine = {
-    dataKey: string; // Key for the line data
-    dataKey1: string; // Key for measured data
-    dataKey2: string; // Key for forecasted data
-    dataLabel1: string; // Label for measured data
-    dataLabel2: string; // Label for forecasted data
+    dataKey: string;
+    dataKey1: string;
+    dataKey2: string;
+    dataLabel1: string;
+    dataLabel2: string;
     stroke: string;
 };
-// Specific properties for `standard` type
+
 type StandardLineChartProps = CommonLineChartProps & {
-    type: 'standard'; // Make `type` mandatory
+    type: 'standard';
     lines: Array<StandardLine>;
-    tooltipType?: 'single' | 'multi' | 'none'; // Tooltip type for standard charts
-    xRefLineValue?: string; // X-axis reference line value for standard charts
+    tooltipType?: 'single' | 'multi' | 'none'; 
+    xRefLineValue?: string; 
 };
 
-// Specific properties for `predictive` type
 type PredictiveLineChartProps = CommonLineChartProps & {
-    type: 'predictive'; // Make `type` mandatory
+    type: 'predictive'; 
     lines: Array<PredictiveLine>;
-    tooltipType?: 'single' | 'none'; // Tooltip type for predictive charts
-    xRefLineValue?: number; // X-axis reference line value for predictive charts
-    yAxisKey: string; // Required for predictive charts
+    tooltipType?: 'single' | 'none'; 
+    xRefLineValue?: number; 
+    yAxisKey: string; 
 };
 
-// Union of both types
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
 
 export type XChannelValueLabelProps = {
