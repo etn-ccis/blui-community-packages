@@ -1,5 +1,4 @@
 type CommonLineChartProps = {
-
     // Dataset for the chart
     data: Array<Record<string, any>>;
 
@@ -82,16 +81,16 @@ type PredictiveLine = {
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: Array<StandardLine>;
-    tooltipType?: 'single' | 'multi' | 'none'; 
-    xRefLineValue?: string; 
+    tooltipType?: 'single' | 'multi' | 'none';
+    xRefLineValue?: string;
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
-    type: 'predictive'; 
+    type: 'predictive';
     lines: Array<PredictiveLine>;
-    tooltipType?: 'single' | 'none'; 
-    xRefLineValue?: number; 
-    yAxisKey: string; 
+    tooltipType?: 'single' | 'none';
+    xRefLineValue?: number;
+    yAxisKey: string;
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
