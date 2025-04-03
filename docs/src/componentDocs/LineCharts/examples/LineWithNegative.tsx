@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { LineWithNegativeExample } from "./LineWithNegetiveExample";
+import { LineWithNegativeExample } from "./LineWithNegativeExample";
 
 const codeSnippet = `<LineChart
     data={data}
