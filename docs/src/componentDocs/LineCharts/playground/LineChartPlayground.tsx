@@ -79,15 +79,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineValue",
-    type: "string",
-    typeLabel: "string or number",
-    description: "x ref line value",
-    required: false,
-    initialValue: "",
-    category: "Optional Props",
-  },
-  {
     id: "yRefLabelText",
     type: "string",
     typeLabel: "string",
@@ -96,7 +87,28 @@ const inputConfig: InputConfig = [
     defaultValue: "",
     category: "Optional Props",
   },
-
+  {
+    id: "yRefLineStyle",
+    type: "select",
+    typeLabel: `'text', 'chip'`,
+    description: "The style of the x-axis reference line label",
+    required: false,
+    initialValue: "text",
+    options: [
+      { label: "Text", value: "text" },
+      { label: "Chip", value: "chip" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLineValue",
+    type: "string",
+    typeLabel: "string or number",
+    description: "x ref line value",
+    required: false,
+    initialValue: "",
+    category: "Optional Props",
+  },
   {
     id: "xRefLabelText",
     type: "string",
