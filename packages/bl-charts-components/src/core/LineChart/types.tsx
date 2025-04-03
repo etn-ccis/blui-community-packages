@@ -65,7 +65,8 @@ type CommonLineChartProps = {
 
 type StandardLine = {
     dataKey: string;
-    stroke?: string;
+    stroke: string;
+    dataLabel?: string;
     dot?: boolean;
 };
 
@@ -146,7 +147,7 @@ export type FindMinAndMaxYAxisValuesProps = {
 };
 
 export type UnderLayValuesProps = {
-    data: any[];
+    data: Array<Record<string, any>>;
 };
 
 export type MultiPointTooltipWithHeadingEpochProps = {

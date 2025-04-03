@@ -39,9 +39,9 @@ import {
 //The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
 
 const handleLegendClick = (
-    dataKey: string | boolean,
-    disable: boolean[],
-    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
+    dataKey: string,
+    disable: string[],
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
@@ -265,12 +265,14 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
 const UnderLayValues = (data: UnderLayValuesProps): [number, number, string, string] => {
+    console.log('data', data);
     const dataValues = [];
-    const maxTick = Math.floor(data.length / 2);
+    const length = Object.keys(data).length;
+    const maxTick = Math.floor(length / 2);
     let verTickOne;
     let verTickTwo;
 
-    for (let i = 0; i < data.length; i += 1) {
+    for (let i = 0; i < length; i += 1) {
         const currentObject = data[i];
         verTickOne = data[maxTick - 2];
         verTickTwo = data[maxTick + 2];
@@ -346,6 +348,9 @@ const MultiPointTooltipWithHeading = ({
                                 units={yAxisUnit}
                                 unitSpace="show"
                                 color="#424E54"
+                                placeholder={undefined}
+                                onPointerEnterCapture={undefined}
+                                onPointerLeaveCapture={undefined}
                             />
                         </Box>
                         <br />
@@ -420,6 +425,9 @@ const SinglePointTooltipWithHeading = ({
                             units={yAxisUnit}
                             unitSpace="show"
                             color="#424E54"
+                            placeholder={undefined}
+                            onPointerEnterCapture={undefined}
+                            onPointerLeaveCapture={undefined}
                         />
                     </Box>
                 </Box>
@@ -625,6 +633,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     payload={lines?.map((line) => ({
                         dataKey: line.dataKey,
                         color: line.stroke,
+                        value: line.dataLabel || line.dataKey,
                     }))}
                     content={CheckboxLegend}
                 />
