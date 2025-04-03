@@ -6,6 +6,7 @@ import { data } from "../../data/data";
 export const InteractiveLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
+      type="standard"
       data={data}
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },

@@ -24,12 +24,13 @@
 |-------------------|-----------------------------------------------------------------------------|----------------------------------------|----------|-------------|
 | `data`            | The dataset to be displayed in the line chart. For standard charts, it is an array of objects with `name` and `dataKey` values. For predictive charts, it includes `fields` with properties like `id`, `dataUnit`, `name`, `measured`, and `forecast`. | `Array` or `Object` | Yes |    |
 | `lines`           | An array of objects defining the lines to display. For standard charts, each object includes `dataKey` and optional styling (`stroke`, `dot`). For predictive charts, it includes additional keys like `dataKey1`, `dataKey2`, `dataLabel1`, and `dataLabel2`. | `Array` | Yes |    |
+| `type`            | The type of line chart to display. (`'standard'` or `'predictive'`)         | `string`                               | Yes      |             |
 | `xAxisKey`        | The key in the dataset that represents the x-axis values.                   | `string`                               | Yes      |             |
 | `yAxisUnit`       | The unit to be displayed on the y-axis.                                     | `string`                               | No       |             |
 | `legendType`      | The type of legend to display. (`'standard'`, `'interactive'`, or `'none'`) | `string`                               | No       | `'none'`    |
-| `tooltipType`     | The type of tooltip to display. (`'single'`, `'multi'`, or `'none'`)        | `string`                               | No       | `'none'`    |
+| `tooltipType`     | The type of tooltip to display. For standard (`'single'`, `'multi'`, or `'none'`) for predctive (`'multi'`, or `'none'`)       | `string`                               | No       | `'none'`    |
 | `dots`            | Whether to display dots on the line chart.                                  | `boolean`                              | No       | `false`     |
-| `xRefLineValue`   | The value for the x-axis reference line.                                    | `string` or `number`                   | No       |             |
+| `xRefLineValue`   | The value for the x-axis reference line. (For standard string for predvtive number)                                   | `string` or `number`                   | No       |             |
 | `yRefLineValue`   | The value for the y-axis reference line.                                    | `number`                               | No       |             |
 | `xRefLabelText`   | The label text for the x-axis reference line.                               | `string`                               | No       |             |
 | `yRefLabelText`   | The label text for the y-axis reference line.                               | `string`                               | No       |             |
@@ -44,4 +45,4 @@
 | `underlayTextOne` | The label text for the first underlay boundary.                             | `string`                               | No       |             |
 | `underlayTextTwo` | The label text for the second underlay boundary.                            | `string`                               | No       |             |
 | `useMinMaxDomain` | Whether to use the minimum and maximum values of the dataset for the Y-axis domain. | `boolean`                      | No       | `false`     |
-| `yAxisKey`        | The key in the dataset that represents the y-axis values. This is required only for predictive charts. | `string`    | No (Standard) / Yes (Predictive) |   |
+| `yAxisKey`        | The key in the dataset that represents the y-axis values. | `string`    | No (Standard) / Yes (Predictive) |   |

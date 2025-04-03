@@ -6,6 +6,7 @@ import { data } from "../../data/getDayChartData";
 export const PredictiveLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
+    type="predictive"
       data={data.fields}
       lines={[
         {
