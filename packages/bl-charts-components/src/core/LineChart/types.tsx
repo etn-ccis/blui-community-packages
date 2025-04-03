@@ -96,21 +96,21 @@ type PredictiveLineChartProps = CommonLineChartProps & {
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
 
-export type XChannelValueLabelProps = {
-    x: number;
-    y: number;
-    payload: any;
+export type  LineChartXChannelValueLabelProps = {
+    x?: number;
+    y?: number;
+    payload?: any;
     channelFont: number;
 };
 
-export type YChannelValueLabelProps = {
-    y: number;
-    payload: any;
+export type  LineChartYChannelValueLabelProps = {
+    y?: number;
+    payload?: any;
     yAxisUnit: string;
     channelFont: number;
 };
 
-export type CustomRefLabelProps = {
+export type  LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
     viewBox?: any;
@@ -121,29 +121,29 @@ export type CustomRefLabelProps = {
     size?: string;
 };
 
-export type MultiPointTooltipWithHeadingProps = {
-    active: boolean;
-    payload: any[];
+export type  LineChartMultiPointTooltipWithHeadingProps = {
+    active?: boolean;
+    payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
 };
 
-export type CheckboxLegendProps = {
+export type LineChartCheckboxLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
-    disable: boolean[];
-    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>;
+    disable: string[];
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>;
     checked?: boolean[];
     setChecked?: React.Dispatch<React.SetStateAction<boolean[]>>;
     handleLegendChange?: (index: number) => void;
 };
 
-export type CustomLegendProps = {
+export type  LineChartCustomLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
 };
 
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];
-    lines: Array<{ dataKey: string }>;
+    lines: Array<StandardLine | PredictiveLine>;
 };
 
 export type UnderLayValuesProps = {
@@ -151,15 +151,15 @@ export type UnderLayValuesProps = {
 };
 
 export type MultiPointTooltipWithHeadingEpochProps = {
-    active: boolean;
-    payload: any[];
+    active?: boolean;
+    payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
 };
 
 export type SinglePointTooltipWithHeadingProps = {
-    active: boolean;
-    payload: any[];
+    active?: boolean;
+    payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
     lines: Array<{ dataKey: string }>;

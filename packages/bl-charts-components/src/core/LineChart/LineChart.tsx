@@ -17,17 +17,17 @@ import {
 import _ from 'lodash';
 import {
     LineChartProps,
-    XChannelValueLabelProps,
-    YChannelValueLabelProps,
-    CustomRefLabelProps,
-    CheckboxLegendProps,
+     LineChartXChannelValueLabelProps,
+     LineChartYChannelValueLabelProps,
+     LineChartCustomRefLabelProps,
+     LineChartCheckboxLegendProps,
     UnderLayValuesProps,
     FindMinAndMaxYAxisValuesProps,
-    MultiPointTooltipWithHeadingProps,
+    LineChartMultiPointTooltipWithHeadingProps,
     MultiPointTooltipWithHeadingEpochProps,
     FindMinAndMaxXAxisValuesPredictionProps,
     UnderLayValuesForTimeDataPredictionProps,
-    CustomLegendProps,
+     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
 
@@ -60,8 +60,13 @@ const handleLegendChange = (
     setChecked(newStateCheck);
 };
 
-const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): JSX.Element => {
-    const [checked, setChecked] = useState([true, true, true, true]);
+const  CheckboxLegend = ({
+    payload,
+    disable,
+    setDisable,
+    checked,
+    setChecked,
+}:  LineChartCheckboxLegendProps & { checked: boolean[]; setChecked: React.Dispatch<React.SetStateAction<boolean[]>> }): JSX.Element => {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
             {payload.map((entry, index) => {
@@ -97,7 +102,7 @@ const CheckboxLegend = ({ payload, disable, setDisable }: CheckboxLegendProps): 
 };
 
 // changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
+const CustomLegend = ({ payload }:  LineChartCustomLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
         {payload.map((item) => (
             <Box
@@ -131,7 +136,7 @@ const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
 );
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }:  LineChartYChannelValueLabelProps): JSX.Element => {
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
@@ -151,7 +156,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
 };
 
 // Create custom x axis tick.  Uses the BLUI channel value style
-const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
+const XChannelValueLabel = ({ x, y, payload, channelFont }:  LineChartXChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
         <ChannelValue
             value={payload.value}
@@ -175,7 +180,7 @@ const CustomRefLabel = ({
     yRefLabelText,
     xRefLabelText,
     isOutside,
-}: CustomRefLabelProps): JSX.Element => {
+}:  LineChartCustomRefLabelProps): JSX.Element => {
     const positionRef = (): number => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -264,7 +269,7 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 };
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-const UnderLayValues = (data: UnderLayValuesProps): [number, number, string, string] => {
+const UnderLayValues = ({data}: UnderLayValuesProps): [number, number, string, string] => {
     console.log('data', data);
     const dataValues = [];
     const length = Object.keys(data).length;
@@ -296,7 +301,7 @@ const MultiPointTooltipWithHeading = ({
     payload,
     xAxisKey,
     yAxisUnit,
-}: MultiPointTooltipWithHeadingProps): JSX.Element => {
+}:  LineChartMultiPointTooltipWithHeadingProps): JSX.Element => {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -620,6 +625,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
+    const [checked, setChecked] = useState(lines.map(() => true));
 
     const legendOn: JSX.Element | null = ((): JSX.Element | null => {
         if (legendType === 'interactive') {
@@ -628,17 +634,23 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     className="legend-label"
                     layout="horizontal"
                     verticalAlign="top"
-                    disable={disable}
-                    setDisable={setDisable}
-                    payload={lines?.map((line) => ({
-                        dataKey: line.dataKey,
-                        color: line.stroke,
-                        value: line.dataLabel || line.dataKey,
-                    }))}
-                    content={CheckboxLegend}
+                    content={(props) => (
+                        <CheckboxLegend
+                            payload={lines?.map((line) => ({
+                                dataKey: line.dataKey,
+                                color: line.stroke,
+                                value: line.dataLabel || line.dataKey,
+                            }))}
+                            disable={disable}
+                            setDisable={setDisable}
+                            checked={checked} 
+                            setChecked={setChecked} 
+                        />
+                    )}
                 />
             );
-        } else if (legendType === 'standard') {
+        }
+        else if (legendType === 'standard') {
             return (
                 <Legend
                     verticalAlign="top"
@@ -730,7 +742,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                   yAxisKey,
                   xAxisKey,
               })
-            : UnderLayValues(data);
+            : UnderLayValues({data});
 
     // Use props if provided, otherwise use calculated values
     const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
@@ -742,7 +754,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     let tickArrayMedium = [];
     let tickArrayLarge = [];
 
-    if (data?.[0] && lines?.[0]?.dataKey1 && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined) {
+    if (type === 'predictive') {
         tickArraySmall = [
             data[0][lines[0].dataKey1][0][xAxisKey],
             data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
@@ -826,7 +838,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <YAxis
                             stroke="black"
                             tickLine={false}
-                            tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
+                            tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} y={0} payload={undefined} />}
                         />
                         {tooltipon}
                         {legendOn}
