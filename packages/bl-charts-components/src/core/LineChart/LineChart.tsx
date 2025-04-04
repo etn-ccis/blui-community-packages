@@ -610,7 +610,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         useMinMaxDomain = false,
     } = props;
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
-    const hasNegativeDatakey = lines.some((line) => data.some((item) => item[line.dataKey] < 0));
     const channelFont = size === 'large' ? 16 : 12;
     const [disable, setDisable] = useState([]);
     const [activeLine, setActiveLine] = useState([]);
@@ -783,9 +782,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
     }, [dots]);
 
-    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-
-    return isPredictiveData ? (
+    return (
         <Box>
             <Box
                 className={`${size}Axis`}
@@ -805,6 +802,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             >
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsLineChart
+                        data={isPredictiveData ? undefined : data}
                         margin={{
                             right: 10,
                         }}
@@ -814,17 +812,34 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             tickLine={false}
                             dataKey={xAxisKey}
                             ticks={
-                                size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall
+                                isPredictiveData
+                                    ? size === 'large'
+                                        ? tickArrayLarge
+                                        : size === 'medium'
+                                          ? tickArrayMedium
+                                          : tickArraySmall
+                                    : undefined
                             }
                             allowDuplicatedCategory={false}
-                            tickFormatter={(num) =>
-                                `${new Date(num * 1000).toLocaleString('en-GB', {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                })}`
+                            tickFormatter={
+                                isPredictiveData
+                                    ? (num: number): string =>
+                                          `${new Date(num * 1000).toLocaleString('en-GB', {
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                          })}`
+                                    : undefined
                             }
-                            scale="time"
-                            domain={[lowestValue, highestValue]}
+                            scale={isPredictiveData ? 'time' : undefined}
+                            domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
+                            interval={size === 'large' ? 0 : size === 'medium' ? 1 : 2}
+                            tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
+                            stroke={
+                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
+                            }
+                            strokeDasharray={
+                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
+                            }
                         />
                         <YAxis
                             stroke="black"
@@ -837,6 +852,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     payload={undefined}
                                 />
                             }
+                            {...(useMinMaxDomain && {
+                                domain: [
+                                    FindMinAndMaxYAxisValues({ array: data, lines }).min,
+                                    FindMinAndMaxYAxisValues({ array: data, lines }).max,
+                                ],
+                            })}
                         />
                         {tooltipon}
                         {legendOn}
@@ -856,14 +877,46 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         {lines
                             .filter((line) => !_.includes(disable, line.dataKey))
                             .map((line, i) => {
-                                const { [line.dataKey1]: actual } = data[i];
+                                if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
+                                    const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
+                                    return (
+                                        <>
+                                            <Line
+                                                type="monotone"
+                                                key={`${line.dataLabel1}${dotsChanged}`}
+                                                name={line.dataLabel1}
+                                                data={actual}
+                                                dataKey={yAxisKey}
+                                                stroke={line.stroke}
+                                                dot={
+                                                    dots && {
+                                                        fill: line.stroke,
+                                                    }
+                                                }
+                                                strokeWidth={lineStroke}
+                                            />
+                                            <Line
+                                                name={line.dataLabel2}
+                                                key={`${line.dataLabel2}${dotsChanged}`}
+                                                type="monotone"
+                                                data={predict}
+                                                dataKey={yAxisKey}
+                                                stroke={line.stroke}
+                                                dot={
+                                                    dots && {
+                                                        fill: line.stroke,
+                                                    }
+                                                }
+                                                strokeDasharray="3 3"
+                                                strokeWidth={lineStroke}
+                                            />
+                                        </>
+                                    );
+                                }
                                 return (
                                     <Line
-                                        type="monotone"
-                                        key={`${line.dataLabel1}${dotsChanged}`}
-                                        name={line.dataLabel1}
-                                        data={actual}
-                                        dataKey={yAxisKey}
+                                        key={`${line.dataKey}${disable.length}`}
+                                        dataKey={line.dataKey}
                                         stroke={line.stroke}
                                         dot={
                                             dots && {
@@ -871,32 +924,19 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             }
                                         }
                                         strokeWidth={lineStroke}
+                                        activeDot={{
+                                            r: 6,
+                                            onMouseOver: () => {
+                                                setActiveLine([line]);
+                                            },
+                                            onMouseLeave: () => {
+                                                setActiveLine([]);
+                                            },
+                                        }}
                                     />
                                 );
                             })}
-                        {lines
-                            .filter((line) => !_.includes(disable, line.dataKey))
-                            .map((line, i) => {
-                                const { [line.dataKey2]: predict } = data[i];
-                                return (
-                                    <Line
-                                        name={line.dataLabel2}
-                                        key={`${line.dataLabel2}${dotsChanged}`}
-                                        type="monotone"
-                                        data={predict}
-                                        dataKey={yAxisKey}
-                                        stroke={line.stroke}
-                                        dot={
-                                            dots && {
-                                                fill: line.stroke,
-                                            }
-                                        }
-                                        strokeDasharray="3 3"
-                                        strokeWidth={lineStroke}
-                                    />
-                                );
-                            })}
-                        {/* ref line boundary of underlay  */}
+                        {/* Reference lines */}
                         {underlayLine && underlays === 'horizontal' && (
                             <>
                                 <ReferenceLine
@@ -989,207 +1029,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 }
                             />
                         )}
-                    </RechartsLineChart>
-                </ResponsiveContainer>
-            </Box>
-        </Box>
-    ) : (
-        <Box>
-            <Box
-                className={`${size}Axis`}
-                sx={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: 600,
-                    fontSize: size === 'large' ? '16px' : '12px',
-                    lineHeight: size === 'large' ? '22px' : '16px',
-                    color: '#424e54',
-                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
-                }}
-                ref={wrapperRef}
-            >
-                <ResponsiveContainer height={maxHeight}>
-                    <RechartsLineChart
-                        height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
-                        data={data}
-                        margin={{
-                            right: 10,
-                        }}
-                    >
-                        <CartesianGrid strokeDasharray="3 3" />
-
-                        {!hasNegativeDatakey && (
-                            <>
-                                <XAxis
-                                    stroke="black"
-                                    tickLine={false}
-                                    dataKey={xAxisKey}
-                                    interval={tickInterval}
-                                    tick={<XChannelValueLabel channelFont={channelFont} />}
-                                />
-
-                                <YAxis
-                                    stroke="black"
-                                    tickLine={false}
-                                    tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
-                                    {...(useMinMaxDomain && { domain: [lowestValue, highestValue] })}
-                                />
-                            </>
-                        )}
-                        {hasNegativeDatakey && (
-                            <>
-                                <YAxis
-                                    stroke="black"
-                                    tickLine={false}
-                                    tick={<YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} />}
-                                />
-                                <XAxis
-                                    tickLine={false}
-                                    dataKey={xAxisKey}
-                                    interval={tickInterval}
-                                    tick={{ fill: '#424E54' }}
-                                    stroke="#D5D8DA"
-                                    strokeDasharray="3 3"
-                                />
-                            </>
-                        )}
-
-                        {legendOn}
-                        {tooltipon}
-                        {underlays === 'horizontal' ? (
-                            <>
-                                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
-                            </>
-                        ) : underlays === 'vertical' ? (
-                            <>
-                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
-                            </>
-                        ) : null}
-                        {lines
-                            .filter((line) => !_.includes(disable, line.dataKey))
-                            .map((line) => (
-                                <Line
-                                    key={`${line.dataKey}${disable.length}`}
-                                    dataKey={line.dataKey}
-                                    stroke={line.stroke}
-                                    dot={
-                                        dots && {
-                                            fill: line.stroke,
-                                        }
-                                    }
-                                    strokeWidth={lineStroke}
-                                    activeDot={{
-                                        r: 6,
-                                        onMouseOver: () => {
-                                            setActiveLine([line]);
-                                        },
-                                        onMouseLeave: () => {
-                                            setActiveLine([]);
-                                        },
-                                    }}
-                                />
-                            ))}
-
-                        {/* refline boundary of underlay  */}
-                        {underlayLine && underlays === 'horizontal' && (
-                            <>
-                                <ReferenceLine
-                                    y={ThresholdOne}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="y"
-                                            size={size}
-                                            refLineStyle="text"
-                                            yRefLabelText={underlayTextOne || 'Warning'}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                                <ReferenceLine
-                                    y={ThresholdTwo}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="y"
-                                            size={size}
-                                            refLineStyle="text"
-                                            yRefLabelText={underlayTextTwo || 'Critical'}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                            </>
-                        )}
-                        {underlayLine && underlays === 'vertical' && (
-                            <>
-                                <ReferenceLine
-                                    x={StartOfRange}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="x"
-                                            size={size}
-                                            refLineStyle="text"
-                                            xRefLabelText={underlayTextOne}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                                <ReferenceLine
-                                    x={EndOfRange}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="x"
-                                            size={size}
-                                            refLineStyle="text"
-                                            xRefLabelText={underlayTextTwo}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                            </>
-                        )}
-                        {yRefLineValue && (
-                            <ReferenceLine
-                                y={yRefLineValue}
-                                stroke="#424E54"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle={yRefLineStyle}
-                                        yRefLabelText={yRefLabelText}
-                                        width="100%"
-                                    />
-                                }
-                            />
-                        )}
-                        {xRefLineValue && (
-                            <ReferenceLine
-                                x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
-                                stroke="black"
-                                label={
-                                    <CustomRefLabel
-                                        refLineStyle={xRefLineStyle}
-                                        pos="x"
-                                        xRefLabelText={xRefLabelText}
-                                        width="100%"
-                                        isOutside={false}
-                                        size={size}
-                                    />
-                                }
-                            />
-                        )}
-                        <ReferenceLine y={0} stroke="#424E54" />
                     </RechartsLineChart>
                 </ResponsiveContainer>
             </Box>
