@@ -610,7 +610,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         useMinMaxDomain = false,
     } = props;
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
-    const hasNegativeDatakey = lines.some((line) => data.some((item) => item[line.dataKey] < 0));
     const channelFont = size === 'large' ? 16 : 12;
     const [disable, setDisable] = useState([]);
     const [activeLine, setActiveLine] = useState([]);
