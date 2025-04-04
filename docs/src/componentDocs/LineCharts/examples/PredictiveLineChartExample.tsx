@@ -1,11 +1,12 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import LineWithPrediction from "../../LineCharts/chartCode/PredictiveLineChart";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/getDayChartData";
 
 export const PredictiveLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineWithPrediction
+    <LineChart
+      type="predictive"
       data={data.fields}
       lines={[
         {
@@ -25,10 +26,11 @@ export const PredictiveLineChartExample = (): JSX.Element => (
           stroke: "#f0cb2f",
         },
       ]}
-      yAxisKey="y"
+      legendType="standard"
+      tooltipType="single"
       xAxisKey="x"
-      dots={false}
-      tooltip={true}
+      yAxisKey="y"
+      yAxisUnit="W"
     />
   </ExampleShowcase>
 );

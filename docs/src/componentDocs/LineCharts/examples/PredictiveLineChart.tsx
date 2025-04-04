@@ -3,30 +3,31 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { PredictiveLineChartExample } from "./PredictiveLineChartExample";
 
-const codeSnippet = `<LineWithPrediction
-    data={dataPredictive.fields} 
+const codeSnippet = `<LineChart
+    data={data.fields}
     lines={[
-        { 
-            dataKey: 'Battery',
-            dataKey1: 'measured',
-            dataKey2: 'forecast',
-            dataLabel1: 'BatteryMeasured',
-            dataLabel2: 'BatteryPredicted',
-            stroke: '#0088f2'
-        },
-        {
-            dataKey: 'EDF',
-            dataKey1: 'measured',
-            dataKey2: 'forecast',
-            dataLabel1: 'EDFMeasured',
-            dataLabel2: 'EDFPredicted',
-            stroke: '#f0cb2f'
-        }
+      {
+        dataKey: "Battery",
+        dataKey1: "measured",
+        dataKey2: "forecast",
+        dataLabel1: "BatteryMeasured",
+        dataLabel2: "BatteryPredicted",
+        stroke: "#0088f2",
+      },
+      {
+        dataKey: "EDF",
+        dataKey1: "measured",
+        dataKey2: "forecast",
+        dataLabel1: "EDFMeasured",
+        dataLabel2: "EDFPredicted",
+        stroke: "#f0cb2f",
+      },
     ]}
-    xAxisKey='x'
-    yAxisKey='y'
-    dots={false}
-    tooltip={true}
+    legendType="standard"
+    tooltipType="single"
+    xAxisKey="x"
+    yAxisKey="y"
+    yAxisUnit="W"    
 />`;
 
 export const PredictiveLineChart = (): JSX.Element => (
@@ -42,7 +43,7 @@ export const PredictiveLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/chartCode/PredictiveLineChart.jsx"
+      url="componentDocs/LineCharts/examples/PredictiveLineChartExample.tsx"
     />
   </Box>
 );

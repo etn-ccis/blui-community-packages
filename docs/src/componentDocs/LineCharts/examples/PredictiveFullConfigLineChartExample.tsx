@@ -1,11 +1,12 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import LineWithFullConfigPrediction from "../../LineCharts/chartCode/LineWithFullConfigPrediction";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/getDayChartData";
 
 export const PredictiveFullConfigLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineWithFullConfigPrediction
+    <LineChart
+      type="predictive"
       data={data.fields}
       lines={[
         {
@@ -25,17 +26,17 @@ export const PredictiveFullConfigLineChartExample = (): JSX.Element => (
           stroke: "#39b620",
         },
       ]}
-      dataKey1="measured"
-      dataKey2="forecast"
-      tooltip={true}
-      size="medium"
+      xRefLineValue={1641054610}
+      xRefLabelText="XrefLine"
+      xRefLineStyle="chip"
+      underlays="horizontal"
+      underlayLine={true}
+      legendType="interactive"
+      tooltipType="single"
       xAxisKey="x"
       yAxisKey="y"
       yAxisUnit="W"
-      xRefLabelText="XrefLine"
-      xRefLineValue={1641061810}
       dots={false}
-      underlays="none"
     />
   </ExampleShowcase>
 );

@@ -12,9 +12,9 @@ import Overview from "../componentDocs/overview.mdx";
 // Examples markdown
 import BarChartExamples from "../componentDocs/BarCharts/markdown/BarChartExamples.mdx";
 import BarChartAPIDocs from "../componentDocs/BarCharts/markdown/BarChartAPIDocs.mdx";
-// import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
+import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
-// import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
+import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
 import DynamicDataSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorAPIDocs.mdx";
@@ -31,7 +31,7 @@ import ServiceRequestNotification from "../emailTemplateDocs/ServiceRequestNotif
 import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
-// import { LineChartPlaygroundComponent } from '../componentDocs/LineCharts/playground';
+import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/DynamicDataSelectorPlayground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
@@ -94,28 +94,28 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
-          // {
-          //   title: "Line Chart",
-          //   path: "line-charts/",
-          //   element: <ComponentPreviewPage title={"Line Chart"} />,
-          //   children: [
-          //     {
-          //       title: "examples",
-          //       path: "examples",
-          //       element: <LineChartExamples />,
-          //     },
-          //     {
-          //       title: "API Docs",
-          //       path: "api-docs",
-          //       element: <LineChartAPIDocs />,
-          //     },
-          //     {
-          //       title: "playground",
-          //       path: "playground",
-          //       element: <LineChartPlaygroundComponent />,
-          //     },
-          //   ],
-          // },
+          {
+            title: "Line Chart",
+            path: "line-charts/",
+            element: <ComponentPreviewPage title={"Line Chart"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <LineChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <LineChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <LineChartPlaygroundComponent />,
+              },
+            ],
+          },
           {
             title: "Pie Chart",
             path: "pie-charts/",

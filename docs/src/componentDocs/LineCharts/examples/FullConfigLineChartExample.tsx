@@ -1,26 +1,32 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 // import LineWithFullConfig from '../../LineCharts/chartCode/LineWithFullConfig';
-import { LinechartFullConfig } from "@blui-community/bl-charts-components";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
 import { data } from "../../data/data";
 
 export const FullConfigLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LinechartFullConfig
+    <LineChart
+      type="standard"
       data={data}
-      xAxisKey="name"
-      yAxisUnit="W"
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
         { dataKey: "EV Charger", stroke: "#f0cb2f" },
         { dataKey: "Battery1", stroke: "#f47721" },
       ]}
+      xAxisKey="name"
       xRefLineValue="Fri"
       yRefLineValue={5000}
-      yRefLabelText="YrefLine"
       xRefLabelText="XrefLine"
+      yRefLabelText="YrefLine"
+      xRefLineStyle="chip"
+      yRefLineStyle="chip"
+      legendType="interactive"
       underlays="horizontal"
-      size="medium"
+      underlayLine={true}
+      tooltipType="multi"
+      yAxisUnit="W"
+      dots={true}
     />
   </ExampleShowcase>
 );
