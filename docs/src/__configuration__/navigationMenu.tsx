@@ -118,9 +118,9 @@ export const pageDefinitions: RouteConfig[] = [
           },
 
           {
-            title: "Dynamic Data Selector",
-            path: "dynamicdataselector/",
-            element: <ComponentPreviewPage title={"Dynamic Data Selector"} />,
+            title: "Dynamic Data Line Chart",
+            path: "dynamicdatalinechart/",
+            element: <ComponentPreviewPage title={"Dynamic Data Line Chart"} />,
             children: [
               {
                 title: "examples",
