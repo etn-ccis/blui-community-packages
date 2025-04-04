@@ -7,7 +7,7 @@ export type LineConfig = {
     strokeDasharray?: string;
 };
 
-export type DataManipulationProps = {
+export type DynamicDataLineChartProps = {
     label?: string;
     lines: LineConfig[];
     xAxisKey: string;

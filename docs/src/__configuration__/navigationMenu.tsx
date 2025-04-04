@@ -116,6 +116,29 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
+
+          {
+            title: "Dynamic Data Selector",
+            path: "dynamicdataselector/",
+            element: <ComponentPreviewPage title={"Dynamic Data Selector"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <DynamicDataSelectorExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <DynamicDataSelectorAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <DynamicDataSelectorPlaygroundComponent />,
+              },
+            ],
+          },
           {
             title: "Pie Chart",
             path: "pie-charts/",
@@ -146,30 +169,6 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "Data Granularity",
                 path: "data-granularity/",
                 pages: [
-                  {
-                    title: "Dynamic Data Selector",
-                    path: "dynamicdataselector/",
-                    element: (
-                      <ComponentPreviewPage title={"Dynamic Data Selector"} />
-                    ),
-                    children: [
-                      {
-                        title: "examples",
-                        path: "examples",
-                        element: <DynamicDataSelectorExamples />,
-                      },
-                      {
-                        title: "API Docs",
-                        path: "api-docs",
-                        element: <DynamicDataSelectorAPIDocs />,
-                      },
-                      {
-                        title: "playground",
-                        path: "playground",
-                        element: <DynamicDataSelectorPlaygroundComponent />,
-                      },
-                    ],
-                  },
                   {
                     title: "Time Selector",
                     path: "timeselector/",

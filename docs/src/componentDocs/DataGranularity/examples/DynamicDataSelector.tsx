@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { DynamicDataSelectorExample } from "./DynamicDataSelectorExample";
 
-const codeSnippet = `<DataManipulation
+const codeSnippet = `<DynamicDataLineChart
     data={data}
     lines={[{ dataKey: 'avg',  stroke: '#0088f2' }]}
     xAxisKey='timestamp'
@@ -18,7 +18,7 @@ export const DynamicDataSelector = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/DataGranularity/examples/DataManipulationExample.tsx"
+      url="componentDocs/DataGranularity/examples/DynamicDataSelectorExample.tsx"
     />
   </Box>
 );

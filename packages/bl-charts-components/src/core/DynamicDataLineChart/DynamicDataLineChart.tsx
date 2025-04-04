@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import moment from 'moment';
 import { TimeSelector } from '../TimeSelector';
-import { CustomLegendProps, DataManipulationProps, TooltipDataGranularityProps } from './types';
+import { CustomLegendProps, DynamicDataLineChartProps, TooltipDataGranularityProps } from './types';
 
 const CustomLegend = ({ payload }: CustomLegendProps): JSX.Element => (
     <>
@@ -128,7 +128,7 @@ const TooltipDataGranularity = ({
     return null;
 };
 
-export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
+export const DynamicDataLineChart: React.FC<DynamicDataLineChartProps> = (props) => {
     const {
         lines,
         xAxisKey,
