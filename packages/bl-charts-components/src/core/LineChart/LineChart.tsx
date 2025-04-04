@@ -783,8 +783,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
     }, [dots]);
 
-    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-
     return (
         <Box>
             <Box
@@ -826,7 +824,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             allowDuplicatedCategory={false}
                             tickFormatter={
                                 isPredictiveData
-                                    ? (num) =>
+                                    ? (num: number): string =>
                                           `${new Date(num * 1000).toLocaleString('en-GB', {
                                               hour: '2-digit',
                                               minute: '2-digit',
@@ -836,6 +834,13 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             scale={isPredictiveData ? 'time' : undefined}
                             domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
                             interval={size === 'large' ? 0 : size === 'medium' ? 1 : 2}
+                            tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
+                            stroke={
+                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
+                            }
+                            strokeDasharray={
+                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
+                            }
                         />
                         <YAxis
                             stroke="black"
