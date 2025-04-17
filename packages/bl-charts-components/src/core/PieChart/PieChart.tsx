@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, Legend, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, HighlightPieChartSegmentProps, SinglePointTooltipNoHeadingProps } from './types';
 
-const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element => {
+const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element | null => {
     if (active && payload && payload.length) {
         return (
             <Box
@@ -96,7 +96,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsPieChart>
                         <Pie
-                            activeIndex={activeIndex}
+                            activeIndex={activeIndex ?? undefined}
                             data={data}
                             startAngle={-270}
                             activeShape={HighlightPieChartSegment}
