@@ -144,7 +144,8 @@ const CheckboxLegend = ({
                         }}
                         onClick={() => {
                             handleLegendClick(dataKey, disable, setDisable);
-                            handleLegendChange && handleLegendChange(index);                        }}
+                            handleLegendChange && handleLegendChange(index);
+                        }}
                     />
                     <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
                 </Box>
@@ -276,7 +277,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
-        const [checked, setChecked] = useState([true, true, true, true]);
+    const [checked, setChecked] = useState([true, true, true, true]);
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -291,7 +292,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             wrapperStyle={{ outline: 'none' }}
             cursor={{ fill: 'white', strokeWidth: 2, fillOpacity: '0.25' }}
             content={
-                <MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey || ''} yAxisUnit={yAxisUnit || ''} />
+                <MultiPointTooltipWithHeading
+                    active={false}
+                    payload={[]}
+                    xAxisKey={xAxisKey || ''}
+                    yAxisUnit={yAxisUnit || ''}
+                />
             }
         />
     );
@@ -341,7 +347,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex ?? null);                                setMouseLeave(false);
+                                setFocusBar(state.activeTooltipIndex ?? null);
+                                setMouseLeave(false);
                             } else {
                                 setFocusBar(null);
                                 setMouseLeave(true);
@@ -392,7 +399,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         {data.map((entry, index) => (
                                             <Cell
                                                 opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
-                                                key={`${entry[xAxisKey || '']}${bar.dataKey}`}                                            />
+                                                key={`${entry[xAxisKey || '']}${bar.dataKey}`}
+                                            />
                                         ))}
                                     </Bar>
                                 ))}

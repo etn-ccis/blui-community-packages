@@ -41,20 +41,25 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
     return null;
 };
 
-const HighlightPieChartSegment = (props: any): JSX.Element => {
-    const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
-    return (
-        <Sector
-            cx={cx}
-            cy={cy}
-            innerRadius={innerRadius}
-            outerRadius={outerRadius}
-            startAngle={startAngle}
-            endAngle={endAngle}
-            fill={`${fill}D8`}
-        />
-    );
-};
+const HighlightPieChartSegment = ({
+    cx,
+    cy,
+    innerRadius,
+    outerRadius,
+    startAngle,
+    endAngle,
+    color,
+}: HighlightPieChartSegmentProps): JSX.Element => (
+    <Sector
+        cx={cx}
+        cy={cy}
+        innerRadius={innerRadius}
+        outerRadius={outerRadius}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        fill={`${color}D8`}
+    />
+);
 
 export const PieChart: React.FC<PieChartProps> = (props) => {
     const { data, size = 'large', legend = 'left', donut = false } = props;
