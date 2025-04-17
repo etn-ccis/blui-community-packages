@@ -144,7 +144,9 @@ const CheckboxLegend = ({
                         }}
                         onClick={() => {
                             handleLegendClick(dataKey, disable, setDisable);
-                            handleLegendChange && handleLegendChange(index);
+                            if (handleLegendChange) {
+                                handleLegendChange(index);
+                            }
                         }}
                     />
                     <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
