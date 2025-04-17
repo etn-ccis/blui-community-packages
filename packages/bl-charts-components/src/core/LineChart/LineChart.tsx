@@ -104,7 +104,7 @@ const CheckboxLegend = ({
 // changes the default legend to a colored square and then the name of the data.
 const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
     if (!payload) {
-        return null; // Handle undefined payload
+        return null;
     }
 
     return (
