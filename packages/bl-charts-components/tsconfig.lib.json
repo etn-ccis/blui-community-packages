@@ -2,6 +2,13 @@
     "extends": "./tsconfig",
     "compilerOptions": {
         "outDir": "./dist",
-        "declaration": true
-    }
+        "declaration": true,
+        "module": "ESNext",
+        "target": "ESNext",
+        "jsx": "react",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+    },
+    "include": ["src/**/*"],
+    "exclude": ["node_modules", "dist"]
 }

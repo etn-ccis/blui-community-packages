@@ -1,7 +1,7 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/generatedData";
-import { DataManipulation } from "../../../../../packages/bl-charts-components/src/core";
+import { DataManipulation } from "@blui-community/bl-charts-components";
 
 export const DynamicDataSelectorExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>

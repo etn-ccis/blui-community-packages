@@ -98,8 +98,8 @@ const CustomRefLabel = ({
 
 const handleLegendClick = (
     dataKey: string | boolean,
-    disable: boolean[],
-    setDisable: React.Dispatch<React.SetStateAction<boolean[]>>
+    disable: string[],
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
     if (_.includes(disable, dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
@@ -131,7 +131,7 @@ const CheckboxLegend = ({
                     }}
                 >
                     <Checkbox
-                        checked={checked[index]}
+                        checked={checked ? checked[index] : false}
                         name={dataKey}
                         sx={{
                             color,
@@ -144,8 +144,7 @@ const CheckboxLegend = ({
                         }}
                         onClick={() => {
                             handleLegendClick(dataKey, disable, setDisable);
-                            handleLegendChange(index);
-                        }}
+                            handleLegendChange && handleLegendChange(index);                        }}
                     />
                     <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
                 </Box>
@@ -193,7 +192,7 @@ const MultiPointTooltipWithHeading = ({
     payload,
     xAxisKey,
     yAxisUnit,
-}: MultiPointTooltipWithHeadingProps): JSX.Element => {
+}: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     if (active && payload?.length > 0) {
         return (
             <Box
@@ -276,8 +275,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     } = props;
     const channelFont = size === 'large' ? 16 : 12;
     const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
-    const [disable, setDisable] = useState([]);
-    const [checked, setChecked] = useState([true, true, true, true]);
+    const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
+        const [checked, setChecked] = useState([true, true, true, true]);
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -292,7 +291,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             wrapperStyle={{ outline: 'none' }}
             cursor={{ fill: 'white', strokeWidth: 2, fillOpacity: '0.25' }}
             content={
-                <MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />
+                <MultiPointTooltipWithHeading active={false} payload={[]} xAxisKey={xAxisKey || ''} yAxisUnit={yAxisUnit || ''} />
             }
         />
     );
@@ -322,7 +321,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             )}
         />
     );
-    const [focusBar, setFocusBar] = useState(null);
+    const [focusBar, setFocusBar] = useState<number | null>(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
@@ -342,8 +341,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex);
-                                setMouseLeave(false);
+                                setFocusBar(state.activeTooltipIndex ?? null);                                setMouseLeave(false);
                             } else {
                                 setFocusBar(null);
                                 setMouseLeave(true);
@@ -381,7 +379,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         {legendOn}
                         {bars &&
                             bars
-                                .filter((bar) => !_.includes(disable, bar.dataKey))
+                                .filter((bar) => !disable.includes(bar.dataKey))
                                 .map((bar) => (
                                     <Bar
                                         type="monotone"
@@ -394,8 +392,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         {data.map((entry, index) => (
                                             <Cell
                                                 opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
-                                                key={`${entry[xAxisKey]}${bar.dataKey}`}
-                                            />
+                                                key={`${entry[xAxisKey || '']}${bar.dataKey}`}                                            />
                                         ))}
                                     </Bar>
                                 ))}
@@ -404,7 +401,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             stroke="#424E54"
                             label={
                                 <CustomRefLabel
-                                    refLineStyle={xRefLineStyle}
+                                    refLineStyle={xRefLineStyle || ''}
                                     pos="x"
                                     yRefLabelText={yRefLabelText}
                                     xRefLabelText={xRefLabelText}
@@ -424,7 +421,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                     <CustomRefLabel
                                         pos="y"
                                         isOutside
-                                        refLineStyle={yRefLineStyle}
+                                        refLineStyle={yRefLineStyle || ''}
                                         size={size}
                                         yRefLabelText={yRefLabelText}
                                         width="100%"

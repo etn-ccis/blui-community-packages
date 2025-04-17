@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, Legend, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, HighlightPieChartSegmentProps, SinglePointTooltipNoHeadingProps } from './types';
 
-const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element => {
+const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element | null => {
     if (active && payload && payload.length) {
         return (
             <Box
@@ -41,25 +41,20 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
     return null;
 };
 
-const HighlightPieChartSegment = ({
-    cx,
-    cy,
-    innerRadius,
-    outerRadius,
-    startAngle,
-    endAngle,
-    color,
-}: HighlightPieChartSegmentProps): JSX.Element => (
-    <Sector
-        cx={cx}
-        cy={cy}
-        innerRadius={innerRadius}
-        outerRadius={outerRadius}
-        startAngle={startAngle}
-        endAngle={endAngle}
-        fill={`${color}D8`}
-    />
-);
+const HighlightPieChartSegment = (props: any): JSX.Element => {
+    const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
+    return (
+        <Sector
+            cx={cx}
+            cy={cy}
+            innerRadius={innerRadius}
+            outerRadius={outerRadius}
+            startAngle={startAngle}
+            endAngle={endAngle}
+            fill={`${fill}D8`}
+        />
+    );
+};
 
 export const PieChart: React.FC<PieChartProps> = (props) => {
     const { data, size = 'large', legend = 'left', donut = false } = props;
@@ -96,7 +91,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsPieChart>
                         <Pie
-                            activeIndex={activeIndex}
+                            activeIndex={activeIndex ?? undefined}
                             data={data}
                             startAngle={-270}
                             activeShape={HighlightPieChartSegment}

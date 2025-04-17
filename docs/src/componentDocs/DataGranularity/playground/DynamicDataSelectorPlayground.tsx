@@ -9,7 +9,7 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { DataManipulation } from "../../../../../packages/bl-charts-components/src/core";
+import { DataManipulation } from "@blui-community/bl-charts-components";
 import { data as generatedData } from "../../data/generatedData";
 
 const inputConfig: InputConfig = [

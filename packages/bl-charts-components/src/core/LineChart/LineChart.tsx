@@ -102,42 +102,48 @@ const CheckboxLegend = ({
     </Box>
 );
 // changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
-        {payload.map((item) => (
-            <Box
-                key={item.dataKey}
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    padding: '16px',
-                    gap: '8px',
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: 400,
-                    fontSize: '14px',
-                    lineHeight: '18px',
-                }}
-            >
+const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
+    if (!payload) {
+        return null; // Handle undefined payload
+    }
+
+    return (
+        <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
+            {payload.map((item) => (
                 <Box
+                    key={item.dataKey}
                     sx={{
                         display: 'flex',
-                        width: '18px',
-                        height: '18px',
-                        backgroundColor: item.color,
-                        borderRadius: '10%',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        padding: '16px',
+                        gap: '8px',
+                        fontFamily: 'Open Sans',
+                        fontStyle: 'normal',
+                        fontWeight: 400,
+                        fontSize: '14px',
+                        lineHeight: '18px',
                     }}
-                />
-                {item.value}
-            </Box>
-        ))}
-    </Box>
-);
+                >
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            width: '18px',
+                            height: '18px',
+                            backgroundColor: item.color,
+                            borderRadius: '10%',
+                        }}
+                    />
+                    {item.value}
+                </Box>
+            ))}
+        </Box>
+    );
+};
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
-    const ypos = y - 10;
+    const ypos = (y ?? 0) - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
             <ChannelValue
@@ -157,7 +163,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYCh
 
 // Create custom x axis tick.  Uses the BLUI channel value style
 const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 12} y={y} width="100px" height="417px">
+    <foreignObject x={(x ?? 0) - 12} y={y ?? 0} width="100px" height="417px">
         <ChannelValue
             value={payload.value}
             fontSize={channelFont}
@@ -246,7 +252,7 @@ const CustomRefLabel = ({
 
 // function to return the highest and lowest value for the YAxis
 const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProps): { min: number; max: number } => {
-    const allValues = [];
+    const allValues: number[] = [];
     const linesDataKeyArray = lines.map((item) => item.dataKey);
 
     array.forEach((item) => {
@@ -265,7 +271,7 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
 const UnderLayValues = ({ data }: UnderLayValuesProps): [number, number, string, string] => {
-    const dataValues = [];
+    const dataValues: number[] = [];
     const length = Object.keys(data).length;
     const maxTick = Math.floor(length / 2);
     let verTickOne;
@@ -285,7 +291,7 @@ const UnderLayValues = ({ data }: UnderLayValuesProps): [number, number, string,
     }
 
     const MaxValue = Math.max(...dataValues);
-    return [0.75 * MaxValue, 0.93 * MaxValue, verTickOne.name, verTickTwo.name];
+    return [0.75 * MaxValue, 0.93 * MaxValue, verTickOne?.name ?? '', verTickTwo?.name ?? ''];
 };
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
@@ -295,8 +301,8 @@ const MultiPointTooltipWithHeading = ({
     payload,
     xAxisKey,
     yAxisUnit,
-}: LineChartMultiPointTooltipWithHeadingProps): JSX.Element => {
-    if (active && payload?.length > 0) {
+}: LineChartMultiPointTooltipWithHeadingProps): JSX.Element | null => {
+    if (active && (payload?.length ?? 0) > 0) {
         return (
             <Box
                 sx={{
@@ -316,8 +322,8 @@ const MultiPointTooltipWithHeading = ({
                     color: '#424e54',
                 }}
             >
-                {payload[0].payload[xAxisKey]}
-                {payload.map((line, index) => (
+                {payload?.[0]?.payload[xAxisKey]}
+                {payload?.map((line, index) => (
                     <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
                         <Box
                             sx={{
@@ -329,7 +335,7 @@ const MultiPointTooltipWithHeading = ({
                             }}
                         />
                         <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload[index]?.name}
+                            {payload?.[index]?.name}
                         </Typography>
                         <Box
                             sx={{
@@ -343,7 +349,7 @@ const MultiPointTooltipWithHeading = ({
                         >
                             <ChannelValue
                                 key={line.dataKey}
-                                value={payload[0].payload[line.dataKey]}
+                                value={payload?.[0]?.payload[line.dataKey]}
                                 units={yAxisUnit}
                                 unitSpace="show"
                                 color="#424E54"
@@ -369,12 +375,11 @@ const SinglePointTooltipWithHeading = ({
     yAxisUnit,
     lines,
 }: SinglePointTooltipWithHeadingProps): JSX.Element | null => {
-    if (active && payload?.length > 0 && lines?.length > 0) {
-        const hoveredLine = lines.find((line) => payload.some((p) => p.dataKey === line.dataKey));
+    if (active && (payload?.length ?? 0) > 0 && lines?.length > 0) {
+        const hoveredLine = lines.find((line) => (payload ?? []).some((p) => p.dataKey === line.dataKey));
         if (!hoveredLine) return null;
-        const hoveredPayload = payload.find((p) => p.dataKey === hoveredLine.dataKey);
+        const hoveredPayload = (payload ?? []).find((p) => p.dataKey === hoveredLine.dataKey);
         if (!hoveredPayload) return null;
-
         return (
             <Box
                 sx={{
@@ -491,7 +496,7 @@ const UnderLayValuesForTimeDataPrediction = ({
         const { [dataKey2]: predict } = data[i];
         const maxActual = getMaxPrediction(actual, yAxisKey);
         const maxForecast = getMaxPrediction(predict, yAxisKey);
-        globalMax = Math.max(globalMax, maxActual[yAxisKey], maxForecast[yAxisKey]);
+        globalMax = Math.max(globalMax, maxActual?.[yAxisKey] ?? 0, maxForecast?.[yAxisKey] ?? 0);
         startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
         endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
     }
@@ -506,9 +511,9 @@ const MultiPointTooltipWithHeadingEpoch = ({
     xAxisKey,
     yAxisUnit,
 }: MultiPointTooltipWithHeadingEpochProps): JSX.Element | null => {
-    if (active && payload?.length > 0) {
+    if (active && (payload?.length ?? 0) > 0) {
         const time = (): string =>
-            `${new Date(payload[0].payload[xAxisKey] * 1000).toLocaleString('en-GB', {
+            `${new Date((payload?.[0]?.payload?.[xAxisKey] ?? 0) * 1000).toLocaleString('en-GB', {
                 hour: '2-digit',
                 minute: '2-digit',
             })}`;
@@ -533,7 +538,7 @@ const MultiPointTooltipWithHeadingEpoch = ({
                 }}
             >
                 {t}
-                {payload.map((line, index) => (
+                {(payload ?? []).map((line, index) => (
                     <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
                         <Box
                             sx={{
@@ -545,7 +550,7 @@ const MultiPointTooltipWithHeadingEpoch = ({
                             }}
                         />
                         <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload[index]?.name}
+                            {payload?.[index]?.name ?? ''}
                         </Typography>
                         <Box
                             sx={{
@@ -559,7 +564,7 @@ const MultiPointTooltipWithHeadingEpoch = ({
                         >
                             <ChannelValue
                                 key={line.dataKey}
-                                value={payload[0].payload[line.dataKey].toFixed(2)}
+                                value={payload?.[0]?.payload?.[line.dataKey]?.toFixed(2) ?? ''}
                                 units={yAxisUnit}
                                 unitSpace="show"
                                 color="#424E54"
@@ -611,8 +616,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     } = props;
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const channelFont = size === 'large' ? 16 : 12;
-    const [disable, setDisable] = useState([]);
-    const [activeLine, setActiveLine] = useState([]);
+    const [disable, setDisable] = useState<string[]>([]);
+    const [activeLine, setActiveLine] = useState<Array<{ dataKey: string }>>([]);
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -629,8 +634,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <CheckboxLegend
                             payload={lines?.map((line) => ({
                                 dataKey: line.dataKey,
-                                color: line.stroke,
-                                value: line.dataLabel || line.dataKey,
+                                color: line.stroke ?? '',
+                                value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
                             }))}
                             disable={disable}
                             setDisable={setDisable}
@@ -647,15 +652,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     height={48}
                     align="center"
                     layout="horizontal"
-                    payload={
-                        isPredictiveData
-                            ? lines?.map((line) => ({
-                                  value: line.dataLabel1,
-                                  color: line.stroke,
-                              }))
-                            : undefined
-                    }
-                    content={CustomLegend}
+                    content={() => (
+                        <CustomLegend
+                            payload={lines?.map((line) => ({
+                                dataKey: line.dataKey,
+                                color: line.stroke ?? '',
+                                value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
+                            }))}
+                        />
+                    )}
                     wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
                 />
             );
@@ -671,7 +676,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
-                    content={<MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+                    content={<MultiPointTooltipWithHeadingEpoch xAxisKey={xAxisKey} yAxisUnit={yAxisUnit ?? ''} />}
                     cursor={{
                         stroke: '#727E84',
                         strokeWidth: 1,
@@ -687,7 +692,11 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
                     content={
-                        <SinglePointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} lines={activeLine} />
+                        <SinglePointTooltipWithHeading
+                            xAxisKey={xAxisKey}
+                            yAxisUnit={yAxisUnit ?? ''}
+                            lines={activeLine}
+                        />
                     }
                     cursor={{
                         stroke: '#727E84',
@@ -702,7 +711,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
-                    content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit} />}
+                    content={<MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit ?? ''} />}
                     cursor={{
                         stroke: '#727E84',
                         strokeWidth: 1,
@@ -740,9 +749,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const StartOfRange = startOfRange ?? calculatedStartOfRange;
     const EndOfRange = endOfRange ?? calculatedEndOfRange;
 
-    let tickArraySmall = [];
-    let tickArrayMedium = [];
-    let tickArrayLarge = [];
+    let tickArraySmall: number[] = [];
+    let tickArrayMedium: number[] = [];
+    let tickArrayLarge: number[] = [];
 
     if (type === 'predictive') {
         tickArraySmall = [
@@ -846,7 +855,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             tickLine={false}
                             tick={
                                 <YChannelValueLabel
-                                    yAxisUnit={yAxisUnit}
+                                    yAxisUnit={yAxisUnit ?? ''}
                                     channelFont={channelFont}
                                     y={0}
                                     payload={undefined}
