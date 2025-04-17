@@ -156,21 +156,31 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYCh
 };
 
 // Create custom x axis tick.  Uses the BLUI channel value style
-const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 12} y={y} width="100px" height="417px">
-        <ChannelValue
-            value={payload.value}
-            fontSize={channelFont}
-            unitSpace="hide"
-            justify-content="flex-start"
-            flex-wrap="wrap"
-            placeholder={undefined}
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
-        />
-    </foreignObject>
-);
+const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => {
+    // Convert the payload value to a human-readable date format if it's a timestamp
+    const formattedValue =
+        typeof payload.value === 'number'
+            ? new Date(payload.value * 1000).toLocaleString('en-GB', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+              })
+            : payload.value;
 
+    return (
+        <foreignObject x={x - 12} y={y} width="100px" height="417px">
+            <ChannelValue
+                value={formattedValue}
+                fontSize={channelFont}
+                unitSpace="hide"
+                justify-content="flex-start"
+                flex-wrap="wrap"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
+            />
+        </foreignObject>
+    );
+};
 // function for label of reference line both text and chip style
 // Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
 const CustomRefLabel = ({
@@ -804,7 +814,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     <RechartsLineChart
                         data={isPredictiveData ? undefined : data}
                         margin={{
-                            right: 10,
+                            right: 20,
                         }}
                     >
                         <CartesianGrid strokeDasharray="3 3" />
@@ -812,13 +822,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             tickLine={false}
                             dataKey={xAxisKey}
                             ticks={
-                                isPredictiveData
-                                    ? size === 'large'
-                                        ? tickArrayLarge
-                                        : size === 'medium'
-                                          ? tickArrayMedium
-                                          : tickArraySmall
-                                    : undefined
+                                size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall
                             }
                             allowDuplicatedCategory={false}
                             tickFormatter={
@@ -832,7 +836,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             }
                             scale={isPredictiveData ? 'time' : undefined}
                             domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                            interval={size === 'large' ? 0 : size === 'medium' ? 1 : 2}
+                            interval={!isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined}
                             tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                             stroke={
                                 data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
