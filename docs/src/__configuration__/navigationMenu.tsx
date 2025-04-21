@@ -16,7 +16,7 @@ import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPID
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
-import DynamicDataSelectorAPIDocs from "../componentDocs/LineCharts/markdown/DynamicDataSelectorAPIDocs.mdx";
+import DynamicDataLineChartAPIDocs from "../componentDocs/LineCharts/markdown/DynamicDataLineChartAPIDocs.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
 import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
 import DynamicDataLineChartExamples from "../componentDocs/LineCharts/markdown/DynamicDataLineChartExamples.mdx";
@@ -117,6 +117,30 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
+            title: "Dynamic Data Line Chart",
+            path: "dynamicdatalinechart/",
+            element: (
+              <ComponentPreviewPage title={"Dynamic Data Line Chart"} />
+            ),
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <DynamicDataLineChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <DynamicDataLineChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <DynamicDataSelectorPlaygroundComponent />,
+              },
+            ],
+          },
+          {
             title: "Pie Chart",
             path: "pie-charts/",
             element: <ComponentPreviewPage title={"Pie Chart"} />,
@@ -146,30 +170,7 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "Data Granularity",
                 path: "data-granularity/",
                 pages: [
-                  {
-                    title: "Dynamic Data Selector",
-                    path: "dynamicdataselector/",
-                    element: (
-                      <ComponentPreviewPage title={"Dynamic Data Selector"} />
-                    ),
-                    children: [
-                      {
-                        title: "examples",
-                        path: "examples",
-                        element: <DynamicDataLineChartExamples />,
-                      },
-                      {
-                        title: "API Docs",
-                        path: "api-docs",
-                        element: <DynamicDataSelectorAPIDocs />,
-                      },
-                      {
-                        title: "playground",
-                        path: "playground",
-                        element: <DynamicDataSelectorPlaygroundComponent />,
-                      },
-                    ],
-                  },
+                  
                   {
                     title: "Time Selector",
                     path: "timeselector/",

@@ -18,7 +18,7 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: true,
     typeLabel: "boolean",
-    description: "Show the legend of data manipulation",
+    description: "Show the legend of dynamic data line chart",
     required: false,
     defaultValue: true,
     category: "Optional Props",
@@ -92,7 +92,7 @@ const DynamicDataSelectorPreview: PreviewComponent = ({ data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-  `<DataManipulation 
+  `<DynamicDataLineChart 
     data={{
       partial: {
         day: [

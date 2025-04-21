@@ -6,13 +6,13 @@ import { DynamicDataLineChart } from "../../../../../packages/bl-charts-componen
 export const DynamicDataLineChartExample = (): JSX.Element => (
   <ExampleShowcase>
     <DynamicDataLineChart
-      tooltip
       data={data}
       lines={[{ dataKey: "avg", stroke: "#0088f2" }]}
       xAxisKey="timestamp"
       graphWidth={900}
       graphHeight={500}
       dots={false}
+      tooltip
       tooltipType="multi"
     />
   </ExampleShowcase>

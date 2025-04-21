@@ -1,24 +1,27 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { DynamicDataLineChartExample } from "../../LineCharts/examples/DynamicDataLineChartExample";
+import { DynamicDataLineChartExample } from "./DynamicDataLineChartExample";
 
-const codeSnippet = `<DataManipulation
+const codeSnippet = `<DynamicDataLineChart 
     data={data}
     lines={[{ dataKey: 'avg',  stroke: '#0088f2' }]}
     xAxisKey='timestamp'
     graphWidth={900}
     graphHeight={500}
     dots={false}
+    tooltip
+    tooltipType="multi"
 />`;
 
-export const DynamicDataSelector = (): JSX.Element => (
+export const DynamicDataLineChart = (): JSX.Element => (
   <Box>
     <DynamicDataLineChartExample />
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/DataGranularity/examples/DataManipulationExample.tsx"
+      url="componentDocs/LineCharts
+      /examples/DynamicDataLineChartExample.tsx"
     />
   </Box>
 );
