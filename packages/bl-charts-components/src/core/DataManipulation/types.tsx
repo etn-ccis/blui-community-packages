@@ -8,7 +8,6 @@ export type LineConfig = {
 };
 
 export type DataManipulationProps = {
-    label?: string;
     lines: LineConfig[];
     xAxisKey: string;
     data: {

@@ -83,6 +83,7 @@ const DynamicDataSelectorPreview: PreviewComponent = ({ data }) => {
         dots={dots}
         legend={legend}
         tooltip={tooltip}
+        tooltipType="multi"
         {...removeEmptyProps(rest)}
       />
     </Box>

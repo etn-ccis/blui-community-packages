@@ -1,18 +1,21 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/generatedData";
-import { DataManipulation } from "../../../../../packages/bl-charts-components/src/core";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core";
 
 export const DynamicDataSelectorExample = (): JSX.Element => (
-  <ExampleShowcase sx={{ justifyContent: "center" }}>
+  <ExampleShowcase>
     {/* <TimeSelector graphWidth={900} /> */}
-    <DataManipulation
+    <LineChart
+    tooltip
+      type="dynamic"
       data={data}
       lines={[{ dataKey: "avg", stroke: "#0088f2" }]}
       xAxisKey="timestamp"
       graphWidth={900}
       graphHeight={500}
       dots={false}
+      tooltipType="multi"
     />
   </ExampleShowcase>
 );
