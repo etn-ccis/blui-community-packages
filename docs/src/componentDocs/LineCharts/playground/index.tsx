@@ -1,2 +1,2 @@
 export * from "./LineChartPlayground";
-export * from './DynamicDataSelectorPlayground';
+export * from "./DynamicDataSelectorPlayground";
