@@ -16,10 +16,10 @@ import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPID
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
-import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
-import DynamicDataSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorAPIDocs.mdx";
+import DynamicDataSelectorAPIDocs from "../componentDocs/LineCharts/markdown/DynamicDataSelectorAPIDocs.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
 import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
+import DynamicDataSelectorExamples from "../componentDocs/LineCharts/markdown/DynamicDataSelectorExamples.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
 import InviteUsers from "../emailTemplateDocs/InviteUsers.mdx";
 import Validation from "../emailTemplateDocs/Validation.mdx";
@@ -33,7 +33,7 @@ import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
-import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/DynamicDataSelectorPlayground";
+import { DynamicDataSelectorPlaygroundComponent } from "../componentDocs/LineCharts/playground/DynamicDataSelectorPlayground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {

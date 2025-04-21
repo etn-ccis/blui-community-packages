@@ -9,7 +9,7 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { DataManipulation } from "../../../../../packages/bl-charts-components/src/core";
+import { LineChart } from "../../../../../packages/bl-charts-components/src/core";
 import { data as generatedData } from "../../data/generatedData";
 
 const inputConfig: InputConfig = [
@@ -76,8 +76,9 @@ const DynamicDataSelectorPreview: PreviewComponent = ({ data }) => {
 
   return (
     <Box sx={{ m: 2 }}>
-      <DataManipulation
+      <LineChart
         data={generatedData}
+        type="dynamic"
         lines={[{ dataKey: "avg", stroke: "#0088f2" }]}
         xAxisKey="timestamp"
         dots={dots}

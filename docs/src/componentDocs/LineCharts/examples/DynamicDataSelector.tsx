@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { DynamicDataSelectorExample } from "./DynamicDataSelectorExample";
+import { DynamicDataSelectorExample } from "../../LineCharts/examples/DynamicDataSelectorExample";
 
 const codeSnippet = `<DataManipulation
     data={data}
