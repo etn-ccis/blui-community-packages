@@ -802,7 +802,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         if (tooltipType === 'none') return null;
 
         if (isDynamicData) {
-            <Tooltip
+            return <Tooltip
                 cursor={{
                     stroke: '#E8EAEA',
                     strokeWidth: 1,
