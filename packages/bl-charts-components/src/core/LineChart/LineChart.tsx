@@ -831,6 +831,19 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         }
 
         if (tooltipType === 'multi') {
+            if(isDynamicData){
+                return <Tooltip
+                cursor={{
+                    stroke: '#E8EAEA',
+                    strokeWidth: 1,
+                    strokeDasharray: '6 6',
+                }}
+                wrapperStyle={{ outline: 'none' }}
+                content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
+            />
+            }
+            
+
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
@@ -1036,7 +1049,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             // eslint-disable-next-line react-hooks/exhaustive-deps
         }, [data, searchCurrent, granularity]);
 
-    const renderLineChart = (): JSX.Element => <RechartsLineChart
+    const renderLineChart = () => {
+        return  <RechartsLineChart
         data={isDynamicData ? graphData : (isPredictiveData ? undefined : data)}
         margin={isDynamicData ? 
             {
@@ -1112,8 +1126,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 ],
             })}
         />
-        {tooltipon}
-        {((!isDynamicData || isDynamicData && !props.legend) && legendOn)}
+        {((!isDynamicData || (isDynamicData && props.tooltip)) && tooltipon)}
+        {((!isDynamicData || (isDynamicData && props.legend)) && legendOn)}
         {!isDynamicData && (underlays === 'horizontal' ? (
             <>
                 <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
@@ -1285,6 +1299,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             />
         )}
     </RechartsLineChart>
+    }
 
     return (
         <Box>
