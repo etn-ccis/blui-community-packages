@@ -7,7 +7,7 @@ export const DynamicDataSelectorExample = (): JSX.Element => (
   <ExampleShowcase>
     {/* <TimeSelector graphWidth={900} /> */}
     <LineChart
-    tooltip
+      tooltip
       type="dynamic"
       data={data}
       lines={[{ dataKey: "avg", stroke: "#0088f2" }]}
