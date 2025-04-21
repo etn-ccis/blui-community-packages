@@ -840,7 +840,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
             />
             }
-            else {
+            
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
@@ -851,7 +851,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         strokeDasharray: '6 6',
                     }}
                 />
-            )}
+            )
         }
 
      return null;
@@ -1054,8 +1054,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             // eslint-disable-next-line react-hooks/exhaustive-deps
         }, []);
 
-    const renderLineChart = () => {
-        return  <RechartsLineChart
+    const renderLineChart = (): JSX.Element => <RechartsLineChart
         data={isDynamicData ? graphData : (isPredictiveData ? undefined : data)}
         margin={isDynamicData ? 
             {
@@ -1304,7 +1303,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             />
         )}
     </RechartsLineChart>
-    }
 
     return (
         <Box>
