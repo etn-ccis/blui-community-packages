@@ -6,5 +6,3 @@ export * from "./VerticalUnderlayLineChart";
 export * from "./FullConfigLineChart";
 export * from "./PredictiveLineChart";
 export * from "./PredictiveFullConfigLineChart";
-export * from "./DataDynamicSelector";
-export * from "./DynamicDataLineChart";
