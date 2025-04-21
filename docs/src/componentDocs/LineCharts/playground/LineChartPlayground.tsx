@@ -11,7 +11,7 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import { data as predictiveData } from "../../data/getDayChartData";
-import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
+import { LineChart } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {

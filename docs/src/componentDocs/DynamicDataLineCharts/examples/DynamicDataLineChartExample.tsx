@@ -1,7 +1,7 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/generatedData";
-import { DynamicDataLineChart } from "../../../../../packages/bl-charts-components/src/core";
+import { DynamicDataLineChart } from "@blui-community/bl-charts-components";
 
 export const DynamicDataLineChartExample = (): JSX.Element => (
   <ExampleShowcase>

@@ -1,6 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { LineChart } from "../../../../../packages/bl-charts-components/src/core/LineChart";
+import { LineChart } from "@blui-community/bl-charts-components";
 import { data } from "../../data/data";
 
 export const LineWithMultipleItemTooltipExample = (): JSX.Element => (

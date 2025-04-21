@@ -1,6 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { PieChart } from "../../../../../packages/bl-charts-components/src/core";
+import { PieChart } from "@blui-community/bl-charts-components";
 import { data } from "../../data/PieChartData";
 
 export const SimplePieChartExample = (): JSX.Element => (

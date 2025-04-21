@@ -10,13 +10,13 @@ export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
         newGranularity: 'day' | 'week' | 'month' | 'year' | null
     ): void => {
         if (newGranularity !== null) {
-            setGranularity(newGranularity);
+            setGranularity?.(newGranularity);
         }
     };
 
     const handleCurrentChange = (_: React.MouseEvent<HTMLElement>, newCurrent: boolean | null): void => {
         if (newCurrent !== null) {
-            setSearchCurrent(newCurrent);
+            setSearchCurrent?.(newCurrent);
         }
     };
 
