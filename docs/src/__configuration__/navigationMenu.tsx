@@ -19,7 +19,7 @@ import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExampl
 import DynamicDataSelectorAPIDocs from "../componentDocs/LineCharts/markdown/DynamicDataSelectorAPIDocs.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
 import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
-import DynamicDataSelectorExamples from "../componentDocs/LineCharts/markdown/DynamicDataSelectorExamples.mdx";
+import DynamicDataLineChartExamples from "../componentDocs/LineCharts/markdown/DynamicDataLineChartExamples.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
 import InviteUsers from "../emailTemplateDocs/InviteUsers.mdx";
 import Validation from "../emailTemplateDocs/Validation.mdx";
@@ -156,7 +156,7 @@ export const pageDefinitions: RouteConfig[] = [
                       {
                         title: "examples",
                         path: "examples",
-                        element: <DynamicDataSelectorExamples />,
+                        element: <DynamicDataLineChartExamples />,
                       },
                       {
                         title: "API Docs",

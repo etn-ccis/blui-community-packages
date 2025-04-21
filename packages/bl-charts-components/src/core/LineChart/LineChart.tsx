@@ -29,10 +29,10 @@ import {
     UnderLayValuesForTimeDataPredictionProps,
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
-    TooltipDataGranularityProps,
 } from './types';
 import { TimeSelector } from '../TimeSelector';
 import moment from 'moment';
+import { TooltipDataGranularityProps } from '../DynamicDataLineChart';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -713,6 +713,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayTextOne,
         underlayTextTwo,
         useMinMaxDomain = false,
+        // graphHeight = 500,
+        // graphWidth = 900,
     } = props;
     const isDynamicData = type ==='dynamic';
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
@@ -829,18 +831,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         }
 
         if (tooltipType === 'multi') {
-            if(isDynamicData){
-                return <Tooltip
-                cursor={{
-                    stroke: '#E8EAEA',
-                    strokeWidth: 1,
-                    strokeDasharray: '6 6',
-                }}
-                wrapperStyle={{ outline: 'none' }}
-                content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
-            />
-            }
-            
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
@@ -851,10 +841,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         strokeDasharray: '6 6',
                     }}
                 />
-            )
+            );
         }
 
-     return null;
+        return null;
     })();
 
     const lowestValue = isDynamicData ? undefined :(isPredictiveData
@@ -1038,23 +1028,16 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             setGraphData(deepDataCopy);
         };
 
-        useEffect(() => {
-            if(isDynamicData)
-            {
-                modifyData();
-            }
-                // eslint-disable-next-line react-hooks/exhaustive-deps
-            }, [data, searchCurrent, granularity, activeLine]);
-
     useEffect(() => {
         if(isDynamicData)
         {
             modifyData();
         }
             // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, []);
+        }, [data, searchCurrent, granularity]);
 
-    const renderLineChart = (): JSX.Element => <RechartsLineChart
+    const renderLineChart = () => {
+        return  <RechartsLineChart
         data={isDynamicData ? graphData : (isPredictiveData ? undefined : data)}
         margin={isDynamicData ? 
             {
@@ -1130,8 +1113,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 ],
             })}
         />
-        {((!isDynamicData || (isDynamicData && props.tooltip)) && tooltipon)}
-        {((!isDynamicData || (isDynamicData && props.legend)) && legendOn)}
+        {tooltipon}
+        {((!isDynamicData || isDynamicData && !props.legend) && legendOn)}
         {!isDynamicData && (underlays === 'horizontal' ? (
             <>
                 <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
@@ -1303,6 +1286,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             />
         )}
     </RechartsLineChart>
+    }
 
     return (
         <Box>

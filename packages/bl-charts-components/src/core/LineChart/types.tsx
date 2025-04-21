@@ -1,6 +1,6 @@
-import { TooltipProps } from "recharts";
+import { DynamicDataLineChartProps } from "../DynamicDataLineChart";
 
-type CommonLineChartProps = {
+export type CommonLineChartProps = {
     // Dataset for the chart
     data: Array<Record<string, any>>;
 
@@ -81,12 +81,6 @@ type PredictiveLine = {
     stroke?: string;
 };
 
-export type DynamicDataLine = {
-    dataKey: string;
-    stroke?: string;
-    strokeDasharray?: string;
-};
-
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: StandardLine[];
@@ -100,23 +94,6 @@ type PredictiveLineChartProps = CommonLineChartProps & {
     tooltipType?: 'single' | 'none';
     xRefLineValue?: number;
     yAxisKey: string;
-};
-
-type DynamicDataLineChartProps = CommonLineChartProps & {
-    type: 'dynamic';
-    lines: DynamicDataLine[];
-    tooltipType?: 'multi' | 'none';
-    xRefLineValue?: number;
-    yAxisKey?: string;
-    data: {
-        partial: Record<string, any>;
-        full: Record<string, any>;
-    };
-    legend?: boolean;
-    tooltip?: boolean;
-    dots?: boolean;
-    graphWidth: number;
-    graphHeight: number;
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps | DynamicDataLineChartProps;
@@ -202,10 +179,4 @@ export type UnderLayValuesForTimeDataPredictionProps = {
     dataKey2: string;
     yAxisKey: string;
     xAxisKey: string;
-};
-
-export type TooltipDataGranularityProps = TooltipProps<number, string> & {
-    xAxisKey: string;
-    lines: DynamicDataLine[];
-    granularity: string;
 };

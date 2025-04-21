@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { DynamicDataSelectorExample } from "../../LineCharts/examples/DynamicDataSelectorExample";
+import { DynamicDataLineChartExample } from "../../LineCharts/examples/DynamicDataLineChartExample";
 
 const codeSnippet = `<DataManipulation
     data={data}
@@ -14,7 +14,7 @@ const codeSnippet = `<DataManipulation
 
 export const DynamicDataSelector = (): JSX.Element => (
   <Box>
-    <DynamicDataSelectorExample />
+    <DynamicDataLineChartExample />
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
