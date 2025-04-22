@@ -385,7 +385,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     })}
 />`;
 
-  const dynamicSnippet = `<DynamicDataLineChart 
+  const dynamicSnippet = `<LineChart 
     data={{
       partial: {
         day: [
