@@ -2,7 +2,7 @@ import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock } from "../../../shared";
 
-const codeSnippet = `export const data = [
+const codeSnippet = `export const dataDynamic = [
   partial: {
     day: [
       {

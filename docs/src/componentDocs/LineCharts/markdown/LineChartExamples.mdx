@@ -1,26 +1,28 @@
-import React, { useEffect } from 'react';
-import { SimpleLineChart } from '../examples/SimpleLineChart';
-import { InteractiveLineChart } from '../examples/InteractiveLineChart';
-import { HorizontalUnderlayLineChart } from '../examples/HorizontalUnderlayLineChart';
-import { VerticalUnderlayLineChart } from '../examples/VerticalUnderlayLineChart';
-import { LineWithNegative } from '../examples/LineWithNegative';
-import { LineWithRefLine } from '../examples/LineWithRefLine';
-import { LineWithSingleItemTooltip } from '../examples/LineWithSingleItemTooltip';
-import { LineWithMultipleItemTooltip } from '../examples/LineWithMultipleItemTooltip';
-import { PredictiveLineChart } from '../examples/PredictiveLineChart';
-import { FullConfigLineChart } from '../examples/FullConfigLineChart';
-import { PredictiveFullConfigLineChart } from '../examples/PredictiveFullConfigLineChart';
-import { DataLineChart } from '../examples/DataLineChart';
+import React, { useEffect } from "react";
+import { SimpleLineChart } from "../examples/SimpleLineChart";
+import { InteractiveLineChart } from "../examples/InteractiveLineChart";
+import { HorizontalUnderlayLineChart } from "../examples/HorizontalUnderlayLineChart";
+import { VerticalUnderlayLineChart } from "../examples/VerticalUnderlayLineChart";
+import { LineWithNegative } from "../examples/LineWithNegative";
+import { LineWithRefLine } from "../examples/LineWithRefLine";
+import { LineWithSingleItemTooltip } from "../examples/LineWithSingleItemTooltip";
+import { LineWithMultipleItemTooltip } from "../examples/LineWithMultipleItemTooltip";
+import { PredictiveLineChart } from "../examples/PredictiveLineChart";
+import { FullConfigLineChart } from "../examples/FullConfigLineChart";
+import { PredictiveFullConfigLineChart } from "../examples/PredictiveFullConfigLineChart";
+import { DataLineChart } from "../examples/DataLineChart";
+import { DataDynamicSelector } from "../examples/DataDynamicSelector";
+import DynamicDataLineChartExamples from "./DynamicDataLineChartExamples.mdx";
 
 export const LineChartExamples = ({ section }) => {
 
-  useEffect(() => {
-    if (section) {
-      const element = document.getElementById(section);
-      if (element) {
-        const headerOffset = 150;
-        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-        const offsetPosition = elementPosition - headerOffset;
+useEffect(() => {
+if (section) {
+const element = document.getElementById(section);
+if (element) {
+const headerOffset = 150;
+const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+const offsetPosition = elementPosition - headerOffset;
 
         window.scrollTo({
           top: offsetPosition,
@@ -28,13 +30,18 @@ export const LineChartExamples = ({ section }) => {
         });
       }
     }
-  }, [section]);
 
-  return (
-    <>
-      <h2 id="Simple_Line_Chart">Data Setup and Structure</h2>
-      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the <code>dataPredictive</code> object will only be used for the Predictive Line Charts):</p>
-      <DataLineChart />
+}, [section]);
+
+return (
+
+<>
+<h2 id="Simple_Line_Chart">Data Setup and Structure</h2>
+<p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the <code>dataPredictive</code> object will only be used for the Predictive Line Charts):</p>
+<DataLineChart />
+
+      <p>For the example dataset used with the Dynamic Data Line Chart, the JSON format will be as follows:</p>
+      <DataDynamicSelector />
       <p>The former is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a <strong>name</strong> property for the category label (e.g., days of the week) and <strong>key-value pairs</strong> for the data values (e.g., <code>Battery</code>, <code>EV Charger</code>).</p>
       <p>The latter is an example of a dataset containing an array of objects where each object represents a time series data point. Each object includes properties like <code>measured</code> and <code>forecast</code>, which hold arrays of key-value pairs representing the data values (e.g., power usage at specific timestamps).</p>
 
@@ -71,7 +78,7 @@ export const LineChartExamples = ({ section }) => {
       <VerticalUnderlayLineChart />
 
       <h2 id="Line_Chart_with_Full_Configuration">Line Chart with Full Configuration</h2>
-      <p>This example showcases all the features available for a standard line chart in BrightLayer Charts, specifically designed for datasets without predictions.</p>      
+      <p>This example showcases all the features available for a standard line chart in BrightLayer Charts, specifically designed for datasets without predictions.</p>
       <FullConfigLineChart />
 
       <h2 id="Predictive_Line_Chart">Predictive Line Chart</h2>
@@ -81,8 +88,13 @@ export const LineChartExamples = ({ section }) => {
       <h2 id="Predictive_Line_Chart_with_Full_Configuration">Predictive Line Chart with Full Configuration</h2>
       <p>Combining all the features of BrightLayer Charts, this variant is designed for data with predictions. It includes reference lines on the underlay segments as well as an x-axis reference line, providing a comprehensive view of the data with forecasted values.</p>
       <PredictiveFullConfigLineChart />
+
+      <DynamicDataLineChartExamples />
     </>
-  );
+
+);
 };
 
 export default LineChartExamples;
+
+;

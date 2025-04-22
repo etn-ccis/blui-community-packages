@@ -1,11 +1,12 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/generatedData";
-import { DynamicDataLineChart } from "@blui-community/bl-charts-components";
+import { LineChart } from "@blui-community/bl-charts-components";
 
 export const DynamicDataLineChartExample = (): JSX.Element => (
   <ExampleShowcase>
-    <DynamicDataLineChart
+    <LineChart
+      type="dynamic"
       data={data}
       lines={[{ dataKey: "avg", stroke: "#0088f2" }]}
       xAxisKey="timestamp"

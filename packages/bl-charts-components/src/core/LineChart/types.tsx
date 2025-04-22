@@ -1,4 +1,4 @@
-import { DynamicDataLineChartProps } from "../DynamicDataLineChart";
+import { TooltipProps } from 'recharts';
 
 export type CommonLineChartProps = {
     // Dataset for the chart
@@ -98,21 +98,21 @@ type PredictiveLineChartProps = CommonLineChartProps & {
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps | DynamicDataLineChartProps;
 
-export type  LineChartXChannelValueLabelProps = {
+export type LineChartXChannelValueLabelProps = {
     x?: number;
     y?: number;
     payload?: any;
     channelFont: number;
 };
 
-export type  LineChartYChannelValueLabelProps = {
+export type LineChartYChannelValueLabelProps = {
     y?: number;
     payload?: any;
     yAxisUnit: string;
     channelFont: number;
 };
 
-export type  LineChartCustomRefLabelProps = {
+export type LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
     viewBox?: any;
@@ -123,7 +123,7 @@ export type  LineChartCustomRefLabelProps = {
     size?: string;
 };
 
-export type  LineChartMultiPointTooltipWithHeadingProps = {
+export type LineChartMultiPointTooltipWithHeadingProps = {
     active?: boolean;
     payload?: any[];
     xAxisKey: string;
@@ -139,7 +139,7 @@ export type LineChartCheckboxLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
-export type  LineChartCustomLegendProps = {
+export type LineChartCustomLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
 };
 
@@ -179,4 +179,33 @@ export type UnderLayValuesForTimeDataPredictionProps = {
     dataKey2: string;
     yAxisKey: string;
     xAxisKey: string;
+};
+
+export type DynamicDataLine = {
+    dataKey: string;
+    stroke?: string;
+    strokeDasharray?: string;
+};
+
+export type TooltipDataGranularityProps = TooltipProps<number, string> & {
+    xAxisKey: string;
+    lines: DynamicDataLine[];
+    granularity: string;
+};
+
+export type DynamicDataLineChartProps = CommonLineChartProps & {
+    type?: 'dynamic';
+    lines: DynamicDataLine[];
+    tooltipType?: 'multi' | 'none';
+    xRefLineValue?: number;
+    yAxisKey?: string;
+    data: {
+        partial: Record<string, any>;
+        full: Record<string, any>;
+    };
+    legend?: boolean;
+    tooltip?: boolean;
+    dots?: boolean;
+    graphWidth: number;
+    graphHeight: number;
 };

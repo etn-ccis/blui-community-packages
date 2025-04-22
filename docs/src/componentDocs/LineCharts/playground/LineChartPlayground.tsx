@@ -11,19 +11,22 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import { data as predictiveData } from "../../data/getDayChartData";
+import { data as dynamicData } from "../../data/generatedData";
+
 import { LineChart } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
     id: "type",
     type: "select",
-    typeLabel: `'standard', 'predictive'`,
+    typeLabel: `'standard', 'predictive', 'dynamic'`,
     description: "Select the chart type to display",
     required: true,
     initialValue: "standard",
     options: [
       { label: "Standard", value: "standard" },
       { label: "Predictive", value: "predictive" },
+      { label: "Dynamic", value: "dynamic" },
     ],
     category: "Required Props",
   },
@@ -248,11 +251,13 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     xRefLineValue,
     yRefLineValue,
     tooltipType,
+    tooltip,
     type,
     ...rest
   } = data;
 
   const isPredictive = type === "predictive";
+  const isDynamic = type === "dynamic";
 
   const predictiveLines = [
     {
@@ -273,6 +278,8 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     },
   ];
 
+  const dynamicLines = [{ dataKey: "avg", stroke: "#0088f2" }];
+
   const nonPredictiveLines = [
     { dataKey: "Battery", stroke: "#0088f2" },
     { dataKey: "EV Charger", stroke: "#f0cb2f" },
@@ -282,24 +289,39 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
   const adjustedXRefLineValue = isPredictive
     ? Number(xRefLineValue)
     : String(xRefLineValue);
-
+  console.log("type", type, isDynamic);
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <LineChart
         type={type || "standard"}
-        data={isPredictive ? predictiveData.fields : chartData}
-        lines={isPredictive ? predictiveLines : nonPredictiveLines}
-        xAxisKey={isPredictive ? "x" : "name"}
+        data={
+          isDynamic
+            ? dynamicData
+            : isPredictive
+              ? predictiveData.fields
+              : chartData
+        }
+        lines={
+          isDynamic
+            ? dynamicLines
+            : isPredictive
+              ? predictiveLines
+              : nonPredictiveLines
+        }
+        xAxisKey={isDynamic ? "timestamp" : isPredictive ? "x" : "name"}
         yAxisKey={isPredictive ? "y" : undefined}
         yAxisUnit="W"
         yRefLabelText={yRefLabelText}
         xRefLabelText={xRefLabelText}
-        legend={legend}
+        legend={isDynamic ? true : legend}
         interactiveLegend={interactiveLegend}
         tooltipType={tooltipType}
         size={size}
+        graphHeight={isDynamic ? 500 : undefined}
+        graphWidth={isDynamic ? 900 : undefined}
         xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}
+        tooltip
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -308,6 +330,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) => {
   console.log("data", data.type);
+  const isDynamic = data.type === "dynamic";
   const isPredictive = data.type === "predictive";
 
   const predictiveSnippet = `
@@ -362,6 +385,54 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     })}
 />`;
 
+  const dynamicSnippet = `<DynamicDataLineChart 
+    data={{
+      partial: {
+        day: [
+          {
+            timestamp: 1660086000000,
+            humanReadable: "Wednesday, August 10th, 2022 4:30:00 AM",
+            ev: "6550.28",
+            pv: "2445.79",
+            amt: "2045.99",
+            avg: "7601.98",
+          },
+        ],
+        week: [
+          {
+            timestamp: 1659965400000,
+            humanReadable: "Monday, August 8th, 2022 7:00:00 PM",
+            ev: "9588.19",
+            pv: "2609.17",
+            amt: "4472.72",
+            avg: "9508.99",
+          },
+        ],
+        month: [
+          {
+            timestamp: 1659360600000,
+            humanReadable: "Monday, August 1st, 2022 7:00:00 PM",
+            ev: "9829.77",
+            pv: "6157.03",
+            amt: "7780.23",
+            avg: "2221.52",
+          },
+        ],
+        year: [
+          {
+            timestamp: 1641043800000,
+            humanReadable: "Saturday, January 1st, 2022 7:00:00 PM",
+            ev: "4056.95",
+            pv: "3666.55",
+            amt: "9691.56",
+            avg: "7969.18",
+          },
+        ],
+      },
+    }}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+  />`;
+
   const standardSnippet = `
 <LineChart 
     data={[
@@ -385,7 +456,13 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     })}
 />`;
 
-  return (isPredictive ? predictiveSnippet : standardSnippet)
+  return (
+    isDynamic
+      ? dynamicSnippet
+      : isPredictive
+        ? predictiveSnippet
+        : standardSnippet
+  )
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
 };

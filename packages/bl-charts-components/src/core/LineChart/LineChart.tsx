@@ -29,10 +29,10 @@ import {
     UnderLayValuesForTimeDataPredictionProps,
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
+    TooltipDataGranularityProps,
 } from './types';
 import { TimeSelector } from '../TimeSelector';
 import moment from 'moment';
-import { TooltipDataGranularityProps } from '../DynamicDataLineChart';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -728,10 +728,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayTextOne,
         underlayTextTwo,
         useMinMaxDomain = false,
-        // graphHeight = 500,
-        // graphWidth = 900,
     } = props;
-    const isDynamicData = type ==='dynamic';
+    const isDynamicData = type === 'dynamic';
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const channelFont = size === 'large' ? 16 : 12;
     const [disable, setDisable] = useState<string[]>([]);
@@ -745,14 +743,16 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const [graphData, setGraphData] = useState<any[]>([]);
 
     const legendOn: JSX.Element | null = ((): JSX.Element | null => {
-        if(isDynamicData) {
-            return (<Legend
-                        verticalAlign="top"
-                        height={48}
-                        align="left"
-                        // @ts-ignore
-                        content={(contentProps) => <CustomLegend payload={contentProps.payload || []} />}
-                    />)
+        if (isDynamicData) {
+            return (
+                <Legend
+                    verticalAlign="top"
+                    height={48}
+                    align="left"
+                    // @ts-ignore
+                    content={(contentProps) => <CustomLegend payload={contentProps.payload || []} />}
+                />
+            );
         }
         if (legendType === 'interactive') {
             return (
@@ -802,15 +802,17 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         if (tooltipType === 'none') return null;
 
         if (isDynamicData) {
-            return <Tooltip
-                cursor={{
-                    stroke: '#E8EAEA',
-                    strokeWidth: 1,
-                    strokeDasharray: '6 6',
-                }}
-                wrapperStyle={{ outline: 'none' }}
-                content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
-            />
+            return (
+                <Tooltip
+                    cursor={{
+                        stroke: '#E8EAEA',
+                        strokeWidth: 1,
+                        strokeDasharray: '6 6',
+                    }}
+                    wrapperStyle={{ outline: 'none' }}
+                    content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
+                />
+            );
         }
 
         if (isPredictiveData && tooltipType === 'single') {
@@ -850,18 +852,19 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         }
 
         if (tooltipType === 'multi') {
-            if(isDynamicData){
-                return <Tooltip
-                cursor={{
-                    stroke: '#E8EAEA',
-                    strokeWidth: 1,
-                    strokeDasharray: '6 6',
-                }}
-                wrapperStyle={{ outline: 'none' }}
-                content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
-            />
+            if (isDynamicData) {
+                return (
+                    <Tooltip
+                        cursor={{
+                            stroke: '#E8EAEA',
+                            strokeWidth: 1,
+                            strokeDasharray: '6 6',
+                        }}
+                        wrapperStyle={{ outline: 'none' }}
+                        content={<TooltipDataGranularity granularity={granularity} lines={lines} xAxisKey={xAxisKey} />}
+                    />
+                );
             }
-            
 
             return (
                 <Tooltip
@@ -879,24 +882,29 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return null;
     })();
 
-    const lowestValue = isDynamicData ? undefined :(isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
-        : FindMinAndMaxYAxisValues({ array: data, lines }).min);
+    const lowestValue = isDynamicData
+        ? undefined
+        : isPredictiveData
+          ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
+          : FindMinAndMaxYAxisValues({ array: data, lines }).min;
 
-    const highestValue = isDynamicData ? undefined : (isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
-        : FindMinAndMaxYAxisValues({ array: data, lines }).max);
+    const highestValue = isDynamicData
+        ? undefined
+        : isPredictiveData
+          ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
+          : FindMinAndMaxYAxisValues({ array: data, lines }).max;
 
-    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
-        isDynamicData ? [undefined] :(isPredictiveData
-            ? UnderLayValuesForTimeDataPrediction({
-                  data,
-                  dataKey1: lines[0]?.dataKey1,
-                  dataKey2: lines[0]?.dataKey2,
-                  yAxisKey,
-                  xAxisKey,
-              })
-            : UnderLayValues({ data }));
+    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] = isDynamicData
+        ? [undefined]
+        : isPredictiveData
+          ? UnderLayValuesForTimeDataPrediction({
+                data,
+                dataKey1: lines[0]?.dataKey1,
+                dataKey2: lines[0]?.dataKey2,
+                yAxisKey,
+                xAxisKey,
+            })
+          : UnderLayValues({ data });
 
     // Use props if provided, otherwise use calculated values
     const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
@@ -908,7 +916,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     let tickArrayMedium: number[] = [];
     let tickArrayLarge: number[] = [];
 
-    if(isDynamicData){
+    if (isDynamicData) {
         tickArrayMedium = [
             data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey],
             data[searchCurrent ? 'partial' : 'full'].day[0][xAxisKey] + 4 * 3600000,
@@ -976,381 +984,407 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return tick;
     };
 
-
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-        /* function adds dummy data to the end if the time period is not
+    /* function adds dummy data to the end if the time period is not
        complete also conevrt data to required format */
-        const modifyData = (): void => {
-            const deepDataCopy = JSON.parse(JSON.stringify(data[searchCurrent ? 'partial' : 'full'][granularity]));
-    
-            let startOfPadding = 0;
-            // get month Name for tooltip
-            const monthName =
-                granularity === 'month'
-                    ? new Date(deepDataCopy[0][xAxisKey]).toLocaleString('default', {
-                          month: 'short',
-                      })
-                    : '';
-            switch (granularity) {
-                case 'day': {
-                    const timeInterval = deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey];
-                    const noOfPoints = 86400000 / (deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey]);
-                    startOfPadding = deepDataCopy[0][xAxisKey] - timeInterval;
-    
-                    for (let i = deepDataCopy.length - 1; i < noOfPoints; i += 1) {
-                        const emptyElement = {};
-                        const timestamp = deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
-                        emptyElement[xAxisKey] = timestamp;
-                        if (deepDataCopy[i] === undefined) {
-                            deepDataCopy.push(emptyElement);
-                        }
+    const modifyData = (): void => {
+        const deepDataCopy = JSON.parse(JSON.stringify(data[searchCurrent ? 'partial' : 'full'][granularity]));
+
+        let startOfPadding = 0;
+        // get month Name for tooltip
+        const monthName =
+            granularity === 'month'
+                ? new Date(deepDataCopy[0][xAxisKey]).toLocaleString('default', {
+                      month: 'short',
+                  })
+                : '';
+        switch (granularity) {
+            case 'day': {
+                const timeInterval = deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey];
+                const noOfPoints = 86400000 / (deepDataCopy[1][xAxisKey] - deepDataCopy[0][xAxisKey]);
+                startOfPadding = deepDataCopy[0][xAxisKey] - timeInterval;
+
+                for (let i = deepDataCopy.length - 1; i < noOfPoints; i += 1) {
+                    const emptyElement = {};
+                    const timestamp = deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
+                    emptyElement[xAxisKey] = timestamp;
+                    if (deepDataCopy[i] === undefined) {
+                        deepDataCopy.push(emptyElement);
                     }
-                    break;
                 }
-                case 'week': {
-                    for (let i = 0; i < 7; i += 1) {
-                        const emptyElement = {};
-                        emptyElement[xAxisKey] = days[i];
-                        if (deepDataCopy[i] === undefined) {
-                            deepDataCopy.push(emptyElement);
-                        } else if (deepDataCopy[i][xAxisKey] !== days[i]) {
-                            deepDataCopy[i][xAxisKey] = days[i];
-                        }
-                    }
-                    break;
-                }
-                default: {
-                    // year or month
-                    let daysInPeriod = 0;
-                    if (granularity === 'month') {
-                        daysInPeriod = moment().subtract(1, 'days').daysInMonth();
-                    } else {
-                        daysInPeriod = moment().subtract(1, 'days').isLeapYear() ? 366 : 365;
-                    }
-                    for (let i = 0; i < daysInPeriod; i += 1) {
-                        const emptyElement = {};
-    
-                        emptyElement[xAxisKey] = i + 1;
-                        // @ts-ignore
-                        emptyElement.monthName = monthName;
-                        if (deepDataCopy[i] === undefined) {
-                            deepDataCopy.push(emptyElement);
-                        } else if (deepDataCopy[i][xAxisKey] !== i + 1) {
-                            deepDataCopy[i][xAxisKey] = i + 1;
-                            deepDataCopy[i].monthName = monthName;
-                        }
-                    }
-                    break;
-                }
+                break;
             }
-    
-            // pad either end of week and month data so first entry shows.
-            if (granularity !== 'year') {
-                const addFirst = JSON.parse(JSON.stringify(deepDataCopy[0]));
-                addFirst[xAxisKey] = granularity === 'day' ? startOfPadding : '';
-                addFirst.monthName = monthName;
-                deepDataCopy.unshift(addFirst);
-    
-                const addLast = JSON.parse(JSON.stringify(deepDataCopy[deepDataCopy.length - 1]));
-                addLast[xAxisKey] = '';
-                deepDataCopy.push(addLast);
+            case 'week': {
+                for (let i = 0; i < 7; i += 1) {
+                    const emptyElement = {};
+                    emptyElement[xAxisKey] = days[i];
+                    if (deepDataCopy[i] === undefined) {
+                        deepDataCopy.push(emptyElement);
+                    } else if (deepDataCopy[i][xAxisKey] !== days[i]) {
+                        deepDataCopy[i][xAxisKey] = days[i];
+                    }
+                }
+                break;
             }
-    
-            setGraphData(deepDataCopy);
-        };
+            default: {
+                // year or month
+                let daysInPeriod = 0;
+                if (granularity === 'month') {
+                    daysInPeriod = moment().subtract(1, 'days').daysInMonth();
+                } else {
+                    daysInPeriod = moment().subtract(1, 'days').isLeapYear() ? 366 : 365;
+                }
+                for (let i = 0; i < daysInPeriod; i += 1) {
+                    const emptyElement = {};
+
+                    emptyElement[xAxisKey] = i + 1;
+                    // @ts-ignore
+                    emptyElement.monthName = monthName;
+                    if (deepDataCopy[i] === undefined) {
+                        deepDataCopy.push(emptyElement);
+                    } else if (deepDataCopy[i][xAxisKey] !== i + 1) {
+                        deepDataCopy[i][xAxisKey] = i + 1;
+                        deepDataCopy[i].monthName = monthName;
+                    }
+                }
+                break;
+            }
+        }
+
+        // pad either end of week and month data so first entry shows.
+        if (granularity !== 'year') {
+            const addFirst = JSON.parse(JSON.stringify(deepDataCopy[0]));
+            addFirst[xAxisKey] = granularity === 'day' ? startOfPadding : '';
+            addFirst.monthName = monthName;
+            deepDataCopy.unshift(addFirst);
+
+            const addLast = JSON.parse(JSON.stringify(deepDataCopy[deepDataCopy.length - 1]));
+            addLast[xAxisKey] = '';
+            deepDataCopy.push(addLast);
+        }
+
+        setGraphData(deepDataCopy);
+    };
 
     useEffect(() => {
-        if(isDynamicData)
-        {
+        if (isDynamicData) {
             modifyData();
         }
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-        }, [data, searchCurrent, granularity]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [data, searchCurrent, granularity]);
 
-    const renderLineChart = (): JSX.Element => <RechartsLineChart
-        data={isDynamicData ? graphData : (isPredictiveData ? undefined : data)}
-        margin={isDynamicData ? 
-            {
-                top: 33,
-                right: 75,
-                left: 25,
-                bottom: 5,
-            }:
-            {
-            right: 10,
-        }}
-        height={isDynamicData ? props.graphHeight : undefined}
-        width={isDynamicData ? props.graphWidth : undefined}
-        
-    >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis
-            tickLine={false}
-            dataKey={xAxisKey}
-            ticks={ isDynamicData ? granularity === 'day' && tickArrayMedium :
-                isPredictiveData
-                    ? size === 'large'
-                        ? tickArrayLarge
-                        : size === 'medium'
-                          ? tickArrayMedium
-                          : tickArraySmall
-                    : undefined
+    const renderLineChart = (): JSX.Element => (
+        <RechartsLineChart
+            data={isDynamicData ? graphData : isPredictiveData ? undefined : data}
+            margin={
+                isDynamicData
+                    ? {
+                          top: 33,
+                          right: 75,
+                          left: 25,
+                          bottom: 5,
+                      }
+                    : {
+                          right: 10,
+                      }
             }
-            allowDataOverflow={isDynamicData}
-            allowDuplicatedCategory={false}
-            tickFormatter={ isDynamicData ? xAxistimeFormatter :
-                isPredictiveData
-                    ? (num: number): string =>
-                          `${new Date(num * 1000).toLocaleString('en-GB', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                          })}`
-                    : undefined
-            }
-            scale={isPredictiveData ? 'time' : undefined}
-            domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-            interval={isDynamicData ? (granularity === 'week'
-                ? 0
-                : granularity === 'month'
-                  ? 3
-                  : granularity === 'year'
-                    ? 30
-                    : 'preserveEnd'): (size === 'large' ? 0 : size === 'medium' ? 1 : 2)}
-            tick={!isDynamicData ? <XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} /> : undefined}
-            stroke={ isDynamicData ? 'black':
-                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
-            }
-            strokeDasharray={
-                isDynamicData ? undefined : data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
-            }
-            tickMargin={isDynamicData ? 16 : undefined}
-        />
-        <YAxis
-            stroke="black"
-            tickLine={false}
-            tick={isDynamicData ? undefined :
-                <YChannelValueLabel
-                    yAxisUnit={yAxisUnit}
-                    channelFont={channelFont}
-                    y={0}
-                    payload={undefined}
-                />
-            }
-            {...(useMinMaxDomain && {
-                domain: [
-                    FindMinAndMaxYAxisValues({ array: data, lines }).min,
-                    FindMinAndMaxYAxisValues({ array: data, lines }).max,
-                ],
-            })}
-        />
-        {((!isDynamicData || (isDynamicData && props.tooltip)) && tooltipon)}
-        {((!isDynamicData || (isDynamicData && props.legend)) && legendOn)}
-        {!isDynamicData && (underlays === 'horizontal' ? (
-            <>
-                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
-            </>
-        ) : underlays === 'vertical' ? (
-            <>
-                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
-            </>
-        ) : null)}
-        {lines
-            .filter((line) => !_.includes(disable, line.dataKey))
-            .map((line, i) => {
-                if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
-                    const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
-                    return (
-                        <>
-                            <Line
-                                type="monotone"
-                                key={`${line.dataLabel1}${dotsChanged}`}
-                                name={line.dataLabel1}
-                                data={actual}
-                                dataKey={yAxisKey}
-                                stroke={line.stroke}
-                                dot={
-                                    dots && {
-                                        fill: line.stroke,
-                                    }
-                                }
-                                strokeWidth={lineStroke}
-                            />
-                            <Line
-                                name={line.dataLabel2}
-                                key={`${line.dataLabel2}${dotsChanged}`}
-                                type="monotone"
-                                data={predict}
-                                dataKey={yAxisKey}
-                                stroke={line.stroke}
-                                dot={
-                                    dots && {
-                                        fill: line.stroke,
-                                    }
-                                }
-                                strokeDasharray="3 3"
-                                strokeWidth={lineStroke}
-                            />
-                        </>
-                    );
+            height={isDynamicData ? props.graphHeight : undefined}
+            width={isDynamicData ? props.graphWidth : undefined}
+        >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis
+                tickLine={false}
+                dataKey={xAxisKey}
+                ticks={
+                    isDynamicData
+                        ? granularity === 'day' && tickArrayMedium
+                        : isPredictiveData
+                          ? size === 'large'
+                              ? tickArrayLarge
+                              : size === 'medium'
+                                ? tickArrayMedium
+                                : tickArraySmall
+                          : undefined
                 }
-                return (
-                    <Line
-                        key={`${line.dataKey}${disable.length}`}
-                        type={isDynamicData ?  "linear" : undefined}
-                        dataKey={line.dataKey}
-                        stroke={line.stroke}
-                        dot={
-                            dots && {
-                                fill: line.stroke,
-                            }
-                        }
-                        strokeWidth={type ==='dynamic' ? 3 : lineStroke}
-                        activeDot={{
-                            r: 6,
-                            onMouseOver: () => {
-                                setActiveLine([line]);
-                            },
-                            onMouseLeave: () => {
-                                setActiveLine([]);
-                            },
-                        }}
-                        isAnimationActive={!isDynamicData}
-                    />
-                );
-            })}
-        {/* Reference lines */}
-        {underlayLine && underlays === 'horizontal' && (
-            <>
-                <ReferenceLine
-                    y={ThresholdOne}
-                    stroke="#424E54"
-                    label={
-                        <CustomRefLabel
-                            pos="y"
-                            size={size}
-                            refLineStyle="text"
-                            yRefLabelText={underlayTextOne || 'Warning'}
-                            width="100%"
-                        />
-                    }
-                />
-                <ReferenceLine
-                    y={ThresholdTwo}
-                    stroke="#424E54"
-                    label={
-                        <CustomRefLabel
-                            pos="y"
-                            size={size}
-                            refLineStyle="text"
-                            yRefLabelText={underlayTextTwo || 'Critical'}
-                            width="100%"
-                        />
-                    }
-                />
-            </>
-        )}
-        {underlayLine && underlays === 'vertical' && (
-            <>
-                <ReferenceLine
-                    x={StartOfRange}
-                    stroke="#424E54"
-                    label={
-                        <CustomRefLabel
-                            pos="x"
-                            size={size}
-                            refLineStyle="text"
-                            xRefLabelText={underlayTextOne}
-                            width="100%"
-                        />
-                    }
-                />
-                <ReferenceLine
-                    x={EndOfRange}
-                    stroke="#424E54"
-                    label={
-                        <CustomRefLabel
-                            pos="x"
-                            size={size}
-                            refLineStyle="text"
-                            xRefLabelText={underlayTextTwo}
-                            width="100%"
-                        />
-                    }
-                />
-            </>
-        )}
-        <ReferenceLine y={0} stroke="#424E54" />
-        {yRefLineValue && (
-            <ReferenceLine
-                y={yRefLineValue}
-                stroke="#424E54"
-                label={
-                    <CustomRefLabel
-                        pos="y"
-                        size={size}
-                        refLineStyle={yRefLineStyle}
-                        yRefLabelText={yRefLabelText}
-                        width="100%"
-                    />
+                allowDataOverflow={isDynamicData}
+                allowDuplicatedCategory={false}
+                tickFormatter={
+                    isDynamicData
+                        ? xAxistimeFormatter
+                        : isPredictiveData
+                          ? (num: number): string =>
+                                `${new Date(num * 1000).toLocaleString('en-GB', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                })}`
+                          : undefined
                 }
+                scale={isPredictiveData ? 'time' : undefined}
+                domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
+                interval={
+                    isDynamicData
+                        ? granularity === 'week'
+                            ? 0
+                            : granularity === 'month'
+                              ? 3
+                              : granularity === 'year'
+                                ? 30
+                                : 'preserveEnd'
+                        : size === 'large'
+                          ? 0
+                          : size === 'medium'
+                            ? 1
+                            : 2
+                }
+                tick={
+                    !isDynamicData ? (
+                        <XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />
+                    ) : undefined
+                }
+                stroke={
+                    isDynamicData
+                        ? 'black'
+                        : data.some((item) => lines.some((line) => item[line.dataKey] < 0))
+                          ? '#D5D8DA'
+                          : 'black'
+                }
+                strokeDasharray={
+                    isDynamicData
+                        ? undefined
+                        : data.some((item) => lines.some((line) => item[line.dataKey] < 0))
+                          ? '3 3'
+                          : undefined
+                }
+                tickMargin={isDynamicData ? 16 : undefined}
             />
-        )}
-        {xRefLineValue && (
-            <ReferenceLine
-                x={xRefLineValue}
+            <YAxis
                 stroke="black"
-                label={
-                    <CustomRefLabel
-                        refLineStyle={xRefLineStyle}
-                        pos="x"
-                        xRefLabelText={xRefLabelText}
-                        width="100%"
-                        isOutside={false}
-                        size={size}
-                    />
+                tickLine={false}
+                tick={
+                    isDynamicData ? undefined : (
+                        <YChannelValueLabel yAxisUnit={yAxisUnit} channelFont={channelFont} y={0} payload={undefined} />
+                    )
                 }
+                {...(useMinMaxDomain && {
+                    domain: [
+                        FindMinAndMaxYAxisValues({ array: data, lines }).min,
+                        FindMinAndMaxYAxisValues({ array: data, lines }).max,
+                    ],
+                })}
             />
-        )}
-    </RechartsLineChart>
+            {(!isDynamicData || (isDynamicData && props.tooltip)) && tooltipon}
+            {(!isDynamicData || (isDynamicData && props.legend)) && legendOn}
+            {!isDynamicData &&
+                (underlays === 'horizontal' ? (
+                    <>
+                        <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
+                        <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
+                        <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
+                    </>
+                ) : underlays === 'vertical' ? (
+                    <>
+                        <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
+                        <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
+                        <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
+                    </>
+                ) : null)}
+            {lines
+                .filter((line) => !_.includes(disable, line.dataKey))
+                .map((line, i) => {
+                    if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
+                        const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
+                        return (
+                            <>
+                                <Line
+                                    type="monotone"
+                                    key={`${line.dataLabel1}${dotsChanged}`}
+                                    name={line.dataLabel1}
+                                    data={actual}
+                                    dataKey={yAxisKey}
+                                    stroke={line.stroke}
+                                    dot={
+                                        dots && {
+                                            fill: line.stroke,
+                                        }
+                                    }
+                                    strokeWidth={lineStroke}
+                                />
+                                <Line
+                                    name={line.dataLabel2}
+                                    key={`${line.dataLabel2}${dotsChanged}`}
+                                    type="monotone"
+                                    data={predict}
+                                    dataKey={yAxisKey}
+                                    stroke={line.stroke}
+                                    dot={
+                                        dots && {
+                                            fill: line.stroke,
+                                        }
+                                    }
+                                    strokeDasharray="3 3"
+                                    strokeWidth={lineStroke}
+                                />
+                            </>
+                        );
+                    }
+                    return (
+                        <Line
+                            key={`${line.dataKey}${disable.length}`}
+                            type={isDynamicData ? 'linear' : undefined}
+                            dataKey={line.dataKey}
+                            stroke={line.stroke}
+                            dot={
+                                dots && {
+                                    fill: line.stroke,
+                                }
+                            }
+                            strokeWidth={type === 'dynamic' ? 3 : lineStroke}
+                            activeDot={{
+                                r: 6,
+                                onMouseOver: () => {
+                                    setActiveLine([line]);
+                                },
+                                onMouseLeave: () => {
+                                    setActiveLine([]);
+                                },
+                            }}
+                            isAnimationActive={!isDynamicData}
+                        />
+                    );
+                })}
+            {/* Reference lines */}
+            {underlayLine && underlays === 'horizontal' && (
+                <>
+                    <ReferenceLine
+                        y={ThresholdOne}
+                        stroke="#424E54"
+                        label={
+                            <CustomRefLabel
+                                pos="y"
+                                size={size}
+                                refLineStyle="text"
+                                yRefLabelText={underlayTextOne || 'Warning'}
+                                width="100%"
+                            />
+                        }
+                    />
+                    <ReferenceLine
+                        y={ThresholdTwo}
+                        stroke="#424E54"
+                        label={
+                            <CustomRefLabel
+                                pos="y"
+                                size={size}
+                                refLineStyle="text"
+                                yRefLabelText={underlayTextTwo || 'Critical'}
+                                width="100%"
+                            />
+                        }
+                    />
+                </>
+            )}
+            {underlayLine && underlays === 'vertical' && (
+                <>
+                    <ReferenceLine
+                        x={StartOfRange}
+                        stroke="#424E54"
+                        label={
+                            <CustomRefLabel
+                                pos="x"
+                                size={size}
+                                refLineStyle="text"
+                                xRefLabelText={underlayTextOne}
+                                width="100%"
+                            />
+                        }
+                    />
+                    <ReferenceLine
+                        x={EndOfRange}
+                        stroke="#424E54"
+                        label={
+                            <CustomRefLabel
+                                pos="x"
+                                size={size}
+                                refLineStyle="text"
+                                xRefLabelText={underlayTextTwo}
+                                width="100%"
+                            />
+                        }
+                    />
+                </>
+            )}
+            <ReferenceLine y={0} stroke="#424E54" />
+            {yRefLineValue && (
+                <ReferenceLine
+                    y={yRefLineValue}
+                    stroke="#424E54"
+                    label={
+                        <CustomRefLabel
+                            pos="y"
+                            size={size}
+                            refLineStyle={yRefLineStyle}
+                            yRefLabelText={yRefLabelText}
+                            width="100%"
+                        />
+                    }
+                />
+            )}
+            {xRefLineValue && (
+                <ReferenceLine
+                    x={xRefLineValue}
+                    stroke="black"
+                    label={
+                        <CustomRefLabel
+                            refLineStyle={xRefLineStyle}
+                            pos="x"
+                            xRefLabelText={xRefLabelText}
+                            width="100%"
+                            isOutside={false}
+                            size={size}
+                        />
+                    }
+                />
+            )}
+        </RechartsLineChart>
+    );
 
     return (
         <Box>
             <Box
                 className={`${size}Axis`}
                 ref={wrapperRef}
-                sx={!isDynamicData ?{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: size === 'large' ? '16px' : '12px',
-                    lineHeight: size === 'large' ? '22px' : '16px',
-                    color: '#424e54',
-                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
-                }:{ fontFamily: 'Open Sans', fontStyle: 'normal', fontWeight: 400 } }
+                sx={
+                    !isDynamicData
+                        ? {
+                              fontFamily: 'Open Sans',
+                              fontStyle: 'normal',
+                              fontWeight: '600',
+                              fontSize: size === 'large' ? '16px' : '12px',
+                              lineHeight: size === 'large' ? '22px' : '16px',
+                              color: '#424e54',
+                              maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'flex-start',
+                          }
+                        : { fontFamily: 'Open Sans', fontStyle: 'normal', fontWeight: 400 }
+                }
             >
-                {isDynamicData ? <>
-                    <TimeSelector
-                        granularity={granularity}
-                        setGranularity={setGranularity}
-                        graphWidth={props.graphWidth || 900}
-                        searchCurrent={searchCurrent}
-                        setSearchCurrent={setSearchCurrent}
-                    />
-                    {renderLineChart()}
-                </>:
-                <ResponsiveContainer height={maxHeight}>
-                    {renderLineChart()}
-                </ResponsiveContainer>
-                
-            }
+                {isDynamicData ? (
+                    <>
+                        <TimeSelector
+                            granularity={granularity}
+                            setGranularity={setGranularity}
+                            graphWidth={props.graphWidth || 900}
+                            searchCurrent={searchCurrent}
+                            setSearchCurrent={setSearchCurrent}
+                        />
+                        {renderLineChart()}
+                    </>
+                ) : (
+                    <ResponsiveContainer height={maxHeight}>{renderLineChart()}</ResponsiveContainer>
+                )}
             </Box>
         </Box>
     );

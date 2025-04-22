@@ -1,48 +1,55 @@
 ## data
 
-| Key       | Description                                                                 | Type     | Example  |
-|-----------|-----------------------------------------------------------------------------|----------|----------|
-| `name`    | The name or label for the data point.                                       | `string` | `'Mon'`  |
-| `dataKey` | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`   |
+| Key       | Description                                                                                                                             | Type     | Example |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| `name`    | The name or label for the data point.                                                                                                   | `string` | `'Mon'` |
+| `dataKey` | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`  |
 
 ## dataPredictive
 
-| Key          | Description                                                                 | Type       | Example                                   |
-|--------------|-----------------------------------------------------------------------------|------------|-------------------------------------------|
-| `id`         | Unique identifier for the data field.                                       | `string`   | `'12345678-1234-1234-0000-123456789001'` |
-| `dataUnit`   | The unit of the data (e.g., `kW`).                                          | `string`   | `'kW'`                                   |
-| `name`       | The name or label for the data field.                                       | `string`   | `'Battery'`                              |
-| `dataType`   | The type of data (e.g., `storage`, `grid`).                                 | `string`   | `'storage'`                              |
-| `aggregate`  | Aggregate value of the data.                                               | `string`   | `'9.0'`                                  |
-| `step`       | The time step for the data.                                                | `string`   | `'5_min'`                                |
-| `measured`   | Array of measured data points with `x` (timestamp) and `y` (value).         | `Array`    | `[{ x: 1640995210, y: 0.72 }]`           |
-| `forecast`   | Array of forecasted data points with `x` (timestamp) and `y` (value).       | `Array`    | `[{ x: 1641037510, y: 3.03 }]`           |
+| Key         | Description                                                           | Type     | Example                                  |
+| ----------- | --------------------------------------------------------------------- | -------- | ---------------------------------------- |
+| `id`        | Unique identifier for the data field.                                 | `string` | `'12345678-1234-1234-0000-123456789001'` |
+| `dataUnit`  | The unit of the data (e.g., `kW`).                                    | `string` | `'kW'`                                   |
+| `name`      | The name or label for the data field.                                 | `string` | `'Battery'`                              |
+| `dataType`  | The type of data (e.g., `storage`, `grid`).                           | `string` | `'storage'`                              |
+| `aggregate` | Aggregate value of the data.                                          | `string` | `'9.0'`                                  |
+| `step`      | The time step for the data.                                           | `string` | `'5_min'`                                |
+| `measured`  | Array of measured data points with `x` (timestamp) and `y` (value).   | `Array`  | `[{ x: 1640995210, y: 0.72 }]`           |
+| `forecast`  | Array of forecasted data points with `x` (timestamp) and `y` (value). | `Array`  | `[{ x: 1641037510, y: 3.03 }]`           |
+
+## dataDynamic
+
+| Key       | Description            | Type     | Example                                                                                                                                                              |
+| --------- | ---------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 'partial' | Data for partial chart | `object` | `partial: {day: [timestamp: 1660086000000,humanReadable: 'Wednesday, August 10th, 2022 4:30:00 AM', ev: '6550.28', pv: '2445.79', amt: '2045.99', avg: '7601.98',]}` |
+| 'full'    | Data for full chart    | `object` | `partial: {day: [timestamp: 1660086000000,humanReadable: 'Wednesday, August 10th, 2022 4:30:00 AM', ev: '6550.28', pv: '2445.79', amt: '2045.99', avg: '7601.98',]}` |
 
 ## LineChart
 
-| Prop Name         | Description                                                                 | Type                                   | Required | Default     |
-|-------------------|-----------------------------------------------------------------------------|----------------------------------------|----------|-------------|
-| `data`            | The dataset to be displayed in the line chart. For standard charts, it is an array of objects with `name` and `dataKey` values. For predictive charts, it includes `fields` with properties like `id`, `dataUnit`, `name`, `measured`, and `forecast`. | `Array` or `Object` | Yes |    |
-| `lines`           | An array of objects defining the lines to display. For standard charts, each object includes `dataKey` and optional styling (`stroke`, `dot`). For predictive charts, it includes additional keys like `dataKey1`, `dataKey2`, `dataLabel1`, and `dataLabel2`. | `Array` | Yes |    |
-| `type`            | The type of line chart to display. (`'standard'` or `'predictive'`)         | `string`                               | Yes      |             |
-| `xAxisKey`        | The key in the dataset that represents the x-axis values.                   | `string`                               | Yes      |             |
-| `yAxisUnit`       | The unit to be displayed on the y-axis.                                     | `string`                               | No       |             |
-| `legendType`      | The type of legend to display. (`'standard'`, `'interactive'`, or `'none'`) | `string`                               | No       | `'none'`    |
-| `tooltipType`     | The type of tooltip to display. For standard (`'single'`, `'multi'`, or `'none'`) for predctive (`'multi'`, or `'none'`)       | `string`                               | No       | `'none'`    |
-| `dots`            | Whether to display dots on the line chart.                                  | `boolean`                              | No       | `false`     |
-| `xRefLineValue`   | The value for the x-axis reference line. (For standard string for predvtive number)                                   | `string` or `number`                   | No       |             |
-| `yRefLineValue`   | The value for the y-axis reference line.                                    | `number`                               | No       |             |
-| `xRefLabelText`   | The label text for the x-axis reference line.                               | `string`                               | No       |             |
-| `yRefLabelText`   | The label text for the y-axis reference line.                               | `string`                               | No       |             |
-| `xRefLineStyle`   | The style of the X reference line label. (`'text'`, `'chip'`)               | `string`                               | No       | `'text'`    |
-| `yRefLineStyle`   | The style of the Y reference line label. (`'text'`, `'chip'`)               | `string`                               | No       | `'text'`    |
-| `underlays`       | The type of underlay to display. (`'horizontal'`, `'vertical'`)             | `string`                               | No       |             |
-| `underlayLine`    | Whether to display reference lines at the underlay boundaries.              | `boolean`                              | No       | `false`     |
-| `thresholdOne`    | The first threshold value for horizontal underlays. If not provided, it is calculated as 75% of the maximum value in the dataset. | `number`                               | No       | calculated  |
-| `thresholdTwo`    | The second threshold value for horizontal underlays. If not provided, it is calculated as 93% of the maximum value in the dataset.| `number`                               | No       | calculated  |
-| `startOfRange`    | The start value for vertical underlays. If not provided, it is calculated as the value at 33% of the dataset's range.             | `string` or `number`                   | No       | calculated  |
-| `endOfRange`      | The end value for vertical underlays. If not provided, it is calculated as the value at 66% of the dataset's range.               | `string` or `number`                   | No       | calculated  |
-| `underlayTextOne` | The label text for the first underlay boundary.                             | `string`                               | No       |             |
-| `underlayTextTwo` | The label text for the second underlay boundary.                            | `string`                               | No       |             |
-| `useMinMaxDomain` | Whether to use the minimum and maximum values of the dataset for the Y-axis domain. | `boolean`                      | No       | `false`     |
-| `yAxisKey`        | The key in the dataset that represents the y-axis values. | `string`    | No (Standard) / Yes (Predictive) |   |
+| Prop Name         | Description                                                                                                                                                                                                                                                    | Type                 | Required                         | Default    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------- | ---------- |
+| `data`            | The dataset to be displayed in the line chart. For standard charts, it is an array of objects with `name` and `dataKey` values. For predictive charts, it includes `fields` with properties like `id`, `dataUnit`, `name`, `measured`, and `forecast`.         | `Array` or `Object`  | Yes                              |            |
+| `lines`           | An array of objects defining the lines to display. For standard charts, each object includes `dataKey` and optional styling (`stroke`, `dot`). For predictive charts, it includes additional keys like `dataKey1`, `dataKey2`, `dataLabel1`, and `dataLabel2`. | `Array`              | Yes                              |            |
+| `type`            | The type of line chart to display. (`'standard'`, `'predictive'`, `Dynamic'`)                                                                                                                                                                                  | `string`             | Yes                              |            |
+| `xAxisKey`        | The key in the dataset that represents the x-axis values.                                                                                                                                                                                                      | `string`             | Yes                              |            |
+| `yAxisUnit`       | The unit to be displayed on the y-axis.                                                                                                                                                                                                                        | `string`             | No                               |            |
+| `legendType`      | The type of legend to display. (`'standard'`, `'interactive'`, or `'none'`)                                                                                                                                                                                    | `string`             | No                               | `'none'`   |
+| `tooltipType`     | The type of tooltip to display. For standard (`'single'`, `'multi'`, or `'none'`) for predctive (`'multi'`, or `'none'`)                                                                                                                                       | `string`             | No                               | `'none'`   |
+| `dots`            | Whether to display dots on the line chart.                                                                                                                                                                                                                     | `boolean`            | No                               | `false`    |
+| `xRefLineValue`   | The value for the x-axis reference line. (For standard string for predvtive number)                                                                                                                                                                            | `string` or `number` | No                               |            |
+| `yRefLineValue`   | The value for the y-axis reference line.                                                                                                                                                                                                                       | `number`             | No                               |            |
+| `xRefLabelText`   | The label text for the x-axis reference line.                                                                                                                                                                                                                  | `string`             | No                               |            |
+| `yRefLabelText`   | The label text for the y-axis reference line.                                                                                                                                                                                                                  | `string`             | No                               |            |
+| `xRefLineStyle`   | The style of the X reference line label. (`'text'`, `'chip'`)                                                                                                                                                                                                  | `string`             | No                               | `'text'`   |
+| `yRefLineStyle`   | The style of the Y reference line label. (`'text'`, `'chip'`)                                                                                                                                                                                                  | `string`             | No                               | `'text'`   |
+| `underlays`       | The type of underlay to display. (`'horizontal'`, `'vertical'`)                                                                                                                                                                                                | `string`             | No                               |            |
+| `underlayLine`    | Whether to display reference lines at the underlay boundaries.                                                                                                                                                                                                 | `boolean`            | No                               | `false`    |
+| `thresholdOne`    | The first threshold value for horizontal underlays. If not provided, it is calculated as 75% of the maximum value in the dataset.                                                                                                                              | `number`             | No                               | calculated |
+| `thresholdTwo`    | The second threshold value for horizontal underlays. If not provided, it is calculated as 93% of the maximum value in the dataset.                                                                                                                             | `number`             | No                               | calculated |
+| `startOfRange`    | The start value for vertical underlays. If not provided, it is calculated as the value at 33% of the dataset's range.                                                                                                                                          | `string` or `number` | No                               | calculated |
+| `endOfRange`      | The end value for vertical underlays. If not provided, it is calculated as the value at 66% of the dataset's range.                                                                                                                                            | `string` or `number` | No                               | calculated |
+| `underlayTextOne` | The label text for the first underlay boundary.                                                                                                                                                                                                                | `string`             | No                               |            |
+| `underlayTextTwo` | The label text for the second underlay boundary.                                                                                                                                                                                                               | `string`             | No                               |            |
+| `useMinMaxDomain` | Whether to use the minimum and maximum values of the dataset for the Y-axis domain.                                                                                                                                                                            | `boolean`            | No                               | `false`    |
+| `yAxisKey`        | The key in the dataset that represents the y-axis values.                                                                                                                                                                                                      | `string`             | No (Standard) / Yes (Predictive) |            |
