@@ -13,8 +13,8 @@ export const DynamicDataLineChartExample = (): JSX.Element => (
       graphWidth={900}
       graphHeight={500}
       dots={false}
-      tooltip
-      tooltipType="multi"
+      tooltipType="single"
+      legendType="standard"
     />
   </ExampleShowcase>
 );

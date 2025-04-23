@@ -743,17 +743,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const [graphData, setGraphData] = useState<any[]>([]);
 
     const legendOn: JSX.Element | null = ((): JSX.Element | null => {
-        if (isDynamicData) {
-            return (
-                <Legend
-                    verticalAlign="top"
-                    height={48}
-                    align="left"
-                    // @ts-ignore
-                    content={(contentProps) => <CustomLegend payload={contentProps.payload || []} />}
-                />
-            );
-        }
         if (legendType === 'interactive') {
             return (
                 <Legend
@@ -1089,8 +1078,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                           right: 10,
                       }
             }
-            height={isDynamicData ? props.graphHeight : undefined}
-            width={isDynamicData ? props.graphWidth : undefined}
+            height={maxHeight }
+            width={ size === 'large' ? 1000 : size === 'medium' ? 800 : 600}
         >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
@@ -1173,8 +1162,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     ],
                 })}
             />
-            {(!isDynamicData || (isDynamicData && props.tooltip)) && tooltipon}
-            {(!isDynamicData || (isDynamicData && props.legend)) && legendOn}
+            {tooltipon}
+            {legendOn}
             {!isDynamicData &&
                 (underlays === 'horizontal' ? (
                     <>
@@ -1352,11 +1341,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     return (
         <Box>
             <Box
-                className={`${size}Axis`}
+                className={!isDynamicData ? `${size}Axis` : undefined}
                 ref={wrapperRef}
-                sx={
-                    !isDynamicData
-                        ? {
+                sx={ {
                               fontFamily: 'Open Sans',
                               fontStyle: 'normal',
                               fontWeight: '600',
@@ -1368,20 +1355,19 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                               flexDirection: 'column',
                               alignItems: 'flex-start',
                           }
-                        : { fontFamily: 'Open Sans', fontStyle: 'normal', fontWeight: 400 }
                 }
             >
                 {isDynamicData ? (
-                    <>
-                        <TimeSelector
+                    <Box sx={{height: maxHeight, width: size === 'large' ? 960 : size === 'medium' ? 420 : 320}}>
+                       <TimeSelector
                             granularity={granularity}
                             setGranularity={setGranularity}
-                            graphWidth={props.graphWidth || 900}
+                            graphWidth={size === 'large' ? 1000 : size === 'medium' ? 800 : 600}
                             searchCurrent={searchCurrent}
                             setSearchCurrent={setSearchCurrent}
                         />
                         {renderLineChart()}
-                    </>
+                    </Box>
                 ) : (
                     <ResponsiveContainer height={maxHeight}>{renderLineChart()}</ResponsiveContainer>
                 )}

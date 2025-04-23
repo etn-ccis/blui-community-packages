@@ -289,7 +289,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
   const adjustedXRefLineValue = isPredictive
     ? Number(xRefLineValue)
     : String(xRefLineValue);
-  console.log("type", type, isDynamic);
+  console.log("type", xRefLineValue);
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <LineChart
@@ -329,7 +329,6 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) => {
-  console.log("data", data.type);
   const isDynamic = data.type === "dynamic";
   const isPredictive = data.type === "predictive";
 
@@ -474,7 +473,7 @@ export const LineChartPlaygroundComponent = (): JSX.Element => {
         width: "100%",
         height: { xs: "calc(100vh - 105px)", sm: "calc(100vh - 113px)" },
         "& .mediumAxis, & .largeAxis, & .smallAxis": {
-          margin: "auto",
+          mx: "auto",
         },
       }}
     >
