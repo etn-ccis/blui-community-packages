@@ -14,6 +14,7 @@ import { data as predictiveData } from "../../data/getDayChartData";
 import { data as dynamicData } from "../../data/generatedData";
 
 import { LineChart } from "@blui-community/bl-charts-components";
+import moment from "moment";
 
 const inputConfig: InputConfig = [
   {
@@ -135,6 +136,22 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "granularity",
+    type: "select",
+    typeLabel: `'day', 'week', 'month', 'year'`,
+    description: "Time granularities",
+    required: false,
+    initialValue: "day",
+    options: [
+      { label: "day", value: "day" },
+      { label: "week", value: "week" },
+      { label: "month", value: "month" },
+      { label: "year", value: "year" },
+    ],
+    defaultValue: "day",
+    category: "Optional Props",
+  },
+  {
     id: "underlays",
     type: "select",
     typeLabel: `'horizontal', 'vertical'`,
@@ -251,8 +268,8 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     xRefLineValue,
     yRefLineValue,
     tooltipType,
-    tooltip,
     type,
+    granularity,
     ...rest
   } = data;
 
@@ -286,10 +303,27 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     { dataKey: "Battery1", stroke: "#f47721" },
   ];
 
-  const adjustedXRefLineValue = isPredictive
+  const xAxistimeFormatter = (tick): string => {
+      if (granularity === 'day') {
+          const thisDate = (num = tick): string =>
+              `${new Date(num).toLocaleString('en-GB', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+              })}`;
+
+          return thisDate();
+      }
+      if (granularity === 'year') {
+          const thisDate = moment().dayOfYear(tick).format('MMM');
+          return thisDate;
+      }
+      if (granularity === 'week' && tick.length > 0) return tick.substring(0, 3);
+      return tick;
+  };
+
+  const adjustedXRefLineValue = (isDynamic && granularity==='week') ? String(xRefLineValue) : (isDynamic && granularity === 'day' ?((xRefLineValue ? Number(xRefLineValue) : 1) +4 * 3600000) : isPredictive || isDynamic
     ? Number(xRefLineValue)
-    : String(xRefLineValue);
-  console.log("type", xRefLineValue);
+    : String(xRefLineValue));
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <LineChart
@@ -317,11 +351,10 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         interactiveLegend={interactiveLegend}
         tooltipType={tooltipType}
         size={size}
-        graphHeight={isDynamic ? 500 : undefined}
-        graphWidth={isDynamic ? 900 : undefined}
         xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}
         tooltip
+
         {...removeEmptyProps(rest)}
       />
     </Box>

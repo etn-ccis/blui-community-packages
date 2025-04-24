@@ -1053,6 +1053,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             deepDataCopy.push(addLast);
         }
 
+
         setGraphData(deepDataCopy);
     };
 
@@ -1063,8 +1064,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, searchCurrent, granularity]);
 
-    const renderLineChart = (): JSX.Element => (
-        <RechartsLineChart
+    const renderLineChart = (): JSX.Element =>  (<RechartsLineChart
             data={isDynamicData ? graphData : isPredictiveData ? undefined : data}
             margin={
                 isDynamicData
