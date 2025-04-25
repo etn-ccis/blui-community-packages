@@ -303,27 +303,40 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     { dataKey: "Battery1", stroke: "#f47721" },
   ];
 
-  const xAxistimeFormatter = (tick): string => {
-      if (granularity === 'day') {
-          const thisDate = (num = tick): string =>
-              `${new Date(num).toLocaleString('en-GB', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-              })}`;
-
-          return thisDate();
-      }
-      if (granularity === 'year') {
-          const thisDate = moment().dayOfYear(tick).format('MMM');
-          return thisDate;
-      }
-      if (granularity === 'week' && tick.length > 0) return tick.substring(0, 3);
-      return tick;
+  const timeStringToTimestamp = (time: string): number => {
+    const [hour, minute] = time.split(":").map(Number);
+    const hardcodedDate = new Date(2022, 7, 10); // August 10th, 2022 (month is 0-indexed)
+    const date = new Date(
+      hardcodedDate.getFullYear(),
+      hardcodedDate.getMonth(),
+      hardcodedDate.getDate(),
+      hour,
+      minute,
+      0,
+      0,
+    );
+    return date.getTime();
   };
 
-  const adjustedXRefLineValue = (isDynamic && granularity==='week') ? String(xRefLineValue) : (isDynamic && granularity === 'day' ?((xRefLineValue ? Number(xRefLineValue) : 1) +4 * 3600000) : isPredictive || isDynamic
-    ? Number(xRefLineValue)
-    : String(xRefLineValue));
+  const reverseMonthToDayOfYear = (monthAbbreviation: string): number => {
+    const currentYear = new Date().getFullYear(); // Get the current year
+    const date = moment(`${monthAbbreviation} 1`, "MMM D").year(currentYear); // Parse the month abbreviation
+    return date.dayOfYear(); // Get the day of the year
+  };
+  const getFullWeekdayName = (abbreviation: string): string => {
+    return moment(abbreviation, "ddd").format("dddd");
+  };
+
+  const adjustedXRefLineValue =
+    isDynamic && granularity === "week"
+      ? getFullWeekdayName(String(xRefLineValue))
+      : isDynamic && granularity === "year"
+        ? reverseMonthToDayOfYear(String(xRefLineValue))
+        : isDynamic && granularity === "day"
+          ? timeStringToTimestamp(String(xRefLineValue))
+          : isPredictive || isDynamic
+            ? Number(xRefLineValue)
+            : String(xRefLineValue);
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <LineChart
@@ -354,7 +367,6 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         xRefLineValue={adjustedXRefLineValue}
         yRefLineValue={yRefLineValue}
         tooltip
-
         {...removeEmptyProps(rest)}
       />
     </Box>

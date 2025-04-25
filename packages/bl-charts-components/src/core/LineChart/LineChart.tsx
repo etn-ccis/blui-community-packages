@@ -1053,7 +1053,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             deepDataCopy.push(addLast);
         }
 
-
         setGraphData(deepDataCopy);
     };
 
@@ -1064,7 +1063,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, searchCurrent, granularity]);
 
-    const renderLineChart = (): JSX.Element =>  (<RechartsLineChart
+    const renderLineChart = (): JSX.Element => (
+        <RechartsLineChart
             data={isDynamicData ? graphData : isPredictiveData ? undefined : data}
             margin={
                 isDynamicData
@@ -1078,8 +1078,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                           right: 10,
                       }
             }
-            height={maxHeight }
-            width={ size === 'large' ? 1000 : size === 'medium' ? 800 : 600}
+            height={maxHeight}
+            width={size === 'large' ? 1000 : size === 'medium' ? 800 : 600}
         >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
@@ -1343,23 +1343,22 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             <Box
                 className={!isDynamicData ? `${size}Axis` : undefined}
                 ref={wrapperRef}
-                sx={ {
-                              fontFamily: 'Open Sans',
-                              fontStyle: 'normal',
-                              fontWeight: '600',
-                              fontSize: size === 'large' ? '16px' : '12px',
-                              lineHeight: size === 'large' ? '22px' : '16px',
-                              color: '#424e54',
-                              maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'flex-start',
-                          }
-                }
+                sx={{
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: '600',
+                    fontSize: size === 'large' ? '16px' : '12px',
+                    lineHeight: size === 'large' ? '22px' : '16px',
+                    color: '#424e54',
+                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                }}
             >
                 {isDynamicData ? (
-                    <Box sx={{height: maxHeight, width: size === 'large' ? 960 : size === 'medium' ? 420 : 320}}>
-                       <TimeSelector
+                    <Box sx={{ height: maxHeight, width: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
+                        <TimeSelector
                             granularity={granularity}
                             setGranularity={setGranularity}
                             graphWidth={size === 'large' ? 1000 : size === 'medium' ? 800 : 600}
