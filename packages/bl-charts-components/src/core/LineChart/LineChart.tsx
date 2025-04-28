@@ -1157,8 +1157,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 }
                 {...(useMinMaxDomain && {
                     domain: [
-                        FindMinAndMaxYAxisValues({ array: data, lines }).min,
-                        FindMinAndMaxYAxisValues({ array: data, lines }).max,
+                        FindMinAndMaxYAxisValues({ array: isDynamicData ? graphData : data, lines }).min,
+                        FindMinAndMaxYAxisValues({ array: isDynamicData ? graphData : data, lines }).max,
                     ],
                 })}
             />
