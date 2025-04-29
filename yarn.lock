@@ -2108,7 +2108,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@blui-community/bl-charts-components@1.0.0-beta.3, @blui-community/bl-charts-components@workspace:packages/bl-charts-components":
+"@blui-community/bl-charts-components@1.0.0, @blui-community/bl-charts-components@workspace:packages/bl-charts-components":
   version: 0.0.0-use.local
   resolution: "@blui-community/bl-charts-components@workspace:packages/bl-charts-components"
   dependencies:
@@ -8441,7 +8441,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "community-dev-docs@workspace:docs"
   dependencies:
-    "@blui-community/bl-charts-components": 1.0.0-beta.3
+    "@blui-community/bl-charts-components": 1.0.0
     "@brightlayer-ui/eslint-config": ^4.0.0
     "@brightlayer-ui/icons": ^2.3.0
     "@brightlayer-ui/icons-mui": ^3.6.0
