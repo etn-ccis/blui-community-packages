@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { TimeSelectorExample } from "./TimeSelectorExample";
 
-const codeSnippet = `<TimeSelector graphWidth={900}/>`;
+const codeSnippet = `<TimeSelector />`;
 
 export const TimeSelector = (): JSX.Element => (
   <Box>
@@ -11,7 +11,7 @@ export const TimeSelector = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/ChannelValue/examples/ChannelValueExample.tsx"
+      url="componentDocs/DataGranularity/examples/TimeSelectorExample.tsx"
     />
   </Box>
 );

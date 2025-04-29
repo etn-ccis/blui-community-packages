@@ -3,13 +3,15 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { RefLineBarChartExample } from "./RefLineBarChartExample";
 
-const codeSnippet = `<BarchartRefLine
-    ...
-    bars={[{ dataKey: 'Battery', stroke: '#0088f2' }]}
-    xRefLabelText='XrefLine'
-    yRefLabelText='YrefLine'
-    xRefLineValue='Fri'
-    yRefLineValue='500'
+const codeSnippet = `<BarChart
+  data={data}
+  bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+  xAxisKey="name"
+  yAxisUnit="W"
+  yRefLabelText="YrefLine"
+  xRefLabelText="XrefLine"
+  xRefLineValue="Fri"
+  yRefLineValue={500}
 />`;
 
 export const RefLineBarChart = (): JSX.Element => (
@@ -25,7 +27,7 @@ export const RefLineBarChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1,3-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/BarCharts/chartCode/BarchartRefLine.jsx"
+      url="componentDocs/BarCharts/examples/RefLineBarChartExample.tsx"
     />
   </Box>
 );

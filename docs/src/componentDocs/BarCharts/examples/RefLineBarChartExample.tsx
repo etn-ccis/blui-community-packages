@@ -1,11 +1,11 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import BarchartRefLine from "../chartCode/BarchartRefLine";
 import { data } from "../../data/data";
+import { BarChart } from "@blui-community/bl-charts-components";
 
 export const RefLineBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <BarchartRefLine
+    <BarChart
       data={data}
       bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
       xAxisKey="name"
@@ -13,7 +13,9 @@ export const RefLineBarChartExample = (): JSX.Element => (
       yRefLabelText="YrefLine"
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
-      yRefLineValue="500"
+      yRefLineValue={500}
+      yRefLineStyle="text"
+      xRefLineStyle="text"
     />
   </ExampleShowcase>
 );

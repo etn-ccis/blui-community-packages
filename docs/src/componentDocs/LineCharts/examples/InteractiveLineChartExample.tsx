@@ -1,11 +1,12 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import LineWithCustomLegend from "../../LineCharts/chartCode/LineWithCustomLegend";
+import { LineChart } from "@blui-community/bl-charts-components";
 import { data } from "../../data/data";
 
 export const InteractiveLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineWithCustomLegend
+    <LineChart
+      type="standard"
       data={data}
       lines={[
         { dataKey: "Battery", stroke: "#0088f2" },
@@ -13,6 +14,9 @@ export const InteractiveLineChartExample = (): JSX.Element => (
         { dataKey: "Battery1", stroke: "#f47721" },
       ]}
       xAxisKey="name"
+      legendType="interactive"
+      yAxisUnit="W"
+      dots={true}
     />
   </ExampleShowcase>
 );

@@ -16,7 +16,8 @@ import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPID
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
-import DynamicDataSelectorExamples from "../componentDocs/DataGranularity/markdown/DynamicDataSelectorExamples.mdx";
+import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
+import TimeSelectorAPIDocs from "../componentDocs/DataGranularity/markdown/TimeSelectorAPIDocs.mdx";
 import AccountVerification from "../emailTemplateDocs/AccountVerification.mdx";
 import InviteUsers from "../emailTemplateDocs/InviteUsers.mdx";
 import Validation from "../emailTemplateDocs/Validation.mdx";
@@ -27,11 +28,10 @@ import EventStartNotification from "../emailTemplateDocs/EventStartNotification.
 import ServiceRequestNotification from "../emailTemplateDocs/ServiceRequestNotification.mdx";
 import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
-// API Docs markdown
-import APIDocs from "../componentDocs/markdown/APIDocs.mdx";
-
-// Playground components
-import { PlaygroundComponent } from "../componentDocs/playground";
+import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
+import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
+import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
+import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -87,7 +87,7 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "playground",
                 path: "playground",
-                element: <PlaygroundComponent />,
+                element: <BarChartPlaygroundComponent />,
               },
             ],
           },
@@ -109,7 +109,7 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "playground",
                 path: "playground",
-                element: <PlaygroundComponent />,
+                element: <LineChartPlaygroundComponent />,
               },
             ],
           },
@@ -131,7 +131,7 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "playground",
                 path: "playground",
-                element: <PlaygroundComponent />,
+                element: <PieChartPlaygroundComponent />,
               },
             ],
           },
@@ -144,26 +144,24 @@ export const pageDefinitions: RouteConfig[] = [
                 path: "data-granularity/",
                 pages: [
                   {
-                    title: "Dynamic Data Selector",
-                    path: "dynamicdataselector/",
-                    element: (
-                      <ComponentPreviewPage title={"Dynamic Data Selector"} />
-                    ),
+                    title: "Time Selector",
+                    path: "timeselector/",
+                    element: <ComponentPreviewPage title={"Time Selector"} />,
                     children: [
                       {
                         title: "examples",
                         path: "examples",
-                        element: <DynamicDataSelectorExamples />,
+                        element: <TimeSelectorExamples />,
                       },
                       {
                         title: "API Docs",
                         path: "api-docs",
-                        element: <APIDocs />,
+                        element: <TimeSelectorAPIDocs />,
                       },
                       {
                         title: "playground",
                         path: "playground",
-                        element: <PlaygroundComponent />,
+                        element: <TimeSelectorPlaygroundComponent />,
                       },
                     ],
                   },
