@@ -1,8 +1,8 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
-import { BarChart }  from "@blui-community/bl-charts-components"
-// import { LineChart } from "@blui-community/bl-charts-components";
+import { BarChart } from "@blui-community/bl-charts-components";
+
 export const FullConfigBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
