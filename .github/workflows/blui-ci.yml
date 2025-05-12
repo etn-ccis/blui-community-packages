@@ -132,6 +132,64 @@ jobs:
           name: build
           if-no-files-found: error
           path: docs/dist
+  Coverity:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Workspace
+        uses: actions/checkout@v4
+
+      - name: Configure Node — Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          #cache: "yarn", don't use cache to make sure everything is builds
+        
+      - name: Install Dependencies from lockfile
+        run: yarn --immutable
+
+      - name: Download BL Charts Dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: ./packages/bl-charts-components/dist
+
+      - name: NPM Pack BL Charts
+        run: npm pack
+        working-directory: ./packages/bl-charts-components
+
+      - name: Install BL Charts from local pack
+        run: |
+          PACKAGED_VERSION=`node -p "require('../packages/bl-charts-components/package.json').version"`
+          yarn add ../packages/bl-charts-components/blui-community-bl-charts-components-$PACKAGED_VERSION.tgz
+        working-directory: docs
+
+      - name: Reinstall dependencies # It seems we have to have this extra yarn install at the end to clean up issues with the lockfile
+        run: yarn
+        working-directory: docs
+
+      - run: yarn build
+        working-directory: docs
+
+      - name: Coverity Full Scan
+        id: coverity-full-scan
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: blackduck-inc/black-duck-security-scan@v2.1.1
+        with:
+          coverity_url: ${{ vars.COVERITY_URL }}
+          coverity_user: ${{ secrets.COVERITY_USER }}
+          coverity_passphrase: ${{ secrets.COVERITY_PASSPHRASE }}
+          coverity_project_name: ${{ github.event.repository.name }}
+          coverity_stream_name: ${{ github.event.repository.name }}-${{ github.ref_name }}
+          coverity_policy_view: 'Outstanding Issues'
+          # coverity_waitForScan: false   # Used to support the async mode
+        
+          ### Arbitrary product-related CL arguments
+          coverity_build_command: yarn build
+          # coverity_clean_command: mvn clean
+          # coverity_config_path: /Users/Config/coverity.yml
+          # coverity_args: -c /Users/Config/coverity.yml -o capture.build.clean-command="mvn clean" 
+          project_directory	: docs
 
   deploy_community_docs:
     runs-on: ubuntu-latest
