@@ -173,7 +173,6 @@ jobs:
 
       - name: Coverity Full Scan
         id: coverity-full-scan
-        if: ${{ github.event_name != 'pull_request' }}
         uses: blackduck-inc/black-duck-security-scan@v2.1.1
         with:
           coverity_url: ${{ vars.COVERITY_URL }}
