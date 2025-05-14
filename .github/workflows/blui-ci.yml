@@ -175,8 +175,8 @@ jobs:
         id: coverity-full-scan
         uses: blackduck-inc/black-duck-security-scan@v2.1.1
         with:
-          coverity_url: ${{ vars.COVERITY_URL }}
-          coverity_user: ${{ secrets.COVERITY_USER }}
+          coverity_url: 'https://coverity.eaton.com'
+          coverity_user: 'coverityUser'  #just for testing
           coverity_passphrase: ${{ secrets.COVERITY_PASSPHRASE }}
           coverity_project_name: ${{ github.event.repository.name }}
           coverity_stream_name: ${{ github.event.repository.name }}-${{ github.ref_name }}
