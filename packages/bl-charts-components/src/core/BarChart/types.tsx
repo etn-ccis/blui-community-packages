@@ -30,6 +30,21 @@ export type XChannelValueLabelProps = {
     channelFont: number;
 };
 
+export type HorizontalXValueLabelProps = {
+    x: number;
+    y: number;
+    payload: any;
+    yAxisUnit?: string;
+    channelFont: number;
+};
+
+export type HorizontalYCategoryLabelProps = {
+    x: number;
+    y: number;
+    payload: any;
+    channelFont: number;
+};
+
 export type CheckboxLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
     disable: string[];
@@ -40,7 +55,7 @@ export type CheckboxLegendProps = {
 };
 
 export type BarChartProps = {
-    bars: Array<{ dataKey: string; stackId?: string; stroke: string }>;
+    bars: Array<{ dataKey: string; stackId?: string; stroke?: string }>;
     xAxisKey?: string;
     data: any[];
     yAxisUnit?: string;
@@ -54,4 +69,5 @@ export type BarChartProps = {
     yRefLineStyle?: 'text' | 'chip';
     xRefLineStyle?: 'text' | 'chip';
     negative?: boolean;
+    orientation?: 'vertical' | 'horizontal';
 };

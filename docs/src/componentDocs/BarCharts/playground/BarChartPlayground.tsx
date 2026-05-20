@@ -75,6 +75,7 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
+    initialValue: 2000,
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -142,7 +143,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
         data={chartData}
-        bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+        bars={[{ dataKey: "Battery" }]}
         xAxisKey="name"
         yAxisUnit="W"
         yRefLabelText={yRefLabelText}
@@ -153,6 +154,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         xRefLineValue={xRefLineValue}
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
+        // orientation="horizontal"
         {...removeEmptyProps(rest)}
       />
     </Box>

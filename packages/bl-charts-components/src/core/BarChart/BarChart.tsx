@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox } from '@mui/material';
+import { Box, Typography, Checkbox, useTheme } from '@mui/material';
 import {
     BarChart as RechartsBarChart,
     Bar,
@@ -19,10 +19,13 @@ import {
     BarChartProps,
     CheckboxLegendProps,
     CustomRefLabelProps,
+    HorizontalXValueLabelProps,
+    HorizontalYCategoryLabelProps,
     MultiPointTooltipWithHeadingProps,
     XChannelValueLabelProps,
     YChannelValueLabelProps,
 } from './types';
+import { dataVisLightPalette } from '../../tokens';
 
 const CustomRefLabel = ({
     refLineStyle,
@@ -161,9 +164,9 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
         <ChannelValue
             value={payload.value}
             fontSize={channelFont}
-            unitSpace="hide"
+            unitSpace="show"
             justify-content="flex-start"
-            flex-wrap="wrap"
+            flex-wrap="auto"
             placeholder={undefined}
             onPointerEnterCapture={undefined}
             onPointerLeaveCapture={undefined}
@@ -179,7 +182,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
                 value={payload.value}
                 units={yAxisUnit}
                 fontSize={channelFont}
-                unitSpace="hide"
+                unitSpace="auto"
                 justify-content="flex-start"
                 flex-wrap="wrap"
                 placeholder={undefined}
@@ -190,13 +193,45 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     );
 };
 
+const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: HorizontalXValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 30} y={y} width="80px" height="30px">
+        <ChannelValue
+            value={payload.value}
+            units={yAxisUnit}
+            fontSize={channelFont}
+            unitSpace="auto"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
+
+const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCategoryLabelProps): JSX.Element => (
+    <foreignObject x={x - 100} y={y - 10} width="100px" height="30px">
+        <ChannelValue
+            value={payload.value}
+            fontSize={channelFont}
+            unitSpace="show"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
+
 const MultiPointTooltipWithHeading = ({
     active,
     payload,
     xAxisKey,
     yAxisUnit,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
+    const theme = useTheme();
+    console.log('Current color scheme:', theme.palette);
+    // Check for dark mode using multiple methods for compatibility
+    const isDarkMode = theme.palette.mode === 'dark';
     if (active && payload?.length > 0) {
+
         return (
             <Box
                 sx={{
@@ -204,16 +239,17 @@ const MultiPointTooltipWithHeading = ({
                     flexDirection: 'column',
                     padding: '16px',
                     gap: '8px',
-                    background: '#ffffff',
-                    boxShadow:
-                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
+                    background: theme.palette.background.paper,
+                    boxShadow: isDarkMode
+                        ? '0px 2px 1px -1px rgba(0, 0, 0, 0.4), 0px 1px 1px rgba(0, 0, 0, 0.28), 0px 1px 3px rgba(0, 0, 0, 0.24)'
+                        : '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
                     borderRadius: '4px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
                     fontWeight: 400,
                     fontSize: '14px',
                     lineHeight: '20px',
-                    color: '#424e54',
+                    color: theme.palette.text.primary,
                 }}
             >
                 {payload[0].payload[xAxisKey]}
@@ -224,7 +260,7 @@ const MultiPointTooltipWithHeading = ({
                                 display: 'flex',
                                 width: '14px',
                                 height: '14px',
-                                backgroundColor: line.color,
+                                backgroundColor: line.color || theme.palette.text.primary,
                                 borderRadius: '50%',
                             }}
                         />
@@ -244,7 +280,7 @@ const MultiPointTooltipWithHeading = ({
                                 value={payload[0].payload[line.dataKey]}
                                 units={yAxisUnit}
                                 unitSpace="show"
-                                color="#424E54"
+                                color={theme.palette.text.primary}
                                 placeholder={undefined}
                                 onPointerEnterCapture={undefined}
                                 onPointerLeaveCapture={undefined}
@@ -275,9 +311,16 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         yRefLineStyle,
         xRefLineStyle,
         negative,
+        orientation = 'vertical',
     } = props;
+    const theme = useTheme();
+    const isHorizontal = orientation === 'horizontal';
     const channelFont = size === 'large' ? 16 : 12;
-    const radiusArray: [number, number, number, number] = size === 'small' ? [4, 4, 0, 0] : [5, 5, 0, 0];
+    // For vertical bars: rounded top corners [topLeft, topRight, bottomLeft, bottomRight]
+    // For horizontal bars: rounded right corners [topRight, bottomRight, topLeft, bottomLeft]
+    const radiusArray: [number, number, number, number] = isHorizontal
+        ? (size === 'small' ? [0, 2, 0, 2] : [0, 3, 0, 3])
+        : (size === 'small' ? [2, 2, 0, 0] : [3, 3, 0, 0]);
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState([true, true, true, true]);
 
@@ -292,7 +335,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const tooltipon = tooltip && (
         <Tooltip
             wrapperStyle={{ outline: 'none' }}
-            cursor={{ fill: 'white', strokeWidth: 2, fillOpacity: '0.25' }}
+            cursor={{ fill: theme.palette.action.hover, strokeWidth: 2, fillOpacity: 0.1 }}
             content={
                 <MultiPointTooltipWithHeading
                     active={false}
@@ -314,7 +357,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             setDisable={setDisable}
             payload={bars.map((bar) => ({
                 dataKey: bar.dataKey,
-                color: bar.stroke,
+                color: bar.stroke || dataVisLightPalette.primaryBlue,
                 value: bar.dataKey,
             }))}
             content={(contentProps) => (
@@ -338,14 +381,17 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsBarChart
+                        layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={0}
+                        barSize={24}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
                         margin={{
                             right: 70,
                             top: 20,
+                            left: isHorizontal ? 40 : 0,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
@@ -358,32 +404,65 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                        {negative ? (
-                            <XAxis
-                                dataKey={xAxisKey}
-                                interval={tickInterval}
-                                tick={{ fill: '#424E54' }}
-                                strokeDasharray="3 3"
-                                tickLine={false}
-                                stroke="light gray"
-                            />
-                        ) : (
-                            <XAxis
-                                stroke="black"
-                                interval={tickInterval}
-                                dataKey={xAxisKey}
-                                tickLine={false}
-                                tick={(tickProps) => <XChannelValueLabel {...tickProps} channelFont={channelFont} />}
-                            />
-                        )}
-                        <YAxis
-                            stroke="black"
-                            tickLine={false}
-                            tick={(tickProps) => (
-                                <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
-                            )}
+                        <CartesianGrid 
+                            strokeDasharray="3 3" 
+                            stroke={theme.palette.divider} 
+                            vertical={isHorizontal} 
+                            horizontal={!isHorizontal} 
                         />
+                        {isHorizontal ? (
+                            // Horizontal bar chart: XAxis shows values, YAxis shows categories
+                            <>
+                                <XAxis
+                                    type="number"
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tick={(tickProps) => (
+                                        <HorizontalXValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                                    )}
+                                    interval="preserveStartEnd"
+                                />
+                                <YAxis
+                                    type="category"
+                                    dataKey={xAxisKey}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    interval={0}
+                                    tick={(tickProps) => <HorizontalYCategoryLabel {...tickProps} channelFont={channelFont} />}
+                                    width={100}
+                                    tickMargin={10}
+                                />
+                            </>
+                        ) : (
+                            // Vertical bar chart (default)
+                            <>
+                                {negative ? (
+                                    <XAxis
+                                        dataKey={xAxisKey}
+                                        interval={tickInterval}
+                                        tick={{ fill: '#424E54' }}
+                                        strokeDasharray="3 3"
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                ) : (
+                                    <XAxis
+                                        axisLine={false}
+                                        interval={tickInterval}
+                                        dataKey={xAxisKey}
+                                        tickLine={false}
+                                        tick={(tickProps) => <XChannelValueLabel {...tickProps} channelFont={channelFont} />}
+                                    />
+                                )}
+                                <YAxis
+                                    tickLine={false}
+                                    tick={(tickProps) => (
+                                        <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                                    )}
+                                    axisLine={false}
+                                />
+                            </>
+                        )}
                         {tooltipon}
                         {legendOn}
                         {bars &&
@@ -394,14 +473,16 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         type="monotone"
                                         dataKey={bar.dataKey}
                                         stackId={bar.stackId}
-                                        fill={bar.stroke}
+                                        fill={dataVisLightPalette.primaryBlue}
                                         key={bar.dataKey}
                                         radius={radiusArray}
+                                        style={{ cursor: 'pointer' }}
                                     >
                                         {data.map((entry, index) => (
                                             <Cell
-                                                opacity={focusBar !== index || mouseLeave ? '100%' : '70%'}
+                                                opacity={'100%'}
                                                 key={`${entry[xAxisKey || '']}${bar.dataKey}`}
+                                                style={{ cursor: 'pointer' }}
                                             />
                                         ))}
                                     </Bar>

@@ -4,8 +4,20 @@ import viteTsconfigPaths from 'vite-tsconfig-paths';
 import mdx from '@mdx-js/rollup';
 import remarkGfm from "remark-gfm";
 import prism from "vite-plugin-prismjs";
+import path from 'path';
  
 export default defineConfig({
+    resolve: {
+        alias: {
+            // Force all packages to use the same MUI and React instances
+            '@mui/material': path.resolve(__dirname, 'node_modules/@mui/material'),
+            '@mui/system': path.resolve(__dirname, 'node_modules/@mui/system'),
+            '@emotion/react': path.resolve(__dirname, 'node_modules/@emotion/react'),
+            '@emotion/styled': path.resolve(__dirname, 'node_modules/@emotion/styled'),
+            'react': path.resolve(__dirname, 'node_modules/react'),
+            'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
+        },
+    },
     plugins: [
         react(),
         viteTsconfigPaths(),

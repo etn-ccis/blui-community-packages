@@ -2115,6 +2115,7 @@ __metadata:
     "@brightlayer-ui/eslint-config": ^3.0.1
     "@brightlayer-ui/prettier-config": ^1.0.3
     "@brightlayer-ui/react-components": ^6.3.0
+    "@brightlayer-ui/react-themes": ^9.0.1
     "@emotion/react": ^11.13.3
     "@emotion/styled": ^11.13.0
     "@mui/material": ^5.16.7
@@ -2317,6 +2318,20 @@ __metadata:
   peerDependencies:
     "@mui/material": ^5.4.0
   checksum: 6a248063a6969429448b4f4a267b266c2984d623e6ceccf5c1211a4e1138ba61a1dc7463465b836bbe0238735c07dd4719ac3aafb436ac16ea03c498b24372dc
+  languageName: node
+  linkType: hard
+
+"@brightlayer-ui/react-themes@npm:^9.0.1":
+  version: 9.0.1
+  resolution: "@brightlayer-ui/react-themes@npm:9.0.1"
+  dependencies:
+    "@brightlayer-ui/colors": ^3.1.1
+    "@brightlayer-ui/types": ^2.0.0
+    "@fontsource/open-sans": ^5.0.3
+    color: ^4.2.3
+  peerDependencies:
+    "@mui/material": ^7.1.1
+  checksum: b42a25e90ef9272c6913e2b2c97cbc34deb512fa6de12046377588cda27d48211427469fa1c59d34d62625e8f4812506a500a385651ab105a92389c1195a2e18
   languageName: node
   linkType: hard
 
