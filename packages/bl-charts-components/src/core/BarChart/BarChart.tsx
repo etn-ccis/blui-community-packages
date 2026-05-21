@@ -468,25 +468,35 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         {bars &&
                             bars
                                 .filter((bar) => !disable.includes(bar.dataKey))
-                                .map((bar) => (
-                                    <Bar
-                                        type="monotone"
-                                        dataKey={bar.dataKey}
-                                        stackId={bar.stackId}
-                                        fill={dataVisLightPalette.primaryBlue}
-                                        key={bar.dataKey}
-                                        radius={radiusArray}
-                                        style={{ cursor: 'pointer' }}
-                                    >
-                                        {data.map((entry, index) => (
-                                            <Cell
-                                                opacity={'100%'}
-                                                key={`${entry[xAxisKey || '']}${bar.dataKey}`}
-                                                style={{ cursor: 'pointer' }}
-                                            />
-                                        ))}
-                                    </Bar>
-                                ))}
+                                .map((bar, index, filteredBars) => {
+                                    // Only apply rounded corners to the topmost bar in a stack
+                                    const isTopOfStack = bar.stackId
+                                        ? filteredBars.filter(b => b.stackId === bar.stackId).pop()?.dataKey === bar.dataKey
+                                        : true;
+                                    const barRadius = isTopOfStack ? radiusArray : [0, 0, 0, 0] as [number, number, number, number];
+                                    
+                                    return (
+                                        <Bar
+                                            type="monotone"
+                                            dataKey={bar.dataKey}
+                                            stackId={bar.stackId}
+                                            fill={bar.fill || dataVisLightPalette.primaryBlue}
+                                            stroke={theme.palette.background.paper}
+                                            strokeWidth={2}
+                                            key={bar.dataKey}
+                                            radius={barRadius}
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            {data.map((entry, index) => (
+                                                <Cell
+                                                    opacity={'100%'}
+                                                    key={`${entry[xAxisKey || '']}${bar.dataKey}`}
+                                                    style={{ cursor: 'pointer' }}
+                                                />
+                                            ))}
+                                        </Bar>
+                                    );
+                                })}
                         <ReferenceLine
                             x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
                             stroke="#424E54"

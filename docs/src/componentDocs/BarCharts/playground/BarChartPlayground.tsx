@@ -143,7 +143,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
         data={chartData}
-        bars={[{ dataKey: "Battery" }]}
+        bars={[
+          { dataKey: "Battery", stackId: "stack1", fill: "#0088FE" },
+          { dataKey: "EV Charger", stackId: "stack1", fill: "#00C49F" },
+        ]}
         xAxisKey="name"
         yAxisUnit="W"
         yRefLabelText={yRefLabelText}
@@ -163,6 +166,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
+    bars={[
+      { dataKey: "Battery", stackId: "stack1", fill: "#0088FE" },
+      { dataKey: "EV Charger", stackId: "stack1", fill: "#00C49F" },
+    ]}
     data={[
     {
         name: "Mon",

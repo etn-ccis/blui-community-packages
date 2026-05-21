@@ -55,7 +55,7 @@ export type CheckboxLegendProps = {
 };
 
 export type BarChartProps = {
-    bars: Array<{ dataKey: string; stackId?: string; stroke?: string }>;
+    bars: Array<{ dataKey: string; stackId?: string; stroke?: string; fill?: string }>;
     xAxisKey?: string;
     data: any[];
     yAxisUnit?: string;
