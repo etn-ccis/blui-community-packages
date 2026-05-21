@@ -26,7 +26,7 @@ import {
     XChannelValueLabelProps,
     YChannelValueLabelProps,
 } from './types';
-import { dataVisLightPalette } from '../../tokens';
+import { dataVisLightPalette, dataVisLightColors, dataVisDarkColors } from '../../tokens';
 
 const CustomRefLabel = ({
     refLineStyle,
@@ -359,6 +359,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         legendType = 'circle',
     } = props;
     const theme = useTheme();
+    const isDarkMode = theme.palette.mode === 'dark';
+    const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     const isHorizontal = orientation === 'horizontal';
     const channelFont = size === 'large' ? 16 : 12;
     // For vertical bars: rounded top corners [topLeft, topRight, bottomLeft, bottomRight]
@@ -400,9 +402,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             //@ts-ignore
             disable={disable}
             setDisable={setDisable}
-            payload={bars.map((bar) => ({
+            payload={bars.map((bar, index) => ({
                 dataKey: bar.dataKey,
-                color: bar.fill || bar.stroke || dataVisLightPalette.primaryBlue,
+                color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
                 value: bar.dataKey,
             }))}
             content={(contentProps) =>
@@ -524,29 +526,32 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             bars
                                 .filter((bar) => !disable.includes(bar.dataKey))
                                 .map((bar, index, filteredBars) => {
+                                    // Get original index for consistent color assignment
+                                    const originalIndex = bars.findIndex(b => b.dataKey === bar.dataKey);
                                     // Only apply rounded corners to the topmost bar in a stack
                                     const isTopOfStack = bar.stackId
                                         ? filteredBars.filter(b => b.stackId === bar.stackId).pop()?.dataKey === bar.dataKey
                                         : true;
                                     const barRadius = isTopOfStack ? radiusArray : [0, 0, 0, 0] as [number, number, number, number];
+                                    // Use fill if provided, otherwise use stroke for backward compatibility, otherwise use palette
+                                    const barFill = bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
                                     
                                     return (
                                         <Bar
                                             type="monotone"
                                             dataKey={bar.dataKey}
                                             stackId={bar.stackId}
-                                            fill={bar.fill || dataVisLightPalette.primaryBlue}
+                                            fill={barFill}
                                             stroke={theme.palette.background.paper}
-                                            strokeWidth={2}
+                                            // strokeWidth={3}
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
                                         >
-                                            {data.map((entry, index) => (
+                                            {data.map((entry, idx) => (
                                                 <Cell
-                                                    opacity={'100%'}
+                                                    opacity={focusBar !== idx || mouseLeave ? '100%' : '70%'}
                                                     key={`${entry[xAxisKey || '']}${bar.dataKey}`}
-                                                    style={{ cursor: 'pointer' }}
                                                 />
                                             ))}
                                         </Bar>
