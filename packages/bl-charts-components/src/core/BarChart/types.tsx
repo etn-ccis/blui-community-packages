@@ -54,6 +54,13 @@ export type CheckboxLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
+export type CircleLegendProps = {
+    payload: Array<{ dataKey: string; color: string; value: string }>;
+    disable: string[];
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>;
+    handleLegendChange?: (index: number) => void;
+};
+
 export type BarChartProps = {
     bars: Array<{ dataKey: string; stackId?: string; stroke?: string; fill?: string }>;
     xAxisKey?: string;
@@ -61,6 +68,7 @@ export type BarChartProps = {
     yAxisUnit?: string;
     tooltip?: boolean;
     legend?: boolean;
+    legendType?: 'checkbox' | 'circle';
     size?: 'small' | 'medium' | 'large';
     xRefLineValue?: string;
     yRefLineValue?: number;

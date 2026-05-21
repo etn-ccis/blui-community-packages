@@ -18,6 +18,7 @@ import _ from 'lodash';
 import {
     BarChartProps,
     CheckboxLegendProps,
+    CircleLegendProps,
     CustomRefLabelProps,
     HorizontalXValueLabelProps,
     HorizontalYCategoryLabelProps,
@@ -150,6 +151,49 @@ const CheckboxLegend = ({
                             if (handleLegendChange) {
                                 handleLegendChange(index);
                             }
+                        }}
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
+
+const CircleLegend = ({
+    payload,
+    disable,
+    setDisable,
+    handleLegendChange,
+}: CircleLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+        {payload.map((entry, index) => {
+            const { dataKey, color } = entry;
+            const isDisabled = disable.includes(dataKey);
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: '8px',
+                        cursor: 'pointer',
+                        opacity: isDisabled ? 0.5 : 1,
+                    }}
+                    onClick={() => {
+                        handleLegendClick(dataKey, disable, setDisable);
+                        if (handleLegendChange) {
+                            handleLegendChange(index);
+                        }
+                    }}
+                >
+                    <Box
+                        sx={{
+                            width: '12px',
+                            height: '12px',
+                            borderRadius: '50%',
+                            backgroundColor: color,
                         }}
                     />
                     <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
@@ -312,6 +356,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         xRefLineStyle,
         negative,
         orientation = 'vertical',
+        legendType = 'circle',
     } = props;
     const theme = useTheme();
     const isHorizontal = orientation === 'horizontal';
@@ -357,19 +402,29 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             setDisable={setDisable}
             payload={bars.map((bar) => ({
                 dataKey: bar.dataKey,
-                color: bar.stroke || dataVisLightPalette.primaryBlue,
+                color: bar.fill || bar.stroke || dataVisLightPalette.primaryBlue,
                 value: bar.dataKey,
             }))}
-            content={(contentProps) => (
-                //@ts-ignore
-                <CheckboxLegend
-                    {...contentProps}
-                    disable={disable}
-                    setDisable={setDisable}
-                    checked={checked}
-                    handleLegendChange={handleLegendChange}
-                />
-            )}
+            content={(contentProps) =>
+                legendType === 'circle' ? (
+                    //@ts-ignore
+                    <CircleLegend
+                        {...contentProps}
+                        disable={disable}
+                        setDisable={setDisable}
+                        handleLegendChange={handleLegendChange}
+                    />
+                ) : (
+                    //@ts-ignore
+                    <CheckboxLegend
+                        {...contentProps}
+                        disable={disable}
+                        setDisable={setDisable}
+                        checked={checked}
+                        handleLegendChange={handleLegendChange}
+                    />
+                )
+            }
         />
     );
     const [focusBar, setFocusBar] = useState<number | null>(null);
