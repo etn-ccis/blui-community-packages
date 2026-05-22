@@ -7,6 +7,20 @@ export type CustomRefLabelProps = {
     width?: string;
     isOutside?: boolean;
     size?: string;
+    /** Custom styles for the label text */
+    labelStyle?: React.CSSProperties;
+    /** Custom styles for the background rectangle (fill, fillOpacity, stroke, etc.) */
+    backgroundStyle?: {
+        fill?: string;
+        fillOpacity?: number;
+        stroke?: string;
+        strokeWidth?: number;
+        strokeOpacity?: number;
+        rx?: number;
+        ry?: number;
+        width?: number;
+        height?: number;
+    };
 };
 
 export type MultiPointTooltipWithHeadingProps = {

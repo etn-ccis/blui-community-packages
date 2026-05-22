@@ -132,6 +132,8 @@ const CustomRefLabel = ({
     yRefLabelText,
     xRefLabelText,
     isOutside,
+    labelStyle,
+    backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
     const positionRef = (): number => {
         if (isOutside) {
@@ -140,26 +142,50 @@ const CustomRefLabel = ({
         return viewBox.width - 10;
     };
 
+    const defaultTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
+        fontStyle: 'normal',
+        fontWeight: '600',
+        fontSize: '12px',
+        lineHeight: '16px',
+        textAlign: 'center',
+    };
+
     return refLineStyle === 'text' ? (
         <g>
+            {backgroundStyle && (
+                <rect
+                    x={pos === 'y' ? positionRef() - 5 : viewBox.x - 30}
+                    y={pos === 'y' ? viewBox.y - 10 : viewBox.y - 5}
+                    width={backgroundStyle.width ?? 60}
+                    height={backgroundStyle.height ?? 20}
+                    fill={backgroundStyle.fill ?? '#ffffff'}
+                    fillOpacity={backgroundStyle.fillOpacity ?? 1}
+                    stroke={backgroundStyle.stroke}
+                    strokeWidth={backgroundStyle.strokeWidth}
+                    strokeOpacity={backgroundStyle.strokeOpacity}
+                    rx={backgroundStyle.rx}
+                    ry={backgroundStyle.ry}
+                />
+            )}
             <text
                 x={pos === 'y' ? positionRef() : viewBox.x}
                 y={pos === 'y' ? viewBox.y : viewBox.y}
-                fill="#ffffff"
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : -25}
                 style={{
                     fontFamily: 'Open Sans',
+                    fontSize: '14px',
                     fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
+                    fontWeight: 600,
                     lineHeight: '16px',
-                    textAlign: 'center',
-                    borderColor: 'white',
-                    borderWidth: 5,
-                    fill: '#424e54',
-                    backgroundColor: 'white',
-                    textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
+                    letterSpacing: '0.2px',
+                    textAlign: 'right',
+                    fill: '#353C44',
+                    WebkitTextStrokeWidth: '3px',
+                    WebkitTextStrokeColor: '#FFFFFF',
+                    paintOrder: 'stroke fill',
+                    ...labelStyle,
                 }}
             >
                 {pos === 'y' ? yRefLabelText : xRefLabelText}
@@ -170,10 +196,14 @@ const CustomRefLabel = ({
             <rect
                 x={pos === 'y' ? positionRef() : viewBox.x - 35}
                 y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
-                width={70}
-                height="30px"
-                rx="15px"
-                fill="#424e54"
+                width={backgroundStyle?.width ?? 70}
+                height={backgroundStyle?.height ?? 30}
+                rx={backgroundStyle?.rx ?? 15}
+                fill={backgroundStyle?.fill ?? '#424e54'}
+                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                stroke={backgroundStyle?.stroke}
+                strokeWidth={backgroundStyle?.strokeWidth}
+                strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
                 x={pos === 'y' ? positionRef() : viewBox.x}
@@ -182,13 +212,9 @@ const CustomRefLabel = ({
                 dy={pos === 'y' ? 4 : 20}
                 dx={pos === 'y' ? 11 : -23}
                 style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
+                    ...defaultTextStyle,
                     fill: '#ffffff',
+                    ...labelStyle,
                 }}
             >
                 {pos === 'y' ? yRefLabelText : xRefLabelText}
@@ -706,6 +732,17 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 x={isHorizontal ? threshold : undefined}
                                 stroke={theme.palette.text.primary}
                                 strokeWidth={1}
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle="text"
+                                        pos="y"
+                                        isOutside={false}
+                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                                        width="100%"
+                                        size={size}
+                                        backgroundStyle={{ fill: '#FFFFFF', fillOpacity: 1, width: 56, height: 16 }}
+                                    />
+                                }
                             />
                         )}
                     </RechartsBarChart>
