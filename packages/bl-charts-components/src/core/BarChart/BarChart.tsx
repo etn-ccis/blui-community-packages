@@ -27,7 +27,7 @@ import {
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
 } from './types';
-import { dataVisLightPalette, dataVisLightColors, dataVisDarkColors } from '../../tokens';
+import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 
 /**
  * Custom bar shape that renders a two-tone bar when threshold is exceeded.
@@ -50,7 +50,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     } = props;
 
     // If no threshold defined or value doesn't exceed threshold, render normal bar
-    if (threshold === undefined || thresholdColor === undefined || value <= threshold) {
+    if (threshold === undefined || value <= threshold) {
         return (
             <rect
                 x={x}
@@ -455,7 +455,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         orientation = 'vertical',
         legendType = 'circle',
         threshold,
-        thresholdColor,
+        thresholdColor = dataVisUnderlay.danger,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -668,7 +668,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 })}
                         <ReferenceLine
                             x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
-                            stroke="#424E54"
+                            stroke={theme.palette.text.primary}
                             label={
                                 <CustomRefLabel
                                     refLineStyle={xRefLineStyle || ''}
@@ -686,7 +686,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         ) : (
                             <ReferenceLine
                                 y={yRefLineValue}
-                                stroke="#424E54"
+                                stroke={theme.palette.text.primary}
                                 label={
                                     <CustomRefLabel
                                         pos="y"
@@ -704,7 +704,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             <ReferenceLine
                                 y={isHorizontal ? undefined : threshold}
                                 x={isHorizontal ? threshold : undefined}
-                                stroke="#000000"
+                                stroke={theme.palette.text.primary}
                                 strokeWidth={1}
                             />
                         )}

@@ -155,7 +155,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
         threshold={3000}
-        thresholdColor="#f44336"
         // orientation="horizontal"
         {...removeEmptyProps(rest)}
       />
