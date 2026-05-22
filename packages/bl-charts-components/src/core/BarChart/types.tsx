@@ -28,6 +28,10 @@ export type MultiPointTooltipWithHeadingProps = {
     payload: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    /** Threshold value to display in tooltip */
+    threshold?: number;
+    /** Color for the threshold indicator */
+    thresholdColor?: string;
 };
 
 export type YChannelValueLabelProps = {

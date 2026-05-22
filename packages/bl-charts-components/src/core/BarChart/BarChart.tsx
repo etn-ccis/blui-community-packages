@@ -387,11 +387,19 @@ const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCat
     </foreignObject>
 );
 
+const ThresholdIcon = ({ color }: { color: string }): JSX.Element => (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="7" x2="14" y2="7" stroke={color} strokeWidth="2" strokeDasharray="3 2" />
+    </svg>
+);
+
 const MultiPointTooltipWithHeading = ({
     active,
     payload,
     xAxisKey,
     yAxisUnit,
+    threshold,
+    thresholdColor,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const theme = useTheme();
     console.log('Current color scheme:', theme.palette);
@@ -456,6 +464,48 @@ const MultiPointTooltipWithHeading = ({
                         <br />
                     </Box>
                 ))}
+                {threshold !== undefined && (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            padding: '5px 0px',
+                        }}
+                    >
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                width: '14px',
+                                height: '14px',
+                            }}
+                        >
+                            <ThresholdIcon color={thresholdColor || theme.palette.text.primary} />
+                        </Box>
+                        <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
+                        <Box
+                            sx={{
+                                paddingLeft: '50px',
+                                position: 'relative',
+                                float: 'right',
+                                marginLeft: 'auto',
+                                marginRight: 0,
+                            }}
+                        >
+                            <ChannelValue
+                                value={threshold}
+                                units={yAxisUnit}
+                                unitSpace="show"
+                                color={theme.palette.text.primary}
+                                placeholder={undefined}
+                                onPointerEnterCapture={undefined}
+                                onPointerLeaveCapture={undefined}
+                            />
+                        </Box>
+                    </Box>
+                )}
             </Box>
         );
     }
@@ -514,6 +564,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                     payload={[]}
                     xAxisKey={xAxisKey || ''}
                     yAxisUnit={yAxisUnit || ''}
+                    threshold={threshold}
+                    thresholdColor={thresholdColor}
                 />
             }
         />
