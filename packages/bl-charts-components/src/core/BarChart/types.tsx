@@ -78,4 +78,22 @@ export type BarChartProps = {
     xRefLineStyle?: 'text' | 'chip';
     negative?: boolean;
     orientation?: 'vertical' | 'horizontal';
+    /** Threshold value - bars exceeding this value will use the thresholdColor */
+    threshold?: number;
+    /** Color to apply to bars that exceed the threshold value */
+    thresholdColor?: string;
+};
+
+export type ThresholdBarShapeProps = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fill: string;
+    threshold?: number;
+    thresholdColor?: string;
+    value: number;
+    background?: { x: number; y: number; width: number; height: number };
+    radius?: [number, number, number, number];
+    isHorizontal?: boolean;
 };

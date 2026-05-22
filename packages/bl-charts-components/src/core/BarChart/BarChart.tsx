@@ -25,8 +25,105 @@ import {
     MultiPointTooltipWithHeadingProps,
     XChannelValueLabelProps,
     YChannelValueLabelProps,
+    ThresholdBarShapeProps,
 } from './types';
 import { dataVisLightPalette, dataVisLightColors, dataVisDarkColors } from '../../tokens';
+
+/**
+ * Custom bar shape that renders a two-tone bar when threshold is exceeded.
+ * The portion below threshold uses the normal fill color, and the portion
+ * above threshold uses the thresholdColor.
+ */
+const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
+    const {
+        x,
+        y,
+        width,
+        height,
+        fill,
+        threshold,
+        thresholdColor,
+        value,
+        background,
+        radius,
+        isHorizontal,
+    } = props;
+
+    // If no threshold defined or value doesn't exceed threshold, render normal bar
+    if (threshold === undefined || thresholdColor === undefined || value <= threshold) {
+        return (
+            <rect
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                fill={fill}
+                rx={radius?.[0] || 0}
+                ry={radius?.[0] || 0}
+            />
+        );
+    }
+
+    // Calculate the split point
+    const totalValue = value;
+    const thresholdRatio = threshold / totalValue;
+
+    if (isHorizontal) {
+        // Horizontal bar: grows from left to right
+        const thresholdWidth = width * thresholdRatio;
+        const overflowWidth = width - thresholdWidth;
+
+        return (
+            <g>
+                {/* Portion up to threshold */}
+                <rect
+                    x={x}
+                    y={y}
+                    width={thresholdWidth}
+                    height={height}
+                    fill={fill}
+                />
+                {/* Portion above threshold */}
+                <rect
+                    x={x + thresholdWidth}
+                    y={y}
+                    width={overflowWidth}
+                    height={height}
+                    fill={thresholdColor}
+                    rx={radius?.[1] || 0}
+                    ry={radius?.[1] || 0}
+                />
+            </g>
+        );
+    } else {
+        // Vertical bar: grows from bottom to top
+        const thresholdHeight = height * thresholdRatio;
+        const overflowHeight = height - thresholdHeight;
+
+        return (
+            <g>
+                {/* Portion up to threshold (bottom part) */}
+                <rect
+                    x={x}
+                    y={y + overflowHeight}
+                    width={width}
+                    height={thresholdHeight}
+                    fill={fill}
+                />
+                {/* Portion above threshold (top part) */}
+                <rect
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={overflowHeight}
+                    fill={thresholdColor}
+                    rx={radius?.[0] || 0}
+                    ry={radius?.[0] || 0}
+                />
+            </g>
+        );
+    }
+};
 
 const CustomRefLabel = ({
     refLineStyle,
@@ -357,6 +454,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         negative,
         orientation = 'vertical',
         legendType = 'circle',
+        threshold,
+        thresholdColor,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -543,10 +642,20 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                             stackId={bar.stackId}
                                             fill={barFill}
                                             stroke={theme.palette.background.paper}
-                                            // strokeWidth={3}
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
+                                            shape={(shapeProps: any) => (
+                                                <ThresholdBarShape
+                                                    {...shapeProps}
+                                                    fill={barFill}
+                                                    threshold={threshold}
+                                                    thresholdColor={thresholdColor}
+                                                    value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
+                                                    radius={barRadius}
+                                                    isHorizontal={isHorizontal}
+                                                />
+                                            )}
                                         >
                                             {data.map((entry, idx) => (
                                                 <Cell
@@ -588,6 +697,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         width="100%"
                                     />
                                 }
+                            />
+                        )}
+                        {/* Threshold reference line */}
+                        {threshold !== undefined && (
+                            <ReferenceLine
+                                y={isHorizontal ? undefined : threshold}
+                                x={isHorizontal ? threshold : undefined}
+                                stroke="#000000"
+                                strokeWidth={1}
                             />
                         )}
                     </RechartsBarChart>
