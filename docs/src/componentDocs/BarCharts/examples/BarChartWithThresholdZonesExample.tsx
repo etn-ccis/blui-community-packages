@@ -15,9 +15,24 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
       yAxisUnit="W"
       bars={[{ dataKey: "Battery" }]}
       thresholdZones={[
-        { min: 0, max: 2000, color: "#4CAF50", icon: <CheckCircleIcon fontSize="small" /> },
-        { min: 2000, max: 3000, color: "#FF9800", icon: <WarningIcon fontSize="small" /> },
-        { min: 3000, max: 4000, color: "#F44336", icon: <ErrorIcon fontSize="small" /> },
+        {
+          min: 0,
+          max: 2000,
+          color: "#4CAF50",
+          icon: <CheckCircleIcon fontSize="small" />,
+        },
+        {
+          min: 2000,
+          max: 3000,
+          color: "#FF9800",
+          icon: <WarningIcon fontSize="small" />,
+        },
+        {
+          min: 3000,
+          max: 4000,
+          color: "#F44336",
+          icon: <ErrorIcon fontSize="small" />,
+        },
       ]}
       tooltip
       legend
