@@ -11,6 +11,9 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import { BarChart } from "@blui-community/bl-charts-components";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import WarningIcon from "@mui/icons-material/Warning";
+import ErrorIcon from "@mui/icons-material/Error";
 
 const inputConfig: InputConfig = [
   {
@@ -39,7 +42,7 @@ const inputConfig: InputConfig = [
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of bar chart",
     required: true,
-    initialValue: "medium",
+    initialValue: "large",
     options: [
       { label: "small", value: "small" },
       { label: "medium", value: "medium" },
@@ -154,6 +157,11 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         xRefLineValue={xRefLineValue}
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
+        thresholdZones={[
+    { min: 2000, max: 3000, color: '#4CAF50', icon: <CheckCircleIcon fontSize="small" /> },
+    { min: 3000, max: 3500, color: '#FF9800', icon: <WarningIcon fontSize="small" /> },
+    { min: 3500, max: 4000, color: '#F44336', icon: <ErrorIcon fontSize="small" /> },
+]}
         threshold={3000}
         // orientation="horizontal"
         {...removeEmptyProps(rest)}

@@ -115,8 +115,6 @@ export type BarChartProps = {
     thresholdColor?: string;
     /** Array of threshold zones with color-coded backgrounds */
     thresholdZones?: ThresholdZone[];
-    /** Whether to show threshold zones legend */
-    showThresholdZonesLegend?: boolean;
 };
 
 export type ThresholdBarShapeProps = {

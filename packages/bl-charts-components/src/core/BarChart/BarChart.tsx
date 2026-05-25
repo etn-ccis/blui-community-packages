@@ -47,7 +47,6 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         threshold,
         thresholdColor,
         value,
-        background,
         radius,
         isHorizontal,
     } = props;
@@ -326,39 +325,6 @@ const CircleLegend = ({
                 </Box>
             );
         })}
-    </Box>
-);
-
-const ThresholdZonesLegend = ({
-    zones,
-    yAxisUnit,
-}: {
-    zones: ThresholdZone[];
-    yAxisUnit?: string;
-}): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '8px', gap: '16px', flexWrap: 'wrap' }}>
-        {zones.map((zone, index) => (
-            <Box
-                key={`zone-legend-${index}`}
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: '6px',
-                }}
-            >
-                {zone.icon ? (
-                    <Box sx={{ display: 'flex', alignItems: 'center', color: zone.color }}>
-                        {zone.icon}
-                    </Box>
-                ) : (
-                    <ThresholdIcon color={zone.color} />
-                )}
-                <Typography sx={{ fontWeight: 400, fontSize: '12px', color: 'text.secondary' }}>
-                    {`${zone.min}-${zone.max}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
-                </Typography>
-            </Box>
-        ))}
     </Box>
 );
 
@@ -876,10 +842,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         )}
                     </RechartsBarChart>
                 </ResponsiveContainer>
-                {/* Threshold zones legend */}
-                {thresholdZones && thresholdZones.length > 0 && showThresholdZonesLegend && (
-                    <ThresholdZonesLegend zones={thresholdZones} yAxisUnit={yAxisUnit} />
-                )}
             </Box>
         </Box>
     );

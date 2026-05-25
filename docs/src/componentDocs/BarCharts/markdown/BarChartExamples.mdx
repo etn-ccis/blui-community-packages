@@ -7,6 +7,8 @@ import { InteractiveBarChart } from '../examples/InteractiveBarChart';
 import { RefLineBarChart } from '../examples/RefLineBarChart';
 import { FullConfigBarChart } from '../examples/FullConfigBarChart';
 import { DataBarChart } from '../examples/DataBarChart';
+import { BarChartWithThreshold } from '../examples/BarChartWithThreshold';
+import { BarChartWithThresholdZones } from '../examples/BarChartWithThresholdZones';
 
 export const BarChartExamples = ({ section }) => {
 
@@ -56,6 +58,14 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Bar_Chart_with_Reference_Line">Bar Chart with Reference Line</h2>
       <p>Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.</p>
       <RefLineBarChart />
+
+      <h2 id="Bar_Chart_with_Threshold">Bar Chart with Threshold</h2>
+      <p>The threshold variant allows you to define a threshold value that displays as a reference line. Bars that exceed this threshold are automatically colored with the specified threshold color, making it easy to highlight values that exceed a target or limit.</p>
+      <BarChartWithThreshold />
+
+      <h2 id="Bar_Chart_with_Threshold_Zones">Bar Chart with Threshold Zones</h2>
+      <p>Threshold zones allow you to define multiple colored background regions on the chart. Each zone has a min and max value, a color for the background, and an optional icon. This is useful for visualizing data ranges like good, warning, and critical levels.</p>
+      <BarChartWithThresholdZones />
 
       <h2 id="Bar_Chart_with_Full_Configuration">Bar Chart with Full Configuration</h2>
       <p>The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.</p>
