@@ -526,7 +526,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
-        showThresholdZonesLegend = false,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -540,6 +539,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         : (size === 'small' ? [2, 2, 0, 0] : [3, 3, 0, 0]);
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState([true, true, true, true]);
+    const [focusBar, setFocusBar] = useState<number | null>(null);
+    const [mouseLeave, setMouseLeave] = useState(true);
+    const [isHoveringBar, setIsHoveringBar] = useState(false);
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -551,8 +553,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
 
     const tooltipon = tooltip && (
         <Tooltip
-            wrapperStyle={{ outline: 'none' }}
-            cursor={{ fill: theme.palette.action.hover, strokeWidth: 2, fillOpacity: 0.1 }}
+            wrapperStyle={{ outline: 'none', visibility: isHoveringBar ? 'visible' : 'hidden' }}
+            cursor={false}
+            filterNull
             content={
                 <MultiPointTooltipWithHeading
                     active={false}
@@ -602,8 +605,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             }
         />
     );
-    const [focusBar, setFocusBar] = useState<number | null>(null);
-    const [mouseLeave, setMouseLeave] = useState(true);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
     return (
@@ -766,6 +767,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
+                                            onMouseEnter={() => setIsHoveringBar(true)}
+                                            onMouseLeave={() => setIsHoveringBar(false)}
                                             shape={(shapeProps: any) => (
                                                 <ThresholdBarShape
                                                     {...shapeProps}
