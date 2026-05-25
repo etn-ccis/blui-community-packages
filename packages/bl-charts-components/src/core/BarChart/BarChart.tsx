@@ -27,7 +27,6 @@ import {
     XChannelValueLabelProps,
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
-    ThresholdZone,
 } from './types';
 import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
@@ -72,28 +71,27 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                 />
             </g>
         );
-    } else {
-        // Vertical bar: grows from bottom to top
-        const thresholdHeight = height * thresholdRatio;
-        const overflowHeight = height - thresholdHeight;
-
-        return (
-            <g>
-                {/* Portion up to threshold (bottom part) */}
-                <rect x={x} y={y + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-                {/* Portion above threshold (top part) */}
-                <rect
-                    x={x}
-                    y={y}
-                    width={width}
-                    height={overflowHeight}
-                    fill={thresholdColor}
-                    rx={radius?.[0] || 0}
-                    ry={radius?.[0] || 0}
-                />
-            </g>
-        );
     }
+    // Vertical bar: grows from bottom to top
+    const thresholdHeight = height * thresholdRatio;
+    const overflowHeight = height - thresholdHeight;
+
+    return (
+        <g>
+            {/* Portion up to threshold (bottom part) */}
+            <rect x={x} y={y + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
+            {/* Portion above threshold (top part) */}
+            <rect
+                x={x}
+                y={y}
+                width={width}
+                height={overflowHeight}
+                fill={thresholdColor}
+                rx={radius?.[0] || 0}
+                ry={radius?.[0] || 0}
+            />
+        </g>
+    );
 };
 
 const CustomRefLabel = ({
@@ -353,19 +351,12 @@ const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCat
     </foreignObject>
 );
 
-const ThresholdDashedLineIcon = ({ color }: { color: string }): JSX.Element => (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <line x1="0" y1="7" x2="14" y2="7" stroke={color} strokeWidth="2" strokeDasharray="3 2" />
-    </svg>
-);
-
 const MultiPointTooltipWithHeading = ({
     active,
     payload,
     xAxisKey,
     yAxisUnit,
     threshold,
-    thresholdColor,
     thresholdZones,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const theme = useTheme();
