@@ -32,6 +32,8 @@ export type MultiPointTooltipWithHeadingProps = {
     threshold?: number;
     /** Color for the threshold indicator */
     thresholdColor?: string;
+    /** Threshold zones to display in tooltip */
+    thresholdZones?: ThresholdZone[];
 };
 
 export type YChannelValueLabelProps = {
@@ -79,6 +81,17 @@ export type CircleLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
+export type ThresholdZone = {
+    /** Starting value of the zone */
+    min: number;
+    /** Ending value of the zone */
+    max: number;
+    /** Background color for this zone */
+    color: string;
+    /** Icon element to display for this zone */
+    icon?: React.ReactNode;
+};
+
 export type BarChartProps = {
     bars: Array<{ dataKey: string; stackId?: string; stroke?: string; fill?: string }>;
     xAxisKey?: string;
@@ -100,6 +113,10 @@ export type BarChartProps = {
     threshold?: number;
     /** Color to apply to bars that exceed the threshold value */
     thresholdColor?: string;
+    /** Array of threshold zones with color-coded backgrounds */
+    thresholdZones?: ThresholdZone[];
+    /** Whether to show threshold zones legend */
+    showThresholdZonesLegend?: boolean;
 };
 
 export type ThresholdBarShapeProps = {

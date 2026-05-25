@@ -12,6 +12,7 @@ import {
     Legend,
     CartesianAxis,
     ReferenceLine,
+    ReferenceArea,
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
@@ -26,7 +27,9 @@ import {
     XChannelValueLabelProps,
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
+    ThresholdZone,
 } from './types';
+import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 
 /**
@@ -326,6 +329,39 @@ const CircleLegend = ({
     </Box>
 );
 
+const ThresholdZonesLegend = ({
+    zones,
+    yAxisUnit,
+}: {
+    zones: ThresholdZone[];
+    yAxisUnit?: string;
+}): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '8px', gap: '16px', flexWrap: 'wrap' }}>
+        {zones.map((zone, index) => (
+            <Box
+                key={`zone-legend-${index}`}
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: '6px',
+                }}
+            >
+                {zone.icon ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', color: zone.color }}>
+                        {zone.icon}
+                    </Box>
+                ) : (
+                    <ThresholdIcon color={zone.color} />
+                )}
+                <Typography sx={{ fontWeight: 400, fontSize: '12px', color: 'text.secondary' }}>
+                    {`${zone.min}-${zone.max}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                </Typography>
+            </Box>
+        ))}
+    </Box>
+);
+
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
         <ChannelValue
@@ -387,7 +423,7 @@ const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCat
     </foreignObject>
 );
 
-const ThresholdIcon = ({ color }: { color: string }): JSX.Element => (
+const ThresholdDashedLineIcon = ({ color }: { color: string }): JSX.Element => (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
         <line x1="0" y1="7" x2="14" y2="7" stroke={color} strokeWidth="2" strokeDasharray="3 2" />
     </svg>
@@ -400,11 +436,12 @@ const MultiPointTooltipWithHeading = ({
     yAxisUnit,
     threshold,
     thresholdColor,
+    thresholdZones,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const theme = useTheme();
-    console.log('Current color scheme:', theme.palette);
     // Check for dark mode using multiple methods for compatibility
     const isDarkMode = theme.palette.mode === 'dark';
+    
     if (active && payload?.length > 0) {
 
         return (
@@ -464,7 +501,7 @@ const MultiPointTooltipWithHeading = ({
                         <br />
                     </Box>
                 ))}
-                {threshold !== undefined && (
+                {threshold !== undefined && !thresholdZones && (
                     <Box
                         sx={{
                             display: 'flex',
@@ -473,17 +510,7 @@ const MultiPointTooltipWithHeading = ({
                             padding: '5px 0px',
                         }}
                     >
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: '14px',
-                                height: '14px',
-                            }}
-                        >
-                            <ThresholdIcon color={thresholdColor || theme.palette.text.primary} />
-                        </Box>
+                        <ThresholdIcon color={theme.palette.text.primary} />
                         <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
                         <Box
                             sx={{
@@ -532,6 +559,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
+        thresholdZones,
+        showThresholdZonesLegend = false,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -566,6 +595,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                     yAxisUnit={yAxisUnit || ''}
                     threshold={threshold}
                     thresholdColor={thresholdColor}
+                    thresholdZones={thresholdZones}
                 />
             }
         />
@@ -623,8 +653,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         data={data}
                         stackOffset="sign"
                         margin={{
-                            right: 70,
-                            top: 20,
+                            right: 40,
+                            top: 10,
                             left: isHorizontal ? 40 : 0,
                         }}
                         onMouseMove={(state) => {
@@ -638,6 +668,53 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
+                        {/* Threshold zone backgrounds - rendered before grid so grid lines appear on top */}
+                        {thresholdZones?.map((zone, index) => (
+                            <ReferenceArea
+                                key={`threshold-zone-${index}`}
+                                y1={isHorizontal ? undefined : zone.min}
+                                y2={isHorizontal ? undefined : zone.max}
+                                x1={isHorizontal ? zone.min : undefined}
+                                x2={isHorizontal ? zone.max : undefined}
+                                fill={zone.color}
+                                fillOpacity={0.15}
+                                stroke="none"
+                            />
+                        ))}
+                        {/* Threshold zone icons - positioned at top-left of each zone */}
+                        {thresholdZones?.map((zone, index) => (
+                            zone.icon && (
+                                <ReferenceLine
+                                    key={`threshold-zone-icon-${index}`}
+                                    y={isHorizontal ? undefined : zone.max}
+                                    x={isHorizontal ? zone.max : undefined}
+                                    stroke="none"
+                                    label={({ viewBox }) => (
+                                        <foreignObject
+                                            x={(viewBox.x || 0) + 4}
+                                            y={(viewBox.y || 0) + 4}
+                                            width={16}
+                                            height={16}
+                                        >
+                                            <Box
+                                                sx={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    color: zone.color,
+                                                    '& svg': {
+                                                        width: 14,
+                                                        height: 14,
+                                                    },
+                                                }}
+                                            >
+                                                {zone.icon}
+                                            </Box>
+                                        </foreignObject>
+                                    )}
+                                />
+                            )
+                        ))}
                         <CartesianGrid 
                             strokeDasharray="3 3" 
                             stroke={theme.palette.divider} 
@@ -799,6 +876,10 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         )}
                     </RechartsBarChart>
                 </ResponsiveContainer>
+                {/* Threshold zones legend */}
+                {thresholdZones && thresholdZones.length > 0 && showThresholdZonesLegend && (
+                    <ThresholdZonesLegend zones={thresholdZones} yAxisUnit={yAxisUnit} />
+                )}
             </Box>
         </Box>
     );
