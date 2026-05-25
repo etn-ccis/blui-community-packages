@@ -158,7 +158,7 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
     ];
 
     // function to convert epoch timestamp to tick value for day week month year
-    const xAxistimeFormatter = (tick : any): string => {
+    const xAxistimeFormatter = (tick: any): string => {
         if (granularity === 'day') {
             const thisDate = (num = tick): string =>
                 `${new Date(num).toLocaleString('en-GB', {
@@ -207,7 +207,8 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
                 startOfPadding = deepDataCopy[0][xAxisKey] - timeInterval;
 
                 for (let i = deepDataCopy.length - 1; i < noOfPoints; i += 1) {
-                    const emptyElement: Record<string, any> = {};                    const timestamp = deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
+                    const emptyElement: Record<string, any> = {};
+                    const timestamp = deepDataCopy[deepDataCopy.length - 1][xAxisKey] + timeInterval;
                     emptyElement[xAxisKey] = timestamp;
                     if (deepDataCopy[i] === undefined) {
                         deepDataCopy.push(emptyElement);
@@ -217,7 +218,8 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
             }
             case 'week': {
                 for (let i = 0; i < 7; i += 1) {
-                    const emptyElement: Record<string, any> = {};                    emptyElement[xAxisKey] = days[i];
+                    const emptyElement: Record<string, any> = {};
+                    emptyElement[xAxisKey] = days[i];
                     if (deepDataCopy[i] === undefined) {
                         deepDataCopy.push(emptyElement);
                     } else if (deepDataCopy[i][xAxisKey] !== days[i]) {

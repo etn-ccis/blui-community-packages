@@ -38,31 +38,12 @@ import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../to
  * above threshold uses the thresholdColor.
  */
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
-    const {
-        x,
-        y,
-        width,
-        height,
-        fill,
-        threshold,
-        thresholdColor,
-        value,
-        radius,
-        isHorizontal,
-    } = props;
+    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal } = props;
 
     // If no threshold defined or value doesn't exceed threshold, render normal bar
     if (threshold === undefined || value <= threshold) {
         return (
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height={height}
-                fill={fill}
-                rx={radius?.[0] || 0}
-                ry={radius?.[0] || 0}
-            />
+            <rect x={x} y={y} width={width} height={height} fill={fill} rx={radius?.[0] || 0} ry={radius?.[0] || 0} />
         );
     }
 
@@ -78,13 +59,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         return (
             <g>
                 {/* Portion up to threshold */}
-                <rect
-                    x={x}
-                    y={y}
-                    width={thresholdWidth}
-                    height={height}
-                    fill={fill}
-                />
+                <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
                 {/* Portion above threshold */}
                 <rect
                     x={x + thresholdWidth}
@@ -105,13 +80,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         return (
             <g>
                 {/* Portion up to threshold (bottom part) */}
-                <rect
-                    x={x}
-                    y={y + overflowHeight}
-                    width={width}
-                    height={thresholdHeight}
-                    fill={fill}
-                />
+                <rect x={x} y={y + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
                 {/* Portion above threshold (top part) */}
                 <rect
                     x={x}
@@ -285,12 +254,7 @@ const CheckboxLegend = ({
     </Box>
 );
 
-const CircleLegend = ({
-    payload,
-    disable,
-    setDisable,
-    handleLegendChange,
-}: CircleLegendProps): JSX.Element => (
+const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry, index) => {
             const { dataKey, color } = entry;
@@ -407,9 +371,8 @@ const MultiPointTooltipWithHeading = ({
     const theme = useTheme();
     // Check for dark mode using multiple methods for compatibility
     const isDarkMode = theme.palette.mode === 'dark';
-    
-    if (active && payload?.length > 0) {
 
+    if (active && payload?.length > 0) {
         return (
             <Box
                 sx={{
@@ -535,8 +498,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     // For vertical bars: rounded top corners [topLeft, topRight, bottomLeft, bottomRight]
     // For horizontal bars: rounded right corners [topRight, bottomRight, topLeft, bottomLeft]
     const radiusArray: [number, number, number, number] = isHorizontal
-        ? (size === 'small' ? [0, 2, 0, 2] : [0, 3, 0, 3])
-        : (size === 'small' ? [2, 2, 0, 0] : [3, 3, 0, 0]);
+        ? size === 'small'
+            ? [0, 2, 0, 2]
+            : [0, 3, 0, 3]
+        : size === 'small'
+          ? [2, 2, 0, 0]
+          : [3, 3, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState([true, true, true, true]);
     const [focusBar, setFocusBar] = useState<number | null>(null);
@@ -649,44 +616,45 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             />
                         ))}
                         {/* Threshold zone icons - positioned at top-left of each zone */}
-                        {thresholdZones?.map((zone, index) => (
-                            zone.icon && (
-                                <ReferenceLine
-                                    key={`threshold-zone-icon-${index}`}
-                                    y={isHorizontal ? undefined : zone.max}
-                                    x={isHorizontal ? zone.max : undefined}
-                                    stroke="none"
-                                    label={({ viewBox }) => (
-                                        <foreignObject
-                                            x={(viewBox.x || 0) + 4}
-                                            y={(viewBox.y || 0) + 4}
-                                            width={16}
-                                            height={16}
-                                        >
-                                            <Box
-                                                sx={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    color: zone.color,
-                                                    '& svg': {
-                                                        width: 14,
-                                                        height: 14,
-                                                    },
-                                                }}
+                        {thresholdZones?.map(
+                            (zone, index) =>
+                                zone.icon && (
+                                    <ReferenceLine
+                                        key={`threshold-zone-icon-${index}`}
+                                        y={isHorizontal ? undefined : zone.max}
+                                        x={isHorizontal ? zone.max : undefined}
+                                        stroke="none"
+                                        label={({ viewBox }) => (
+                                            <foreignObject
+                                                x={(viewBox.x || 0) + 4}
+                                                y={(viewBox.y || 0) + 4}
+                                                width={16}
+                                                height={16}
                                             >
-                                                {zone.icon}
-                                            </Box>
-                                        </foreignObject>
-                                    )}
-                                />
-                            )
-                        ))}
-                        <CartesianGrid 
-                            strokeDasharray="3 3" 
-                            stroke={theme.palette.divider} 
-                            vertical={isHorizontal} 
-                            horizontal={!isHorizontal} 
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        color: zone.color,
+                                                        '& svg': {
+                                                            width: 14,
+                                                            height: 14,
+                                                        },
+                                                    }}
+                                                >
+                                                    {zone.icon}
+                                                </Box>
+                                            </foreignObject>
+                                        )}
+                                    />
+                                )
+                        )}
+                        <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke={theme.palette.divider}
+                            vertical={isHorizontal}
+                            horizontal={!isHorizontal}
                         />
                         {isHorizontal ? (
                             // Horizontal bar chart: XAxis shows values, YAxis shows categories
@@ -696,7 +664,11 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                     axisLine={false}
                                     tickLine={false}
                                     tick={(tickProps) => (
-                                        <HorizontalXValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                                        <HorizontalXValueLabel
+                                            {...tickProps}
+                                            yAxisUnit={yAxisUnit}
+                                            channelFont={channelFont}
+                                        />
                                     )}
                                     interval="preserveStartEnd"
                                 />
@@ -706,7 +678,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                     axisLine={false}
                                     tickLine={false}
                                     interval={0}
-                                    tick={(tickProps) => <HorizontalYCategoryLabel {...tickProps} channelFont={channelFont} />}
+                                    tick={(tickProps) => (
+                                        <HorizontalYCategoryLabel {...tickProps} channelFont={channelFont} />
+                                    )}
                                     width={100}
                                     tickMargin={10}
                                 />
@@ -729,13 +703,19 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         interval={tickInterval}
                                         dataKey={xAxisKey}
                                         tickLine={false}
-                                        tick={(tickProps) => <XChannelValueLabel {...tickProps} channelFont={channelFont} />}
+                                        tick={(tickProps) => (
+                                            <XChannelValueLabel {...tickProps} channelFont={channelFont} />
+                                        )}
                                     />
                                 )}
                                 <YAxis
                                     tickLine={false}
                                     tick={(tickProps) => (
-                                        <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit} channelFont={channelFont} />
+                                        <YChannelValueLabel
+                                            {...tickProps}
+                                            yAxisUnit={yAxisUnit}
+                                            channelFont={channelFont}
+                                        />
                                     )}
                                     axisLine={false}
                                 />
@@ -748,15 +728,19 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 .filter((bar) => !disable.includes(bar.dataKey))
                                 .map((bar, index, filteredBars) => {
                                     // Get original index for consistent color assignment
-                                    const originalIndex = bars.findIndex(b => b.dataKey === bar.dataKey);
+                                    const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
                                     // Only apply rounded corners to the topmost bar in a stack
                                     const isTopOfStack = bar.stackId
-                                        ? filteredBars.filter(b => b.stackId === bar.stackId).pop()?.dataKey === bar.dataKey
+                                        ? filteredBars.filter((b) => b.stackId === bar.stackId).pop()?.dataKey ===
+                                          bar.dataKey
                                         : true;
-                                    const barRadius = isTopOfStack ? radiusArray : [0, 0, 0, 0] as [number, number, number, number];
+                                    const barRadius = isTopOfStack
+                                        ? radiusArray
+                                        : ([0, 0, 0, 0] as [number, number, number, number]);
                                     // Use fill if provided, otherwise use stroke for backward compatibility, otherwise use palette
-                                    const barFill = bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
-                                    
+                                    const barFill =
+                                        bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+
                                     return (
                                         <Bar
                                             type="monotone"
