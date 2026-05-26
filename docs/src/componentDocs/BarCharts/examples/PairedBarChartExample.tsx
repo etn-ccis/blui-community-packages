@@ -1,7 +1,10 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
-import { BarChart, dataVisLightPalette } from "@blui-community/bl-charts-components";
+import {
+  BarChart,
+  dataVisLightPalette,
+} from "@blui-community/bl-charts-components";
 
 export const PairedBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
@@ -9,7 +12,11 @@ export const PairedBarChartExample = (): JSX.Element => (
       data={data}
       bars={[
         { dataKey: "Battery" },
-        { dataKey: "EV Charger", stroke: dataVisLightPalette.citron, stackId: "b" },
+        {
+          dataKey: "EV Charger",
+          stroke: dataVisLightPalette.citron,
+          stackId: "b",
+        },
       ]}
       size="large"
       xAxisKey="name"
