@@ -192,6 +192,7 @@ const CustomRefLabel = ({
     labelStyle,
     backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
+    const theme = useTheme();
     const positionRef = (): number => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -212,8 +213,8 @@ const CustomRefLabel = ({
         <g>
             {backgroundStyle && (
                 <rect
-                    x={pos === 'y' ? positionRef() - 5 : viewBox.x - 30}
-                    y={pos === 'y' ? viewBox.y - 10 : viewBox.y - 5}
+                    x={pos === 'y' ? positionRef() : viewBox.x - 30}
+                    y={pos === 'y' ? viewBox.y - 8 : viewBox.y - 5}
                     width={backgroundStyle.width ?? 60}
                     height={backgroundStyle.height ?? 20}
                     fill={backgroundStyle.fill ?? '#ffffff'}
@@ -230,18 +231,19 @@ const CustomRefLabel = ({
                 y={pos === 'y' ? viewBox.y : viewBox.y}
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : -25}
+                fill={theme.palette.text.primary}
+                stroke={theme.palette.background.paper}
+                strokeWidth={3}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                paintOrder="stroke fill"
                 style={{
                     fontFamily: 'Open Sans',
                     fontSize: '14px',
                     fontStyle: 'normal',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     lineHeight: '16px',
                     letterSpacing: '0.2px',
-                    textAlign: 'right',
-                    fill: '#353C44',
-                    WebkitTextStrokeWidth: '3px',
-                    WebkitTextStrokeColor: '#FFFFFF',
-                    paintOrder: 'stroke fill',
                     ...labelStyle,
                 }}
             >
@@ -577,6 +579,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
+        barGap = 4,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -670,13 +673,13 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                     <RechartsBarChart
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
-                        barGap={0}
+                        barGap={barGap}
                         barSize={24}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
                         margin={{
-                            right: 40,
+                            right: 80,
                             top: 10,
                             left: isHorizontal ? 40 : 0,
                         }}
@@ -879,11 +882,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             }
                         />
                         {negative ? (
-                            <ReferenceLine y={0} stroke="black" />
+                            <ReferenceLine y={0} stroke="black" ifOverflow="visible" />
                         ) : (
                             <ReferenceLine
                                 y={yRefLineValue}
                                 stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
@@ -903,6 +907,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 x={isHorizontal ? threshold : undefined}
                                 stroke={theme.palette.text.primary}
                                 strokeWidth={1}
+                                ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         refLineStyle="text"
@@ -911,7 +916,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
                                         width="100%"
                                         size={size}
-                                        backgroundStyle={{ fill: '#FFFFFF', fillOpacity: 1, width: 56, height: 16 }}
+                                        backgroundStyle={{
+                                            fill: theme.palette.background.paper,
+                                            fillOpacity: 1,
+                                            width: 40,
+                                            height: 12,
+                                        }}
                                     />
                                 }
                             />
