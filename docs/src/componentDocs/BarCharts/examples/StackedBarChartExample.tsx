@@ -8,18 +8,8 @@ export const StackedBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       bars={[
-        {
-          dataKey: "Battery",
-          stroke: "#0088f2",
-          stackId: "a",
-          fill: "#0088f2",
-        },
-        {
-          dataKey: "EV Charger",
-          stroke: "#f0cb2f",
-          stackId: "a",
-          fill: "#f0cb2f",
-        },
+        { dataKey: "Battery", stackId: "a" },
+        { dataKey: "EV Charger", stackId: "a" },
       ]}
       size="medium"
       xAxisKey="name"

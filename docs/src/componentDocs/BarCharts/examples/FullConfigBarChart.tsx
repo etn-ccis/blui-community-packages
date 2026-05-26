@@ -6,8 +6,8 @@ import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
 const codeSnippet = `<BarChart
     data={data}
     bars={[
-        { dataKey: 'Battery', stroke: '#0088f2', stackId: 'a' }, 
-        { dataKey: 'EV Charger', stroke: '#f0cb2f', stackId: 'b' }
+        { dataKey: 'Battery', stackId: 'a' }, 
+        { dataKey: 'EV Charger', stackId: 'b' }
     ]} 
     xAxisKey='name'
     yRefLabelText='YrefLine'

@@ -8,8 +8,8 @@ export const NegativeStackedBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       bars={[
-        { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
-        { dataKey: "EV Charger1", stroke: "#f0cb2f", stackId: "a" },
+        { dataKey: "Battery", stackId: "a" },
+        { dataKey: "EV Charger1", stackId: "a" },
       ]}
       size="medium"
       xAxisKey="name"

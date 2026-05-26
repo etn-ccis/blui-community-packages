@@ -8,7 +8,7 @@ export const SimpleBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       xAxisKey="name"
-      bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+      bars={[{ dataKey: "Battery" }]}
     />
   </ExampleShowcase>
 );

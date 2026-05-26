@@ -7,7 +7,7 @@ export const RefLineBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
       data={data}
-      bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+      bars={[{ dataKey: "Battery" }]}
       xAxisKey="name"
       yAxisUnit="W"
       yRefLabelText="YrefLine"

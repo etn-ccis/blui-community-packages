@@ -6,8 +6,8 @@ import { StackedBarChartExample } from "./StackedBarChartExample";
 const codeSnippet = `<Barchart 
     ...
     bars={[
-        {dataKey: 'Battery', stroke: '#0088f2', stackId: 'a' }, 
-        { dataKey: 'EV Charger', stroke: '#f0cb2f', stackId: 'a' }
+        { dataKey: 'Battery', stackId: 'a' }, 
+        { dataKey: 'EV Charger', stackId: 'a' }
     ]}
 />`;
 
