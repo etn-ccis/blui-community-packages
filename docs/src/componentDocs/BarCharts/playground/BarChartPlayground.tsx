@@ -11,9 +11,6 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import { BarChart } from "@blui-community/bl-charts-components";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import WarningIcon from "@mui/icons-material/Warning";
-import ErrorIcon from "@mui/icons-material/Error";
 
 const inputConfig: InputConfig = [
   {
