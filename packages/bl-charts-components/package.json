@@ -29,7 +29,6 @@
         "@brightlayer-ui/eslint-config": "^3.0.1",
         "@brightlayer-ui/prettier-config": "^1.0.3",
         "@brightlayer-ui/react-components": "^6.3.0",
-        "@brightlayer-ui/react-themes": "^9.0.1",
         "@emotion/react": "^11.13.3",
         "@emotion/styled": "^11.13.0",
         "@mui/material": "^5.16.7",

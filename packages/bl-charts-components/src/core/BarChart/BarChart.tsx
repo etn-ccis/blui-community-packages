@@ -39,24 +39,54 @@ import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../to
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal } = props;
 
-    // If no threshold defined or value doesn't exceed threshold, render normal bar
-    if (threshold === undefined || value <= threshold) {
+    // If no threshold defined, render normal bar
+    if (threshold === undefined) {
         return (
-            <rect x={x} y={y} width={width} height={height} fill={fill} rx={radius?.[0] || 0} ry={radius?.[0] || 0} />
+            <rect
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                fill={fill}
+                rx={radius?.[0] || 0}
+                ry={radius?.[0] || 0}
+                style={{ cursor: 'pointer' }}
+            />
         );
     }
 
-    // Calculate the split point
-    const totalValue = value;
-    const thresholdRatio = threshold / totalValue;
+    // Determine if value exceeds threshold
+    // For positive threshold: value must be positive and > threshold
+    // For negative threshold: value must be negative and < threshold (more negative)
+    const exceedsThreshold =
+        threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+
+    if (!exceedsThreshold) {
+        return (
+            <rect
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                fill={fill}
+                rx={radius?.[0] || 0}
+                ry={radius?.[0] || 0}
+                style={{ cursor: 'pointer' }}
+            />
+        );
+    }
+
+    // Calculate the ratio of the threshold portion using absolute values
+    // Clamp to [0, 1] to handle edge cases
+    const thresholdRatio = Math.min(1, Math.max(0, Math.abs(threshold) / Math.abs(value)));
 
     if (isHorizontal) {
-        // Horizontal bar: grows from left to right
+        // Horizontal bar: grows from left to right (or right to left for negative)
         const thresholdWidth = width * thresholdRatio;
         const overflowWidth = width - thresholdWidth;
 
         return (
-            <g>
+            <g style={{ cursor: 'pointer' }}>
                 {/* Portion up to threshold */}
                 <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
                 {/* Portion above threshold */}
@@ -72,15 +102,15 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
             </g>
         );
     }
-    // Vertical bar: grows from bottom to top
+    // Vertical bar: grows from bottom to top (or top to bottom for negative)
     const thresholdHeight = height * thresholdRatio;
     const overflowHeight = height - thresholdHeight;
 
     return (
-        <g>
-            {/* Portion up to threshold (bottom part) */}
+        <g style={{ cursor: 'pointer' }}>
+            {/* Portion up to threshold (bottom part for positive, top part for negative) */}
             <rect x={x} y={y + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-            {/* Portion above threshold (top part) */}
+            {/* Portion above threshold (top part for positive, bottom part for negative) */}
             <rect
                 x={x}
                 y={y}

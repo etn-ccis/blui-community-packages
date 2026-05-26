@@ -5,6 +5,10 @@ import mdx from '@mdx-js/rollup';
 import remarkGfm from "remark-gfm";
 import prism from "vite-plugin-prismjs";
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
  
 export default defineConfig({
     resolve: {
