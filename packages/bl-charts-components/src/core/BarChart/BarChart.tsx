@@ -241,7 +241,7 @@ const CustomRefLabel = ({
                     fontFamily: 'Open Sans',
                     fontSize: '14px',
                     fontStyle: 'normal',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     lineHeight: '16px',
                     letterSpacing: '0.2px',
                     ...labelStyle,
