@@ -327,7 +327,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
             fontSize={channelFont}
             unitSpace="show"
             justify-content="flex-start"
-            flex-wrap="auto"
+            flex-wrap="wrap"
             placeholder={undefined}
             onPointerEnterCapture={undefined}
             onPointerLeaveCapture={undefined}
@@ -516,12 +516,13 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     const isHorizontal = orientation === 'horizontal';
     const channelFont = size === 'large' ? 16 : 12;
-    // For vertical bars: rounded top corners [topLeft, topRight, bottomLeft, bottomRight]
-    // For horizontal bars: rounded right corners [topRight, bottomRight, topLeft, bottomLeft]
+    // Recharts radius order: [topLeft, topRight, bottomRight, bottomLeft]
+    // For vertical bars: rounded top corners (topLeft, topRight)
+    // For horizontal bars: rounded right corners (topRight, bottomRight)
     const radiusArray: [number, number, number, number] = isHorizontal
         ? size === 'small'
-            ? [0, 2, 0, 2]
-            : [0, 3, 0, 3]
+            ? [0, 2, 2, 0]
+            : [0, 3, 3, 0]
         : size === 'small'
           ? [2, 2, 0, 0]
           : [3, 3, 0, 0];
