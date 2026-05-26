@@ -10,10 +10,10 @@ export const InteractiveBarChartExample = (): JSX.Element => {
         data={data}
         legend
         bars={[
-          { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
-          { dataKey: "EV Charger", stroke: "#f0cb2f", stackId: "b" },
+          { dataKey: "Battery", stackId: "a" },
+          { dataKey: "EV Charger", stackId: "b" },
         ]}
-        size="medium"
+        size="large"
         xAxisKey="name"
         yAxisUnit="W"
         yRefLineStyle="text"

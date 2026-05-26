@@ -32,24 +32,78 @@ import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 
 /**
+ * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
+ * or only right corners rounded (horizontal).
+ */
+const getRoundedRectPath = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    isHorizontal: boolean
+): string => {
+    const r = Math.min(radius, width / 2, height / 2);
+    if (isHorizontal) {
+        // Round only right corners (topRight, bottomRight)
+        return `
+            M ${x},${y}
+            L ${x + width - r},${y}
+            Q ${x + width},${y} ${x + width},${y + r}
+            L ${x + width},${y + height - r}
+            Q ${x + width},${y + height} ${x + width - r},${y + height}
+            L ${x},${y + height}
+            L ${x},${y}
+            Z
+        `;
+    }
+    // Round only top corners (topLeft, topRight)
+    return `
+        M ${x},${y + height}
+        L ${x},${y + r}
+        Q ${x},${y} ${x + r},${y}
+        L ${x + width - r},${y}
+        Q ${x + width},${y} ${x + width},${y + r}
+        L ${x + width},${y + height}
+        L ${x},${y + height}
+        Z
+    `;
+};
+
+/**
  * Custom bar shape that renders a two-tone bar when threshold is exceeded.
  * The portion below threshold uses the normal fill color, and the portion
  * above threshold uses the thresholdColor.
  */
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
-    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal } = props;
+    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
 
-    // If no threshold defined, render normal bar
+    const topRadius = radius?.[0] || 0;
+
+    // Apply gap for stacked bars by adjusting dimensions
+    const gap = strokeWidth || 0;
+    const adjustedHeight = isHorizontal ? height : Math.max(0, height - gap);
+    const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
+    const adjustedY = isHorizontal ? y : y + gap;
+
+    // If no threshold defined, render normal bar with top-only rounded corners
     if (threshold === undefined) {
+        if (topRadius === 0) {
+            return (
+                <rect
+                    x={x}
+                    y={adjustedY}
+                    width={adjustedWidth}
+                    height={adjustedHeight}
+                    fill={fill}
+                    style={{ cursor: 'pointer' }}
+                />
+            );
+        }
         return (
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height={height}
+            <path
+                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
-                rx={radius?.[0] || 0}
-                ry={radius?.[0] || 0}
                 style={{ cursor: 'pointer' }}
             />
         );
@@ -61,15 +115,22 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
 
     if (!exceedsThreshold) {
+        if (topRadius === 0) {
+            return (
+                <rect
+                    x={x}
+                    y={adjustedY}
+                    width={adjustedWidth}
+                    height={adjustedHeight}
+                    fill={fill}
+                    style={{ cursor: 'pointer' }}
+                />
+            );
+        }
         return (
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height={height}
+            <path
+                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
-                rx={radius?.[0] || 0}
-                ry={radius?.[0] || 0}
                 style={{ cursor: 'pointer' }}
             />
         );
@@ -81,44 +142,42 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
 
     if (isHorizontal) {
         // Horizontal bar: grows from left to right (or right to left for negative)
-        const thresholdWidth = width * thresholdRatio;
-        const overflowWidth = width - thresholdWidth;
+        const thresholdWidth = adjustedWidth * thresholdRatio;
+        const overflowWidth = adjustedWidth - thresholdWidth;
 
         return (
             <g style={{ cursor: 'pointer' }}>
                 {/* Portion up to threshold */}
                 <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
-                {/* Portion above threshold */}
-                <rect
-                    x={x + thresholdWidth}
-                    y={y}
-                    width={overflowWidth}
-                    height={height}
-                    fill={thresholdColor}
-                    rx={radius?.[1] || 0}
-                    ry={radius?.[1] || 0}
-                />
+                {/* Portion above threshold - only right corners rounded */}
+                {topRadius === 0 ? (
+                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
+                ) : (
+                    <path
+                        d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
+                        fill={thresholdColor}
+                    />
+                )}
             </g>
         );
     }
     // Vertical bar: grows from bottom to top (or top to bottom for negative)
-    const thresholdHeight = height * thresholdRatio;
-    const overflowHeight = height - thresholdHeight;
+    const thresholdHeight = adjustedHeight * thresholdRatio;
+    const overflowHeight = adjustedHeight - thresholdHeight;
 
     return (
         <g style={{ cursor: 'pointer' }}>
             {/* Portion up to threshold (bottom part for positive, top part for negative) */}
-            <rect x={x} y={y + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-            {/* Portion above threshold (top part for positive, bottom part for negative) */}
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height={overflowHeight}
-                fill={thresholdColor}
-                rx={radius?.[0] || 0}
-                ry={radius?.[0] || 0}
-            />
+            <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
+            {/* Portion above threshold (top part for positive) - only top corners rounded */}
+            {topRadius === 0 ? (
+                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
+            ) : (
+                <path
+                    d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
+                    fill={thresholdColor}
+                />
+            )}
         </g>
     );
 };
@@ -335,20 +394,29 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
 );
 
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
-    const ypos = y - 10;
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
     return (
-        <foreignObject x="0" y={ypos} width="60px" height="417px">
-            <ChannelValue
-                value={payload.value}
-                units={yAxisUnit}
-                fontSize={channelFont}
-                unitSpace="auto"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
+        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
         </foreignObject>
     );
 };
@@ -516,8 +584,8 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const isHorizontal = orientation === 'horizontal';
     const channelFont = size === 'large' ? 16 : 12;
     // Recharts radius order: [topLeft, topRight, bottomRight, bottomLeft]
-    // For vertical bars: rounded top corners (topLeft, topRight)
-    // For horizontal bars: rounded right corners (topRight, bottomRight)
+    // For vertical bars: rounded top corners only (topLeft, topRight)
+    // For horizontal bars: rounded right corners only (topRight, bottomRight)
     const radiusArray: [number, number, number, number] = isHorizontal
         ? size === 'small'
             ? [0, 2, 2, 0]
@@ -768,7 +836,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                             dataKey={bar.dataKey}
                                             stackId={bar.stackId}
                                             fill={barFill}
-                                            stroke={theme.palette.background.paper}
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
@@ -783,6 +850,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                                     value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
                                                     radius={barRadius}
                                                     isHorizontal={isHorizontal}
+                                                    strokeWidth={bar.stackId ? 2 : 0}
                                                 />
                                             )}
                                         >

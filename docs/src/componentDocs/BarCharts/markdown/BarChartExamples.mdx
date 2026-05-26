@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { SimpleBarChart } from '../examples/SimpleBarChart';
 import { PairedBarChart } from '../examples/PairedBarChart';
 import { StackedBarChart } from '../examples/StackedBarChart';
-import { NegativeStackedBarChart } from '../examples/NegativeStackedBarChart';
 import { InteractiveBarChart } from '../examples/InteractiveBarChart';
 import { RefLineBarChart } from '../examples/RefLineBarChart';
 import { FullConfigBarChart } from '../examples/FullConfigBarChart';
@@ -46,10 +45,6 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Stacked_Bar_Chart">Stacked Bar Chart</h2>
       <p>This variant displays two sets of data stacked on top of each other, with no negative values. Note that only the top value is rounded, not the bottom one. It retains all the functionalities of the Simple Bar.</p>
       <StackedBarChart />
-
-      <h2 id="Negative_Stacked_Bar_Chart">Negative Stacked Bar Chart</h2>
-      <p>In this variant, two sets of data are stacked on top of each other, including negative values. Each bar is rounded, and the axis is positioned in the middle of the chart. This variant retains all the features of the Simple Bar chart.</p>
-      <NegativeStackedBarChart />
 
       <h2 id="Interactive_Legend_Bar_Chart">Interactive Legend Bar Chart</h2>
       <p>This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.</p>

@@ -6,7 +6,7 @@ import { SimpleBarChartExample } from "./SimpleBarChartExample";
 const codeSnippet = `<Barchart
     data={data}
     xAxisKey='name'
-    bars={[{ dataKey: 'Battery', stroke: '#0088f2' }]}
+    bars={[{ dataKey: 'Battery' }]}
 />`;
 
 export const SimpleBarChart = (): JSX.Element => (

@@ -8,8 +8,8 @@ export const FullConfigBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       bars={[
-        { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
-        { dataKey: "EV Charger", stroke: "#f0cb2f", stackId: "b" },
+        { dataKey: "Battery", stackId: "a" },
+        { dataKey: "EV Charger", stackId: "b" },
       ]}
       xAxisKey="name"
       yAxisUnit="W"
@@ -17,7 +17,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
       yRefLineValue={500}
-      size="medium"
+      size="large"
       legend={true}
       tooltip={true}
     />

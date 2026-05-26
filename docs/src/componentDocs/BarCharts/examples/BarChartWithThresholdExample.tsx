@@ -9,6 +9,7 @@ export const BarChartWithThresholdExample = (): JSX.Element => (
       data={data}
       xAxisKey="name"
       yAxisUnit="W"
+      size="large"
       bars={[{ dataKey: "Battery" }]}
       threshold={3000}
       thresholdColor="#F44336"

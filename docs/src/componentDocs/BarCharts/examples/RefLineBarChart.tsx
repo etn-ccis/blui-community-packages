@@ -5,7 +5,7 @@ import { RefLineBarChartExample } from "./RefLineBarChartExample";
 
 const codeSnippet = `<BarChart
   data={data}
-  bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+  bars={[{ dataKey: "Battery" }]}
   xAxisKey="name"
   yAxisUnit="W"
   yRefLabelText="YrefLine"
