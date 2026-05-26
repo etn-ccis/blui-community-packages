@@ -10,6 +10,7 @@ export const RefLineBarChartExample = (): JSX.Element => (
       bars={[{ dataKey: "Battery" }]}
       xAxisKey="name"
       yAxisUnit="W"
+      size="large"
       yRefLabelText="YrefLine"
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"

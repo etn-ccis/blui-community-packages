@@ -13,7 +13,7 @@ export const InteractiveBarChartExample = (): JSX.Element => {
           { dataKey: "Battery", stackId: "a" },
           { dataKey: "EV Charger", stackId: "b" },
         ]}
-        size="medium"
+        size="large"
         xAxisKey="name"
         yAxisUnit="W"
         yRefLineStyle="text"

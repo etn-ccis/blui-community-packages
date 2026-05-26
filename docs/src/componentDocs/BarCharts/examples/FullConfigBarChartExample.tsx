@@ -17,7 +17,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
       yRefLineValue={500}
-      size="medium"
+      size="large"
       legend={true}
       tooltip={true}
     />

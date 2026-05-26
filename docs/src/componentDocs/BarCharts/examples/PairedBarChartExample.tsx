@@ -11,7 +11,7 @@ export const PairedBarChartExample = (): JSX.Element => (
         { dataKey: "Battery" },
         { dataKey: "EV Charger", stroke: dataVisLightPalette.citron, stackId: "b" },
       ]}
-      size="medium"
+      size="large"
       xAxisKey="name"
       yAxisUnit="W"
     />

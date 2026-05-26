@@ -11,7 +11,7 @@ export const StackedBarChartExample = (): JSX.Element => (
         { dataKey: "Battery", stackId: "a" },
         { dataKey: "EV Charger", stackId: "a" },
       ]}
-      size="medium"
+      size="large"
       xAxisKey="name"
       yAxisUnit="W"
     />

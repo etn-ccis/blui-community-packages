@@ -8,6 +8,8 @@ export const SimpleBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       xAxisKey="name"
+      yAxisUnit="W"
+      size="large"
       bars={[{ dataKey: "Battery" }]}
     />
   </ExampleShowcase>

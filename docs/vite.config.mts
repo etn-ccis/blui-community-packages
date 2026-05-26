@@ -51,7 +51,6 @@ export default defineConfig({
     root: __dirname,
     optimizeDeps: {
         include: [
-            '@blui-community/bl-charts-components',
             '@brightlayer-ui/react-components',
             '@brightlayer-ui/react-themes',
             '@mui/material',
@@ -60,6 +59,9 @@ export default defineConfig({
             '@mui/base',
             '@emotion/react',
             '@emotion/styled',
+        ],
+        exclude: [
+            '@blui-community/bl-charts-components',
         ],
     },
     build: {
