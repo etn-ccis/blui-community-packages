@@ -400,10 +400,11 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
 );
 
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
-    const ypos = y - 10;
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
     return (
-        <foreignObject x="0" y={ypos} width="60px" height="417px">
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%', height: '100%' }}>
                 <ChannelValue
                     value={payload.value}
                     units={yAxisUnit}
