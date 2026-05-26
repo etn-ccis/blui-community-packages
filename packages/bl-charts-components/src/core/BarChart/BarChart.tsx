@@ -338,17 +338,17 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     const ypos = y - 10;
     return (
         <foreignObject x="0" y={ypos} width="60px" height="417px">
-            <ChannelValue
-                value={payload.value}
-                units={yAxisUnit}
-                fontSize={channelFont}
-                unitSpace="auto"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
         </foreignObject>
     );
 };
