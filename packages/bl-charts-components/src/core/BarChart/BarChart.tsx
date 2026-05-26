@@ -577,6 +577,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
+        barGap = 4,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -670,7 +671,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                     <RechartsBarChart
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
-                        barGap={0}
+                        barGap={barGap}
                         barSize={24}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}

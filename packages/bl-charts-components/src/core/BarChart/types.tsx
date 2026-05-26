@@ -115,6 +115,8 @@ export type BarChartProps = {
     thresholdColor?: string;
     /** Array of threshold zones with color-coded backgrounds */
     thresholdZones?: ThresholdZone[];
+    /** Gap between bars in a paired/grouped bar chart (default: 4) */
+    barGap?: number;
 };
 
 export type ThresholdBarShapeProps = {
