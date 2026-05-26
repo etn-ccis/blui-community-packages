@@ -679,7 +679,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         data={data}
                         stackOffset="sign"
                         margin={{
-                            right: 40,
+                            right: 80,
                             top: 10,
                             left: isHorizontal ? 40 : 0,
                         }}
@@ -882,11 +882,12 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             }
                         />
                         {negative ? (
-                            <ReferenceLine y={0} stroke="black" />
+                            <ReferenceLine y={0} stroke="black" ifOverflow="visible" />
                         ) : (
                             <ReferenceLine
                                 y={yRefLineValue}
                                 stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
@@ -906,6 +907,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 x={isHorizontal ? threshold : undefined}
                                 stroke={theme.palette.text.primary}
                                 strokeWidth={1}
+                                ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         refLineStyle="text"
