@@ -58,8 +58,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     // Determine if value exceeds threshold
     // For positive threshold: value must be positive and > threshold
     // For negative threshold: value must be negative and < threshold (more negative)
-    const exceedsThreshold =
-        threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+    const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
 
     if (!exceedsThreshold) {
         return (
