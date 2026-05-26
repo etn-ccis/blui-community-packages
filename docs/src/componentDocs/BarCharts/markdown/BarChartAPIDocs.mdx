@@ -11,7 +11,7 @@
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
 | `data`          | An array of objects representing the dataset to be displayed in the bar chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
 | `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | No      |             |
-| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`stroke`, `stackId`). | `Array`  | Yes      |             |
+| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`fill`, `stroke`, `stackId`). | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
 | `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No      |             |
 | `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
@@ -20,5 +20,11 @@
 | `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No      |             |
 | `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No      |             |
 | `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No      |             |
+| `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
 | `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
 | `negative`      | The negative value for bar chart.                                           | `boolean`| No      |             |
+| `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
+| `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
+| `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
+| `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
+| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |

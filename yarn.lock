@@ -2307,7 +2307,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@brightlayer-ui/react-themes@npm:^7.2.0":
+"@brightlayer-ui/react-themes@npm:~7.2.0":
   version: 7.2.0
   resolution: "@brightlayer-ui/react-themes@npm:7.2.0"
   dependencies:
@@ -8450,7 +8450,7 @@ __metadata:
     "@brightlayer-ui/react-native-components": ^8.0.4
     "@brightlayer-ui/react-native-themes": ^7.0.1
     "@brightlayer-ui/react-native-vector-icons": ^2.2.0
-    "@brightlayer-ui/react-themes": ^7.2.0
+    "@brightlayer-ui/react-themes": ~7.2.0
     "@emotion/css": ^11.11.2
     "@emotion/react": ^11.11.4
     "@emotion/styled": ^11.11.5

@@ -96,21 +96,21 @@ type PredictiveLineChartProps = CommonLineChartProps & {
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
 
-export type  LineChartXChannelValueLabelProps = {
+export type LineChartXChannelValueLabelProps = {
     x?: number;
     y?: number;
     payload?: any;
     channelFont: number;
 };
 
-export type  LineChartYChannelValueLabelProps = {
+export type LineChartYChannelValueLabelProps = {
     y?: number;
     payload?: any;
     yAxisUnit: string;
     channelFont: number;
 };
 
-export type  LineChartCustomRefLabelProps = {
+export type LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
     viewBox?: any;
@@ -121,7 +121,7 @@ export type  LineChartCustomRefLabelProps = {
     size?: string;
 };
 
-export type  LineChartMultiPointTooltipWithHeadingProps = {
+export type LineChartMultiPointTooltipWithHeadingProps = {
     active?: boolean;
     payload?: any[];
     xAxisKey: string;
@@ -137,7 +137,7 @@ export type LineChartCheckboxLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
-export type  LineChartCustomLegendProps = {
+export type LineChartCustomLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
 };
 

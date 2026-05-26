@@ -39,7 +39,7 @@ const inputConfig: InputConfig = [
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of bar chart",
     required: true,
-    initialValue: "medium",
+    initialValue: "large",
     options: [
       { label: "small", value: "small" },
       { label: "medium", value: "medium" },
@@ -75,6 +75,7 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
+    initialValue: 2000,
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -142,7 +143,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
         data={chartData}
-        bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+        bars={[{ dataKey: "Battery" }]}
         xAxisKey="name"
         yAxisUnit="W"
         yRefLabelText={yRefLabelText}
@@ -161,6 +162,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
+    bars={[{ dataKey: "Battery" }]}
     data={[
     {
         name: "Mon",

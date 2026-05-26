@@ -6,3 +6,5 @@ export * from "./NegativeStackedBarChart";
 export * from "./InteractiveBarChart";
 export * from "./RefLineBarChart";
 export * from "./FullConfigBarChart";
+export * from "./BarChartWithThreshold";
+export * from "./BarChartWithThresholdZones";
