@@ -79,7 +79,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
 
     const topRadius = radius?.[0] || 0;
-    
+
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
     const adjustedHeight = isHorizontal ? height : Math.max(0, height - gap);
@@ -151,13 +151,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                 <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
                 {/* Portion above threshold - only right corners rounded */}
                 {topRadius === 0 ? (
-                    <rect
-                        x={x + thresholdWidth}
-                        y={y}
-                        width={overflowWidth}
-                        height={height}
-                        fill={thresholdColor}
-                    />
+                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
                 ) : (
                     <path
                         d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
@@ -177,13 +171,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
             <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
             {/* Portion above threshold (top part for positive) - only top corners rounded */}
             {topRadius === 0 ? (
-                <rect
-                    x={x}
-                    y={adjustedY}
-                    width={width}
-                    height={overflowHeight}
-                    fill={thresholdColor}
-                />
+                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
             ) : (
                 <path
                     d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
@@ -410,7 +398,15 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     const ypos = y - labelHeight / 2;
     return (
         <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: '100%', height: '100%' }}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
                 <ChannelValue
                     value={payload.value}
                     units={yAxisUnit}
