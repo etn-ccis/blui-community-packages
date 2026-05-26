@@ -129,4 +129,6 @@ export type ThresholdBarShapeProps = {
     background?: { x: number; y: number; width: number; height: number };
     radius?: [number, number, number, number];
     isHorizontal?: boolean;
+    /** Gap size between stacked bar segments */
+    strokeWidth?: number;
 };
