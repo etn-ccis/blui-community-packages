@@ -18,19 +18,19 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
         {
           min: 0,
           max: 2000,
-          color: "#4CAF50",
+          color: "#39B620",
           icon: <CheckCircleIcon fontSize="small" />,
         },
         {
           min: 2000,
           max: 3000,
-          color: "#FF9800",
+          color: "#F0CB2F",
           icon: <WarningIcon fontSize="small" />,
         },
         {
           min: 3000,
           max: 4000,
-          color: "#F44336",
+          color: "#CA3C3D",
           icon: <ErrorIcon fontSize="small" />,
         },
       ]}

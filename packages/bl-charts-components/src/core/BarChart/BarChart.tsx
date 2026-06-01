@@ -9,7 +9,6 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    Legend,
     CartesianAxis,
     ReferenceLine,
     ReferenceArea,
@@ -209,7 +208,7 @@ const CustomRefLabel = ({
         textAlign: 'center',
     };
 
-    return refLineStyle === 'text' ? (
+    return !refLineStyle || refLineStyle === 'text' ? (
         <g>
             {backgroundStyle && (
                 <rect
@@ -335,7 +334,7 @@ const CheckboxLegend = ({
                             }
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
         })}
@@ -373,7 +372,7 @@ const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: Circ
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
         })}
@@ -471,14 +470,15 @@ const MultiPointTooltipWithHeading = ({
                     padding: '16px',
                     gap: '8px',
                     background: theme.palette.background.paper,
+                    border: `1px solid rgba(77, 92, 106, 0.12)`,
                     boxShadow: isDarkMode
-                        ? '0px 2px 1px -1px rgba(0, 0, 0, 0.4), 0px 1px 1px rgba(0, 0, 0, 0.28), 0px 1px 3px rgba(0, 0, 0, 0.24)'
-                        : '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
+                        ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
+                        : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
                     borderRadius: '4px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
                     fontWeight: 400,
-                    fontSize: '14px',
+                    fontSize: '16px',
                     lineHeight: '20px',
                     color: theme.palette.text.primary,
                 }}
@@ -629,46 +629,33 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         />
     );
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-    const legendOn = legend && (
-        <Legend
-            className="legentlabel"
-            layout="horizontal"
-            verticalAlign="top"
-            //@ts-ignore
-            disable={disable}
-            setDisable={setDisable}
-            payload={bars.map((bar, index) => ({
-                dataKey: bar.dataKey,
-                color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
-                value: bar.dataKey,
-            }))}
-            content={(contentProps) =>
-                legendType === 'circle' ? (
-                    //@ts-ignore
-                    <CircleLegend
-                        {...contentProps}
-                        disable={disable}
-                        setDisable={setDisable}
-                        handleLegendChange={handleLegendChange}
-                    />
-                ) : (
-                    //@ts-ignore
-                    <CheckboxLegend
-                        {...contentProps}
-                        disable={disable}
-                        setDisable={setDisable}
-                        checked={checked}
-                        handleLegendChange={handleLegendChange}
-                    />
-                )
-            }
-        />
-    );
+    const legendPayload = bars.map((bar, index) => ({
+        dataKey: bar.dataKey,
+        color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
+        value: bar.dataKey,
+    }));
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
     return (
         <Box data-testid="bar">
             <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
+                {legend &&
+                    (legendType === 'circle' ? (
+                        <CircleLegend
+                            payload={legendPayload}
+                            disable={disable}
+                            setDisable={setDisable}
+                            handleLegendChange={handleLegendChange}
+                        />
+                    ) : (
+                        <CheckboxLegend
+                            payload={legendPayload}
+                            disable={disable}
+                            setDisable={setDisable}
+                            checked={checked}
+                            handleLegendChange={handleLegendChange}
+                        />
+                    ))}
                 <ResponsiveContainer height={maxHeight}>
                     <RechartsBarChart
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
@@ -680,7 +667,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         stackOffset="sign"
                         margin={{
                             right: 80,
-                            top: 10,
+                            top: 18,
                             left: isHorizontal ? 40 : 0,
                         }}
                         onMouseMove={(state) => {
@@ -814,7 +801,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                             </>
                         )}
                         {tooltipon}
-                        {legendOn}
                         {bars &&
                             bars
                                 .filter((bar) => !disable.includes(bar.dataKey))
@@ -891,7 +877,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 label={
                                     <CustomRefLabel
                                         pos="y"
-                                        isOutside
+                                        isOutside={false}
                                         refLineStyle={yRefLineStyle || ''}
                                         size={size}
                                         yRefLabelText={yRefLabelText}
