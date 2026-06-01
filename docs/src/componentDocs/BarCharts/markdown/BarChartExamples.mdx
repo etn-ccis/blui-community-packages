@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { SimpleBarChart } from '../examples/SimpleBarChart';
+import { HorizontalBarChart } from '../examples/HorizontalBarChart';
 import { PairedBarChart } from '../examples/PairedBarChart';
 import { StackedBarChart } from '../examples/StackedBarChart';
 import { InteractiveBarChart } from '../examples/InteractiveBarChart';
@@ -37,6 +38,10 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Simple_Bar_Chart">Simple Bar Chart</h2>
       <p>The <code>&lt;Barchart&gt;</code> is used to categorize and compare datasets. Colors are used to represent different categories, while the size is used to represent the category values. The default bar chart component is a basic bar chart, coded and styled to Brightlayer Charts standards.</p>
       <SimpleBarChart />
+
+      <h2 id="Horizontal_Bar_Chart">Horizontal Bar Chart</h2>
+      <p>The horizontal bar chart displays bars extending horizontally, with categories on the Y-axis and values on the X-axis. This layout is useful when you have long category labels or want to emphasize comparison across categories.</p>
+      <HorizontalBarChart />
 
       <h2 id="Paired_Bar_Chart">Paired Bar Chart</h2>
       <p>This variant features two sets of data with no negative values, with the bars placed side by side. It retains all the functionalities of the Simple Bar.</p>

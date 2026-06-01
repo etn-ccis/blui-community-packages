@@ -1,5 +1,6 @@
 export * from "./DataBarChart";
 export * from "./SimpleBarChart";
+export * from "./HorizontalBarChart";
 export * from "./PairedBarChart";
 export * from "./StackedBarChart";
 export * from "./InteractiveBarChart";
