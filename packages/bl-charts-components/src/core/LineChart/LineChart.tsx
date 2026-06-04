@@ -108,30 +108,28 @@ const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | nu
     }
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '20px' }}>
             {payload.map((item) => (
                 <Box
-                    key={item.dataKey}
                     sx={{
                         display: 'flex',
                         flexDirection: 'row',
                         alignItems: 'center',
-                        padding: '16px',
                         gap: '8px',
                         fontFamily: 'Open Sans',
+                        fontSize: 16,
                         fontStyle: 'normal',
                         fontWeight: 400,
-                        fontSize: '14px',
-                        lineHeight: '18px',
+                        lineHeight: 'normal',
                     }}
+                    key={item.dataKey}
                 >
                     <Box
                         sx={{
-                            display: 'flex',
-                            width: '18px',
-                            height: '18px',
+                            width: '12px',
+                            height: '12px',
                             backgroundColor: item.color,
-                            borderRadius: '10%',
+                            borderRadius: '50%',
                         }}
                     />
                     {item.value}
@@ -659,9 +657,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             return (
                 <Legend
                     verticalAlign="top"
-                    height={48}
                     align="center"
                     layout="horizontal"
+                    height={48}
                     content={() => (
                         <CustomLegend
                             payload={lines?.map((line) => ({
@@ -671,7 +669,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             }))}
                         />
                     )}
-                    wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
                 />
             );
         }
@@ -813,10 +810,11 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     fontSize: size === 'large' ? '16px' : '12px',
                     lineHeight: size === 'large' ? '22px' : '16px',
                     color: '#424e54',
-                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '420px' : '320px',
+                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '540px' : '320px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'flex-start',
+                    padding: size === 'large' ? '16px 24px' : size === 'medium' ? '16px 24px' : '8px 16px',
                 }}
             >
                 <ResponsiveContainer height={maxHeight}>
