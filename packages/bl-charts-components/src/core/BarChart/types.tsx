@@ -76,9 +76,6 @@ export type CheckboxLegendProps = {
 
 export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
-    disable: string[];
-    setDisable: React.Dispatch<React.SetStateAction<string[]>>;
-    handleLegendChange?: (index: number) => void;
 };
 
 export type ThresholdZone = {

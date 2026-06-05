@@ -77,7 +77,8 @@ const getRoundedRectPath = (
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
 
-    const topRadius = radius?.[0] || 0;
+    // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
+    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
@@ -341,11 +342,10 @@ const CheckboxLegend = ({
     </Box>
 );
 
-const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: CircleLegendProps): JSX.Element => (
+const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
-        {payload.map((entry, index) => {
+        {payload.map((entry) => {
             const { dataKey, color } = entry;
-            const isDisabled = disable.includes(dataKey);
             return (
                 <Box
                     key={dataKey}
@@ -354,14 +354,6 @@ const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: Circ
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
-                        cursor: 'pointer',
-                        opacity: isDisabled ? 0.5 : 1,
-                    }}
-                    onClick={() => {
-                        handleLegendClick(dataKey, disable, setDisable);
-                        if (handleLegendChange) {
-                            handleLegendChange(index);
-                        }
                     }}
                 >
                     <Box
@@ -641,12 +633,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
                 {legend &&
                     (legendType === 'circle' ? (
-                        <CircleLegend
-                            payload={legendPayload}
-                            disable={disable}
-                            setDisable={setDisable}
-                            handleLegendChange={handleLegendChange}
-                        />
+                        <CircleLegend payload={legendPayload} />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -668,7 +655,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         margin={{
                             right: 80,
                             top: 18,
-                            left: isHorizontal ? 40 : 0,
+                            left: isHorizontal ? 56 : 16,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
