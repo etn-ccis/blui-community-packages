@@ -171,7 +171,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelVal
             : payload.value;
 
     return (
-        <foreignObject x={x - 12} y={y} width="100px" height="417px">
+        <foreignObject x={(x ?? 0) - 12} y={y ?? 0} width="100px" height="417px">
             <ChannelValue
                 value={formattedValue}
                 fontSize={channelFont}
@@ -608,12 +608,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         yAxisKey,
         underlays,
         underlayLine = false,
-        xRefLineValue,
-        xRefLabelText,
-        yRefLineValue,
-        yRefLineStyle = 'text',
-        xRefLineStyle = 'text',
-        yRefLabelText,
         thresholdOne,
         thresholdTwo,
         startOfRange,
@@ -853,6 +847,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             strokeDasharray={
                                 data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
                             }
+                            axisLine={false}
                         />
                         <YAxis
                             stroke="black"
@@ -871,6 +866,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     FindMinAndMaxYAxisValues({ array: data, lines }).max,
                                 ],
                             })}
+                            axisLine={false}
                         />
                         {tooltipon}
                         {legendOn}
@@ -1009,38 +1005,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     }
                                 />
                             </>
-                        )}
-                        <ReferenceLine y={0} stroke="#424E54" />
-                        {yRefLineValue && (
-                            <ReferenceLine
-                                y={yRefLineValue}
-                                stroke="#424E54"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle={yRefLineStyle}
-                                        yRefLabelText={yRefLabelText}
-                                        width="100%"
-                                    />
-                                }
-                            />
-                        )}
-                        {xRefLineValue && (
-                            <ReferenceLine
-                                x={xRefLineValue}
-                                stroke="black"
-                                label={
-                                    <CustomRefLabel
-                                        refLineStyle={xRefLineStyle}
-                                        pos="x"
-                                        xRefLabelText={xRefLabelText}
-                                        width="100%"
-                                        isOutside={false}
-                                        size={size}
-                                    />
-                                }
-                            />
                         )}
                     </RechartsLineChart>
                 </ResponsiveContainer>
