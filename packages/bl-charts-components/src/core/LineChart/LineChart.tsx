@@ -31,6 +31,11 @@ import {
     SinglePointTooltipWithHeadingProps,
 } from './types';
 
+const CHART_TEXT_COLOR = '#353C44';
+const CHART_TOOLTIP_BORDER = '1px solid rgba(77, 92, 106, 0.12)';
+const CHART_TOOLTIP_SHADOW =
+    '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
+
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
 //----------------------------------------------------------------------------------------------------
@@ -70,18 +75,21 @@ const CheckboxLegend = ({
     checked: boolean[];
     setChecked: React.Dispatch<React.SetStateAction<boolean[]>>;
 }): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: '20px', paddingBottom: '8px' }}>
         {payload.map((entry, index) => {
             const { dataKey, color } = entry;
             return (
                 <Box
                     key={dataKey}
-                    sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingRight: '30px' }}
+                    sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}
                 >
                     <Checkbox
                         checked={checked[index]}
                         name={dataKey}
                         sx={{
+                            width: '24px',
+                            height: '24px',
+                            p: 0,
                             color,
                             '&.Mui-checked': {
                                 color,
@@ -95,7 +103,7 @@ const CheckboxLegend = ({
                             handleLegendChange(index, checked, setChecked);
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '14px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px', color: CHART_TEXT_COLOR }}>{dataKey}</Typography>
                 </Box>
             );
         })}
@@ -121,6 +129,7 @@ const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | nu
                         fontStyle: 'normal',
                         fontWeight: 400,
                         lineHeight: 'normal',
+                        color: CHART_TEXT_COLOR,
                     }}
                     key={item.dataKey}
                 >
@@ -151,6 +160,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYCh
                 unitSpace="hide"
                 justify-content="flex-start"
                 flex-wrap="wrap"
+                color={CHART_TEXT_COLOR}
                 placeholder={undefined}
                 onPointerEnterCapture={undefined}
                 onPointerLeaveCapture={undefined}
@@ -178,6 +188,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelVal
                 unitSpace="hide"
                 justify-content="flex-start"
                 flex-wrap="wrap"
+                color={CHART_TEXT_COLOR}
                 placeholder={undefined}
                 onPointerEnterCapture={undefined}
                 onPointerLeaveCapture={undefined}
@@ -214,7 +225,7 @@ const CustomRefLabel = ({
                     textAlign: 'center',
                     borderColor: 'white',
                     borderWidth: 5,
-                    fill: '#424e54',
+                    fill: CHART_TEXT_COLOR,
                     backgroundColor: 'white',
                     textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
                 }}
@@ -230,7 +241,7 @@ const CustomRefLabel = ({
                 width={70}
                 height="30px"
                 rx="15px"
-                fill="#424e54"
+                fill={CHART_TEXT_COLOR}
             />
             <text
                 x={pos === 'y' ? positionRef() : viewBox.x}
@@ -316,57 +327,51 @@ const MultiPointTooltipWithHeading = ({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
+                    padding: '16px 24px',
+                    gap: '12px',
                     background: '#ffffff',
-                    boxShadow:
-                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
+                    border: CHART_TOOLTIP_BORDER,
+                    boxShadow: CHART_TOOLTIP_SHADOW,
+                    borderRadius: '8px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
                     fontWeight: 400,
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#424e54',
+                    fontSize: '16px',
+                    lineHeight: 'normal',
+                    color: CHART_TEXT_COLOR,
                 }}
             >
                 {payload?.[0]?.payload[xAxisKey]}
                 {payload?.map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload?.[index]?.name}
-                        </Typography>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
+                    <Box
+                        key={line.color}
+                        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+                    >
+                        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    width: '12px',
+                                    height: '12px',
+                                    backgroundColor: line.color,
+                                    borderRadius: '50%',
+                                }}
+                            />
+                            <Typography>{payload?.[index]?.name}</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             <ChannelValue
                                 key={line.dataKey}
                                 value={payload?.[0]?.payload[line.dataKey]}
                                 units={yAxisUnit}
                                 unitSpace="show"
-                                color="#424E54"
+                                color={CHART_TEXT_COLOR}
+                                fontSize={16}
                                 placeholder={undefined}
                                 onPointerEnterCapture={undefined}
                                 onPointerLeaveCapture={undefined}
                             />
                         </Box>
-                        <br />
                     </Box>
                 ))}
             </Box>
@@ -393,50 +398,42 @@ const SinglePointTooltipWithHeading = ({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
+                    padding: '16px 24px',
+                    gap: '12px',
                     background: '#ffffff',
-                    boxShadow:
-                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
+                    border: CHART_TOOLTIP_BORDER,
+                    boxShadow: CHART_TOOLTIP_SHADOW,
+                    borderRadius: '8px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
                     fontWeight: 400,
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#424e54',
+                    fontSize: '16px',
+                    lineHeight: 'normal',
+                    color: CHART_TEXT_COLOR,
                 }}
             >
                 {hoveredPayload.payload[xAxisKey]}
-                <Box sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            width: '14px',
-                            height: '14px',
-                            backgroundColor: hoveredPayload.stroke,
-                            borderRadius: '50%',
-                        }}
-                    />
-                    <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                        {hoveredPayload.name}
-                    </Typography>
-                    <Box
-                        sx={{
-                            paddingLeft: '50px',
-                            bottom: '3px',
-                            position: 'relative',
-                            float: 'right',
-                            marginLeft: 'auto',
-                            marginRight: 0,
-                        }}
-                    >
+                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                width: '12px',
+                                height: '12px',
+                                backgroundColor: hoveredPayload.stroke,
+                                borderRadius: '50%',
+                            }}
+                        />
+                        <Typography>{hoveredPayload.name}</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                         <ChannelValue
                             key={hoveredLine.dataKey}
                             value={hoveredPayload.value}
                             units={yAxisUnit}
                             unitSpace="show"
-                            color="#424E54"
+                            color={CHART_TEXT_COLOR}
+                            fontSize={16}
                             placeholder={undefined}
                             onPointerEnterCapture={undefined}
                             onPointerLeaveCapture={undefined}
@@ -531,57 +528,51 @@ const MultiPointTooltipWithHeadingEpoch = ({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
+                    padding: '16px 24px',
+                    gap: '12px',
                     background: '#ffffff',
-                    boxShadow:
-                        '0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px rgba(0, 0, 0, 0.14), 0px 1px 3px rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
+                    border: CHART_TOOLTIP_BORDER,
+                    boxShadow: CHART_TOOLTIP_SHADOW,
+                    borderRadius: '8px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
                     fontWeight: 400,
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#424e54',
+                    fontSize: '16px',
+                    lineHeight: 'normal',
+                    color: CHART_TEXT_COLOR,
                 }}
             >
                 {t}
                 {(payload ?? []).map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload?.[index]?.name ?? ''}
-                        </Typography>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
+                    <Box
+                        key={line.color}
+                        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+                    >
+                        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    width: '12px',
+                                    height: '12px',
+                                    backgroundColor: line.color,
+                                    borderRadius: '50%',
+                                }}
+                            />
+                            <Typography>{payload?.[index]?.name ?? ''}</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                             <ChannelValue
                                 key={line.dataKey}
                                 value={payload?.[0]?.payload?.[line.dataKey]?.toFixed(2) ?? ''}
                                 units={yAxisUnit}
                                 unitSpace="show"
-                                color="#424E54"
+                                color={CHART_TEXT_COLOR}
+                                fontSize={16}
                                 placeholder={undefined}
                                 onPointerEnterCapture={undefined}
                                 onPointerLeaveCapture={undefined}
                             />
                         </Box>
-                        <br />
                     </Box>
                 ))}
             </Box>
@@ -793,222 +784,220 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     }, [dots]);
 
     return (
-        <Box>
-            <Box
-                className={`${size}Axis`}
-                ref={wrapperRef}
-                sx={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: size === 'large' ? '16px' : '12px',
-                    lineHeight: size === 'large' ? '22px' : '16px',
-                    color: '#424e54',
-                    maxWidth: size === 'large' ? '960px' : size === 'medium' ? '540px' : '320px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
-                    padding: size === 'large' ? '16px 24px' : size === 'medium' ? '16px 24px' : '8px 16px',
-                }}
-            >
-                <ResponsiveContainer height={maxHeight}>
-                    <RechartsLineChart
-                        data={isPredictiveData ? undefined : data}
-                        margin={{
-                            right: 20,
-                        }}
-                    >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis
-                            tickLine={false}
-                            dataKey={xAxisKey}
-                            ticks={
-                                size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall
-                            }
-                            allowDuplicatedCategory={false}
-                            tickFormatter={
-                                isPredictiveData
-                                    ? (num: number): string =>
-                                          `${new Date(num * 1000).toLocaleString('en-GB', {
-                                              hour: '2-digit',
-                                              minute: '2-digit',
-                                          })}`
-                                    : undefined
-                            }
-                            scale={isPredictiveData ? 'time' : undefined}
-                            domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                            interval={
-                                !isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined
-                            }
-                            tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
-                            stroke={
-                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
-                            }
-                            strokeDasharray={
-                                data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
-                            }
-                            axisLine={false}
-                        />
-                        <YAxis
-                            stroke="black"
-                            tickLine={false}
-                            tick={
-                                <YChannelValueLabel
-                                    yAxisUnit={yAxisUnit ?? ''}
-                                    channelFont={channelFont}
-                                    y={0}
-                                    payload={undefined}
-                                />
-                            }
-                            {...(useMinMaxDomain && {
-                                domain: [
-                                    FindMinAndMaxYAxisValues({ array: data, lines }).min,
-                                    FindMinAndMaxYAxisValues({ array: data, lines }).max,
-                                ],
-                            })}
-                            axisLine={false}
-                        />
-                        {tooltipon}
-                        {legendOn}
-                        {underlays === 'horizontal' ? (
-                            <>
-                                <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
-                                <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
-                                <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
-                            </>
-                        ) : underlays === 'vertical' ? (
-                            <>
-                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                                <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                                <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
-                            </>
-                        ) : null}
-                        {lines
-                            .filter((line) => !_.includes(disable, line.dataKey))
-                            .map((line, i) => {
-                                if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
-                                    const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
-                                    return (
-                                        <>
-                                            <Line
-                                                type="monotone"
-                                                key={`${line.dataLabel1}${dotsChanged}`}
-                                                name={line.dataLabel1}
-                                                data={actual}
-                                                dataKey={yAxisKey}
-                                                stroke={line.stroke}
-                                                dot={
-                                                    dots && {
-                                                        fill: line.stroke,
-                                                    }
-                                                }
-                                                strokeWidth={lineStroke}
-                                            />
-                                            <Line
-                                                name={line.dataLabel2}
-                                                key={`${line.dataLabel2}${dotsChanged}`}
-                                                type="monotone"
-                                                data={predict}
-                                                dataKey={yAxisKey}
-                                                stroke={line.stroke}
-                                                dot={
-                                                    dots && {
-                                                        fill: line.stroke,
-                                                    }
-                                                }
-                                                strokeDasharray="3 3"
-                                                strokeWidth={lineStroke}
-                                            />
-                                        </>
-                                    );
-                                }
+        <Box
+            className={`${size}Axis`}
+            ref={wrapperRef}
+            sx={{
+                fontFamily: 'Open Sans',
+                fontStyle: 'normal',
+                fontWeight: '600',
+                fontSize: size === 'large' ? '16px' : '12px',
+                lineHeight: size === 'large' ? '22px' : '16px',
+                color: CHART_TEXT_COLOR,
+                maxWidth: size === 'large' ? '960px' : size === 'medium' ? '540px' : '320px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                padding: size === 'large' ? '16px 24px' : size === 'medium' ? '16px 24px' : '8px 16px',
+            }}
+        >
+            <ResponsiveContainer height={maxHeight}>
+                <RechartsLineChart
+                    data={isPredictiveData ? undefined : data}
+                    margin={{
+                        right: 20,
+                    }}
+                >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                        tickLine={false}
+                        dataKey={xAxisKey}
+                        ticks={
+                            size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall
+                        }
+                        allowDuplicatedCategory={false}
+                        tickFormatter={
+                            isPredictiveData
+                                ? (num: number): string =>
+                                        `${new Date(num * 1000).toLocaleString('en-GB', {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })}`
+                                : undefined
+                        }
+                        scale={isPredictiveData ? 'time' : undefined}
+                        domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
+                        interval={
+                            !isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined
+                        }
+                        tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
+                        stroke={
+                            data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'
+                        }
+                        strokeDasharray={
+                            data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
+                        }
+                        axisLine={false}
+                    />
+                    <YAxis
+                        stroke="black"
+                        tickLine={false}
+                        tick={
+                            <YChannelValueLabel
+                                yAxisUnit={yAxisUnit ?? ''}
+                                channelFont={channelFont}
+                                y={0}
+                                payload={undefined}
+                            />
+                        }
+                        {...(useMinMaxDomain && {
+                            domain: [
+                                FindMinAndMaxYAxisValues({ array: data, lines }).min,
+                                FindMinAndMaxYAxisValues({ array: data, lines }).max,
+                            ],
+                        })}
+                        axisLine={false}
+                    />
+                    {tooltipon}
+                    {legendOn}
+                    {underlays === 'horizontal' ? (
+                        <>
+                            <ReferenceArea fill="#F9E8E8" fillOpacity="1" y1={ThresholdTwo} />
+                            <ReferenceArea fill="#FDF9E6" fillOpacity="1" y1={ThresholdOne} y2={ThresholdTwo} />
+                            <ReferenceArea fill="#e7f6e4" fillOpacity="1" y2={ThresholdOne} />
+                        </>
+                    ) : underlays === 'vertical' ? (
+                        <>
+                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
+                            <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
+                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
+                        </>
+                    ) : null}
+                    {lines
+                        .filter((line) => !_.includes(disable, line.dataKey))
+                        .map((line, i) => {
+                            if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
+                                const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
                                 return (
-                                    <Line
-                                        key={`${line.dataKey}${disable.length}`}
-                                        dataKey={line.dataKey}
-                                        stroke={line.stroke}
-                                        dot={
-                                            dots && {
-                                                fill: line.stroke,
+                                    <>
+                                        <Line
+                                            type="monotone"
+                                            key={`${line.dataLabel1}${dotsChanged}`}
+                                            name={line.dataLabel1}
+                                            data={actual}
+                                            dataKey={yAxisKey}
+                                            stroke={line.stroke}
+                                            dot={
+                                                dots && {
+                                                    fill: line.stroke,
+                                                }
                                             }
-                                        }
-                                        strokeWidth={lineStroke}
-                                        activeDot={{
-                                            r: 6,
-                                            onMouseOver: () => {
-                                                setActiveLine([line]);
-                                            },
-                                            onMouseLeave: () => {
-                                                setActiveLine([]);
-                                            },
-                                        }}
-                                    />
+                                            strokeWidth={lineStroke}
+                                        />
+                                        <Line
+                                            name={line.dataLabel2}
+                                            key={`${line.dataLabel2}${dotsChanged}`}
+                                            type="monotone"
+                                            data={predict}
+                                            dataKey={yAxisKey}
+                                            stroke={line.stroke}
+                                            dot={
+                                                dots && {
+                                                    fill: line.stroke,
+                                                }
+                                            }
+                                            strokeDasharray="3 3"
+                                            strokeWidth={lineStroke}
+                                        />
+                                    </>
                                 );
-                            })}
-                        {/* Reference lines */}
-                        {underlayLine && underlays === 'horizontal' && (
-                            <>
-                                <ReferenceLine
-                                    y={ThresholdOne}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="y"
-                                            size={size}
-                                            refLineStyle="text"
-                                            yRefLabelText={underlayTextOne || 'Warning'}
-                                            width="100%"
-                                        />
+                            }
+                            return (
+                                <Line
+                                    key={`${line.dataKey}${disable.length}`}
+                                    dataKey={line.dataKey}
+                                    stroke={line.stroke}
+                                    dot={
+                                        dots && {
+                                            fill: line.stroke,
+                                        }
                                     }
+                                    strokeWidth={lineStroke}
+                                    activeDot={{
+                                        r: 6,
+                                        onMouseOver: () => {
+                                            setActiveLine([line]);
+                                        },
+                                        onMouseLeave: () => {
+                                            setActiveLine([]);
+                                        },
+                                    }}
                                 />
-                                <ReferenceLine
-                                    y={ThresholdTwo}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="y"
-                                            size={size}
-                                            refLineStyle="text"
-                                            yRefLabelText={underlayTextTwo || 'Critical'}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                            </>
-                        )}
-                        {underlayLine && underlays === 'vertical' && (
-                            <>
-                                <ReferenceLine
-                                    x={StartOfRange}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="x"
-                                            size={size}
-                                            refLineStyle="text"
-                                            xRefLabelText={underlayTextOne}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                                <ReferenceLine
-                                    x={EndOfRange}
-                                    stroke="#424E54"
-                                    label={
-                                        <CustomRefLabel
-                                            pos="x"
-                                            size={size}
-                                            refLineStyle="text"
-                                            xRefLabelText={underlayTextTwo}
-                                            width="100%"
-                                        />
-                                    }
-                                />
-                            </>
-                        )}
-                    </RechartsLineChart>
-                </ResponsiveContainer>
-            </Box>
+                            );
+                        })}
+                    {/* Reference lines */}
+                    {underlayLine && underlays === 'horizontal' && (
+                        <>
+                            <ReferenceLine
+                                y={ThresholdOne}
+                                stroke={CHART_TEXT_COLOR}
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        size={size}
+                                        refLineStyle="text"
+                                        yRefLabelText={underlayTextOne || 'Warning'}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                            <ReferenceLine
+                                y={ThresholdTwo}
+                                stroke={CHART_TEXT_COLOR}
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        size={size}
+                                        refLineStyle="text"
+                                        yRefLabelText={underlayTextTwo || 'Critical'}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        </>
+                    )}
+                    {underlayLine && underlays === 'vertical' && (
+                        <>
+                            <ReferenceLine
+                                x={StartOfRange}
+                                stroke={CHART_TEXT_COLOR}
+                                label={
+                                    <CustomRefLabel
+                                        pos="x"
+                                        size={size}
+                                        refLineStyle="text"
+                                        xRefLabelText={underlayTextOne}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                            <ReferenceLine
+                                x={EndOfRange}
+                                stroke={CHART_TEXT_COLOR}
+                                label={
+                                    <CustomRefLabel
+                                        pos="x"
+                                        size={size}
+                                        refLineStyle="text"
+                                        xRefLabelText={underlayTextTwo}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        </>
+                    )}
+                </RechartsLineChart>
+            </ResponsiveContainer>
         </Box>
     );
 };
