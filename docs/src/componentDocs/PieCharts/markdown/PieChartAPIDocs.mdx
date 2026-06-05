@@ -1,19 +1,16 @@
 ## Data
 
-| Key             | Description                                                                 | Type     | Required | Example  |
-|-----------------|-----------------------------------------------------------------------------|----------|----------|----------|
-| `name`          | The name or label for the data segment.                                     | `string` | Yes      | `'Electric Grid'`  |
-| `value`         | The numeric value for the data segment.                                     | `number` | Yes      | `2400`   |
-| `color`         | Override color for the data segment. If omitted, the theme palette is used. | `string` | No       | `'#0088f2'` |
-| `unit`          | Unit label displayed next to the value in the legend and tooltip.           | `string` | No       | `'kWh'`  |
+| Key             | Description                                                                 | Type     | Example  |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|
+| `name`          | The name or label for the data segment.                                     | `string` | `'Group A'`  |
+| `value`         | The value for the data segment. The value can be positive or negative.      | `number` | `2400`   |
+| `color`         | The color for the data segment.                                             | `string` | `'#0088f2'` |
 
 ## Pie Chart API
 
-| Prop Name          | Description                                                                                          | Type     | Required | Default     |
-|--------------------|------------------------------------------------------------------------------------------------------|----------|----------|-------------|
-| `data`             | An array of objects representing the dataset. Each object requires `name` and `value`; `color` and `unit` are optional. | `Array`  | Yes      |             |
-| `size`             | The size of the chart.                                                                               | `string` | No       | `'large'`   |
-| `legend`           | The position of the legend (`off`, `left`, or `right`).                                              | `string` | No       | `'right'`   |
-| `donut`            | Whether to display the pie chart as a donut chart.                                                   | `boolean`| No       | `false`     |
-| `showLegendValues` | Show value and unit next to each legend label (`off`, `horizontal`, or `vertical`).                  | `string` | No       | `'off'`     |
-| `tooltip`          | Whether to show the tooltip on segment hover.                                                        | `boolean`| No       | `true`      |
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `data`          | An array of objects representing the dataset to be displayed in the pie chart. Each object should contain a `name`, `value`, and `color`. | `Array`  | Yes     |             |
+| `size`          | The size of the chart.                                                      | `string` | No       | `'large'`   |
+| `legend`        | The position of the legend (`off`, `left`, or `right`).                     | `string` | No       | `'left'`    |
+| `donut`         | Whether to display the pie chart as a donut chart.                          | `boolean`| No       |             |

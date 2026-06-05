@@ -14,38 +14,13 @@ import { PieChart } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
-    id: "tooltip",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show tooltip on segment hover",
-    required: false,
-    defaultValue: true,
-    category: "Optional Props",
-  },
-  {
     id: "donut",
     type: "boolean",
-    initialValue: false,
+    initialValue: true,
     typeLabel: "boolean",
     description: "Show the donut",
     required: false,
     defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "showLegendValues",
-    type: "select",
-    typeLabel: `'off' | 'horizontal' | 'vertical'`,
-    description: "Show value and unit next to each legend label",
-    required: false,
-    initialValue: "off",
-    defaultValue: "off",
-    options: [
-      { label: "off", value: "off" },
-      { label: "horizontal", value: "horizontal" },
-      { label: "vertical", value: "vertical" },
-    ],
     category: "Optional Props",
   },
   {
@@ -54,13 +29,13 @@ const inputConfig: InputConfig = [
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of pie chart",
     required: true,
-    initialValue: "large",
+    initialValue: "medium",
     options: [
       { label: "small", value: "small" },
       { label: "medium", value: "medium" },
       { label: "large", value: "large" },
     ],
-    defaultValue: "large",
+    defaultValue: "medium",
     category: "Optional Props",
   },
   {
@@ -69,7 +44,7 @@ const inputConfig: InputConfig = [
     typeLabel: `'left', 'right', 'off'`,
     description: "Size of pie chart",
     required: true,
-    initialValue: "right",
+    initialValue: "left",
     options: [
       { label: "left", value: "left" },
       { label: "right", value: "right" },
@@ -81,16 +56,14 @@ const inputConfig: InputConfig = [
 ];
 
 const PieChartPreview: PreviewComponent = ({ data }) => {
-  const { size, donut, legend, showLegendValues, tooltip, ...rest } = data;
+  const { size, donut, legend, ...rest } = data;
   return (
-    <Box sx={{ display: "flex", height: "100%", justifyContent: "center", alignItems: "center" }}>
+    <Box sx={{ alignItems: "center" }}>
       <PieChart
         data={chartData}
-        size={size as 'small' | 'medium' | 'large'}
-        donut={donut as boolean}
-        legend={legend as 'left' | 'right' | 'off'}
-        showLegendValues={showLegendValues as 'off' | 'horizontal' | 'vertical'}
-        tooltip={tooltip as boolean}
+        size={size}
+        donut={donut}
+        legend={legend}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -100,12 +73,14 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<PieChart
     data={[
-        { name: "Electric Grid", value: 5520, unit: "kWh" },
-        { name: "Solar Panels", value: 3000, unit: "kWh" },
-        { name: "xStorage", value: 1920, unit: "kWh" },
-        { name: "EV Chargers", value: 1200, unit: "kWh" },
-        { name: "Other Loads", value: 360, unit: "kWh" },
+        { name: "Group A", value: 2400, color: COLOR[0] },
+        { name: "Group B", value: 4567, color: COLOR[1] },
+        { name: "Group C", value: 1398, color: COLOR[2] },
+        { name: "Group D", value: 2600, color: COLOR[3] },
+        { name: "Group E", value: 3908, color: COLOR[4] },
     ]}
+    xAxisKey="name"
+    yAxisUnit="W"
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")

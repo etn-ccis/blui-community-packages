@@ -1,21 +1,14 @@
 import { SimplePieChart } from '../examples/SimplePieChart';
-import { PieChartHorizontalLegendValues } from '../examples/PieChartHorizontalLegendValues';
-import { PieChartVerticalLegendValues } from '../examples/PieChartVerticalLegendValues';
+import { DataPieChart } from '../examples/DataPieChart';
+
+## Data Setup and Structure
+
+All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format:
+
+<DataPieChart />
 
 ## Simple Pie Chart
 
 The `<Piechart>` is a great way to compare parts of a whole. In a simple pie chart, the circle is divided into slices, each representing a category from the dataset. The donut chart, a variation of the pie chart, has a hollow center, making it easier for users to compare the sizes of the slices.
 
 <SimplePieChart />
-
-## With Horizontal Legend Values
-
-Use `showLegendValues="horizontal"` to display the value and percentage for each segment in separate columns beside the legend labels.
-
-<PieChartHorizontalLegendValues />
-
-## With Vertical Legend Values
-
-Use `showLegendValues="vertical"` to stack the value and percentage below each legend label, keeping the layout within the chart's standard width.
-
-<PieChartVerticalLegendValues />
