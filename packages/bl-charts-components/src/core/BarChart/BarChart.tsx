@@ -655,7 +655,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         margin={{
                             right: 80,
                             top: 18,
-                            left: isHorizontal ? 40 : 0,
+                            left: isHorizontal ? 56 : 16,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
@@ -776,6 +776,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 )}
                                 <YAxis
                                     tickLine={false}
+                                    // tickMargin={16}
                                     tick={(tickProps) => (
                                         <YChannelValueLabel
                                             {...tickProps}
@@ -784,6 +785,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         />
                                     )}
                                     axisLine={false}
+                                    // padding={{ left: 10 }}
                                 />
                             </>
                         )}
