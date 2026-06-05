@@ -5,6 +5,6 @@ import { data } from "../../data/PieChartData";
 
 export const SimplePieChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <PieChart data={data} size="medium" donut={false} />
+    <PieChart data={data} size="large" donut={false} />
   </ExampleShowcase>
 );
