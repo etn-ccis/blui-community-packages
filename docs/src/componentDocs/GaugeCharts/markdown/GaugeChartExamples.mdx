@@ -1,0 +1,28 @@
+import { SimpleGaugeChart } from '../examples/SimpleGaugeChart';
+import { ThresholdGaugeChart } from '../examples/ThresholdGaugeChart';
+import { DataGaugeChart } from '../examples/DataGaugeChart';
+import { GaugeWithArrow } from '../examples/GaugeWithArrow';
+
+## Data Setup and Structure
+
+The GaugeChart component displays a single value within a defined range. You can optionally provide threshold zones to color-code different value ranges:
+
+<DataGaugeChart />
+
+## Simple Gauge Chart
+
+The `<GaugeChart>` is ideal for displaying a single metric value, such as a percentage, completion level, or any numeric indicator. It provides a clear visual representation of where the current value stands within the minimum and maximum range.
+
+<SimpleGaugeChart />
+
+## Gauge Chart with Thresholds
+
+You can define threshold zones to automatically color the gauge based on the current value. This is useful for indicating status levels like low, medium, and high states.
+
+<ThresholdGaugeChart />
+
+## Gauge with Arrow Indicator
+
+The `<Gauge>` component displays a value on a semi-circular dial with an arrow pointer. It supports multiple color zones and automatically highlights the active zone based on the current value.
+
+<GaugeWithArrow />

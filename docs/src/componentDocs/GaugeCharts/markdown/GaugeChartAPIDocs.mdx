@@ -1,0 +1,24 @@
+## Gauge Chart API
+
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `value`         | The current value to display on the gauge.                                  | `number` | Yes      |             |
+| `min`           | The minimum value of the gauge.                                             | `number` | No       | `0`         |
+| `max`           | The maximum value of the gauge.                                             | `number` | No       | `100`       |
+| `label`         | The label to display below the value.                                       | `string` | No       |             |
+| `unit`          | The unit to display after the value (e.g., '%', 'kW').                      | `string` | No       | `''`        |
+| `size`          | The size of the gauge chart (`small`, `medium`, `large`).                   | `string` | No       | `'medium'`  |
+| `color`         | The color of the gauge fill.                                                | `string` | No       | `'#0088f2'` |
+| `trackColor`    | The color of the gauge background track.                                    | `string` | No       | `'#e0e0e0'` |
+| `showValue`     | Whether to show the value text in the center.                               | `boolean`| No       | `true`      |
+| `startAngle`    | Start angle for the gauge arc.                                              | `number` | No       | `180`       |
+| `endAngle`      | End angle for the gauge arc.                                                | `number` | No       | `0`         |
+| `thresholds`    | Threshold zones to color-code different value ranges.                       | `Array`  | No       |             |
+
+## Threshold Object
+
+| Key             | Description                                                                 | Type     | Example     |
+|-----------------|-----------------------------------------------------------------------------|----------|-------------|
+| `from`          | The minimum value for this threshold zone.                                  | `number` | `0`         |
+| `to`            | The maximum value for this threshold zone.                                  | `number` | `30`        |
+| `color`         | The color for this threshold zone.                                          | `string` | `'#f44336'` |
