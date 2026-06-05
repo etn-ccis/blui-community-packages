@@ -1,9 +1,7 @@
-const COLOR = ["#0088f2", " #39b620", " #f0cb2f", "#f47721", "#983fef"];
-
 export const data = [
-  { name: "Group A", value: 2400, color: COLOR[0] },
-  { name: "Group B", value: 4567, color: COLOR[1] },
-  { name: "Group C", value: 1398, color: COLOR[2] },
-  { name: "Group D", value: 2600, color: COLOR[3] },
-  { name: "Group E", value: 3908, color: COLOR[4] },
+  { name: "Electric Grid", value: 5520, unit: "kWh" },
+  { name: "Solar Panels", value: 3000, unit: "kWh" },
+  { name: "xStorage", value: 1920, unit: "kWh" },
+  { name: "EV Chargers", value: 1200, unit: "kWh" },
+  { name: "Other Loads", value: 360, unit: "kWh" },
 ];
