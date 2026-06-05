@@ -78,7 +78,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
 
     // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
-    const topRadius = isHorizontal ? (radius?.[1] || 0) : (radius?.[0] || 0);
+    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
