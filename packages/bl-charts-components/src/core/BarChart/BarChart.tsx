@@ -776,7 +776,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 )}
                                 <YAxis
                                     tickLine={false}
-                                    // tickMargin={16}
                                     tick={(tickProps) => (
                                         <YChannelValueLabel
                                             {...tickProps}
@@ -785,7 +784,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         />
                                     )}
                                     axisLine={false}
-                                    // padding={{ left: 10 }}
                                 />
                             </>
                         )}
