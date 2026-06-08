@@ -1,7 +1,8 @@
 export type PieChartData = {
     name: string;
     value: number;
-    color: string;
+    color?: string;
+    unit?: string;
 };
 
 export type PieChartProps = {
@@ -9,6 +10,8 @@ export type PieChartProps = {
     size?: 'small' | 'medium' | 'large';
     legend?: 'off' | 'left' | 'right';
     donut?: boolean;
+    showLegendValues?: 'off' | 'horizontal' | 'vertical';
+    tooltip?: boolean;
 };
 
 export type HighlightPieChartSegmentProps = {
