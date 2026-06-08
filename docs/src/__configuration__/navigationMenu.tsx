@@ -16,6 +16,7 @@ import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPID
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
 import GaugeChartExamples from "../componentDocs/GaugeCharts/markdown/GaugeChartExamples.mdx";
 import GaugeChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
+import GaugeExamples from "../componentDocs/GaugeCharts/markdown/GaugeExamples.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
@@ -165,6 +166,11 @@ export const pageDefinitions: RouteConfig[] = [
             path: "gauge/",
             element: <ComponentPreviewPage title={"Gauge"} />,
             children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <GaugeExamples />,
+              },
               {
                 title: "playground",
                 path: "playground",

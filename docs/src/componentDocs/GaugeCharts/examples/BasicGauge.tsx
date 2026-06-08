@@ -1,0 +1,29 @@
+import React from "react";
+import Box from "@mui/material/Box";
+import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
+import { BasicGaugeExample } from "./BasicGaugeExample";
+
+const codeSnippet = `<Gauge 
+    value={75}
+    unit="%"
+    color="#005EB8"
+    min={0}
+    max={100}
+/>`;
+
+export const BasicGauge = (): JSX.Element => (
+  <Box>
+    <BasicGaugeExample />
+    <Box sx={{ pb: 2 }}>
+      The Gauge component displays a semi-circular gauge using recharts,
+      ideal for showing single metric values like percentages, power usage,
+      or temperature readings. Customize the appearance with color, track
+      color, and font size props.
+    </Box>
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="2-5" />
+    <CodeBlockActionButtonRow
+      copyText={codeSnippet}
+      url="componentDocs/GaugeCharts/examples/BasicGaugeExample.tsx"
+    />
+  </Box>
+);
