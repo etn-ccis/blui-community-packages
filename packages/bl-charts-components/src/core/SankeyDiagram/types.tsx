@@ -1,5 +1,3 @@
-import React from 'react';
-
 /** A node (box) in the Sankey diagram. */
 export type SankeyNode = {
     /** Unique identifier for the node */

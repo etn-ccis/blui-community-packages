@@ -28,11 +28,11 @@ export const CustomColorSankeyDiagram = (): JSX.Element => (
     <CustomColorSankeyDiagramExample />
     <Box sx={{ pb: 2 }}>
       The <b>levelColors</b> prop accepts an array of color strings where the
-      index maps directly to the level (column) number — index <code>0</code>{" "}
-      = Level 1, index <code>1</code> = Level 2, and so on. Every node in that
-      level is painted with the corresponding color. A per-node <code>color</code>{" "}
-      prop always takes precedence over <b>levelColors</b>, so individual nodes
-      can still be overridden independently.
+      index maps directly to the level (column) number — index <code>0</code> =
+      Level 1, index <code>1</code> = Level 2, and so on. Every node in that
+      level is painted with the corresponding color. A per-node{" "}
+      <code>color</code> prop always takes precedence over <b>levelColors</b>,
+      so individual nodes can still be overridden independently.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="2-8" />
     <CodeBlockActionButtonRow

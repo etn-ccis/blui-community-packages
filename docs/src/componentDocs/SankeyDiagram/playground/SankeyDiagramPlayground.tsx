@@ -141,8 +141,20 @@ const inputConfig: InputConfig = [
 ];
 
 const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
-  const { showLabels, tooltip, height, width, linkOpacity, nodeWidth, nodePadding,
-          primaryValueLabel, primaryValueUnit, secondaryValueLabel, secondaryValueUnit, ...rest } = data;
+  const {
+    showLabels,
+    tooltip,
+    height,
+    width,
+    linkOpacity,
+    nodeWidth,
+    nodePadding,
+    primaryValueLabel,
+    primaryValueUnit,
+    secondaryValueLabel,
+    secondaryValueUnit,
+    ...rest
+  } = data;
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <SankeyDiagram

@@ -14,10 +14,6 @@ import {
 } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens';
 
-// ---------------------------------------------------------------------------
-// Layout helpers
-// ---------------------------------------------------------------------------
-
 /**
  * Assigns each node to a column using longest-path BFS from source nodes.
  * Source nodes (no incoming links) start at column 0.
@@ -110,8 +106,9 @@ const computeSankeyLayout = (
     const columnNodes = new Map<number, SankeyNode[]>();
     nodes.forEach((n) => {
         const col = columnMap.get(n.id) ?? 0;
-        if (!columnNodes.has(col)) columnNodes.set(col, []);
-        columnNodes.get(col)!.push(n);
+        const colList = columnNodes.get(col) ?? [];
+        colList.push(n);
+        columnNodes.set(col, colList);
     });
 
     // --- Global scale ---
@@ -233,26 +230,49 @@ const SankeyTooltip = ({
     const TOOLTIP_WIDTH = 300;
     const TOOLTIP_HEIGHT_EST = 150;
 
-    const safeLeft =
-        x + OFFSET + TOOLTIP_WIDTH > window.innerWidth
-            ? x - OFFSET - TOOLTIP_WIDTH
-            : x + OFFSET;
-    const safeTop =
-        y + OFFSET + TOOLTIP_HEIGHT_EST > window.innerHeight
-            ? y - OFFSET - TOOLTIP_HEIGHT_EST
-            : y + OFFSET;
+    const safeLeft = x + OFFSET + TOOLTIP_WIDTH > window.innerWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
+    const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > window.innerHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
     const renderRow = (label: string, value: number, unit: string): JSX.Element => (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box sx={{ fontFamily: 'Open Sans', fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.secondary }}>
+            <Box
+                sx={{
+                    fontFamily: 'Open Sans',
+                    fontWeight: 400,
+                    fontSize: '16px',
+                    lineHeight: '100%',
+                    letterSpacing: 0,
+                    color: theme.palette.text.secondary,
+                }}
+            >
                 {label}
             </Box>
             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
-                <Box component="span" sx={{ fontFamily: 'Open Sans', fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                <Box
+                    component="span"
+                    sx={{
+                        fontFamily: 'Open Sans',
+                        fontWeight: 600,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: 0,
+                        color: theme.palette.text.primary,
+                    }}
+                >
                     {value.toLocaleString()}
                 </Box>
                 {unit && (
-                    <Box component="span" sx={{ fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                    <Box
+                        component="span"
+                        sx={{
+                            fontFamily: 'Open Sans',
+                            fontWeight: 300,
+                            fontSize: '16px',
+                            lineHeight: '100%',
+                            letterSpacing: 0,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
                         {unit}
                     </Box>
                 )}
@@ -308,9 +328,9 @@ const SankeyTooltip = ({
                 {heading}
             </Box>
             {renderRow(primaryValueLabel, primaryValue, primaryValueUnit)}
-            {secondaryValue !== undefined && secondaryValueLabel && (
-                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit)
-            )}
+            {secondaryValue !== undefined &&
+                secondaryValueLabel &&
+                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit)}
         </Box>
     );
 };
@@ -334,15 +354,7 @@ const SankeyNodeShape = ({
         onMouseLeave={onMouseLeave}
         style={{ cursor: 'pointer', transition: 'opacity 0.15s ease' }}
     >
-        <rect
-            x={node.x}
-            y={node.y}
-            width={node.width}
-            height={node.height}
-            fill={node.color}
-            rx={2}
-            ry={2}
-        />
+        <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={2} ry={2} />
         {showLabels && (
             <text
                 x={node.x + nodeWidth + 8}
@@ -362,7 +374,14 @@ const SankeyNodeShape = ({
     </g>
 );
 
-const SankeyLinkShape = ({ link, opacity, groupOpacity, instanceId, onMouseEnter, onMouseLeave }: SankeyLinkShapeProps): JSX.Element => {
+const SankeyLinkShape = ({
+    link,
+    opacity,
+    groupOpacity,
+    instanceId,
+    onMouseEnter,
+    onMouseLeave,
+}: SankeyLinkShapeProps): JSX.Element => {
     const { source, target, sy, ty, thickness } = link;
     const x0 = source.x + source.width;
     const x1 = target.x;
@@ -393,24 +412,12 @@ const SankeyLinkShape = ({ link, opacity, groupOpacity, instanceId, onMouseEnter
                  * gradient spans exactly from the source node's right edge to
                  * the target node's left edge regardless of the link's Y path.
                  */}
-                <linearGradient
-                    id={gradientId}
-                    x1={x0}
-                    y1={0}
-                    x2={x1}
-                    y2={0}
-                    gradientUnits="userSpaceOnUse"
-                >
+                <linearGradient id={gradientId} x1={x0} y1={0} x2={x1} y2={0} gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor={source.color} stopOpacity={opacity} />
                     <stop offset="100%" stopColor={target.color} stopOpacity={opacity} />
                 </linearGradient>
             </defs>
-            <path
-                d={d}
-                fill={`url(#${gradientId})`}
-                stroke="none"
-                style={{ cursor: 'pointer' }}
-            />
+            <path d={d} fill={`url(#${gradientId})`} stroke="none" style={{ cursor: 'pointer' }} />
         </g>
     );
 };
@@ -442,7 +449,17 @@ const SankeyDiagramInner = ({
     const innerHeight = Math.max(0, height - margin.top - margin.bottom);
 
     const { processedNodes, processedLinks } = useMemo(
-        () => computeSankeyLayout(nodes, links, innerWidth, innerHeight, nodeWidth, nodePadding, colorPalette, levelColors),
+        () =>
+            computeSankeyLayout(
+                nodes,
+                links,
+                innerWidth,
+                innerHeight,
+                nodeWidth,
+                nodePadding,
+                colorPalette,
+                levelColors
+            ),
         [nodes, links, innerWidth, innerHeight, nodeWidth, nodePadding, colorPalette, levelColors]
     );
 
@@ -466,7 +483,7 @@ const SankeyDiagramInner = ({
             return isNeighbor ? 1 : DIM;
         }
         // hovering a link
-        const link = processedLinks[hoveredLinkIndex!];
+        const link = hoveredLinkIndex !== null ? processedLinks[hoveredLinkIndex] : undefined;
         return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : DIM;
     };
 
@@ -474,9 +491,7 @@ const SankeyDiagramInner = ({
         if (!isInteracting) return 1;
         if (hoveredNodeId !== null) {
             const link = processedLinks[index];
-            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId)
-                ? 1
-                : DIM;
+            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : DIM;
         }
         return index === hoveredLinkIndex ? 1 : DIM;
     };
@@ -496,12 +511,7 @@ const SankeyDiagramInner = ({
     return (
         <>
             {/* overflow="visible" ensures labels in the last column are not clipped */}
-            <svg
-                width={width}
-                height={height}
-                overflow="visible"
-                onMouseMove={handleMouseMove}
-            >
+            <svg width={width} height={height} overflow="visible" onMouseMove={handleMouseMove}>
                 <g transform={`translate(${margin.left},${margin.top})`}>
                     {/* Links are rendered first so nodes appear on top */}
                     {processedLinks.map((link, index) => (

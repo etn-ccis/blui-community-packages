@@ -1,7 +1,10 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { SankeyDiagram } from "@blui-community/bl-charts-components";
-import { simpleSankeyNodes, simpleSankeyLinks } from "../../data/SankeyDiagramData";
+import {
+  simpleSankeyNodes,
+  simpleSankeyLinks,
+} from "../../data/SankeyDiagramData";
 
 // One color per level (column). Index 0 = Level 1, index 1 = Level 2, etc.
 const levelColors = [
