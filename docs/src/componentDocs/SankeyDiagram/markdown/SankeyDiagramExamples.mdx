@@ -1,0 +1,41 @@
+import React, { useEffect } from 'react';
+import { DataSankeyDiagram } from '../examples/DataSankeyDiagram';
+import { SankeyDiagramWithLabels } from '../examples/SankeyDiagramWithLabels';
+import { CustomColorSankeyDiagram } from '../examples/CustomColorSankeyDiagram';
+
+export const SankeyDiagramExamples = ({ section }) => {
+
+  useEffect(() => {
+    if (section) {
+      const element = document.getElementById(section);
+      if (element) {
+        const headerOffset = 150;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'instant'
+        });
+      }
+    }
+  }, [section]);
+
+  return (
+    <>
+      <h2 id="Data_Setup">Data Setup and Structure</h2>
+      <p>The Sankey Diagram requires two datasets to render: <strong>nodes</strong> and <strong>links</strong>. Each node must have a unique <code>id</code> and an optional <code>label</code>. Links define the directional flows — each link must reference a valid source and target node <code>id</code>, a numeric <code>value</code> that controls the flow band thickness, and an optional <code>secondaryValue</code> for a second metric (e.g. CO₂ footprint) shown in the tooltip.</p>
+      <DataSankeyDiagram />
+
+      <h2 id="Sankey_Diagram_With_Labels">Sankey Diagram</h2>
+      <p>The default <code>&lt;SankeyDiagram&gt;</code> renders nodes as colored rectangles connected by smooth Bézier flow bands. Node heights are proportional to their total flow value and colors are automatically assigned per column from the Brightlayer Charts design-token palette. Setting <code>showLabels</code> to <code>true</code> adds a text label next to every node, falling back to the node's <code>id</code> when no <code>label</code> is provided. Hover over any node or link to see the tooltip with primary and secondary values.</p>
+      <SankeyDiagramWithLabels />
+
+      <h2 id="Custom_Color_Sankey_Diagram">Custom Level Colors</h2>
+      <p>The <code>levelColors</code> prop accepts an array of color strings where each index maps to a column (level) — index <code>0</code> colors Level 1, index <code>1</code> colors Level 2, and so on. All nodes in that column and the flow bands between them are painted with the corresponding color. When fewer colors than columns are provided, the array wraps around cyclically. A per-node <code>color</code> prop always takes precedence over <code>levelColors</code>. This example also uses the <code>height</code> and <code>width</code> props to set a custom canvas size — the defaults are <code>520</code> × <code>960</code>.</p>
+      <CustomColorSankeyDiagram />
+    </>
+  );
+};
+
+export default SankeyDiagramExamples;
