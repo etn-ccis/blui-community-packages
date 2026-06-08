@@ -247,19 +247,21 @@ const XChannelValueLabel = ({ x, y, payload, channelFont, tokens }: LineChartXCh
               })
             : payload.value;
 
+    const labelWidth = 100;
+
     return (
-        <foreignObject x={(x ?? 0)} y={y ?? 0} width="100px" height="417px">
-            <ChannelValue
-                value={formattedValue}
-                fontSize={channelFont}
-                unitSpace="hide"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                color={tokens?.axisText ?? '#353C44'}
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
+        <foreignObject x={(x ?? 0) - labelWidth / 2} y={y ?? 0} width={labelWidth} height="40px">
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
+                <ChannelValue
+                    value={formattedValue}
+                    fontSize={channelFont}
+                    unitSpace="hide"
+                    color={tokens?.axisText ?? '#353C44'}
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
         </foreignObject>
     );
 };
