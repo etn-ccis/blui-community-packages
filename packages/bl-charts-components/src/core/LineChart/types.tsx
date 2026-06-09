@@ -1,6 +1,30 @@
+// Visual theme for the chart
+export type ChartTheme = 'light' | 'dark';
+
+// Resolved set of theme-aware style tokens used across the chart
+export type ChartTokens = {
+    text: string;
+    axisText: string;
+    grid: string;
+    surface: string;
+    tooltipBg: string;
+    tooltipBorder: string;
+    tooltipShadow: string;
+    refLine: string;
+    refChipBg: string;
+    refChipText: string;
+    checkboxUnchecked: string;
+    palette: string[];
+    underlayHorizontal: { danger: string; warning: string; normal: string };
+    underlayVertical: { edge: string; center: string };
+};
+
 type CommonLineChartProps = {
     // Dataset for the chart
     data: Array<Record<string, any>>;
+
+    // Visual theme for the chart
+    theme?: ChartTheme;
 
     // Key for x-axis values
     xAxisKey: string;
@@ -101,13 +125,15 @@ export type LineChartXChannelValueLabelProps = {
     y?: number;
     payload?: any;
     channelFont: number;
+    tokens?: ChartTokens;
 };
 
 export type LineChartYChannelValueLabelProps = {
-    y?: number;
+    y: number;
     payload?: any;
     yAxisUnit: string;
     channelFont: number;
+    tokens?: ChartTokens;
 };
 
 export type LineChartCustomRefLabelProps = {
@@ -119,6 +145,7 @@ export type LineChartCustomRefLabelProps = {
     width?: string;
     isOutside?: boolean;
     size?: string;
+    tokens?: ChartTokens;
 };
 
 export type LineChartMultiPointTooltipWithHeadingProps = {
@@ -126,6 +153,7 @@ export type LineChartMultiPointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    tokens?: ChartTokens;
 };
 
 export type LineChartCheckboxLegendProps = {
@@ -135,10 +163,12 @@ export type LineChartCheckboxLegendProps = {
     checked?: boolean[];
     setChecked?: React.Dispatch<React.SetStateAction<boolean[]>>;
     handleLegendChange?: (index: number) => void;
+    tokens?: ChartTokens;
 };
 
 export type LineChartCustomLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
+    tokens?: ChartTokens;
 };
 
 export type FindMinAndMaxYAxisValuesProps = {
@@ -155,6 +185,7 @@ export type MultiPointTooltipWithHeadingEpochProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    tokens?: ChartTokens;
 };
 
 export type SinglePointTooltipWithHeadingProps = {
@@ -163,6 +194,7 @@ export type SinglePointTooltipWithHeadingProps = {
     xAxisKey: string;
     yAxisUnit: string;
     lines: Array<{ dataKey: string }>;
+    tokens?: ChartTokens;
 };
 
 export type FindMinAndMaxXAxisValuesPredictionProps = {
