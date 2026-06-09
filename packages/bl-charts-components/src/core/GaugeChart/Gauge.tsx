@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Typography } from '@mui/material';
+import { ListItemTag } from '@brightlayer-ui/react-components';
 
 export interface GaugeProps {
     /** The current value to display on the gauge */
@@ -35,6 +36,20 @@ export interface GaugeProps {
     centerY?: string;
     /** Horizontal position of the arc center as percentage (default: '50%') */
     centerX?: string;
+    /** Label text to display above the value */
+    label?: string;
+    /** Background color of the label tag */
+    labelBackgroundColor?: string;
+    /** Font color of the label tag */
+    labelFontColor?: string;
+    /** Enable threshold-based coloring (green >80%, yellow 55-80%, red <55%) */
+    isThreshold?: boolean;
+    /** Color for values above 80% threshold (default: '#2CA618') */
+    thresholdGreenColor?: string;
+    /** Color for values between 55-80% threshold (default: '#F0AA1F') */
+    thresholdYellowColor?: string;
+    /** Color for values below 55% threshold (default: '#CA3C3D') */
+    thresholdRedColor?: string;
 }
 
 const Gauge: React.FC<GaugeProps> = ({
@@ -54,6 +69,13 @@ const Gauge: React.FC<GaugeProps> = ({
     endAngle = 0,
     centerY = '100%',
     centerX = '50%',
+    label,
+    labelBackgroundColor,
+    labelFontColor,
+    isThreshold = false,
+    thresholdGreenColor = '#2CA618',
+    thresholdYellowColor = '#F0AA1F',
+    thresholdRedColor = '#CA3C3D',
 }) => {
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
@@ -63,13 +85,21 @@ const Gauge: React.FC<GaugeProps> = ({
     const arcSpan = Math.abs(startAngle - endAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
 
+    // Determine arc color based on threshold mode
+    const getThresholdColor = (): string => {
+        if (percentage > 80) return thresholdGreenColor;
+        if (percentage >= 55) return thresholdYellowColor;
+        return thresholdRedColor;
+    };
+    const arcColor = isThreshold ? getThresholdColor() : color;
+
     // Data for the filled arc and remaining track
     const data = useMemo(
         () => [
-            { name: 'filled', value: percentage, color },
+            { name: 'filled', value: percentage, color: arcColor },
             { name: 'track', value: 100 - percentage, color: trackColor },
         ],
-        [percentage, color, trackColor]
+        [percentage, arcColor, trackColor]
     );
 
     return (
@@ -121,6 +151,16 @@ const Gauge: React.FC<GaugeProps> = ({
                         textAlign: 'center',
                     }}
                 >
+                    {label && (
+                        <ListItemTag
+                            label={label}
+                            {...(labelBackgroundColor && { backgroundColor: labelBackgroundColor })}
+                            {...(labelFontColor && { fontColor: labelFontColor })}
+                            sx={{ mb: 1 }}
+                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                            {...({} as any)}
+                        />
+                    )}
                     <Typography
                         sx={{
                             fontFamily: 'Open Sans, sans-serif',
