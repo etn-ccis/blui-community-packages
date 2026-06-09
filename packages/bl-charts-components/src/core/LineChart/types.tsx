@@ -129,7 +129,7 @@ export type LineChartXChannelValueLabelProps = {
 };
 
 export type LineChartYChannelValueLabelProps = {
-    y?: number;
+    y: number;
     payload?: any;
     yAxisUnit: string;
     channelFont: number;

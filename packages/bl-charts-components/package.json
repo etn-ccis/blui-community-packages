@@ -27,10 +27,12 @@
     },
     "devDependencies": {
         "@brightlayer-ui/eslint-config": "^3.0.1",
+        "@brightlayer-ui/icons-mui": "^4.3.0",
         "@brightlayer-ui/prettier-config": "^1.0.3",
         "@brightlayer-ui/react-components": "^6.3.0",
         "@emotion/react": "^11.13.3",
         "@emotion/styled": "^11.13.0",
+        "@mui/icons-material": "^9.1.0",
         "@mui/material": "^5.16.7",
         "@types/react": "18.3.5",
         "@typescript-eslint/eslint-plugin": "^8.4.0",
