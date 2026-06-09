@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
 import { Box, FormControlLabel, Typography, useTheme } from '@mui/material';
@@ -1010,7 +1010,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
                                 const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
                                 return (
-                                    <>
+                                    <Fragment key={`${line.dataKey1}`}>
                                         <Line
                                             type="monotone"
                                             key={`${line.dataLabel1}${dotsChanged}`}
@@ -1040,7 +1040,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             strokeDasharray="3 3"
                                             strokeWidth={lineStroke}
                                         />
-                                    </>
+                                    </Fragment>
                                 );
                             }
                             return (
