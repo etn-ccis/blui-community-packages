@@ -1,0 +1,35 @@
+## Node Data
+
+| Key      | Description                                                                           | Type     | Required | Example        |
+|----------|---------------------------------------------------------------------------------------|----------|----------|----------------|
+| `id`     | A unique identifier for the node. Used to reference the node in links.               | `string` | Yes      | `'solar'`      |
+| `label`  | The display text shown next to the node when `showLabels` is enabled. Defaults to `id` when omitted. | `string` | No | `'Solar Panel'` |
+| `color`  | Override the auto-assigned palette color for this node and its outgoing flow bands.   | `string` | No       | `'#F0A920'`    |
+
+## Link Data
+
+| Key              | Description                                                                           | Type     | Required | Example  |
+|------------------|---------------------------------------------------------------------------------------|----------|----------|----------|
+| `source`         | The `id` of the source (origin) node.                                                 | `string` | Yes      | `'solar'` |
+| `target`         | The `id` of the target (destination) node.                                            | `string` | Yes      | `'building'` |
+| `value`          | The flow magnitude. Determines the visual thickness of the flow band.                | `number` | Yes      | `3000`   |
+| `secondaryValue` | An optional secondary metric for this flow (e.g. CO₂ kg). Shown in the tooltip when `secondaryValueLabel` is set. | `number` | No | `142.5` |
+
+## Sankey Diagram API
+
+| Prop Name      | Description                                                                                  | Type                          | Required | Default     |
+|----------------|----------------------------------------------------------------------------------------------|-------------------------------|----------|-------------|
+| `nodes`        | Array of node objects to render. Each node must have a unique `id`.                          | `SankeyNode[]`                | Yes      |             |
+| `links`        | Array of link objects defining the directional flows between nodes.                          | `SankeyLink[]`                | Yes      |             |
+| `height`       | Height of the diagram in pixels.                                                             | `number`                      | No       | `520`       |
+| `width`        | Maximum width of the diagram in pixels.                                                      | `number`                      | No       | `960`       |
+| `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle.         | `boolean`                     | No       | `true`      |
+| `linkOpacity`  | Fill opacity of the flow band paths, in the range `0`–`1`.                                   | `number`                      | No       | `0.15`      |
+| `nodeWidth`    | Width of each node rectangle in pixels.                                                      | `number`                      | No       | `24`        |
+| `nodePadding`  | Vertical gap between nodes that share the same column, in pixels.                            | `number`                      | No       | `20`        |
+| `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. A per-node `color` prop takes precedence. | `string[]`     | No       |             |
+| `tooltip`      | Enable the hover tooltip.                                                                    | `boolean`                     | No       | `true`      |
+| `primaryValueLabel` | Label for the primary (flow) value shown in the tooltip.                              | `string`                      | No       | `''`        |
+| `primaryValueUnit`  | Unit appended to the primary value in the tooltip.                                    | `string`                      | No       | `''`        |
+| `secondaryValueLabel` | Label for the optional secondary value (e.g. CO₂ footprint). Hidden when empty.     | `string`                      | No       | `''`        |
+| `secondaryValueUnit`  | Unit appended to the secondary value in the tooltip.                                  | `string`                      | No       | `''`        |

@@ -32,6 +32,9 @@ import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playgrou
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
+import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
+import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
+import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram/playground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -132,6 +135,28 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <PieChartPlaygroundComponent />,
+              },
+            ],
+          },
+          {
+            title: "Sankey Diagram",
+            path: "sankey-diagram/",
+            element: <ComponentPreviewPage title={"Sankey Diagram"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <SankeyDiagramExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <SankeyDiagramAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <SankeyDiagramPlaygroundComponent />,
               },
             ],
           },

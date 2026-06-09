@@ -6,6 +6,7 @@
         "module": "ESNext",
         "target": "ESNext",
         "jsx": "react",
+        "lib": ["es6", "dom"],
         "esModuleInterop": true,
         "skipLibCheck": true,
     },
