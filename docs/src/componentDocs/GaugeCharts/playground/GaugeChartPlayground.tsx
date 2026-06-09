@@ -108,9 +108,22 @@ const inputConfig: InputConfig = [
 ];
 
 const GaugeChartPreview: PreviewComponent = ({ data }) => {
-  const { value, min, max, label, unit, size, color, trackColor, showValue, ...rest } = data;
+  const {
+    value,
+    min,
+    max,
+    label,
+    unit,
+    size,
+    color,
+    trackColor,
+    showValue,
+    ...rest
+  } = data;
   return (
-    <Box sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}>
+    <Box
+      sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}
+    >
       <GaugeChart
         value={value}
         min={min}

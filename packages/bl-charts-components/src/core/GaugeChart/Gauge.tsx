@@ -25,6 +25,16 @@ export interface GaugeProps {
     valueFontSize?: string;
     /** Font size for the unit */
     unitFontSize?: string;
+    /** Thickness of the gauge arc in pixels (default: 18) */
+    arcThickness?: number;
+    /** Start angle of the arc in degrees (default: 180) */
+    startAngle?: number;
+    /** End angle of the arc in degrees (default: 0) */
+    endAngle?: number;
+    /** Vertical position of the arc center as percentage (default: '100%' for semicircle, use '50%' for full circle) */
+    centerY?: string;
+    /** Horizontal position of the arc center as percentage (default: '50%') */
+    centerX?: string;
 }
 
 const Gauge: React.FC<GaugeProps> = ({
@@ -39,10 +49,19 @@ const Gauge: React.FC<GaugeProps> = ({
     showValue = true,
     valueFontSize = '34px',
     unitFontSize = '20px',
+    arcThickness = 18,
+    startAngle = 180,
+    endAngle = 0,
+    centerY = '100%',
+    centerX = '50%',
 }) => {
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
+
+    // Calculate arc span to determine text positioning
+    const arcSpan = Math.abs(startAngle - endAngle);
+    const isLargerThanSemiCircle = arcSpan > 180;
 
     // Data for the filled arc and remaining track
     const data = useMemo(
@@ -68,11 +87,11 @@ const Gauge: React.FC<GaugeProps> = ({
                 <PieChart>
                     <Pie
                         data={data}
-                        cx="50%"
-                        cy="100%"
-                        startAngle={180}
-                        endAngle={0}
-                        innerRadius={102}
+                        cx={centerX}
+                        cy={centerY}
+                        startAngle={startAngle}
+                        endAngle={endAngle}
+                        innerRadius={120 - arcThickness}
                         outerRadius={120}
                         dataKey="value"
                         stroke="none"
@@ -88,9 +107,17 @@ const Gauge: React.FC<GaugeProps> = ({
                 <Box
                     sx={{
                         position: 'absolute',
-                        bottom: '0px',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
+                        ...(isLargerThanSemiCircle
+                            ? {
+                                  top: '50%',
+                                  left: '50%',
+                                  transform: 'translate(-50%, -50%)',
+                              }
+                            : {
+                                  bottom: '0px',
+                                  left: '50%',
+                                  transform: 'translateX(-50%)',
+                              }),
                         textAlign: 'center',
                     }}
                 >

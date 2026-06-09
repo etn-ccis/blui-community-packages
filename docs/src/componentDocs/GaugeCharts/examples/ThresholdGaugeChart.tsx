@@ -22,8 +22,8 @@ export const ThresholdGaugeChart = (): JSX.Element => (
     <ThresholdGaugeChartExample />
     <Box sx={{ pb: 2 }}>
       The gauge chart supports color-coded thresholds to visually indicate
-      different value ranges. This is useful for displaying status levels
-      such as low, medium, and high.
+      different value ranges. This is useful for displaying status levels such
+      as low, medium, and high.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="7-13" />
     <CodeBlockActionButtonRow

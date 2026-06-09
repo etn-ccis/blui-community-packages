@@ -139,7 +139,9 @@ const GaugePreview: PreviewComponent = ({ data }) => {
     ...rest
   } = data;
   return (
-    <Box sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}>
+    <Box
+      sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}
+    >
       <Gauge
         value={value}
         min={min}

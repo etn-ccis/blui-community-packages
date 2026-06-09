@@ -34,7 +34,10 @@ import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
-import { GaugeChartPlaygroundComponent, GaugePlaygroundComponent } from "../componentDocs/GaugeCharts/playground";
+import {
+  GaugeChartPlaygroundComponent,
+  GaugePlaygroundComponent,
+} from "../componentDocs/GaugeCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
