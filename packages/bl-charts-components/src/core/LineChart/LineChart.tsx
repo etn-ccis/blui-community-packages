@@ -657,6 +657,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayTextOne,
         underlayTextTwo,
         useMinMaxDomain = false,
+        thresholdOneIcon,
+        thresholdTwoIcon,
+        criticalRangeIcon,
     } = props;
     const theme = useTheme();
     const channelFont = size === 'large' ? 16 : 12;
@@ -934,7 +937,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            <NotificationsActive fontSize="small" />
+                                            {criticalRangeIcon || <NotificationsActive fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -963,7 +966,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            <Warning fontSize="small" />
+                                            {thresholdTwoIcon || <Warning fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -991,7 +994,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            <CheckCircle fontSize="small" />
+                                            {thresholdOneIcon || <CheckCircle fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -999,9 +1002,91 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         </>
                     ) : underlays === 'vertical' ? (
                         <>
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                            <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
+                            <ReferenceArea
+                                fill="#F1F8FA"
+                                fillOpacity="1"
+                                x2={StartOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: theme.palette.error.main,
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {criticalRangeIcon || <NotificationsActive fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
+                            <ReferenceArea
+                                fill="#fffcf2"
+                                fillOpacity="1"
+                                x1={StartOfRange}
+                                x2={EndOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: theme.palette.warning.main,
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {thresholdTwoIcon || <Warning fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
+                            <ReferenceArea
+                                fill="#F1F8FA"
+                                fillOpacity="1"
+                                x1={EndOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: dataVisUnderlay.normal,
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {thresholdOneIcon || <CheckCircle fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
                         </>
                     ) : null}
                     {lines
