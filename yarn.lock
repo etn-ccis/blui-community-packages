@@ -2120,7 +2120,6 @@ __metadata:
   resolution: "@blui-community/bl-charts-components@workspace:packages/bl-charts-components"
   dependencies:
     "@brightlayer-ui/eslint-config": ^3.0.1
-    "@brightlayer-ui/icons-mui": ^4.3.0
     "@brightlayer-ui/prettier-config": ^1.0.3
     "@brightlayer-ui/react-components": ^6.3.0
     "@emotion/react": ^11.13.3
@@ -2214,16 +2213,6 @@ __metadata:
     "@mui/icons-material": ^5.0.0
     "@mui/material": ^5.0.0
   checksum: 7f0b002a51e6b8b508402e901688ada999858e2e674d5f163ad9560b2e67d5c329bbeaadce839df2cbc68316275aee174cf2726015d73a90fc4ee1cb7d007c4d
-  languageName: node
-  linkType: hard
-
-"@brightlayer-ui/icons-mui@npm:^4.3.0":
-  version: 4.3.0
-  resolution: "@brightlayer-ui/icons-mui@npm:4.3.0"
-  peerDependencies:
-    "@mui/icons-material": ^7.1.1
-    "@mui/material": ^7.1.1
-  checksum: a62a43f7c20fac5676e7ba8de5e479794c18ab81618d6a71b3cdb59be0fdec217d9ee7fcf8512cde15326eb01d6708b407980fee85944f2bf8d30cbd377fe5cf
   languageName: node
   linkType: hard
 
