@@ -5,25 +5,25 @@ import { GaugeWithThresholdExample } from "./GaugeWithThresholdExample";
 
 const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 <Gauge
-    value={105000}
-    max={115000}
-    unit="kW"
+    value={90}
+    max={100}
+    unit="%"
     isThreshold
 />
 
-{/* Yellow: 55-80% - auto label "WARNING" */}
+{/* Yellow: 61-80% - auto label "MEDIUM RISK" */}
 <Gauge
-    value={75000}
-    max={115000}
-    unit="kW"
+    value={70}
+    max={100}
+    unit="%"
     isThreshold
 />
 
-{/* Red: <55% - auto label "CRITICAL" */}
+{/* Red: <=60% - auto label "HIGH RISK" */}
 <Gauge
-    value={50000}
-    max={115000}
-    unit="kW"
+    value={45}
+    max={100}
+    unit="%"
     isThreshold
 />`;
 
@@ -33,7 +33,7 @@ export const GaugeWithThreshold = (): JSX.Element => (
     <Box sx={{ pb: 2 }}>
       Use the <code>isThreshold</code> prop to enable automatic color changes
       based on the percentage value. The arc color changes to green (&gt;80%),
-      yellow (55-80%), or red (&lt;55%). Customize threshold colors with{" "}
+      yellow (61-80%), or red (&lt;=60%). Customize threshold colors with{" "}
       <code>thresholdGreenColor</code>, <code>thresholdYellowColor</code>, and{" "}
       <code>thresholdRedColor</code> props.
     </Box>

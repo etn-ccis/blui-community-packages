@@ -3,6 +3,7 @@ import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Typography } from '@mui/material';
 import { ListItemTag } from '@brightlayer-ui/react-components';
 import * as Colors from '@brightlayer-ui/colors';
+import { dataVisLightPalette } from '../../tokens/colors';
 
 export interface GaugeProps {
     /** The current value to display on the gauge */
@@ -45,6 +46,8 @@ export interface GaugeProps {
     labelFontColor?: string;
     /** Enable threshold-based coloring (green >80%, yellow 61-80%, red <=60%) */
     isThreshold?: boolean;
+    /** Show threshold value labels outside the arc (default: true when isThreshold is enabled) */
+    showThresholdLabels?: boolean;
     /** Color for values above 80% threshold (default: Colors.green[700]) */
     thresholdGreenColor?: string;
     /** Color for values between 61-80% threshold (default: Colors.yellow[500] '#F0CB2F') */
@@ -60,7 +63,7 @@ const Gauge: React.FC<GaugeProps> = ({
     unit = '',
     width = 322,
     height = 177,
-    color = '#005EB8',
+    color = dataVisLightPalette.primaryBlue,
     trackColor = '#E0E0E0',
     showValue = true,
     valueFontSize = '34px',
@@ -74,7 +77,8 @@ const Gauge: React.FC<GaugeProps> = ({
     labelBackgroundColor,
     labelFontColor,
     isThreshold = false,
-    thresholdGreenColor = Colors.green[700],
+    showThresholdLabels,
+    thresholdGreenColor = Colors.green[500],
     thresholdYellowColor = Colors.yellow[500],
     thresholdRedColor = Colors.red[500],
 }) => {
@@ -114,50 +118,52 @@ const Gauge: React.FC<GaugeProps> = ({
     const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
     const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
 
+    // Helper function to convert hex color to rgba with opacity
+    const hexToRgba = (hex: string, alpha: number): string => {
+        hex = hex.replace('#', '');
+        const r = parseInt(hex.substring(0, 2), 16);
+        const g = parseInt(hex.substring(2, 4), 16);
+        const b = parseInt(hex.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    };
+
     // Data for the filled arc and remaining track
     const data = useMemo(() => {
         if (isThreshold) {
             // Create segments with gaps at threshold points (60% and 80%)
-            // All filled portions use the same color based on current threshold level
+            // Gaps are always visible regardless of current value
             const gapSize = 0.5; // 0.5% gap
             const segments = [];
             
             // Segment 1: 0-60% (HIGH RISK zone)
-            if (percentage <= 60 - gapSize) {
-                segments.push({ name: 'filled', value: percentage, color: arcColor });
-                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
-                segments.push({ name: 'track1', value: 60 - percentage - gapSize, color: trackColor });
-            } else if (percentage <= 60) {
-                segments.push({ name: 'filled', value: 60 - gapSize, color: arcColor });
-                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+            const zone1Size = 60 - gapSize;
+            if (percentage <= zone1Size) {
+                segments.push({ name: 'filled-1', value: percentage, color: arcColor });
+                segments.push({ name: 'track-1', value: zone1Size - percentage, color: hexToRgba(thresholdRedColor, 0.15) });
             } else {
-                segments.push({ name: 'filled-1', value: 60 - gapSize, color: arcColor });
-                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+                segments.push({ name: 'filled-1', value: zone1Size, color: arcColor });
             }
+            segments.push({ name: 'gap1', value: gapSize, color: 'white' });
             
             // Segment 2: 61-80% (MEDIUM RISK zone)
+            const zone2Size = 20 - gapSize;
             if (percentage > 60 && percentage <= 80 - gapSize) {
                 segments.push({ name: 'filled-2', value: percentage - 60, color: arcColor });
-                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
-                segments.push({ name: 'track2', value: 80 - percentage - gapSize, color: trackColor });
-            } else if (percentage > 60 && percentage <= 80) {
-                segments.push({ name: 'filled-2', value: 20 - gapSize, color: arcColor });
-                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
-            } else if (percentage > 80) {
-                segments.push({ name: 'filled-2', value: 20 - gapSize, color: arcColor });
-                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+                segments.push({ name: 'track-2', value: 80 - gapSize - percentage, color: hexToRgba(thresholdYellowColor, 0.15) });
+            } else if (percentage > 80 - gapSize) {
+                segments.push({ name: 'filled-2', value: zone2Size, color: arcColor });
             } else {
-                // percentage <= 60, yellow zone is all track
-                segments.push({ name: 'track-yellow', value: 20 - gapSize, color: trackColor });
-                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+                segments.push({ name: 'track-2', value: zone2Size, color: hexToRgba(thresholdYellowColor, 0.15) });
             }
+            segments.push({ name: 'gap2', value: gapSize, color: 'white' });
             
             // Segment 3: 81-100% (HEALTHY zone)
+            const zone3Size = 20;
             if (percentage > 80) {
                 segments.push({ name: 'filled-3', value: percentage - 80, color: arcColor });
-                segments.push({ name: 'track3', value: 100 - percentage, color: trackColor });
+                segments.push({ name: 'track-3', value: 100 - percentage, color: hexToRgba(thresholdGreenColor, 0.15) });
             } else {
-                segments.push({ name: 'track-green', value: 20, color: trackColor });
+                segments.push({ name: 'track-3', value: zone3Size, color: hexToRgba(thresholdGreenColor, 0.15) });
             }
             
             return segments;
@@ -166,9 +172,34 @@ const Gauge: React.FC<GaugeProps> = ({
         // Non-threshold mode: simple filled/track
         return [
             { name: 'filled', value: percentage, color: arcColor },
-            { name: 'track', value: 100 - percentage, color: trackColor },
+            { name: 'track', value: 100 - percentage, color: hexToRgba(arcColor, 0.15) },
         ];
-    }, [percentage, arcColor, trackColor, isThreshold]);
+    }, [percentage, arcColor, isThreshold, hexToRgba]);
+
+    // Calculate threshold label positions
+    const shouldShowThresholdLabels = showThresholdLabels ?? isThreshold;
+    const containerWidth = 240;
+    const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number } => {
+        const totalAngle = startAngle - endAngle;
+        const angle = startAngle - (totalAngle * thresholdPercent) / 100;
+        const angleRad = (angle * Math.PI) / 180;
+        const radius = 130; // 10px outside the outer radius (120)
+        
+        // Parse centerX and centerY percentages to get actual pixel positions
+        const cxPercent = parseFloat(centerX) / 100;
+        const cyPercent = parseFloat(centerY) / 100;
+        const cx = containerWidth * cxPercent;
+        const cy = height * cyPercent;
+        
+        return {
+            x: cx + radius * Math.cos(angleRad),
+            y: cy - radius * Math.sin(angleRad),
+        };
+    };
+    const threshold0Position = getThresholdLabelPosition(0);
+    const threshold60Position = getThresholdLabelPosition(60);
+    const threshold80Position = getThresholdLabelPosition(80);
+    const threshold100Position = getThresholdLabelPosition(100);
 
     return (
         <Box
@@ -201,6 +232,66 @@ const Gauge: React.FC<GaugeProps> = ({
                     </Pie>
                 </PieChart>
             </ResponsiveContainer>
+            {shouldShowThresholdLabels && (
+                <>
+                    <Typography
+                        sx={{
+                            position: 'absolute',
+                            left: `calc(50% - 120px + ${threshold0Position.x}px)`,
+                            top: `${threshold0Position.y}px`,
+                            transform: 'translate(-50%, -50%)',
+                            fontSize: '12px',
+                            fontFamily: 'Open Sans, sans-serif',
+                            fontWeight: 400,
+                            color: '#6B7280',
+                        }}
+                    >
+                        0
+                    </Typography>
+                    <Typography
+                        sx={{
+                            position: 'absolute',
+                            left: `calc(50% - 120px + ${threshold60Position.x}px)`,
+                            top: `${threshold60Position.y}px`,
+                            transform: 'translate(-50%, -50%)',
+                            fontSize: '12px',
+                            fontFamily: 'Open Sans, sans-serif',
+                            fontWeight: 400,
+                            color: '#6B7280',
+                        }}
+                    >
+                        60
+                    </Typography>
+                    <Typography
+                        sx={{
+                            position: 'absolute',
+                            left: `calc(50% - 120px + ${threshold80Position.x}px)`,
+                            top: `${threshold80Position.y}px`,
+                            transform: 'translate(-50%, -50%)',
+                            fontSize: '12px',
+                            fontFamily: 'Open Sans, sans-serif',
+                            fontWeight: 400,
+                            color: '#6B7280',
+                        }}
+                    >
+                        80
+                    </Typography>
+                    <Typography
+                        sx={{
+                            position: 'absolute',
+                            left: `calc(50% - 120px + ${threshold100Position.x}px)`,
+                            top: `${threshold100Position.y}px`,
+                            transform: 'translate(-50%, -50%)',
+                            fontSize: '12px',
+                            fontFamily: 'Open Sans, sans-serif',
+                            fontWeight: 400,
+                            color: '#6B7280',
+                        }}
+                    >
+                        100
+                    </Typography>
+                </>
+            )}
             {showValue && (
                 <Box
                     sx={{
@@ -224,18 +315,21 @@ const Gauge: React.FC<GaugeProps> = ({
                             label={displayLabel}
                             {...(displayLabelBgColor && { backgroundColor: displayLabelBgColor })}
                             {...(displayLabelFontColor && { fontColor: displayLabelFontColor })}
-                            sx={{ mb: 1 }}
+                            sx={{ mb: -0.5 }}
                             // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             {...({} as any)}
                         />
                     )}
                     <Typography
                         sx={{
-                            fontFamily: 'Open Sans, sans-serif',
+                            fontFamily: '"Open Sans", sans-serif',
                             fontWeight: 600,
-                            fontSize: valueFontSize,
-                            lineHeight: '40px',
+                            fontSize: unit ? valueFontSize : '64px',
+                            lineHeight: unit ? '40px' : 'normal',
+                            fontStyle: 'normal',
                             color: '#353C44',
+                            textAlign: 'center',
+                            ...(unit ? {} : { fontFeatureSettings: "'liga' off, 'clig' off" }),
                         }}
                     >
                         {normalizedValue.toLocaleString()}
