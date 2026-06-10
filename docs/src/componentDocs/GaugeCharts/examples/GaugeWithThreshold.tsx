@@ -3,7 +3,7 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeWithThresholdExample } from "./GaugeWithThresholdExample";
 
 const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
-<GuageChart
+<GaugeChart
     value={90}
     max={100}
     unit="%"
@@ -11,7 +11,7 @@ const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 />
 
 {/* Yellow: 61-80% - auto label "MEDIUM RISK" */}
-<GuageChart
+<GaugeChart
     value={70}
     max={100}
     unit="%"
@@ -19,7 +19,7 @@ const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 />
 
 {/* Red: <=60% - auto label "HIGH RISK" */}
-<GuageChart
+<GaugeChart
     value={45}
     max={100}
     unit="%"

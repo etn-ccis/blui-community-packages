@@ -8,7 +8,7 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { GuageChart } from "@blui-community/bl-charts-components";
+import { GaugeChart } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
@@ -145,7 +145,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
     <Box
       sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}
     >
-      <GuageChart
+      <GaugeChart
         value={value as number}
         min={min as number | undefined}
         max={max as number | undefined}
@@ -165,7 +165,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-  `<GuageChart
+  `<GaugeChart
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")

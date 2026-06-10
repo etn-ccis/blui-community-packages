@@ -65,7 +65,7 @@ export type GaugeProps = {
     thresholdRedColor?: string;
 };
 
-const GuageChart: React.FC<GaugeProps> = ({
+const GaugeChart: React.FC<GaugeProps> = ({
     value,
     subtitle,
     min = 0,
@@ -476,4 +476,4 @@ const GuageChart: React.FC<GaugeProps> = ({
     );
 };
 
-export default GuageChart;
+export default GaugeChart;

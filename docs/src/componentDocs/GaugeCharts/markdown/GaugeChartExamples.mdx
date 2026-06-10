@@ -1,35 +1,24 @@
-import { SimpleGaugeChart } from '../examples/SimpleGaugeChart';
-import { ThresholdGaugeChart } from '../examples/ThresholdGaugeChart';
-import { DataGaugeChart } from '../examples/DataGaugeChart';
-import { GaugeWithArrow } from '../examples/GaugeWithArrow';
 import { BasicGauge } from '../examples/BasicGauge';
-
-## Data Setup and Structure
-
-The GaugeChart component displays a single value within a defined range. You can optionally provide threshold zones to color-code different value ranges:
-
-<DataGaugeChart />
-
-## Simple Gauge Chart
-
-The `<GaugeChart>` is ideal for displaying a single metric value, such as a percentage, completion level, or any numeric indicator. It provides a clear visual representation of where the current value stands within the minimum and maximum range.
-
-<SimpleGaugeChart />
-
-## Gauge Chart with Thresholds
-
-You can define threshold zones to automatically color the gauge based on the current value. This is useful for indicating status levels like low, medium, and high states.
-
-<ThresholdGaugeChart />
-
-## Gauge with Arrow Indicator
-
-The `<GuageChart>` component displays a value on a semi-circular dial with an arrow pointer. It supports multiple color zones and automatically highlights the active zone based on the current value.
-
-<GaugeWithArrow />
+import { GaugeWithArrow } from '../examples/GaugeWithArrow';
+import { ExtendedGauge } from '../examples/ExtendedGauge';
+import { GaugeWithLabel } from '../examples/GaugeWithLabel';
+import { GaugeWithThreshold } from '../examples/GaugeWithThreshold';
 
 ## Basic Gauge
 
-The `<GuageChart>` component provides a simple semi-circular gauge for displaying single metric values. Customize the fill color to match your design or indicate different statuses.
+The `<GaugeChart>` component provides a simple semi-circular gauge for displaying single metric values. Customize the fill color to match your design or indicate different statuses.
 
 <BasicGauge />
+
+## Extended Arc Gauge
+
+Use `startAngle` and `endAngle` props to create gauge arcs larger than a semicircle. Adjust `centerY` to properly position the gauge when the arc exceeds 180°.
+
+<ExtendedGauge />
+
+
+## Threshold Gauge
+
+Use `isThreshold` to automatically color the arc based on the percentage value: green, yellow, or red.
+
+<GaugeWithThreshold />

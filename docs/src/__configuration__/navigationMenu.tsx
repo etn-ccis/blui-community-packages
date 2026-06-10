@@ -14,8 +14,8 @@ import BarChartExamples from "../componentDocs/BarCharts/markdown/BarChartExampl
 import BarChartAPIDocs from "../componentDocs/BarCharts/markdown/BarChartAPIDocs.mdx";
 import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
-import GaugeExamples from "../componentDocs/GaugeCharts/markdown/GaugeExamples.mdx";
-import GuageChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
+import GaugeChartExamples from "../componentDocs/GaugeCharts/markdown/GaugeChartExamples.mdx";
+import GaugeChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
@@ -146,12 +146,12 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "examples",
                 path: "examples",
-                element: <GaugeExamples />,
+                element: <GaugeChartExamples />,
               },
               {
                 title: "API Docs",
                 path: "api-docs",
-                element: <GuageChartAPIDocs />,
+                element: <GaugeChartAPIDocs />,
               },
               {
                 title: "playground",

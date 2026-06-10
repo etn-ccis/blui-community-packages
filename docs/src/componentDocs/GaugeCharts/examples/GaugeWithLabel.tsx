@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeWithLabelExample } from "./GaugeWithLabelExample";
 
-const codeSnippet = `<GuageChart
+const codeSnippet = `<GaugeChart
     value={83452}
     max={115000}
     unit="kW"

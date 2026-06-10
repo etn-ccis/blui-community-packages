@@ -1,10 +1,10 @@
 import { ExampleShowcase } from "../../../shared";
-import { GuageChart } from "@blui-community/bl-charts-components";
+import { GaugeChart } from "@blui-community/bl-charts-components";
 
 export const GaugeWithThresholdExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center", gap: 4 }}>
     {/* Green: >80% */}
-    <GuageChart
+    <GaugeChart
       value={93}
       max={100}
       isThreshold
@@ -15,7 +15,7 @@ export const GaugeWithThresholdExample = (): JSX.Element => (
       subtitle="Subtitle"
     />
     {/* Yellow: 61-80% */}
-    <GuageChart
+    <GaugeChart
       value={76}
       max={100}
       isThreshold
@@ -26,7 +26,7 @@ export const GaugeWithThresholdExample = (): JSX.Element => (
       subtitle="Subtitle"
     />
     {/* Red: <=60% */}
-    <GuageChart
+    <GaugeChart
       value={55}
       max={100}
       isThreshold
