@@ -6,10 +6,11 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette } from '../../tokens/colors';
 
-export interface GaugeProps {
 export type GaugeProps = {
     /** The current value to display on the gauge */
     value: number;
+    /** Subtitle text displayed at the bottom center of the arc */
+    subtitle?: React.ReactNode;
     /** The minimum value of the gauge (default: 0) */
     min?: number;
     /** The maximum value of the gauge (default: 100) */
@@ -52,6 +53,10 @@ export type GaugeProps = {
     isThreshold?: boolean;
     /** Show threshold value labels outside the arc (default: true when isThreshold is enabled) */
     showThresholdLabels?: boolean;
+    /** Upper bound of the first threshold zone (default: 60) */
+    thresholdWarningValue?: number;
+    /** Upper bound of the second threshold zone (default: 80) */
+    thresholdHealthyValue?: number;
     /** Color for values above 80% threshold (default: Colors.green[700]) */
     thresholdGreenColor?: string;
     /** Color for values between 61-80% threshold (default: Colors.yellow[500] '#F0CB2F') */
@@ -62,6 +67,7 @@ export type GaugeProps = {
 
 const Gauge: React.FC<GaugeProps> = ({
     value,
+    subtitle,
     min = 0,
     max = 100,
     unit = '',
@@ -83,6 +89,8 @@ const Gauge: React.FC<GaugeProps> = ({
     tooltipText,
     isThreshold = false,
     showThresholdLabels,
+    thresholdWarningValue = 60,
+    thresholdHealthyValue = 80,
     thresholdGreenColor = Colors.green[500],
     thresholdYellowColor = Colors.yellow[500],
     thresholdRedColor = Colors.red[500],
@@ -94,30 +102,35 @@ const Gauge: React.FC<GaugeProps> = ({
     // Calculate arc span to determine text positioning
     const arcSpan = Math.abs(startAngle - endAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
+    const safeRange = max - min || 1;
+    const clampedWarningValue = Math.min(Math.max(thresholdWarningValue, min), max);
+    const clampedHealthyValue = Math.min(Math.max(thresholdHealthyValue, clampedWarningValue), max);
+    const warningPercentage = ((clampedWarningValue - min) / safeRange) * 100;
+    const healthyPercentage = ((clampedHealthyValue - min) / safeRange) * 100;
 
     // Determine arc color based on threshold mode
     const getThresholdColor = (): string => {
-        if (percentage > 80) return thresholdGreenColor;
-        if (percentage > 60) return thresholdYellowColor;
+        if (normalizedValue > clampedHealthyValue) return thresholdGreenColor;
+        if (normalizedValue > clampedWarningValue) return thresholdYellowColor;
         return thresholdRedColor;
     };
-    
+
     const arcColor = isThreshold ? getThresholdColor() : color;
 
     // Determine default label for threshold mode
     const getThresholdLabel = (): string => {
-        if (percentage > 80) return 'HEALTHY';
-        if (percentage > 60) return 'MEDIUM RISK';
+        if (normalizedValue > clampedHealthyValue) return 'HEALTHY';
+        if (normalizedValue > clampedWarningValue) return 'MEDIUM RISK';
         return 'HIGH RISK';
     };
     const getThresholdLabelBgColor = (): string => {
-        if (percentage > 80) return `${thresholdGreenColor}1A`; // 10% opacity green
-        if (percentage > 60) return thresholdYellowColor;
+        if (normalizedValue > clampedHealthyValue) return `${thresholdGreenColor}1A`;
+        if (normalizedValue > clampedWarningValue) return thresholdYellowColor;
         return thresholdRedColor;
     };
     const getThresholdLabelFontColor = (): string | undefined => {
-        if (percentage > 80) return thresholdGreenColor; // Green text on light green background
-        return undefined; // Default white text on solid backgrounds
+        if (normalizedValue > clampedHealthyValue) return thresholdGreenColor;
+        return undefined;
     };
     const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
     const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
@@ -126,11 +139,11 @@ const Gauge: React.FC<GaugeProps> = ({
         tooltipText ??
         (isThreshold ? (
             <>
-                {'High Risk: 0-60'}
+                {`High Risk: ${min}-${clampedWarningValue}`}
                 <br />
-                {'Medium Risk: 61-80'}
+                {`Medium Risk: ${clampedWarningValue + 1}-${clampedHealthyValue}`}
                 <br />
-                {'Healthy: 81-100'}
+                {`Healthy: ${clampedHealthyValue + 1}-${max}`}
             </>
         ) : undefined);
 
@@ -146,51 +159,78 @@ const Gauge: React.FC<GaugeProps> = ({
     // Data for the filled arc and remaining track
     const data = useMemo(() => {
         if (isThreshold) {
-            // Create segments with gaps at threshold points (60% and 80%)
-            // Gaps are always visible regardless of current value
             const gapSize = 0.5; // 0.5% gap
-            const segments = [];
-            
-            // Segment 1: 0-60% (HIGH RISK zone)
-            const zone1Size = 60 - gapSize;
+            const safeWarningPercentage = Math.max(warningPercentage, 0);
+            const safeHealthyPercentage = Math.max(healthyPercentage, warningPercentage);
+            const segments: Array<{ name: string; value: number; color: string }> = [];
+
+            const zone1Size = Math.max(safeWarningPercentage - gapSize, 0);
             if (percentage <= zone1Size) {
                 segments.push({ name: 'filled-1', value: percentage, color: arcColor });
-                segments.push({ name: 'track-1', value: zone1Size - percentage, color: hexToRgba(thresholdRedColor, 0.15) });
+                segments.push({
+                    name: 'track-1',
+                    value: zone1Size - percentage,
+                    color: hexToRgba(thresholdRedColor, 0.15),
+                });
             } else {
                 segments.push({ name: 'filled-1', value: zone1Size, color: arcColor });
             }
-            segments.push({ name: 'gap1', value: gapSize, color: 'white' });
-            
-            // Segment 2: 61-80% (MEDIUM RISK zone)
-            const zone2Size = 20 - gapSize;
-            if (percentage > 60 && percentage <= 80 - gapSize) {
-                segments.push({ name: 'filled-2', value: percentage - 60, color: arcColor });
-                segments.push({ name: 'track-2', value: 80 - gapSize - percentage, color: hexToRgba(thresholdYellowColor, 0.15) });
-            } else if (percentage > 80 - gapSize) {
+
+            if (safeWarningPercentage > 0 && safeWarningPercentage < 100) {
+                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+            }
+
+            const zone2Start = safeWarningPercentage;
+            const zone2Size = Math.max(safeHealthyPercentage - zone2Start - gapSize, 0);
+            if (percentage > zone2Start && percentage <= safeHealthyPercentage - gapSize) {
+                segments.push({ name: 'filled-2', value: percentage - zone2Start, color: arcColor });
+                segments.push({
+                    name: 'track-2',
+                    value: safeHealthyPercentage - gapSize - percentage,
+                    color: hexToRgba(thresholdYellowColor, 0.15),
+                });
+            } else if (percentage > safeHealthyPercentage - gapSize) {
                 segments.push({ name: 'filled-2', value: zone2Size, color: arcColor });
             } else {
                 segments.push({ name: 'track-2', value: zone2Size, color: hexToRgba(thresholdYellowColor, 0.15) });
             }
-            segments.push({ name: 'gap2', value: gapSize, color: 'white' });
-            
-            // Segment 3: 81-100% (HEALTHY zone)
-            const zone3Size = 20;
-            if (percentage > 80) {
-                segments.push({ name: 'filled-3', value: percentage - 80, color: arcColor });
-                segments.push({ name: 'track-3', value: 100 - percentage, color: hexToRgba(thresholdGreenColor, 0.15) });
+
+            if (safeHealthyPercentage > 0 && safeHealthyPercentage < 100) {
+                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+            }
+
+            const zone3Start = safeHealthyPercentage;
+            const zone3Size = Math.max(100 - zone3Start, 0);
+            if (percentage > zone3Start) {
+                segments.push({ name: 'filled-3', value: percentage - zone3Start, color: arcColor });
+                segments.push({
+                    name: 'track-3',
+                    value: 100 - percentage,
+                    color: hexToRgba(thresholdGreenColor, 0.15),
+                });
             } else {
                 segments.push({ name: 'track-3', value: zone3Size, color: hexToRgba(thresholdGreenColor, 0.15) });
             }
-            
+
             return segments;
         }
-        
+
         // Non-threshold mode: simple filled/track
         return [
             { name: 'filled', value: percentage, color: arcColor },
             { name: 'track', value: 100 - percentage, color: trackColor },
         ];
-    }, [percentage, arcColor, isThreshold, thresholdGreenColor, thresholdRedColor, thresholdYellowColor, trackColor]);
+    }, [
+        arcColor,
+        healthyPercentage,
+        isThreshold,
+        percentage,
+        thresholdGreenColor,
+        thresholdRedColor,
+        thresholdYellowColor,
+        trackColor,
+        warningPercentage,
+    ]);
 
     // Calculate threshold label positions
     const shouldShowThresholdLabels = showThresholdLabels ?? isThreshold;
@@ -212,10 +252,10 @@ const Gauge: React.FC<GaugeProps> = ({
             y: cy - radius * Math.sin(angleRad),
         };
     };
-    const threshold0Position = getThresholdLabelPosition(0);
-    const threshold60Position = getThresholdLabelPosition(60);
-    const threshold80Position = getThresholdLabelPosition(80);
-    const threshold100Position = getThresholdLabelPosition(100);
+    const thresholdMinPosition = getThresholdLabelPosition(0);
+    const thresholdWarningPosition = getThresholdLabelPosition(warningPercentage);
+    const thresholdHealthyPosition = getThresholdLabelPosition(healthyPercentage);
+    const thresholdMaxPosition = getThresholdLabelPosition(100);
 
     return (
         <Box
@@ -253,8 +293,8 @@ const Gauge: React.FC<GaugeProps> = ({
                     <Typography
                         sx={{
                             position: 'absolute',
-                            left: `calc(50% - 120px + ${threshold0Position.x}px)`,
-                            top: `${threshold0Position.y}px`,
+                            left: `calc(50% - 120px + ${thresholdMinPosition.x}px)`,
+                            top: `${thresholdMinPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
                             fontSize: '12px',
                             fontFamily: 'Open Sans, sans-serif',
@@ -262,13 +302,13 @@ const Gauge: React.FC<GaugeProps> = ({
                             color: '#6B7280',
                         }}
                     >
-                        0
+                        {min}
                     </Typography>
                     <Typography
                         sx={{
                             position: 'absolute',
-                            left: `calc(50% - 120px + ${threshold60Position.x}px)`,
-                            top: `${threshold60Position.y}px`,
+                            left: `calc(50% - 120px + ${thresholdWarningPosition.x}px)`,
+                            top: `${thresholdWarningPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
                             fontSize: '12px',
                             fontFamily: 'Open Sans, sans-serif',
@@ -276,13 +316,13 @@ const Gauge: React.FC<GaugeProps> = ({
                             color: '#6B7280',
                         }}
                     >
-                        60
+                        {clampedWarningValue}
                     </Typography>
                     <Typography
                         sx={{
                             position: 'absolute',
-                            left: `calc(50% - 120px + ${threshold80Position.x}px)`,
-                            top: `${threshold80Position.y}px`,
+                            left: `calc(50% - 120px + ${thresholdHealthyPosition.x}px)`,
+                            top: `${thresholdHealthyPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
                             fontSize: '12px',
                             fontFamily: 'Open Sans, sans-serif',
@@ -290,13 +330,13 @@ const Gauge: React.FC<GaugeProps> = ({
                             color: '#6B7280',
                         }}
                     >
-                        80
+                        {clampedHealthyValue}
                     </Typography>
                     <Typography
                         sx={{
                             position: 'absolute',
-                            left: `calc(50% - 120px + ${threshold100Position.x}px)`,
-                            top: `${threshold100Position.y}px`,
+                            left: `calc(50% - 120px + ${thresholdMaxPosition.x}px)`,
+                            top: `${thresholdMaxPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
                             fontSize: '12px',
                             fontFamily: 'Open Sans, sans-serif',
@@ -304,11 +344,11 @@ const Gauge: React.FC<GaugeProps> = ({
                             color: '#6B7280',
                         }}
                     >
-                        100
+                        {max}
                     </Typography>
                 </>
             )}
-            {showValue && (
+            {(showValue || displayLabel || subtitle) && (
                 <Box
                     sx={{
                         position: 'absolute',
@@ -384,32 +424,52 @@ const Gauge: React.FC<GaugeProps> = ({
                             ) : null}
                         </Box>
                     )}
-                    <Typography
-                        sx={{
-                            fontFamily: '"Open Sans", sans-serif',
-                            fontWeight: 600,
-                            fontSize: unit ? valueFontSize : '64px',
-                            lineHeight: unit ? '40px' : 'normal',
-                            fontStyle: 'normal',
-                            color: '#353C44',
-                            textAlign: 'center',
-                            ...(unit ? {} : { fontFeatureSettings: "'liga' off, 'clig' off" }),
-                        }}
-                    >
-                        {normalizedValue.toLocaleString()}
-                    </Typography>
-                    {unit && (
+                    {showValue && (
+                        <>
+                            <Typography
+                                sx={{
+                                    fontFamily: '"Open Sans", sans-serif',
+                                    fontWeight: 600,
+                                    fontSize: unit ? valueFontSize : '64px',
+                                    lineHeight: unit ? '40px' : 'normal',
+                                    fontStyle: 'normal',
+                                    color: '#353C44',
+                                    textAlign: 'center',
+                                    ...(unit ? {} : { fontFeatureSettings: "'liga' off, 'clig' off" }),
+                                }}
+                            >
+                                {normalizedValue.toLocaleString()}
+                            </Typography>
+                            {unit && (
+                                <Typography
+                                    sx={{
+                                        fontFamily: 'Open Sans, sans-serif',
+                                        fontWeight: 300,
+                                        fontSize: unitFontSize,
+                                        color: '#353C44',
+                                    }}
+                                >
+                                    {unit}
+                                </Typography>
+                            )}
+                        </>
+                    )}
+                    {subtitle ? (
                         <Typography
                             sx={{
                                 fontFamily: 'Open Sans, sans-serif',
-                                fontWeight: 300,
-                                fontSize: unitFontSize,
+                                fontWeight: 400,
+                                fontSize: '16px',
+                                lineHeight: 'normal',
                                 color: '#353C44',
+                                textAlign: 'center',
+                                mt: showValue ? 1.5 : 0,
+                                transform: 'translateY(6px)',
                             }}
                         >
-                            {unit}
+                            {subtitle}
                         </Typography>
-                    )}
+                    ) : null}
                 </Box>
             )}
         </Box>

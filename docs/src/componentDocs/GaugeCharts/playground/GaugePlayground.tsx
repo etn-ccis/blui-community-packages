@@ -52,6 +52,15 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "subtitle",
+    type: "string",
+    initialValue: "Subtitle",
+    typeLabel: "ReactNode",
+    description: "Subtitle text displayed at the bottom center of the arc",
+    required: false,
+    category: "Optional Props",
+  },
+  {
     id: "width",
     type: "number",
     initialValue: 322,
@@ -129,6 +138,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
     min,
     max,
     unit,
+    subtitle,
     width,
     height,
     color,
@@ -147,6 +157,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
         min={min}
         max={max}
         unit={unit}
+        subtitle={subtitle}
         width={width}
         height={height}
         color={color}
