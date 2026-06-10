@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Typography } from '@mui/material';
 import { ListItemTag } from '@brightlayer-ui/react-components';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette } from '../../tokens/colors';
 
@@ -311,14 +312,29 @@ const Gauge: React.FC<GaugeProps> = ({
                     }}
                 >
                     {displayLabel && (
-                        <ListItemTag
-                            label={displayLabel}
-                            {...(displayLabelBgColor && { backgroundColor: displayLabelBgColor })}
-                            {...(displayLabelFontColor && { fontColor: displayLabelFontColor })}
-                            sx={{ mb: -0.5 }}
-                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                            {...({} as any)}
-                        />
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 0.5,
+                                mb: -0.5,
+                            }}
+                        >
+                            <ListItemTag
+                                label={displayLabel}
+                                {...(displayLabelBgColor && { backgroundColor: displayLabelBgColor })}
+                                {...(displayLabelFontColor && { fontColor: displayLabelFontColor })}
+                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                {...({} as any)}
+                            />
+                            <InfoOutlinedIcon
+                                sx={{
+                                    fontSize: '16px',
+                                    color: Colors.gray[500],
+                                }}
+                            />
+                        </Box>
                     )}
                     <Typography
                         sx={{

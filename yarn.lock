@@ -2118,6 +2118,7 @@ __metadata:
     "@brightlayer-ui/react-components": ^6.3.0
     "@emotion/react": ^11.13.3
     "@emotion/styled": ^11.13.0
+    "@mui/icons-material": ^5.16.7
     "@mui/material": ^5.16.7
     "@types/react": 18.3.5
     "@typescript-eslint/eslint-plugin": ^8.4.0
@@ -2132,6 +2133,7 @@ __metadata:
     typescript: ^5.5.4
   peerDependencies:
     "@brightlayer-ui/react-components": ^6.3.0
+    "@mui/icons-material": ^5.16.7
     "@mui/material": ^5.16.7
     react: ^17.0.0 || ^18.0.0
     react-dom: ^17.0.0 || ^18.0.0
@@ -3774,6 +3776,22 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 014a5184b393d851f0127fe1eb0593f107e1d76b2741ee2bfb86e9a9f38da396d988623534b87a34dec62f7560f09290a33f89778d5e6200daa878dd55a70a0f
+  languageName: node
+  linkType: hard
+
+"@mui/icons-material@npm:^5.16.7":
+  version: 5.18.0
+  resolution: "@mui/icons-material@npm:5.18.0"
+  dependencies:
+    "@babel/runtime": ^7.23.9
+  peerDependencies:
+    "@mui/material": ^5.0.0
+    "@types/react": ^17.0.0 || ^18.0.0 || ^19.0.0
+    react: ^17.0.0 || ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 1ee4ee2817278c72095860c81e742270ee01fd320e48f865d371abfeacf83e43a7c6edbfd060ee66ef2a4f02c6cf79de0aca1e73a4d5f6320112bbfcac8176c3
   languageName: node
   linkType: hard
 
