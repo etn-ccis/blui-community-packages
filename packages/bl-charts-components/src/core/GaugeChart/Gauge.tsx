@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
-import { Box, Typography } from '@mui/material';
+import { Box, Tooltip, Typography } from '@mui/material';
 import { ListItemTag } from '@brightlayer-ui/react-components';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette } from '../../tokens/colors';
 
 export interface GaugeProps {
+export type GaugeProps = {
     /** The current value to display on the gauge */
     value: number;
     /** The minimum value of the gauge (default: 0) */
@@ -45,6 +46,8 @@ export interface GaugeProps {
     labelBackgroundColor?: string;
     /** Font color of the label tag */
     labelFontColor?: string;
+    /** Tooltip content shown when hovering the info icon */
+    tooltipText?: React.ReactNode;
     /** Enable threshold-based coloring (green >80%, yellow 61-80%, red <=60%) */
     isThreshold?: boolean;
     /** Show threshold value labels outside the arc (default: true when isThreshold is enabled) */
@@ -55,7 +58,7 @@ export interface GaugeProps {
     thresholdYellowColor?: string;
     /** Color for values at or below 60% threshold (default: Colors.red[500]) */
     thresholdRedColor?: string;
-}
+};
 
 const Gauge: React.FC<GaugeProps> = ({
     value,
@@ -77,6 +80,7 @@ const Gauge: React.FC<GaugeProps> = ({
     label,
     labelBackgroundColor,
     labelFontColor,
+    tooltipText,
     isThreshold = false,
     showThresholdLabels,
     thresholdGreenColor = Colors.green[500],
@@ -118,13 +122,24 @@ const Gauge: React.FC<GaugeProps> = ({
     const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
     const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
     const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
+    const displayTooltipText =
+        tooltipText ??
+        (isThreshold ? (
+            <>
+                {'High Risk: 0-60'}
+                <br />
+                {'Medium Risk: 61-80'}
+                <br />
+                {'Healthy: 81-100'}
+            </>
+        ) : undefined);
 
     // Helper function to convert hex color to rgba with opacity
     const hexToRgba = (hex: string, alpha: number): string => {
-        hex = hex.replace('#', '');
-        const r = parseInt(hex.substring(0, 2), 16);
-        const g = parseInt(hex.substring(2, 4), 16);
-        const b = parseInt(hex.substring(4, 6), 16);
+        const sanitizedHex = hex.replace('#', '');
+        const r = parseInt(sanitizedHex.substring(0, 2), 16);
+        const g = parseInt(sanitizedHex.substring(2, 4), 16);
+        const b = parseInt(sanitizedHex.substring(4, 6), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     };
 
@@ -173,9 +188,9 @@ const Gauge: React.FC<GaugeProps> = ({
         // Non-threshold mode: simple filled/track
         return [
             { name: 'filled', value: percentage, color: arcColor },
-            { name: 'track', value: 100 - percentage, color: hexToRgba(arcColor, 0.15) },
+            { name: 'track', value: 100 - percentage, color: trackColor },
         ];
-    }, [percentage, arcColor, isThreshold, hexToRgba]);
+    }, [percentage, arcColor, isThreshold, thresholdGreenColor, thresholdRedColor, thresholdYellowColor, trackColor]);
 
     // Calculate threshold label positions
     const shouldShowThresholdLabels = showThresholdLabels ?? isThreshold;
@@ -328,12 +343,45 @@ const Gauge: React.FC<GaugeProps> = ({
                                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                 {...({} as any)}
                             />
-                            <InfoOutlinedIcon
-                                sx={{
-                                    fontSize: '16px',
-                                    color: Colors.gray[500],
-                                }}
-                            />
+                            {displayTooltipText ? (
+                                <Tooltip
+                                    title={displayTooltipText}
+                                    arrow
+                                    slotProps={{
+                                        tooltip: {
+                                            sx: {
+                                                bgcolor: Colors.white[50],
+                                                color: '#353C44',
+                                                border: '1px solid rgba(77, 92, 106, 0.12)',
+                                                boxShadow:
+                                                    '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)',
+                                                fontFamily: 'Open Sans, sans-serif',
+                                                fontSize: '16px',
+                                                fontWeight: 400,
+                                                lineHeight: '24px',
+                                                p: '12px',
+                                            },
+                                        },
+                                        arrow: {
+                                            sx: {
+                                                color: Colors.white[50],
+                                                '&:before': {
+                                                    border: '1px solid rgba(77, 92, 106, 0.12)',
+                                                    boxSizing: 'border-box',
+                                                },
+                                            },
+                                        },
+                                    }}
+                                >
+                                    <InfoOutlinedIcon
+                                        sx={{
+                                            fontSize: '16px',
+                                            color: Colors.gray[500],
+                                            cursor: 'pointer',
+                                        }}
+                                    />
+                                </Tooltip>
+                            ) : null}
                         </Box>
                     )}
                     <Typography
