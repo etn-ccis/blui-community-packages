@@ -10,8 +10,9 @@ export const SimpleLineChartExample = (): JSX.Element => (
       data={data}
       xAxisKey="name"
       lines={[
-        { dataKey: "Battery", stroke: "#0088f2" },
-        { dataKey: "EV Charger", stroke: "#f0cb2f" },
+        { dataKey: "Battery", stroke: "#005EB8" },
+        { dataKey: "EV Charger", stroke: "#A5B51C" },
+        { dataKey: "Battery1", stroke: "#E2721A" },
       ]}
       legendType="standard"
       yAxisUnit="W"

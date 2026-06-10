@@ -77,7 +77,8 @@ const getRoundedRectPath = (
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
 
-    const topRadius = radius?.[0] || 0;
+    // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
+    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
@@ -213,7 +214,7 @@ const CustomRefLabel = ({
             {backgroundStyle && (
                 <rect
                     x={pos === 'y' ? positionRef() : viewBox.x - 30}
-                    y={pos === 'y' ? viewBox.y - 8 : viewBox.y - 5}
+                    y={pos === 'y' ? viewBox.y - 8 : viewBox.y + 20}
                     width={backgroundStyle.width ?? 60}
                     height={backgroundStyle.height ?? 20}
                     fill={backgroundStyle.fill ?? '#ffffff'}
@@ -227,8 +228,8 @@ const CustomRefLabel = ({
             )}
             <text
                 x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
-                dy={pos === 'y' ? 3 : 0}
+                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
+                dy={pos === 'y' ? 3 : 3}
                 dx={pos === 'y' ? 0 : -25}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
@@ -253,7 +254,7 @@ const CustomRefLabel = ({
         <g>
             <rect
                 x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
+                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 20}
                 width={backgroundStyle?.width ?? 70}
                 height={backgroundStyle?.height ?? 30}
                 rx={backgroundStyle?.rx ?? 15}
@@ -265,9 +266,9 @@ const CustomRefLabel = ({
             />
             <text
                 x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
+                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
                 fill="#111"
-                dy={pos === 'y' ? 4 : 20}
+                dy={pos === 'y' ? 4 : 10}
                 dx={pos === 'y' ? 11 : -23}
                 style={{
                     ...defaultTextStyle,
@@ -341,11 +342,10 @@ const CheckboxLegend = ({
     </Box>
 );
 
-const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: CircleLegendProps): JSX.Element => (
+const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
-        {payload.map((entry, index) => {
+        {payload.map((entry) => {
             const { dataKey, color } = entry;
-            const isDisabled = disable.includes(dataKey);
             return (
                 <Box
                     key={dataKey}
@@ -354,14 +354,6 @@ const CircleLegend = ({ payload, disable, setDisable, handleLegendChange }: Circ
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
-                        cursor: 'pointer',
-                        opacity: isDisabled ? 0.5 : 1,
-                    }}
-                    onClick={() => {
-                        handleLegendClick(dataKey, disable, setDisable);
-                        if (handleLegendChange) {
-                            handleLegendChange(index);
-                        }
                     }}
                 >
                     <Box
@@ -437,15 +429,26 @@ const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: Horizo
 );
 
 const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCategoryLabelProps): JSX.Element => (
-    <foreignObject x={x - 100} y={y - 10} width="100px" height="30px">
-        <ChannelValue
-            value={payload.value}
-            fontSize={channelFont}
-            unitSpace="show"
-            placeholder={undefined}
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
-        />
+    <foreignObject x={x - 140} y={y - 10} width="140px" height="30px">
+        <Box
+            sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+                width: '100%',
+                height: '100%',
+                paddingRight: '16px',
+            }}
+        >
+            <ChannelValue
+                value={payload.value}
+                fontSize={channelFont}
+                unitSpace="show"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
+            />
+        </Box>
     </foreignObject>
 );
 
@@ -636,17 +639,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     }));
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
+    // Only show legend when there are 2 or more bars
+    const showLegend = legend && bars.length > 1;
+
     return (
         <Box data-testid="bar">
             <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
-                {legend &&
+                {showLegend &&
                     (legendType === 'circle' ? (
-                        <CircleLegend
-                            payload={legendPayload}
-                            disable={disable}
-                            setDisable={setDisable}
-                            handleLegendChange={handleLegendChange}
-                        />
+                        <CircleLegend payload={legendPayload} />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -668,7 +669,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         margin={{
                             right: 80,
                             top: 18,
-                            left: isHorizontal ? 40 : 0,
+                            left: isHorizontal ? 56 : 16,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
@@ -855,9 +856,10 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         <ReferenceLine
                             x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
                             stroke={theme.palette.text.primary}
+                            ifOverflow="visible"
                             label={
                                 <CustomRefLabel
-                                    refLineStyle={xRefLineStyle || ''}
+                                    refLineStyle={xRefLineStyle || 'text'}
                                     pos="x"
                                     yRefLabelText={yRefLabelText}
                                     xRefLabelText={xRefLabelText}
@@ -878,7 +880,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                     <CustomRefLabel
                                         pos="y"
                                         isOutside={false}
-                                        refLineStyle={yRefLineStyle || ''}
+                                        refLineStyle={yRefLineStyle || 'text'}
                                         size={size}
                                         yRefLabelText={yRefLabelText}
                                         width="100%"
