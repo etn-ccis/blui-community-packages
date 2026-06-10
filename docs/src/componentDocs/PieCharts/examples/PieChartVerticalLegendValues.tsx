@@ -20,7 +20,9 @@ export const PieChartVerticalLegendValues = (): JSX.Element => (
   <Box>
     <PieChartVerticalLegendValuesExample />
     <Box sx={{ pb: 2 }}>
-      Setting <code>showLegendValues=&quot;vertical&quot;</code> stacks the value, unit, and percentage directly below each legend label, keeping the layout compact within the chart&apos;s normal width.
+      Setting <code>showLegendValues=&quot;vertical&quot;</code> stacks the
+      value, unit, and percentage directly below each legend label, keeping the
+      layout compact within the chart&apos;s normal width.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="11" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
