@@ -240,13 +240,13 @@ const GuageChart: React.FC<GaugeProps> = ({
         const angle = startAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
         const radius = 130; // 10px outside the outer radius (120)
-        
+
         // Parse centerX and centerY percentages to get actual pixel positions
         const cxPercent = parseFloat(centerX) / 100;
         const cyPercent = parseFloat(centerY) / 100;
         const cx = containerWidth * cxPercent;
         const cy = height * cyPercent;
-        
+
         return {
             x: cx + radius * Math.cos(angleRad),
             y: cy - radius * Math.sin(angleRad),
@@ -354,7 +354,7 @@ const GuageChart: React.FC<GaugeProps> = ({
                         position: 'absolute',
                         ...(isLargerThanSemiCircle
                             ? {
-                                  top: '50%',
+                                  top: '55%',
                                   left: '50%',
                                   transform: 'translate(-50%, -50%)',
                               }

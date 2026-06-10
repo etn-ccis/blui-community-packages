@@ -20,8 +20,8 @@ export const GaugeWithLabel = (): JSX.Element => (
   <Box>
     <GaugeWithLabelExample />
     <Box sx={{ pb: 2 }}>
-      Use the <code>label</code> prop to display a tag above the value. Customize
-      the label appearance with <code>labelBackgroundColor</code> and{" "}
+      Use the <code>label</code> prop to display a tag above the value.
+      Customize the label appearance with <code>labelBackgroundColor</code> and{" "}
       <code>labelFontColor</code> props.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="6" />

@@ -15,6 +15,7 @@ import BarChartAPIDocs from "../componentDocs/BarCharts/markdown/BarChartAPIDocs
 import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
 import GaugeExamples from "../componentDocs/GaugeCharts/markdown/GaugeExamples.mdx";
+import GuageChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
@@ -32,9 +33,7 @@ import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
-import {
-  GaugePlaygroundComponent,
-} from "../componentDocs/GaugeCharts/playground";
+import { GaugePlaygroundComponent } from "../componentDocs/GaugeCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
@@ -148,6 +147,11 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "examples",
                 path: "examples",
                 element: <GaugeExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <GuageChartAPIDocs />,
               },
               {
                 title: "playground",

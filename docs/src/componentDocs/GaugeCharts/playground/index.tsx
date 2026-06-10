@@ -1,1 +1,1 @@
-export * from "./GaugePlayground";
+export * from "./GaugeChartPlayground";

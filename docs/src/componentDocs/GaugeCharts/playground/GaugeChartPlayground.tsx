@@ -14,6 +14,9 @@ const inputConfig: InputConfig = [
   {
     id: "value",
     type: "number",
+    minValue: 0,
+    maxValue: 100000,
+    valueStep: 1000,
     initialValue: 83452,
     typeLabel: "number",
     description: "The current value to display on the gauge",
@@ -48,15 +51,6 @@ const inputConfig: InputConfig = [
     description: "The unit to display after the value",
     required: false,
     defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "subtitle",
-    type: "string",
-    initialValue: "Subtitle",
-    typeLabel: "ReactNode",
-    description: "Subtitle text displayed at the bottom center of the arc",
-    required: false,
     category: "Optional Props",
   },
   {
