@@ -43,13 +43,13 @@ export interface GaugeProps {
     labelBackgroundColor?: string;
     /** Font color of the label tag */
     labelFontColor?: string;
-    /** Enable threshold-based coloring (green >80%, yellow 55-80%, red <55%) */
+    /** Enable threshold-based coloring (green >80%, yellow 61-80%, red <=60%) */
     isThreshold?: boolean;
     /** Color for values above 80% threshold (default: Colors.green[700]) */
     thresholdGreenColor?: string;
-    /** Color for values between 55-80% threshold (default: Colors.yellow[500] '#F0CB2F') */
+    /** Color for values between 61-80% threshold (default: Colors.yellow[500] '#F0CB2F') */
     thresholdYellowColor?: string;
-    /** Color for values below 55% threshold (default: Colors.red[500]) */
+    /** Color for values at or below 60% threshold (default: Colors.red[500]) */
     thresholdRedColor?: string;
 }
 
@@ -89,7 +89,7 @@ const Gauge: React.FC<GaugeProps> = ({
     // Determine arc color based on threshold mode
     const getThresholdColor = (): string => {
         if (percentage > 80) return thresholdGreenColor;
-        if (percentage >= 55) return thresholdYellowColor;
+        if (percentage > 60) return thresholdYellowColor;
         return thresholdRedColor;
     };
     
@@ -98,12 +98,12 @@ const Gauge: React.FC<GaugeProps> = ({
     // Determine default label for threshold mode
     const getThresholdLabel = (): string => {
         if (percentage > 80) return 'HEALTHY';
-        if (percentage >= 55) return 'MEDIUM RISK';
+        if (percentage > 60) return 'MEDIUM RISK';
         return 'HIGH RISK';
     };
     const getThresholdLabelBgColor = (): string => {
         if (percentage > 80) return `${thresholdGreenColor}1A`; // 10% opacity green
-        if (percentage >= 55) return thresholdYellowColor;
+        if (percentage > 60) return thresholdYellowColor;
         return thresholdRedColor;
     };
     const getThresholdLabelFontColor = (): string | undefined => {
@@ -115,13 +115,60 @@ const Gauge: React.FC<GaugeProps> = ({
     const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
 
     // Data for the filled arc and remaining track
-    const data = useMemo(
-        () => [
+    const data = useMemo(() => {
+        if (isThreshold) {
+            // Create segments with gaps at threshold points (60% and 80%)
+            // All filled portions use the same color based on current threshold level
+            const gapSize = 0.5; // 0.5% gap
+            const segments = [];
+            
+            // Segment 1: 0-60% (HIGH RISK zone)
+            if (percentage <= 60 - gapSize) {
+                segments.push({ name: 'filled', value: percentage, color: arcColor });
+                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+                segments.push({ name: 'track1', value: 60 - percentage - gapSize, color: trackColor });
+            } else if (percentage <= 60) {
+                segments.push({ name: 'filled', value: 60 - gapSize, color: arcColor });
+                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+            } else {
+                segments.push({ name: 'filled-1', value: 60 - gapSize, color: arcColor });
+                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+            }
+            
+            // Segment 2: 61-80% (MEDIUM RISK zone)
+            if (percentage > 60 && percentage <= 80 - gapSize) {
+                segments.push({ name: 'filled-2', value: percentage - 60, color: arcColor });
+                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+                segments.push({ name: 'track2', value: 80 - percentage - gapSize, color: trackColor });
+            } else if (percentage > 60 && percentage <= 80) {
+                segments.push({ name: 'filled-2', value: 20 - gapSize, color: arcColor });
+                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+            } else if (percentage > 80) {
+                segments.push({ name: 'filled-2', value: 20 - gapSize, color: arcColor });
+                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+            } else {
+                // percentage <= 60, yellow zone is all track
+                segments.push({ name: 'track-yellow', value: 20 - gapSize, color: trackColor });
+                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+            }
+            
+            // Segment 3: 81-100% (HEALTHY zone)
+            if (percentage > 80) {
+                segments.push({ name: 'filled-3', value: percentage - 80, color: arcColor });
+                segments.push({ name: 'track3', value: 100 - percentage, color: trackColor });
+            } else {
+                segments.push({ name: 'track-green', value: 20, color: trackColor });
+            }
+            
+            return segments;
+        }
+        
+        // Non-threshold mode: simple filled/track
+        return [
             { name: 'filled', value: percentage, color: arcColor },
             { name: 'track', value: 100 - percentage, color: trackColor },
-        ],
-        [percentage, arcColor, trackColor]
-    );
+        ];
+    }, [percentage, arcColor, trackColor, isThreshold]);
 
     return (
         <Box
