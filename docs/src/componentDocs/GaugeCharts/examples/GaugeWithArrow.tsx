@@ -3,9 +3,9 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeWithArrowExample } from "./GaugeWithArrowExample";
 
-const codeSnippet = `import { Gauge } from "@blui-community/bl-charts-components";
+const codeSnippet = `import { GuageChart } from "@blui-community/bl-charts-components";
 
-<Gauge 
+<GuageChart 
   value={83452} 
   max={111270}
   unit="kW"

@@ -1,10 +1,10 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { Gauge } from "@blui-community/bl-charts-components";
+import { GuageChart } from "@blui-community/bl-charts-components";
 
 export const GaugeWithLabelExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center", gap: 4 }}>
-    <Gauge
+    <GuageChart
       value={83452}
       max={115000}
       unit="kW"

@@ -1,10 +1,9 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeWithThresholdExample } from "./GaugeWithThresholdExample";
 
 const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
-<Gauge
+<GuageChart
     value={90}
     max={100}
     unit="%"
@@ -12,7 +11,7 @@ const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 />
 
 {/* Yellow: 61-80% - auto label "MEDIUM RISK" */}
-<Gauge
+<GuageChart
     value={70}
     max={100}
     unit="%"
@@ -20,7 +19,7 @@ const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 />
 
 {/* Red: <=60% - auto label "HIGH RISK" */}
-<Gauge
+<GuageChart
     value={45}
     max={100}
     unit="%"

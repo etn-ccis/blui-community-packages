@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -9,7 +8,7 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { Gauge } from "@blui-community/bl-charts-components";
+import { GuageChart } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
@@ -152,19 +151,19 @@ const GaugePreview: PreviewComponent = ({ data }) => {
     <Box
       sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}
     >
-      <Gauge
-        value={value}
-        min={min}
-        max={max}
-        unit={unit}
-        subtitle={subtitle}
-        width={width}
-        height={height}
-        color={color}
-        trackColor={trackColor}
-        showValue={showValue}
-        valueFontSize={valueFontSize}
-        unitFontSize={unitFontSize}
+      <GuageChart
+        value={value as number}
+        min={min as number | undefined}
+        max={max as number | undefined}
+        unit={unit as string | undefined}
+        subtitle={subtitle as React.ReactNode}
+        width={width as number | undefined}
+        height={height as number | undefined}
+        color={color as string | undefined}
+        trackColor={trackColor as string | undefined}
+        showValue={showValue as boolean | undefined}
+        valueFontSize={valueFontSize as string | undefined}
+        unitFontSize={unitFontSize as string | undefined}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -172,7 +171,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-  `<Gauge
+  `<GuageChart
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
