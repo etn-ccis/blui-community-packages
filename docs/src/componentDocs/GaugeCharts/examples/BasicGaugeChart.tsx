@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { BasicGaugeExample } from "./BasicGaugeExample";
+import { BasicGaugeChartExample } from "./BasicGaugeChartExample";
 
 const codeSnippet = `<GaugeChart 
     value={83452}
@@ -10,9 +10,9 @@ const codeSnippet = `<GaugeChart
     color="#005EB8"
 />`;
 
-export const BasicGauge = (): JSX.Element => (
+export const BasicGaugeChart = (): JSX.Element => (
   <Box>
-    <BasicGaugeExample />
+    <BasicGaugeChartExample />
     <Box sx={{ pb: 2 }}>
       The Gauge Chart component displays a semi-circular gauge using recharts,
       ideal for showing single metric values like percentages, power usage, or

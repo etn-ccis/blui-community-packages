@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { GaugeWithThresholdExample } from "./GaugeWithThresholdExample";
+import { GaugeChartWithThresholdExample } from "./GaugeChartWithThresholdExample";
 
 const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 <GaugeChart
@@ -26,9 +26,9 @@ const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
     isThreshold
 />`;
 
-export const GaugeWithThreshold = (): JSX.Element => (
+export const GaugeChartWithThreshold = (): JSX.Element => (
   <Box>
-    <GaugeWithThresholdExample />
+    <GaugeChartWithThresholdExample />
     <Box sx={{ pb: 2 }}>
       Use the <code>isThreshold</code> prop to enable automatic color changes
       based on the percentage value. The arc color changes to green (&gt;80%),

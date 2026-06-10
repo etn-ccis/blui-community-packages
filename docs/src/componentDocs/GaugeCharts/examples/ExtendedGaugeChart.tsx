@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { ExtendedGaugeExample } from "./ExtendedGaugeExample";
+import { ExtendedGaugeExample } from "./ExtendedGaugeChartExample";
 
 const codeSnippet = `<GaugeChart 
     value={83452}
@@ -14,7 +14,7 @@ const codeSnippet = `<GaugeChart
     centerY="55%"
 />`;
 
-export const ExtendedGauge = (): JSX.Element => (
+export const ExtendedGaugeChart = (): JSX.Element => (
   <Box>
     <ExtendedGaugeExample />
     <Box sx={{ pb: 2 }}>
@@ -25,7 +25,7 @@ export const ExtendedGauge = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="5-8" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/GaugeCharts/examples/ExtendedGaugeExample.tsx"
+      url="componentDocs/GaugeCharts/examples/ExtendedGaugeChartExample.tsx"
     />
   </Box>
 );
