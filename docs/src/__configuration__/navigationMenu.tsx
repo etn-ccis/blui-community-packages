@@ -139,8 +139,8 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Gauge",
-            path: "gauge/",
+            title: "Gauge Chart",
+            path: "gauge-charts/",
             element: <ComponentPreviewPage title={"Gauge"} />,
             children: [
               {

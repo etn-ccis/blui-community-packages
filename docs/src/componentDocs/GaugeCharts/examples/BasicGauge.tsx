@@ -14,7 +14,7 @@ export const BasicGauge = (): JSX.Element => (
   <Box>
     <BasicGaugeExample />
     <Box sx={{ pb: 2 }}>
-      The Gauge component displays a semi-circular gauge using recharts, ideal
+      The Gauge Chart component displays a semi-circular gauge using recharts, ideal
       for showing single metric values like percentages, power usage, or
       temperature readings. Customize the appearance with color, track color,
       and font size props.

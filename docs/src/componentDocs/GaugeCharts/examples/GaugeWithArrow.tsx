@@ -20,7 +20,7 @@ export const GaugeWithArrow = (): JSX.Element => (
   <Box>
     <GaugeWithArrowExample />
     <Box sx={{ pb: 2 }}>
-      The Gauge component displays a value on a semi-circular arc. It shows the
+      The Gauge Chart component displays a value on a semi-circular arc. It shows the
       current value as a filled portion of the arc, with the value and unit
       displayed in the center. Customize the colors, size, and value range.
     </Box>
