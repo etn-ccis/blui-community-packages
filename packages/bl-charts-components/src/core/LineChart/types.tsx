@@ -106,8 +106,8 @@ type PredictiveLineChartProps = CommonLineChartProps & {
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
 
 export type LineChartXChannelValueLabelProps = {
-    x?: number;
-    y?: number;
+    x: number;
+    y: number;
     payload?: any;
     channelFont: number;
 };
