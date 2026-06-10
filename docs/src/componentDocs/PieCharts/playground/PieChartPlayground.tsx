@@ -83,13 +83,20 @@ const inputConfig: InputConfig = [
 const PieChartPreview: PreviewComponent = ({ data }) => {
   const { size, donut, legend, showLegendValues, tooltip, ...rest } = data;
   return (
-    <Box sx={{ display: "flex", height: "100%", justifyContent: "center", alignItems: "center" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       <PieChart
         data={chartData}
-        size={size as 'small' | 'medium' | 'large'}
+        size={size as "small" | "medium" | "large"}
         donut={donut as boolean}
-        legend={legend as 'left' | 'right' | 'off'}
-        showLegendValues={showLegendValues as 'off' | 'horizontal' | 'vertical'}
+        legend={legend as "left" | "right" | "off"}
+        showLegendValues={showLegendValues as "off" | "horizontal" | "vertical"}
         tooltip={tooltip as boolean}
         {...removeEmptyProps(rest)}
       />
