@@ -1,4 +1,3 @@
 export * from './types';
-export { default as GuageChart } from './Gauge';
-export { default as GaugeChart } from './Gauge';
-export type { GaugeProps } from './Gauge';
+export { default as GuageChart } from './GaugeChart';
+export type { GaugeProps } from './GaugeChart';
