@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Typography } from '@mui/material';
 import { ListItemTag } from '@brightlayer-ui/react-components';
+import * as Colors from '@brightlayer-ui/colors';
 
 export interface GaugeProps {
     /** The current value to display on the gauge */
@@ -44,11 +45,11 @@ export interface GaugeProps {
     labelFontColor?: string;
     /** Enable threshold-based coloring (green >80%, yellow 55-80%, red <55%) */
     isThreshold?: boolean;
-    /** Color for values above 80% threshold (default: '#2CA618') */
+    /** Color for values above 80% threshold (default: Colors.green[700]) */
     thresholdGreenColor?: string;
-    /** Color for values between 55-80% threshold (default: '#F0AA1F') */
+    /** Color for values between 55-80% threshold (default: Colors.yellow[500] '#F0CB2F') */
     thresholdYellowColor?: string;
-    /** Color for values below 55% threshold (default: '#CA3C3D') */
+    /** Color for values below 55% threshold (default: Colors.red[500]) */
     thresholdRedColor?: string;
 }
 
@@ -73,9 +74,9 @@ const Gauge: React.FC<GaugeProps> = ({
     labelBackgroundColor,
     labelFontColor,
     isThreshold = false,
-    thresholdGreenColor = '#2CA618',
-    thresholdYellowColor = '#F0AA1F',
-    thresholdRedColor = '#CA3C3D',
+    thresholdGreenColor = Colors.green[700],
+    thresholdYellowColor = Colors.yellow[500],
+    thresholdRedColor = Colors.red[500],
 }) => {
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
@@ -91,7 +92,27 @@ const Gauge: React.FC<GaugeProps> = ({
         if (percentage >= 55) return thresholdYellowColor;
         return thresholdRedColor;
     };
+    
     const arcColor = isThreshold ? getThresholdColor() : color;
+
+    // Determine default label for threshold mode
+    const getThresholdLabel = (): string => {
+        if (percentage > 80) return 'HEALTHY';
+        if (percentage >= 55) return 'MEDIUM RISK';
+        return 'HIGH RISK';
+    };
+    const getThresholdLabelBgColor = (): string => {
+        if (percentage > 80) return `${thresholdGreenColor}1A`; // 10% opacity green
+        if (percentage >= 55) return thresholdYellowColor;
+        return thresholdRedColor;
+    };
+    const getThresholdLabelFontColor = (): string | undefined => {
+        if (percentage > 80) return thresholdGreenColor; // Green text on light green background
+        return undefined; // Default white text on solid backgrounds
+    };
+    const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
+    const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
+    const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
 
     // Data for the filled arc and remaining track
     const data = useMemo(
@@ -151,11 +172,11 @@ const Gauge: React.FC<GaugeProps> = ({
                         textAlign: 'center',
                     }}
                 >
-                    {label && (
+                    {displayLabel && (
                         <ListItemTag
-                            label={label}
-                            {...(labelBackgroundColor && { backgroundColor: labelBackgroundColor })}
-                            {...(labelFontColor && { fontColor: labelFontColor })}
+                            label={displayLabel}
+                            {...(displayLabelBgColor && { backgroundColor: displayLabelBgColor })}
+                            {...(displayLabelFontColor && { fontColor: displayLabelFontColor })}
                             sx={{ mb: 1 }}
                             // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             {...({} as any)}

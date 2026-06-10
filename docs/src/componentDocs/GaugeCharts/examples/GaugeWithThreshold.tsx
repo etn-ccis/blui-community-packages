@@ -3,15 +3,15 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeWithThresholdExample } from "./GaugeWithThresholdExample";
 
-const codeSnippet = `{/* Green: >80% */}
+const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
 <Gauge
-    value={92000}
+    value={105000}
     max={115000}
     unit="kW"
     isThreshold
 />
 
-{/* Yellow: 55-80% */}
+{/* Yellow: 55-80% - auto label "WARNING" */}
 <Gauge
     value={75000}
     max={115000}
@@ -19,7 +19,7 @@ const codeSnippet = `{/* Green: >80% */}
     isThreshold
 />
 
-{/* Red: <55% */}
+{/* Red: <55% - auto label "CRITICAL" */}
 <Gauge
     value={50000}
     max={115000}

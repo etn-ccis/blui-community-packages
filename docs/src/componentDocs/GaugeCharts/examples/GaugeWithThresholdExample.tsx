@@ -6,7 +6,7 @@ export const GaugeWithThresholdExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center", gap: 4 }}>
     {/* Green: >80% */}
     <Gauge
-      value={92000}
+      value={105000}
       max={115000}
       unit="kW"
       isThreshold
