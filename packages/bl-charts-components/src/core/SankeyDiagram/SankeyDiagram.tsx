@@ -242,7 +242,7 @@ const SankeyTooltip = ({
                     fontSize: '16px',
                     lineHeight: '100%',
                     letterSpacing: 0,
-                    color: theme.palette.text.secondary,
+                    color: theme.palette.text.primary,
                 }}
             >
                 {label}
