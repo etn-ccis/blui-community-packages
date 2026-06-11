@@ -57,7 +57,6 @@ export type GaugeChartProps = {
     thresholdRedColor?: string;
 };
 
-
 export type GaugeThreshold = {
     /** The minimum value for this threshold zone */
     from: number;
