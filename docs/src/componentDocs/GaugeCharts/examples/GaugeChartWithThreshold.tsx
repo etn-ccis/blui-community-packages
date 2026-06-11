@@ -2,28 +2,40 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { GaugeChartWithThresholdExample } from "./GaugeChartWithThresholdExample";
 
-const codeSnippet = `{/* Green: >80% - auto label "HEALTHY" */}
+const codeSnippet = `{/* Green: >80% */}
 <GaugeChart
-    value={90}
+    value={93}
     max={100}
-    unit="%"
     isThreshold
+    startAngle={215}
+    endAngle={-35}
+    height={280}
+    centerY="55%"
+    subtitle="Subtitle"
 />
 
-{/* Yellow: 61-80% - auto label "MEDIUM RISK" */}
+{/* Yellow: 61-80% */}
 <GaugeChart
-    value={70}
+    value={76}
     max={100}
-    unit="%"
     isThreshold
+    startAngle={215}
+    endAngle={-35}
+    height={280}
+    centerY="55%"
+    subtitle="Subtitle"
 />
 
-{/* Red: <=60% - auto label "HIGH RISK" */}
+{/* Red: <=60% */}
 <GaugeChart
-    value={45}
+    value={55}
     max={100}
-    unit="%"
     isThreshold
+    startAngle={215}
+    endAngle={-35}
+    height={280}
+    centerY="55%"
+    subtitle="Subtitle"
 />`;
 
 export const GaugeChartWithThreshold = (): JSX.Element => (
@@ -39,7 +51,7 @@ export const GaugeChartWithThreshold = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="6,13,20" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/GaugeCharts/examples/GaugeWithThresholdExample.tsx"
+      url="componentDocs/GaugeCharts/examples/GaugeChartWithThresholdExample.tsx"
     />
   </Box>
 );

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { ExtendedGaugeExample } from "./ExtendedGaugeChartExample";
 
-const codeSnippet = `<GaugeChart 
+const codeSnippet = `<GaugeChart
     value={83452}
     max={115000}
     unit="kW"
@@ -12,7 +12,7 @@ const codeSnippet = `<GaugeChart
     endAngle={-20}
     height={280}
     centerY="55%"
-/>`;
+  />`;
 
 export const ExtendedGaugeChart = (): JSX.Element => (
   <Box>

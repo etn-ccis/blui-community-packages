@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Tooltip, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { ListItemTag, ListItemTagProps } from '@brightlayer-ui/react-components';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
@@ -33,10 +34,13 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     showThresholdLabels,
     thresholdWarningValue = 60,
     thresholdHealthyValue = 80,
-    thresholdGreenColor = Colors.green[500],
+    thresholdGreenColor = Colors.green[700],
     thresholdYellowColor = Colors.yellow[500],
     thresholdRedColor = Colors.red[500],
 }) => {
+    const theme = useTheme();
+    const valueTextColor = theme.palette.mode === 'dark' ? Colors.white[500] : Colors.black[500];
+
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
@@ -377,8 +381,9 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                     fontSize: valueFontSize,
                                     lineHeight: '40px',
                                     fontStyle: 'normal',
-                                    color: '#353C44',
+                                    color: valueTextColor,
                                     textAlign: 'center',
+                                    mt: 1
                                 }}
                             >
                                 {normalizedValue.toLocaleString()}
@@ -389,7 +394,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                         fontFamily: 'Open Sans, sans-serif',
                                         fontWeight: 300,
                                         fontSize: unitFontSize,
-                                        color: '#353C44',
+                                        color: valueTextColor,
                                     }}
                                 >
                                     {unit}
@@ -404,10 +409,10 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 fontWeight: 400,
                                 fontSize: '16px',
                                 lineHeight: 'normal',
-                                color: '#353C44',
+                                color: valueTextColor,
                                 textAlign: 'center',
                                 mt: showValue ? 1.5 : 0,
-                                transform: 'translateY(6px)',
+                                transform: 'translateY(12px)',
                             }}
                         >
                             {subtitle}

@@ -3,12 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BasicGaugeChartExample } from "./BasicGaugeChartExample";
 
-const codeSnippet = `<GaugeChart 
-    value={83452}
-    max={115000}
-    unit="kW"
-    color="#005EB8"
-/>`;
+const codeSnippet = `<GaugeChart value={83452} max={115000} color="#005EB8" />`;
 
 export const BasicGaugeChart = (): JSX.Element => (
   <Box>
@@ -22,7 +17,7 @@ export const BasicGaugeChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="2-5" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/GaugeCharts/examples/BasicGaugeExample.tsx"
+      url="componentDocs/GaugeCharts/examples/BasicGaugeChartExample.tsx"
     />
   </Box>
 );
