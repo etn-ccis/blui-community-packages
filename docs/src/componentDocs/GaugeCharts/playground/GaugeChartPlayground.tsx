@@ -15,33 +15,13 @@ const inputConfig: InputConfig = [
     id: "value",
     type: "number",
     minValue: 0,
-    maxValue: 100000,
+    maxValue: 111270,
     valueStep: 1000,
     initialValue: 83452,
     typeLabel: "number",
     description: "The current value to display on the gauge",
     required: true,
     category: "Required Props",
-  },
-  {
-    id: "min",
-    type: "number",
-    initialValue: 0,
-    typeLabel: "number",
-    description: "The minimum value of the gauge",
-    required: false,
-    defaultValue: 0,
-    category: "Optional Props",
-  },
-  {
-    id: "max",
-    type: "number",
-    initialValue: 111270,
-    typeLabel: "number",
-    description: "The maximum value of the gauge",
-    required: false,
-    defaultValue: 100,
-    category: "Optional Props",
   },
   {
     id: "unit",
@@ -51,26 +31,6 @@ const inputConfig: InputConfig = [
     description: "The unit to display after the value",
     required: false,
     defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "width",
-    type: "number",
-    initialValue: 322,
-    typeLabel: "number",
-    description: "Width of the gauge chart in pixels",
-    required: false,
-    defaultValue: 322,
-    category: "Optional Props",
-  },
-  {
-    id: "height",
-    type: "number",
-    initialValue: 177,
-    typeLabel: "number",
-    description: "Height of the gauge chart in pixels",
-    required: false,
-    defaultValue: 177,
     category: "Optional Props",
   },
   {
@@ -103,33 +63,13 @@ const inputConfig: InputConfig = [
     defaultValue: true,
     category: "Optional Props",
   },
-  {
-    id: "valueFontSize",
-    type: "string",
-    initialValue: "34px",
-    typeLabel: "string",
-    description: "Font size for the value",
-    required: false,
-    defaultValue: "34px",
-    category: "Optional Props",
-  },
-  {
-    id: "unitFontSize",
-    type: "string",
-    initialValue: "20px",
-    typeLabel: "string",
-    description: "Font size for the unit",
-    required: false,
-    defaultValue: "20px",
-    category: "Optional Props",
-  },
 ];
 
 const GaugePreview: PreviewComponent = ({ data }) => {
   const {
     value,
-    min,
-    max,
+    min=0,
+    max=111270,
     unit,
     subtitle,
     width,
@@ -143,7 +83,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
   } = data;
   return (
     <Box
-      sx={{ alignItems: "center", display: "flex", justifyContent: "center" }}
+      sx={{ alignItems: "center", display: "flex", justifyContent: "center", height: "100%" }}
     >
       <GaugeChart
         value={value as number}

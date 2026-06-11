@@ -374,12 +374,11 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 sx={{
                                     fontFamily: '"Open Sans", sans-serif',
                                     fontWeight: 600,
-                                    fontSize: unit ? valueFontSize : '64px',
-                                    lineHeight: unit ? '40px' : 'normal',
+                                    fontSize: valueFontSize,
+                                    lineHeight: '40px',
                                     fontStyle: 'normal',
                                     color: '#353C44',
                                     textAlign: 'center',
-                                    ...(unit ? {} : { fontFeatureSettings: "'liga' off, 'clig' off" }),
                                 }}
                             >
                                 {normalizedValue.toLocaleString()}
