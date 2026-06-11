@@ -209,6 +209,9 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
+                '& .recharts-sector:focus, & .recharts-sector:focus-visible': {
+                    outline: 'none',
+                },
             }}
         >
             <ResponsiveContainer width={240} height="100%">
