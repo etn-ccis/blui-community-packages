@@ -68,8 +68,8 @@ const inputConfig: InputConfig = [
 const GaugePreview: PreviewComponent = ({ data }) => {
   const {
     value,
-    min=0,
-    max=111270,
+    min = 0,
+    max = 111270,
     unit,
     subtitle,
     width,
@@ -83,7 +83,12 @@ const GaugePreview: PreviewComponent = ({ data }) => {
   } = data;
   return (
     <Box
-      sx={{ alignItems: "center", display: "flex", justifyContent: "center", height: "100%" }}
+      sx={{
+        alignItems: "center",
+        display: "flex",
+        justifyContent: "center",
+        height: "100%",
+      }}
     >
       <GaugeChart
         value={value as number}
