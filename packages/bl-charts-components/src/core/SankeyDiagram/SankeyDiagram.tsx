@@ -354,7 +354,7 @@ const SankeyNodeShape = ({
         onMouseLeave={onMouseLeave}
         style={{ cursor: 'pointer', transition: 'opacity 0.15s ease' }}
     >
-        <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={2} ry={2} />
+        <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={0} ry={0} />
         {showLabels && (
             <text
                 x={node.x + nodeWidth + 8}
