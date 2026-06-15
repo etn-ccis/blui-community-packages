@@ -383,7 +383,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                     fontStyle: 'normal',
                                     color: valueTextColor,
                                     textAlign: 'center',
-                                    mt: 1
+                                    mt: 1,
                                 }}
                             >
                                 {normalizedValue.toLocaleString()}

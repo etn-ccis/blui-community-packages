@@ -486,7 +486,7 @@ const MultiPointTooltipWithHeading = ({
                     color: theme.palette.text.primary,
                 }}
             >
-                {payload[0].payload[xAxisKey]}
+                <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0].payload[xAxisKey]}</Box>
                 {payload.map((line, index) => (
                     <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
                         <Box
