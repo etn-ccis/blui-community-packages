@@ -2119,6 +2119,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@blui-community/bl-charts-components@workspace:packages/bl-charts-components"
   dependencies:
+    "@brightlayer-ui/colors": 3.1.1
     "@brightlayer-ui/eslint-config": ^3.0.1
     "@brightlayer-ui/prettier-config": ^1.0.3
     "@brightlayer-ui/react-components": ^6.3.0
@@ -2139,6 +2140,7 @@ __metadata:
     typescript: ^5.5.4
   peerDependencies:
     "@brightlayer-ui/react-components": ^6.3.0
+    "@mui/icons-material": ^5.16.7
     "@mui/material": ^5.16.7
     react: ^17.0.0 || ^18.0.0
     react-dom: ^17.0.0 || ^18.0.0
@@ -2152,19 +2154,19 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@brightlayer-ui/colors@npm:4.0.0":
-  version: 4.0.0
-  resolution: "@brightlayer-ui/colors@npm:4.0.0"
-  checksum: 0d3e8094fd5b9d7170e4c8e3b1b303633ba5e95a9b041721079dcd39c7a3adbd4b67a3e6711a709fab0968a7791dae28267eec11d462a4d1baccaa461f1c54bb
-  languageName: node
-  linkType: hard
-
-"@brightlayer-ui/colors@npm:^3.0.0, @brightlayer-ui/colors@npm:^3.1.1":
+"@brightlayer-ui/colors@npm:3.1.1, @brightlayer-ui/colors@npm:^3.0.0, @brightlayer-ui/colors@npm:^3.1.1":
   version: 3.1.1
   resolution: "@brightlayer-ui/colors@npm:3.1.1"
   dependencies:
     "@brightlayer-ui/types": ^2.0.0
   checksum: 27d29a0ca9d272f2f6ac85aaa63df493859c6276e8ba66da56370ff0d6db73ab1d23f10d20097af33760fd66df7171acb2b3c0bc007e8bc394de9da0b720f2c4
+  languageName: node
+  linkType: hard
+
+"@brightlayer-ui/colors@npm:4.0.0":
+  version: 4.0.0
+  resolution: "@brightlayer-ui/colors@npm:4.0.0"
+  checksum: 0d3e8094fd5b9d7170e4c8e3b1b303633ba5e95a9b041721079dcd39c7a3adbd4b67a3e6711a709fab0968a7791dae28267eec11d462a4d1baccaa461f1c54bb
   languageName: node
   linkType: hard
 

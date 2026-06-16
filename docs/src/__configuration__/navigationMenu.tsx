@@ -14,6 +14,8 @@ import BarChartExamples from "../componentDocs/BarCharts/markdown/BarChartExampl
 import BarChartAPIDocs from "../componentDocs/BarCharts/markdown/BarChartAPIDocs.mdx";
 import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
+import GaugeChartExamples from "../componentDocs/GaugeCharts/markdown/GaugeChartExamples.mdx";
+import GaugeChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
 import PieChartExamples from "../componentDocs/PieCharts/markdown/PieChartExamples.mdx";
 import TimeSelectorExamples from "../componentDocs/DataGranularity/markdown/TimeSelectorExamples.mdx";
@@ -31,6 +33,7 @@ import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
+import { GaugePlaygroundComponent } from "../componentDocs/GaugeCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
 import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
 import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
@@ -135,6 +138,28 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <PieChartPlaygroundComponent />,
+              },
+            ],
+          },
+          {
+            title: "Gauge Chart",
+            path: "gauge-charts/",
+            element: <ComponentPreviewPage title={"Gauge Chart"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <GaugeChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <GaugeChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <GaugePlaygroundComponent />,
               },
             ],
           },

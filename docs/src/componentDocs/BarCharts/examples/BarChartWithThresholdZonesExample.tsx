@@ -4,7 +4,7 @@ import { data } from "../../data/data";
 import { BarChart } from "@blui-community/bl-charts-components";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import WarningIcon from "@mui/icons-material/Warning";
-import ErrorIcon from "@mui/icons-material/Error";
+import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
 
 export const BarChartWithThresholdZonesExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
@@ -31,7 +31,7 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
           min: 3000,
           max: 4000,
           color: "#CA3C3D",
-          icon: <ErrorIcon fontSize="small" />,
+          icon: <NotificationImportantIcon fontSize="small" />,
         },
       ]}
       tooltip
