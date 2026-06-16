@@ -9,7 +9,6 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    Legend,
     ReferenceLine,
     ReferenceArea,
     ResponsiveContainer,
@@ -110,54 +109,49 @@ const CheckboxLegend = ({
 };
 
 // changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
-    const theme = useTheme();
+// const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
+//     const theme = useTheme();
 
-    if (!payload) {
-        return null;
-    }
+//     if (!payload) {
+//         return null;
+//     }
 
-    return (
-        <Box
-            sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px', paddingBottom: '24px' }}
-        >
-            {payload.map((item) => (
-                <Box
-                    key={item.dataKey}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: '8px',
-                        fontFamily: 'Open Sans',
-                        fontStyle: 'normal',
-                        fontWeight: 400,
-                        fontSize: '14px',
-                    }}
-                >
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            width: '12px',
-                            height: '12px',
-                            backgroundColor: item.color,
-                            borderRadius: '50%',
-                        }}
-                    />
-                    <Typography color={theme?.palette.text.primary}>{item.value}</Typography>
-                </Box>
-            ))}
-        </Box>
-    );
-};
+//     return (
+//         <Box
+//             sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px', paddingBottom: '24px' }}
+//         >
+//             {payload.map((item) => (
+//                 <Box
+//                     key={item.dataKey}
+//                     sx={{
+//                         display: 'flex',
+//                         flexDirection: 'row',
+//                         alignItems: 'center',
+//                         gap: '8px',
+//                         fontFamily: 'Open Sans',
+//                         fontStyle: 'normal',
+//                         fontWeight: 400,
+//                         fontSize: '14px',
+//                     }}
+//                 >
+//                     <Box
+//                         sx={{
+//                             display: 'flex',
+//                             width: '12px',
+//                             height: '12px',
+//                             backgroundColor: item.color,
+//                             borderRadius: '50%',
+//                         }}
+//                     />
+//                     <Typography color={theme?.palette.text.primary}>{item.value}</Typography>
+//                 </Box>
+//             ))}
+//         </Box>
+//     );
+// };
 
 // Create custom y axis tick with units.  Uses the BLUI channel value style
-const YChannelValueLabel = ({
-    y,
-    payload,
-    yAxisUnit,
-    channelFont,
-}: LineChartYChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
     return (
@@ -676,97 +670,96 @@ const MultiPointTooltipWithHeadingEpoch = ({
     return null;
 };
 
-
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
-            {payload.map((entry) => {
-                const { dataKey, color } = entry;
-                return (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+        {payload.map((entry) => {
+            const { dataKey, color } = entry;
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: '8px',
+                    }}
+                >
                     <Box
-                        key={dataKey}
                         sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: '8px',
+                            width: '12px',
+                            height: '12px',
+                            borderRadius: '50%',
+                            backgroundColor: color,
                         }}
-                    >
-                        <Box
-                            sx={{
-                                width: '12px',
-                                height: '12px',
-                                borderRadius: '50%',
-                                backgroundColor: color,
-                            }}
-                        />
-                        <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
-                    </Box>
-                );
-            })}
-        </Box>
-    );
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
 
-    // const CheckboxLegend = ({
-    //     payload,
-    //     disable,
-    //     checked,
-    //     handleLegendChange,
-    //     setDisable,
-    // }: LineChartCheckboxLegendProps): JSX.Element => (
-    //     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
-    //         {payload.map((entry, index) => {
-    //             const { dataKey, color } = entry;
-    //             return (
-    //                 <Box
-    //                     key={dataKey}
-    //                     sx={{
-    //                         display: 'flex',
-    //                         flexDirection: 'row',
-    //                         lineHeight: '20px',
-    //                         height: '20px',
-    //                         paddingRight: '30px',
-    //                     }}
-    //                 >
-    //                     <Checkbox
-    //                         checked={checked ? checked[index] : false}
-    //                         name={dataKey}
-    //                         sx={{
-    //                             color,
-    //                             '&.Mui-checked': {
-    //                                 color: { color },
-    //                             },
-    //                             '&:hover': {
-    //                                 backgroundColor: 'transparent',
-    //                             },
-    //                         }}
-    //                         onClick={() => {
-    //                             handleLegendClick(dataKey, disable, setDisable);
-    //                             if (handleLegendChange) {
-    //                                 handleLegendChange(index);
-    //                             }
-    //                         }}
-    //                     />
-    //                     <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
-    //                 </Box>
-    //             );
-    //         })}
-    //     </Box>
-    // );
+// const CheckboxLegend = ({
+//     payload,
+//     disable,
+//     checked,
+//     handleLegendChange,
+//     setDisable,
+// }: LineChartCheckboxLegendProps): JSX.Element => (
+//     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+//         {payload.map((entry, index) => {
+//             const { dataKey, color } = entry;
+//             return (
+//                 <Box
+//                     key={dataKey}
+//                     sx={{
+//                         display: 'flex',
+//                         flexDirection: 'row',
+//                         lineHeight: '20px',
+//                         height: '20px',
+//                         paddingRight: '30px',
+//                     }}
+//                 >
+//                     <Checkbox
+//                         checked={checked ? checked[index] : false}
+//                         name={dataKey}
+//                         sx={{
+//                             color,
+//                             '&.Mui-checked': {
+//                                 color: { color },
+//                             },
+//                             '&:hover': {
+//                                 backgroundColor: 'transparent',
+//                             },
+//                         }}
+//                         onClick={() => {
+//                             handleLegendClick(dataKey, disable, setDisable);
+//                             if (handleLegendChange) {
+//                                 handleLegendChange(index);
+//                             }
+//                         }}
+//                     />
+//                     <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+//                 </Box>
+//             );
+//         })}
+//     </Box>
+// );
 
-    const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
-        <foreignObject x={x - 12} y={y} width="100px" height="417px">
-            <ChannelValue
-                value={payload.value}
-                fontSize={channelFont}
-                unitSpace="show"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
-        </foreignObject>
-    );
+const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 12} y={y} width="100px" height="417px">
+        <ChannelValue
+            value={payload.value}
+            fontSize={channelFont}
+            unitSpace="show"
+            justify-content="flex-start"
+            flex-wrap="wrap"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
 //----------------------------------------------------------------------------------------------------
 //                                        Chart Code
 //----------------------------------------------------------------------------------------------------
@@ -812,7 +805,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
-    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
+    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 0 : 2);
 
     // const legendOn: JSX.Element | null = ((): JSX.Element | null => {
     //     if (legendType === 'interactive') {
@@ -983,10 +976,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     }, [dots]);
 
     const legendPayload = lines?.map((line) => ({
-                                dataKey: line.dataKey,
-                                color: line.stroke ?? '',
-                                value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
-                            }));
+        dataKey: line.dataKey,
+        color: line.stroke ?? '',
+        value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
+    }));
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -1006,26 +999,27 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         >
             {legendType &&
                 (legendType === 'standard' ? (
-                        <CircleLegend payload={legendPayload} />
-                    ) : (
-                        legendType === 'interactive' && (
+                    <CircleLegend payload={legendPayload} />
+                ) : (
+                    legendType === 'interactive' && (
                         <CheckboxLegend
-                        payload={legendPayload}
-                        disable={disable}
-                        setDisable={setDisable}
-                        checked={checked}
-                        handleLegendChange={handleLegendChange}
-                        setChecked={setChecked} 
-                    />
-                )))}
+                            payload={legendPayload}
+                            disable={disable}
+                            setDisable={setDisable}
+                            checked={checked}
+                            handleLegendChange={handleLegendChange}
+                            setChecked={setChecked}
+                        />
+                    )
+                ))}
             <ResponsiveContainer height={maxHeight}>
                 <RechartsLineChart
                     data={isPredictiveData ? undefined : data}
                     margin={{
                         left: size === 'large' ? 16 : 8,
-                        right: size === 'large' ? 16 : 8,
                         top: 18,
                     }}
+                    width={1080}
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis
@@ -1052,17 +1046,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         }
                         axisLine={false}
                         interval={tickInterval}
+                        padding={{ left: 8, right: 8 }}
                     />
                     <YAxis
                         tickLine={false}
                         tickMargin={10}
                         interval={0}
                         tick={(tickProps) => (
-                            <YChannelValueLabel
-                                {...tickProps}
-                                yAxisUnit={yAxisUnit ?? ''}
-                                channelFont={channelFont}
-                            />
+                            <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit ?? ''} channelFont={channelFont} />
                         )}
                         {...(useMinMaxDomain && {
                             domain: [
