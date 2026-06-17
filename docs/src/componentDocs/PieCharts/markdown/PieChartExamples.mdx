@@ -1,6 +1,11 @@
 import { SimplePieChart } from '../examples/SimplePieChart';
 import { PieChartHorizontalLegendValues } from '../examples/PieChartHorizontalLegendValues';
 import { PieChartVerticalLegendValues } from '../examples/PieChartVerticalLegendValues';
+import { PieChartVerticalLegendPercentage } from '../examples/PieChartVerticalLegendPercentage';
+import { RingChartWithTotalValue } from '../examples/RingChartWithTotalValue';
+import { RingChartHorizontalLegendValues } from '../examples/RingChartHorizontalLegendValues';
+import { RingChartVerticalLegendValues } from '../examples/RingChartVerticalLegendValues';
+import { RingChartVerticalLegendPercentage } from '../examples/RingChartVerticalLegendPercentage';
 
 ## Simple Pie Chart
 
@@ -16,6 +21,36 @@ Use `showLegendValues="horizontal"` to display the value and percentage for each
 
 ## With Vertical Legend Values
 
-Use `showLegendValues="vertical"` to stack the value and percentage below each legend label, keeping the layout within the chart's standard width.
+Use `showLegendValues="vertical"` to stack the value below each legend label, keeping the layout within the chart's standard width.
 
 <PieChartVerticalLegendValues />
+
+## With Vertical Legend Values and Percentage
+
+Add `showVerticalLegendPercentage` to also display the percentage for each segment. The legend switches to a two-column grid layout.
+
+<PieChartVerticalLegendPercentage />
+
+## Ring Chart with Total Value
+
+When `variant="ring"` is set, the sum of all data values and the shared `unit` are automatically displayed in the center of the ring. Use `centerLabel` and `centerUnit` to override these defaults.
+
+<RingChartWithTotalValue />
+
+## Ring Chart with Horizontal Legend Values
+
+Combine `variant="ring"` with `showLegendValues="horizontal"` to display the ring chart with the total value in the center and two extra legend columns showing the raw value and percentage for each segment.
+
+<RingChartHorizontalLegendValues />
+
+## Ring Chart with Vertical Legend Values
+
+Combine `variant="ring"` with `showLegendValues="vertical"` to display the ring chart with the total value in the center and the value stacked below each legend label.
+
+<RingChartVerticalLegendValues />
+
+## Ring Chart with Vertical Legend Values and Percentage
+
+Add `showVerticalLegendPercentage` alongside `variant="ring"` and `showLegendValues="vertical"` to also display the percentage for each segment. The legend switches to a two-column grid layout.
+
+<RingChartVerticalLegendPercentage />

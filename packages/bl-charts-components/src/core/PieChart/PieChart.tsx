@@ -95,7 +95,17 @@ const HighlightPieChartSegment = (shapeProps: any): JSX.Element => {
 };
 
 export const PieChart: React.FC<PieChartProps> = (props) => {
-    const { data, size = 'large', legend = 'right', donut = false, showLegendValues = 'off', tooltip = true } = props;
+    const {
+        data,
+        size = 'large',
+        legend = 'right',
+        variant = 'pie',
+        showLegendValues = 'off',
+        showVerticalLegendPercentage = false,
+        tooltip = true,
+        hideCentralValue = false,
+    } = props;
+    const isRing = variant === 'ring';
     const isHorizontalValues = showLegendValues === 'horizontal';
     const isVerticalValues = showLegendValues === 'vertical';
     const fontSize = '16px';
@@ -119,6 +129,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     const pieRadius = pieDiameter / 2;
     const showLegend = legend !== 'off';
     const total = enrichedData.reduce((sum, item) => sum + item.value, 0);
+
+    // Center label: shown by default when variant='ring', hidden when hideCentralValue=true
+    const resolvedCenterLabel = isRing && !hideCentralValue ? total.toLocaleString() : undefined;
+    const resolvedCenterUnit = isRing && !hideCentralValue ? (enrichedData[0]?.unit ?? undefined) : undefined;
 
     const renderChannelValue = (value: string, unit?: string): JSX.Element => (
         <Box style={{ display: 'flex', alignItems: 'center' }}>
@@ -168,10 +182,17 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
             style={{
                 fontFamily: 'Open Sans',
                 display: 'flex',
-                width: isHorizontalValues ? '653px' : containerW,
+                width: isHorizontalValues
+                    ? '653px'
+                    : isVerticalValues
+                      ? showVerticalLegendPercentage
+                          ? `${pieDiameter + 396}px`
+                          : containerW
+                      : containerW,
+                minWidth: undefined,
                 maxWidth: '100%',
-                height: isVerticalValues ? '374px' : containerH,
-                minHeight: isVerticalValues ? '374px' : containerH,
+                height: isVerticalValues ? undefined : containerH,
+                minHeight: containerH,
                 padding: isHorizontalValues || isVerticalValues ? '24px 40px' : padding,
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -186,66 +207,142 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '24px',
-                        alignSelf: 'stretch',
+                        alignSelf: isVerticalValues ? 'auto' : 'stretch',
                         justifyContent: 'center',
                     }}
                 >
                     {isVerticalValues ? (
                         /* Vertical: each item stacks name above value */
-                        <Box
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                flexWrap: 'wrap',
-                                gap: '24px',
-                                alignItems: 'flex-start',
-                                alignContent: 'flex-start',
-                                alignSelf: 'stretch',
-                            }}
-                        >
-                            {enrichedData.map((item) => (
-                                <Box
-                                    key={`legend-left-${item.name}`}
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '2px',
-                                        alignItems: 'flex-start',
-                                    }}
-                                >
-                                    <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        showVerticalLegendPercentage ? (
+                            /* Grid variant: 2 columns, fit-content, gap 36px, with percentage row */
+                            <Box
+                                style={{
+                                    display: 'inline-grid',
+                                    gridTemplateColumns: 'repeat(2, fit-content(100%))',
+                                    gap: '36px',
+                                }}
+                            >
+                                {enrichedData.map((item) => (
+                                    <Box
+                                        key={`legend-left-${item.name}`}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                            width: '120px',
+                                        }}
+                                    >
                                         <Box
                                             style={{
-                                                width: '12px',
-                                                height: '12px',
-                                                borderRadius: '50%',
-                                                backgroundColor: item.fill,
-                                                flexShrink: 0,
-                                            }}
-                                        />
-                                        <span
-                                            style={{
-                                                color: legendTextColor,
-                                                fontSize,
-                                                fontStyle: 'normal',
-                                                fontWeight: 400,
-                                                lineHeight: 'normal',
-                                                fontFeatureSettings: "'liga' off, 'clig' off",
-                                                maxWidth: '160px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '4px',
+                                                height: '24px',
+                                                width: '100%',
                                             }}
                                         >
-                                            {item.name}
-                                        </span>
+                                            <Box
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    maxWidth: '160px',
+                                                    flexShrink: 0,
+                                                }}
+                                            >
+                                                {item.name}
+                                            </span>
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                height: '24px',
+                                                paddingLeft: '16px',
+                                                alignItems: 'center',
+                                                alignSelf: 'stretch',
+                                            }}
+                                        >
+                                            {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                height: '24px',
+                                                paddingLeft: '16px',
+                                                alignItems: 'center',
+                                                alignSelf: 'stretch',
+                                            }}
+                                        >
+                                            {renderChannelValue(String(Math.round((item.value / total) * 100)), '%')}
+                                        </Box>
                                     </Box>
-                                    <Box style={{ paddingLeft: '20px' }}>
-                                        {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                ))}
+                            </Box>
+                        ) : (
+                            /* Default: single column */
+                            <Box
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '24px',
+                                    alignItems: 'flex-start',
+                                }}
+                            >
+                                {enrichedData.map((item) => (
+                                    <Box
+                                        key={`legend-left-${item.name}`}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                        }}
+                                    >
+                                        <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <Box
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    maxWidth: '160px',
+                                                }}
+                                            >
+                                                {item.name}
+                                            </span>
+                                        </Box>
+                                        <Box style={{ paddingLeft: '20px' }}>
+                                            {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                        </Box>
                                     </Box>
-                                    <Box style={{ paddingLeft: '20px' }}>
-                                        {renderChannelValue(String(Math.round((item.value / total) * 100)), '%')}
-                                    </Box>
-                                </Box>
-                            ))}
-                        </Box>
+                                ))}
+                            </Box>
+                        )
                     ) : isHorizontalValues ? (
                         <>
                             {/* Names column: dot + label, 112px wide, 32px row gap */}
@@ -338,6 +435,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
+                                justifyContent: 'center',
                             }}
                         >
                             {enrichedData.map((item) => (
@@ -380,6 +478,12 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     maxWidth: `${pieDiameter}px`,
                     maxHeight: `${pieDiameter}px`,
                     flexShrink: 0,
+                    position: 'relative',
+                }}
+                sx={{
+                    '& path:focus, & path:focus-visible, & g:focus, & g:focus-visible': {
+                        outline: 'none',
+                    },
                 }}
             >
                 <ResponsiveContainer width="100%" height="100%">
@@ -395,8 +499,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             dataKey="value"
                             cx="50%"
                             cy="50%"
-                            innerRadius={donut ? pieRadius * 0.7 : 0}
+                            innerRadius={isRing ? pieRadius * 0.7538 : 0}
                             outerRadius={pieRadius}
+                            isAnimationActive={false}
                             style={{ cursor: 'pointer' }}
                         >
                             {enrichedData.map((sector, index) => (
@@ -411,7 +516,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         {tooltip && (
                             <Tooltip
                                 content={(tooltipProps) => <SinglePointTooltipNoHeading {...tooltipProps} />}
-                                wrapperStyle={{ outline: 'none' }}
+                                wrapperStyle={{ outline: 'none', zIndex: 10 }}
                             />
                         )}
                         <style>
@@ -450,10 +555,61 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                     background-color: green;
                                     border-radius: 50%;
                                 }
+                                .recharts-sector:focus,
+                                .recharts-sector:focus-visible {
+                                    outline: none;
+                                }
                             `}
                         </style>
                     </RechartsPieChart>
                 </ResponsiveContainer>
+                {isRing && resolvedCenterLabel && (
+                    <Box
+                        style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            pointerEvents: 'none',
+                            maxWidth: `${pieRadius * 0.7538 * 2 * 0.85}px`,
+                            textAlign: 'center',
+                            zIndex: 1,
+                        }}
+                    >
+                        <span
+                            style={{
+                                color: theme.palette.text.primary,
+                                fontFamily: 'Open Sans',
+                                fontSize: size === 'large' ? '34px' : size === 'medium' ? '26px' : '20px',
+                                fontWeight: 600,
+                                lineHeight: 'normal',
+                                fontFeatureSettings: "'liga' off, 'clig' off",
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            {resolvedCenterLabel}
+                        </span>
+                        {resolvedCenterUnit && (
+                            <span
+                                style={{
+                                    color: theme.palette.text.primary,
+                                    fontFamily: 'Open Sans',
+                                    fontSize: size === 'large' ? '20px' : size === 'medium' ? '16px' : '14px',
+                                    fontWeight: 300,
+                                    lineHeight: 'normal',
+                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                {resolvedCenterUnit}
+                            </span>
+                        )}
+                    </Box>
+                )}
             </Box>
             {showLegend && legend === 'right' && (
                 <Box
@@ -461,66 +617,142 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '24px',
-                        alignSelf: 'stretch',
+                        alignSelf: isVerticalValues ? 'auto' : 'stretch',
                         justifyContent: 'center',
                     }}
                 >
                     {isVerticalValues ? (
                         /* Vertical: each item stacks name above value */
-                        <Box
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                flexWrap: 'wrap',
-                                gap: '24px',
-                                alignItems: 'flex-start',
-                                alignContent: 'flex-start',
-                                alignSelf: 'stretch',
-                            }}
-                        >
-                            {enrichedData.map((item) => (
-                                <Box
-                                    key={`legend-right-${item.name}`}
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '2px',
-                                        alignItems: 'flex-start',
-                                    }}
-                                >
-                                    <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        showVerticalLegendPercentage ? (
+                            /* Grid variant: 2 columns, fit-content, gap 36px, with percentage row */
+                            <Box
+                                style={{
+                                    display: 'inline-grid',
+                                    gridTemplateColumns: 'repeat(2, fit-content(100%))',
+                                    gap: '36px',
+                                }}
+                            >
+                                {enrichedData.map((item) => (
+                                    <Box
+                                        key={`legend-right-${item.name}`}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                            width: '120px',
+                                        }}
+                                    >
                                         <Box
                                             style={{
-                                                width: '12px',
-                                                height: '12px',
-                                                borderRadius: '50%',
-                                                backgroundColor: item.fill,
-                                                flexShrink: 0,
-                                            }}
-                                        />
-                                        <span
-                                            style={{
-                                                color: legendTextColor,
-                                                fontSize,
-                                                fontStyle: 'normal',
-                                                fontWeight: 400,
-                                                lineHeight: 'normal',
-                                                fontFeatureSettings: "'liga' off, 'clig' off",
-                                                maxWidth: '160px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                height: '24px',
+                                                width: '100%',
                                             }}
                                         >
-                                            {item.name}
-                                        </span>
+                                            <Box
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    maxWidth: '160px',
+                                                    flexShrink: 0,
+                                                }}
+                                            >
+                                                {item.name}
+                                            </span>
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                height: '24px',
+                                                paddingLeft: '16px',
+                                                alignItems: 'center',
+                                                alignSelf: 'stretch',
+                                            }}
+                                        >
+                                            {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                height: '24px',
+                                                paddingLeft: '16px',
+                                                alignItems: 'center',
+                                                alignSelf: 'stretch',
+                                            }}
+                                        >
+                                            {renderChannelValue(String(Math.round((item.value / total) * 100)), '%')}
+                                        </Box>
                                     </Box>
-                                    <Box style={{ paddingLeft: '20px' }}>
-                                        {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                ))}
+                            </Box>
+                        ) : (
+                            /* Default: single column, wraps to 2nd column on overflow */
+                            <Box
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '24px',
+                                    alignItems: 'flex-start',
+                                }}
+                            >
+                                {enrichedData.map((item) => (
+                                    <Box
+                                        key={`legend-right-${item.name}`}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                        }}
+                                    >
+                                        <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <Box
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    maxWidth: '160px',
+                                                }}
+                                            >
+                                                {item.name}
+                                            </span>
+                                        </Box>
+                                        <Box style={{ paddingLeft: '20px' }}>
+                                            {renderChannelValue(item.value.toLocaleString(), item.unit)}
+                                        </Box>
                                     </Box>
-                                    <Box style={{ paddingLeft: '20px' }}>
-                                        {renderChannelValue(String(Math.round((item.value / total) * 100)), '%')}
-                                    </Box>
-                                </Box>
-                            ))}
-                        </Box>
+                                ))}
+                            </Box>
+                        )
                     ) : isHorizontalValues ? (
                         <>
                             {/* Names column: dot + label, 112px wide, 32px row gap */}
@@ -613,6 +845,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
+                                justifyContent: 'center',
                             }}
                         >
                             {enrichedData.map((item) => (
