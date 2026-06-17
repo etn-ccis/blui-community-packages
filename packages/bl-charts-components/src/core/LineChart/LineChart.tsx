@@ -37,7 +37,9 @@ import { CheckCircle, Warning, NotificationsActive } from '@mui/icons-material';
 //----------------------------------------------------------------------------------------------------
 
 // function for label of reference line both text and chip style
-// Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
+// The reference line is drawn here (the recharts ReferenceLine stroke is set to transparent) so that
+// for the "text" style we can leave a real transparent gap in the line behind the label. This matches
+// the Figma design where the line is hidden behind the label with no background color added.
 const CustomRefLabel = ({
     refLineStyle,
     pos,
@@ -46,60 +48,116 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
 }: LineChartCustomRefLabelProps): JSX.Element => {
+    const theme = useTheme();
+    const textRef = useRef<SVGTextElement | null>(null);
+    const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
+    const isHorizontal = pos === 'y';
+    const labelText = isHorizontal ? yRefLabelText : xRefLabelText;
+    const lineColor = theme.palette.text.primary;
+
+    const lineStart = viewBox.x;
+    const lineEndX = viewBox.x + viewBox.width;
+    const lineTopY = viewBox.y;
+    const lineBottomY = viewBox.y + (viewBox.height ?? 0);
+    const gapPad = 2;
+
+    useEffect(() => {
+        const node = textRef.current as unknown as {
+            getBBox?: () => { x: number; y: number; width: number; height: number };
+        } | null;
+        if (node?.getBBox) {
+            const box = node.getBBox();
+            setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height]);
+
     const positionRef = (): number => (isOutside ? viewBox.width + 60 : viewBox.width - 10);
 
-    return refLineStyle === 'text' ? (
+    const textStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
+        fontStyle: 'normal',
+        fontWeight: 600,
+        fontSize: '12px',
+        lineHeight: '16px',
+        fill: lineColor,
+    };
+
+    if (refLineStyle === 'text') {
+        // Reference line label sits on the line, and the line has a real transparent gap behind it.
+        // Horizontal: label at the right with a horizontal gap. Vertical: label near the top with a vertical gap.
+        const textX = isHorizontal ? (isOutside ? lineEndX + 60 : lineEndX - 24) : viewBox.x;
+        const textAnchor = isHorizontal ? (isOutside ? 'start' : 'end') : 'middle';
+        const verticalTextY = lineTopY + 40;
+        const gapStartX = textBox ? textBox.x - gapPad : 0;
+        const gapEndX = textBox ? textBox.x + textBox.width + gapPad : 0;
+        const gapStartY = textBox ? textBox.y - gapPad : 0;
+        const gapEndY = textBox ? textBox.y + textBox.height + gapPad : 0;
+
+        return (
+            <g>
+                {isHorizontal ? (
+                    textBox ? (
+                        <>
+                            <line x1={lineStart} y1={lineTopY} x2={gapStartX} y2={lineTopY} stroke={lineColor} />
+                            <line x1={gapEndX} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                        </>
+                    ) : (
+                        <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                    )
+                ) : textBox ? (
+                    <>
+                        <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={gapStartY} stroke={lineColor} />
+                        <line x1={lineStart} y1={gapEndY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                    </>
+                ) : (
+                    <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                )}
+                <text
+                    ref={textRef}
+                    x={textX}
+                    y={isHorizontal ? lineTopY : verticalTextY}
+                    dy={isHorizontal ? 4 : 0}
+                    textAnchor={textAnchor}
+                    style={textStyle}
+                >
+                    {labelText}
+                </text>
+            </g>
+        );
+    }
+
+    return (
         <g>
-            <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
-                fill="#ffffff"
-                dy={pos === 'y' ? 3 : 0}
-                dx={pos === 'y' ? 0 : -25}
-                style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
-                    borderColor: 'white',
-                    borderWidth: 5,
-                    fill: '#424e54',
-                    backgroundColor: 'white',
-                    textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
-                }}
-            >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
-            </text>
-        </g>
-    ) : (
-        <g>
+            {isHorizontal ? (
+                <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+            ) : (
+                <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+            )}
             <rect
-                x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
+                x={isHorizontal ? positionRef() : viewBox.x - 35}
+                y={isHorizontal ? viewBox.y - 15 : viewBox.y}
                 width={70}
                 height="30px"
                 rx="15px"
                 fill="#424e54"
             />
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
-                fill="#111"
-                dy={pos === 'y' ? 4 : 20}
-                dx={pos === 'y' ? 11 : -23}
+                x={isHorizontal ? positionRef() : viewBox.x}
+                y={viewBox.y}
+                dy={isHorizontal ? 4 : 20}
+                dx={isHorizontal ? 11 : -23}
                 style={{
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
-                    fontWeight: '600',
+                    fontWeight: 600,
                     fontSize: '12px',
                     lineHeight: '16px',
-                    textAlign: 'center',
                     fill: '#ffffff',
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {labelText}
             </text>
         </g>
     );
@@ -1093,7 +1151,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <>
                             <ReferenceLine
                                 y={ThresholdOne}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
@@ -1106,7 +1164,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             />
                             <ReferenceLine
                                 y={ThresholdTwo}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
@@ -1123,26 +1181,26 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <>
                             <ReferenceLine
                                 x={StartOfRange}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextOne}
+                                        xRefLabelText={underlayTextOne || 'Warning'}
                                         width="100%"
                                     />
                                 }
                             />
                             <ReferenceLine
                                 x={EndOfRange}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextTwo}
+                                        xRefLabelText={underlayTextTwo || 'Critical'}
                                         width="100%"
                                     />
                                 }
@@ -1152,7 +1210,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {yRefLineValue && (
                         <ReferenceLine
                             y={yRefLineValue}
-                            stroke={theme.palette.text.primary}
+                            stroke="transparent"
                             label={
                                 <CustomRefLabel
                                     pos="y"
@@ -1167,7 +1225,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {xRefLineValue && (
                         <ReferenceLine
                             x={xRefLineValue}
-                            stroke={theme.palette.text.primary}
+                            stroke="transparent"
                             label={
                                 <CustomRefLabel
                                     refLineStyle={xRefLineStyle}
