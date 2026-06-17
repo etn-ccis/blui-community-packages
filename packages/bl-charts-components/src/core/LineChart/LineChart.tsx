@@ -36,217 +36,6 @@ import { CheckCircle, Warning, NotificationsActive } from '@mui/icons-material';
 //                                       Common Custom functions
 //----------------------------------------------------------------------------------------------------
 
-// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.
-//The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
-
-const handleLegendClick = (
-    dataKey: string,
-    disable: string[],
-    setDisable: React.Dispatch<React.SetStateAction<string[]>>
-): void => {
-    if (_.includes(disable, dataKey)) {
-        setDisable([...disable.filter((obj) => obj !== dataKey)]);
-    } else {
-        setDisable([...disable, dataKey]);
-    }
-};
-
-const handleLegendChange = (
-    index: number,
-    checked: boolean[],
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
-): void => {
-    const newStateCheck = [...checked];
-    newStateCheck[index] = !checked[index];
-    setChecked(newStateCheck);
-};
-
-const CheckboxLegend = ({
-    payload,
-    disable,
-    setDisable,
-    checked,
-    setChecked,
-}: LineChartCheckboxLegendProps & {
-    checked: boolean[];
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>;
-}): JSX.Element => {
-    const theme = useTheme();
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
-            {payload.map((entry, index) => {
-                const { dataKey, color } = entry;
-                return (
-                    <FormControlLabel
-                        key={dataKey}
-                        control={
-                            <Checkbox
-                                checked={checked[index]}
-                                name={dataKey}
-                                sx={{
-                                    color,
-                                    '&.Mui-checked': {
-                                        color,
-                                    },
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                    },
-                                }}
-                                onClick={() => {
-                                    handleLegendClick(dataKey, disable, setDisable);
-                                    handleLegendChange(index, checked, setChecked);
-                                }}
-                                value={dataKey}
-                            />
-                        }
-                        label={dataKey}
-                        sx={{ color: theme?.palette.text.primary }}
-                    />
-                );
-            })}
-        </Box>
-    );
-};
-
-// changes the default legend to a colored square and then the name of the data.
-// const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
-//     const theme = useTheme();
-
-//     if (!payload) {
-//         return null;
-//     }
-
-//     return (
-//         <Box
-//             sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px', paddingBottom: '24px' }}
-//         >
-//             {payload.map((item) => (
-//                 <Box
-//                     key={item.dataKey}
-//                     sx={{
-//                         display: 'flex',
-//                         flexDirection: 'row',
-//                         alignItems: 'center',
-//                         gap: '8px',
-//                         fontFamily: 'Open Sans',
-//                         fontStyle: 'normal',
-//                         fontWeight: 400,
-//                         fontSize: '14px',
-//                     }}
-//                 >
-//                     <Box
-//                         sx={{
-//                             display: 'flex',
-//                             width: '12px',
-//                             height: '12px',
-//                             backgroundColor: item.color,
-//                             borderRadius: '50%',
-//                         }}
-//                     />
-//                     <Typography color={theme?.palette.text.primary}>{item.value}</Typography>
-//                 </Box>
-//             ))}
-//         </Box>
-//     );
-// };
-
-// Create custom y axis tick with units.  Uses the BLUI channel value style
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
-    const labelHeight = 20;
-    const ypos = y - labelHeight / 2;
-    return (
-        <foreignObject x="0" y={ypos} width={'60px'} height={`${labelHeight}px`}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    alignItems: 'center',
-                    width: '100%',
-                    height: '100%',
-                }}
-            >
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
-            </Box>
-        </foreignObject>
-    );
-};
-
-// Create custom x axis tick.  Uses the BLUI channel value style
-// const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => {
-//     const theme = useTheme();
-
-//     // Convert the payload value to a human-readable date format if it's a timestamp
-//     const formattedValue =
-//         typeof payload?.value === 'number'
-//             ? new Date(payload.value * 1000).toLocaleString('en-GB', {
-//                   hour: '2-digit',
-//                   minute: '2-digit',
-//               })
-//             : payload.value;
-
-//     return (
-//         // <foreignObject x={x - 12} y={y} width="100px" height="417px">
-//         // <foreignObject x={(x ?? 0) - 12} y={y} width="80px" height="30px">
-//         //     <ChannelValue
-//         //         value={formattedValue}
-//         //         fontSize={channelFont}
-//         //         unitSpace="hide"
-//         //         justify-content="flex-start"
-//         //         flex-wrap="wrap"
-//         //         placeholder={undefined}
-//         //         onPointerEnterCapture={undefined}
-//         //         onPointerLeaveCapture={undefined}
-//         //         color={theme?.palette.text.primary}
-//         //     />
-//         // </foreignObject>
-//         <foreignObject x={x} y={y} width="100px" height="417px">
-//             <ChannelValue
-//                 value={formattedValue}
-//                 fontSize={channelFont}
-//                 unitSpace="hide"
-//                 justify-content="flex-start"
-//                 flex-wrap="wrap"
-//                 placeholder={undefined}
-//                 onPointerEnterCapture={undefined}
-//                 onPointerLeaveCapture={undefined}
-//                 color={'red'}
-//             />
-//         </foreignObject>
-//     );
-// };
-
-// const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => {
-//     const theme = useTheme();
-//     const formattedValue =
-//         typeof payload?.value === 'number'
-//             ? new Date(payload.value * 1000).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' })
-//             : payload?.value;
-
-//     return (
-//         <text
-//             x={x+24}
-//             y={y}
-//             dy={16}
-//             textAnchor="middle"
-//             fill={theme.palette.text.primary}
-//             fontFamily="Open Sans"
-//             fontSize={channelFont}
-//             width={48}
-//             style={{ backgroundColor: 'red' }}
-//         >
-//             {formattedValue}
-//         </text>
-//     );
-// };
-
 // function for label of reference line both text and chip style
 // Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
 const CustomRefLabel = ({
@@ -522,6 +311,7 @@ const SinglePointTooltipWithHeading = ({
     }
     return null;
 };
+
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions for Predictive Line Chart
 //----------------------------------------------------------------------------------------------------
@@ -699,53 +489,68 @@ const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     </Box>
 );
 
-// const CheckboxLegend = ({
-//     payload,
-//     disable,
-//     checked,
-//     handleLegendChange,
-//     setDisable,
-// }: LineChartCheckboxLegendProps): JSX.Element => (
-//     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
-//         {payload.map((entry, index) => {
-//             const { dataKey, color } = entry;
-//             return (
-//                 <Box
-//                     key={dataKey}
-//                     sx={{
-//                         display: 'flex',
-//                         flexDirection: 'row',
-//                         lineHeight: '20px',
-//                         height: '20px',
-//                         paddingRight: '30px',
-//                     }}
-//                 >
-//                     <Checkbox
-//                         checked={checked ? checked[index] : false}
-//                         name={dataKey}
-//                         sx={{
-//                             color,
-//                             '&.Mui-checked': {
-//                                 color: { color },
-//                             },
-//                             '&:hover': {
-//                                 backgroundColor: 'transparent',
-//                             },
-//                         }}
-//                         onClick={() => {
-//                             handleLegendClick(dataKey, disable, setDisable);
-//                             if (handleLegendChange) {
-//                                 handleLegendChange(index);
-//                             }
-//                         }}
-//                     />
-//                     <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
-//                 </Box>
-//             );
-//         })}
-//     </Box>
-// );
+// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.
+//The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
+const handleLegendClick = (
+    dataKey: string,
+    disable: string[],
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>
+): void => {
+    if (_.includes(disable, dataKey)) {
+        setDisable([...disable.filter((obj) => obj !== dataKey)]);
+    } else {
+        setDisable([...disable, dataKey]);
+    }
+};
 
+const CheckboxLegend = ({
+    payload,
+    disable,
+    setDisable,
+    checked,
+    handleLegendChange,
+}: LineChartCheckboxLegendProps & {
+    checked: boolean[];
+    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>;
+}): JSX.Element => {
+    const theme = useTheme();
+    return (
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
+            {payload.map((entry, index) => {
+                const { dataKey, color } = entry;
+                return (
+                    <FormControlLabel
+                        key={dataKey}
+                        control={
+                            <Checkbox
+                                checked={checked[index]}
+                                name={dataKey}
+                                sx={{
+                                    color,
+                                    '&.Mui-checked': {
+                                        color,
+                                    },
+                                    '&:hover': {
+                                        backgroundColor: 'transparent',
+                                    },
+                                }}
+                                onClick={() => {
+                                    handleLegendClick(dataKey, disable, setDisable);
+                                    handleLegendChange?.(index);
+                                }}
+                                value={dataKey}
+                            />
+                        }
+                        label={dataKey}
+                        sx={{ color: theme?.palette.text.primary }}
+                    />
+                );
+            })}
+        </Box>
+    );
+};
+
+// Create custom x axis tick with units.  Uses the BLUI channel value style
 const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
         <ChannelValue
@@ -760,9 +565,35 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelVal
         />
     </foreignObject>
 );
-//----------------------------------------------------------------------------------------------------
-//                                        Chart Code
-//----------------------------------------------------------------------------------------------------
+
+// Create custom y axis tick with units.  Uses the BLUI channel value style
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
+    return (
+        <foreignObject x="0" y={ypos} width={'60px'} height={`${labelHeight}px`}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
+        </foreignObject>
+    );
+};
 
 export const LineChart: React.FC<LineChartProps> = (props) => {
     const {
@@ -806,51 +637,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 0 : 2);
-
-    // const legendOn: JSX.Element | null = ((): JSX.Element | null => {
-    //     if (legendType === 'interactive') {
-    //         return (
-    //             <Legend
-    //                 className="legend-label"
-    //                 layout="horizontal"
-    //                 verticalAlign="top"
-    //                 content={() => (
-    //                     <CheckboxLegend
-    //                         payload={lines?.map((line) => ({
-    //                             dataKey: line.dataKey,
-    //                             color: line.stroke ?? '',
-    //                             value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
-    //                         }))}
-    //                         disable={disable}
-    //                         setDisable={setDisable}
-    //                         checked={checked}
-    //                         setChecked={setChecked}
-    //                     />
-    //                 )}
-    //             />
-    //         );
-    //     } else if (legendType === 'standard') {
-    //         return (
-    //             <Legend
-    //                 verticalAlign="top"
-    //                 // height={48}
-    //                 align="center"
-    //                 layout="horizontal"
-    //                 content={() => (
-    //                     <CustomLegend
-    //                         payload={lines?.map((line) => ({
-    //                             dataKey: line.dataKey,
-    //                             color: line.stroke ?? '',
-    //                             value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
-    //                         }))}
-    //                     />
-    //                 )}
-    //                 wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
-    //             />
-    //         );
-    //     }
-    //     return null;
-    // })();
 
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
@@ -1039,14 +825,13 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         scale={isPredictiveData ? 'time' : undefined}
                         domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
                         // interval={!isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined}
+                        interval={tickInterval}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                         stroke={data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'}
                         strokeDasharray={
                             data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
                         }
                         axisLine={false}
-                        interval={tickInterval}
-                        padding={{ left: 8, right: 8 }}
                     />
                     <YAxis
                         tickLine={false}
@@ -1064,7 +849,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         axisLine={false}
                     />
                     {tooltipon}
-                    {/* {legendOn} */}
                     {underlays === 'horizontal' ? (
                         <>
                             <ReferenceArea
