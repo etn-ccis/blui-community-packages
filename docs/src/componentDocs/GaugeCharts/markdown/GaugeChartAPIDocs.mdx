@@ -12,7 +12,7 @@
 | `color` | The color of the gauge fill. | `string` | No | `#005EB8` |
 | `trackColor` | The color of the gauge background track. | `string` | No | `'#E0E0E0'` |
 | `showValue` | Whether to show the value text in the center. | `boolean` | No | `true` |
-| `valueFontSize` | Font size for the value text. | `string` | No | `'34px'` |
+| `valueFontSize` | Font size for the value text. | `string` | No | `'34px'` (`'64px'` when `isThreshold` is `true`) |
 | `unitFontSize` | Font size for the unit text. | `string` | No | `'20px'` |
 | `arcThickness` | Thickness of the gauge arc in pixels. | `number` | No | `18` |
 | `startAngle` | Start angle of the arc in degrees. | `number` | No | `180` |
@@ -24,7 +24,7 @@
 | `labelFontColor` | Font color of the label tag. | `string` | No | - |
 | `tooltipText` | Tooltip content shown when hovering the info icon. | `ReactNode` | No | - |
 | `isThreshold` | Enables threshold-based coloring and status labels. | `boolean` | No | `false` |
-| `showThresholdLabels` | Shows threshold value labels around the arc. | `boolean` | No | `isThreshold` |
+| `thresholdVariant` | Display mode for threshold gauges: `'scale'` shows threshold value labels around the arc, `'info'` shows an info icon with tooltip and subtitle. | `'scale' \| 'info'` | No | `'scale'` |
 | `thresholdWarningValue` | Upper bound of the first threshold zone. | `number` | No | `60` |
 | `thresholdHealthyValue` | Upper bound of the second threshold zone. | `number` | No | `80` |
 | `thresholdGreenColor` | Color for values above the healthy threshold. | `string` | No | `Colors.green[700]` |
