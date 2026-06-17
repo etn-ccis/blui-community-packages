@@ -3,7 +3,6 @@ import { SimpleBarChart } from '../examples/SimpleBarChart';
 import { HorizontalBarChart } from '../examples/HorizontalBarChart';
 import { PairedBarChart } from '../examples/PairedBarChart';
 import { StackedBarChart } from '../examples/StackedBarChart';
-import { InteractiveBarChart } from '../examples/InteractiveBarChart';
 import { RefLineBarChart } from '../examples/RefLineBarChart';
 import { FullConfigBarChart } from '../examples/FullConfigBarChart';
 import { DataBarChart } from '../examples/DataBarChart';
@@ -50,10 +49,6 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Stacked_Bar_Chart">Stacked Bar Chart</h2>
       <p>This variant displays two sets of data stacked on top of each other, with no negative values. Note that only the top value is rounded, not the bottom one. It retains all the functionalities of the Simple Bar.</p>
       <StackedBarChart />
-
-      <h2 id="Interactive_Legend_Bar_Chart">Interactive Legend Bar Chart</h2>
-      <p>This variant extends the Paired Bar Chart by including a legend with checkboxes, allowing users to toggle the visibility of bars on the graph. There are no additional controls for this variant, but the clickable legend enhances interactivity.</p>
-      <InteractiveBarChart />
 
       <h2 id="Bar_Chart_with_Reference_Line">Bar Chart with Reference Line</h2>
       <p>Charts often need reference lines to indicate important values, such as the average or the current time. These reference lines can be placed on the x-axis, the y-axis, or both.</p>
