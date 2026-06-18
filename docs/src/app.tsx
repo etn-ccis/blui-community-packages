@@ -19,7 +19,7 @@ declare global {
 
 export const App = (): JSX.Element => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-
+  console.log("Test for deployment strategy");
   return (
     <DrawerContext.Provider
       value={{
