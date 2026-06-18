@@ -9,8 +9,10 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const publicBasePath = process.env.PUBLIC_URL || '/';
  
 export default defineConfig({
+    base: publicBasePath,
     resolve: {
         alias: {
             // Force all packages to use the same MUI and React instances
