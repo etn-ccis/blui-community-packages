@@ -30,7 +30,7 @@ import {
     SinglePointTooltipWithHeadingProps,
 } from './types';
 import { dataVisUnderlay } from '../../tokens';
-import { CheckCircle, Warning, NotificationsActive } from '@mui/icons-material';
+import { CheckCircle, Warning, NotificationImportant } from '@mui/icons-material';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -251,59 +251,77 @@ const MultiPointTooltipWithHeading = ({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
-                    background: theme.palette.background.paper,
+                    padding: '16px 24px',
+                    gap: '12px',
+                    background: isDarkMode ? '#13181B' : '#FFFFFF',
                     border: `1px solid rgba(77, 92, 106, 0.12)`,
                     boxShadow: isDarkMode
                         ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
                         : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
+                    borderRadius: '8px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
-                    fontWeight: 400,
                     fontSize: '16px',
-                    lineHeight: '20px',
+                    lineHeight: 'normal',
                     color: theme.palette.text.primary,
+                    width: '228px',
                 }}
             >
-                {payload?.[0]?.payload[xAxisKey]}
+                <Typography
+                    sx={{
+                        fontFamily: 'Open Sans',
+                        fontWeight: 600,
+                        fontSize: '16px',
+                        lineHeight: 'normal',
+                        color: theme.palette.text.primary,
+                    }}
+                >
+                    {payload?.[0]?.payload[xAxisKey]}
+                </Typography>
                 {payload?.map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload?.[index]?.name}
-                        </Typography>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
-                            <ChannelValue
-                                key={line.dataKey}
-                                value={payload?.[0]?.payload[line.dataKey]}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color={theme.palette.text.primary}
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
+                    <Box
+                        key={line.color}
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%',
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+                            <Box
+                                sx={{
+                                    width: '12px',
+                                    height: '12px',
+                                    backgroundColor: line.color,
+                                    borderRadius: '50%',
+                                    flexShrink: 0,
+                                }}
                             />
+                            <Typography
+                                sx={{
+                                    fontFamily: 'Open Sans',
+                                    fontWeight: 400,
+                                    fontSize: '16px',
+                                    lineHeight: 'normal',
+                                    maxWidth: '160px',
+                                    color: theme.palette.text.primary,
+                                }}
+                            >
+                                {payload?.[index]?.name}
+                            </Typography>
                         </Box>
-                        <br />
+                        <ChannelValue
+                            key={line.dataKey}
+                            value={payload?.[0]?.payload[line.dataKey]}
+                            units={yAxisUnit}
+                            unitSpace="show"
+                            color={theme.palette.text.primary}
+                            placeholder={undefined}
+                            onPointerEnterCapture={undefined}
+                            onPointerLeaveCapture={undefined}
+                        />
                     </Box>
                 ))}
             </Box>
@@ -954,7 +972,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {criticalRangeIcon || <NotificationsActive fontSize="small" />}
+                                            {criticalRangeIcon || <NotificationImportant fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1020,7 +1038,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     ) : underlays === 'vertical' ? (
                         <>
                             <ReferenceArea
-                                fill="#F1F8FA"
+                                fill="rgba(85, 144, 239, 0.10)"
                                 fillOpacity="1"
                                 x2={StartOfRange}
                                 label={({ viewBox }) => (
@@ -1035,20 +1053,20 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.error.main,
+                                                color: '#CA3C3D',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
                                                 },
                                             }}
                                         >
-                                            {criticalRangeIcon || <NotificationsActive fontSize="small" />}
+                                            {criticalRangeIcon || <NotificationImportant fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
                             />
                             <ReferenceArea
-                                fill="#fffcf2"
+                                fill="rgba(242, 183, 65, 0.10)"
                                 fillOpacity="1"
                                 x1={StartOfRange}
                                 x2={EndOfRange}
@@ -1064,7 +1082,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.warning.main,
+                                                color: '#F0CB2F',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -1077,7 +1095,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 )}
                             />
                             <ReferenceArea
-                                fill="#F1F8FA"
+                                fill="rgba(85, 144, 239, 0.10)"
                                 fillOpacity="1"
                                 x1={EndOfRange}
                                 label={({ viewBox }) => (
@@ -1092,7 +1110,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: dataVisUnderlay.normal,
+                                                color: '#39B620',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,

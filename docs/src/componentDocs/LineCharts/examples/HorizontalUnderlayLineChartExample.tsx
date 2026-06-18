@@ -22,9 +22,6 @@ export const HorizontalUnderlayLineChartExample = (): JSX.Element => (
       dots={true}
       legendType="standard"
       yAxisUnit="W"
-      thresholdOneIcon={<AccountBalance fontSize="small" />}
-      thresholdTwoIcon={<Person fontSize="small" />}
-      criticalRangeIcon={<ArtTrack fontSize="small" />}
     />
   </ExampleShowcase>
 );
