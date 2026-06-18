@@ -965,7 +965,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.error.main,
+                                                color: '#CA3C3D',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -994,7 +994,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.warning.main,
+                                                color: '#F0CB2F',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -1022,7 +1022,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: dataVisUnderlay.normal,
+                                                color: '#39B620',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
