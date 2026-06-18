@@ -31,6 +31,8 @@ export type SankeyDiagramProps = {
     width?: number;
     /** Render text labels next to each node */
     showLabels?: boolean;
+    /** Render each node's primary value below its label */
+    showNodeValuesBelowLabel?: boolean;
     /** Fill opacity of link paths (0–1). Default: 0.15 */
     linkOpacity?: number;
     /** Width of node rectangles in pixels. Default: 24 */
@@ -114,6 +116,8 @@ export type SankeyTooltipProps = {
 export type SankeyNodeShapeProps = {
     node: LayoutNode;
     showLabels: boolean;
+    showNodeValuesBelowLabel: boolean;
+    primaryValueUnit: string;
     nodeWidth: number;
     labelColor: string;
     nodeOpacity: number;
@@ -138,6 +142,7 @@ export type SankeyDiagramInnerProps = {
     nodes: SankeyNode[];
     links: SankeyLink[];
     showLabels: boolean;
+    showNodeValuesBelowLabel: boolean;
     tooltip: boolean;
     linkOpacity: number;
     nodeWidth: number;

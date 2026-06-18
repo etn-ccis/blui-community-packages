@@ -24,6 +24,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "showNodeValuesBelowLabel",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Display each node's primary value below its label",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
     id: "tooltip",
     type: "boolean",
     initialValue: true,
@@ -143,6 +153,7 @@ const inputConfig: InputConfig = [
 const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
   const {
     showLabels,
+    showNodeValuesBelowLabel,
     tooltip,
     height,
     width,
@@ -161,6 +172,7 @@ const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
         nodes={sankeyNodes}
         links={sankeyLinks}
         showLabels={showLabels}
+        showNodeValuesBelowLabel={showNodeValuesBelowLabel}
         tooltip={tooltip}
         height={height}
         width={width}
