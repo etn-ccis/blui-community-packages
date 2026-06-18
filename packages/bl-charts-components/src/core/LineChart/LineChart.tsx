@@ -29,7 +29,6 @@ import {
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
-import { dataVisUnderlay } from '../../tokens';
 import { CheckCircle, Warning, NotificationImportant } from '@mui/icons-material';
 
 //----------------------------------------------------------------------------------------------------
