@@ -2,7 +2,6 @@ import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 import { data } from "../../data/data";
-import { AccountBalance, ArtTrack, Person } from "@mui/icons-material";
 
 export const HorizontalUnderlayLineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>

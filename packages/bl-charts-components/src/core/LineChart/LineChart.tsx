@@ -608,7 +608,6 @@ const CheckboxLegend = ({
     handleLegendChange,
 }: LineChartCheckboxLegendProps & {
     checked: boolean[];
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>;
 }): JSX.Element => {
     const theme = useTheme();
     return (
@@ -649,7 +648,7 @@ const CheckboxLegend = ({
 
 // Create custom x axis tick with units.  Uses the BLUI channel value style
 const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 12} y={y} width="100px" height="417px">
+    <foreignObject x={x - 12} y={y} width="100px" height="30px">
         <ChannelValue
             value={payload.value}
             fontSize={channelFont}
@@ -891,7 +890,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             setDisable={setDisable}
                             checked={checked}
                             handleLegendChange={handleLegendChange}
-                            setChecked={setChecked}
                         />
                     )
                 ))}
@@ -905,7 +903,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     }}
                     width={size === 'large' ? 1080 : size === 'medium' ? 540 : 440}
                 >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
                     <XAxis
                         tickLine={false}
                         dataKey={xAxisKey}
@@ -971,7 +969,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {criticalRangeIcon || <NotificationImportant fontSize="small" />}
+                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1000,7 +998,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {thresholdTwoIcon || <Warning fontSize="small" />}
+                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1028,7 +1026,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {thresholdOneIcon || <CheckCircle fontSize="small" />}
+                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1059,7 +1057,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {criticalRangeIcon || <NotificationImportant fontSize="small" />}
+                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1088,7 +1086,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {thresholdTwoIcon || <Warning fontSize="small" />}
+                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1116,7 +1114,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 },
                                             }}
                                         >
-                                            {thresholdOneIcon || <CheckCircle fontSize="small" />}
+                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -1196,7 +1194,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         pos="y"
                                         size={size}
                                         refLineStyle="text"
-                                        yRefLabelText={underlayTextOne || 'Warning'}
+                                        yRefLabelText={underlayTextOne ?? 'Warning'}
                                         width="100%"
                                     />
                                 }
@@ -1209,7 +1207,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         pos="y"
                                         size={size}
                                         refLineStyle="text"
-                                        yRefLabelText={underlayTextTwo || 'Critical'}
+                                        yRefLabelText={underlayTextTwo ?? 'Critical'}
                                         width="100%"
                                     />
                                 }
@@ -1226,7 +1224,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextOne || 'Warning'}
+                                        xRefLabelText={underlayTextOne ?? 'Warning'}
                                         width="100%"
                                     />
                                 }
@@ -1239,7 +1237,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextTwo || 'Critical'}
+                                        xRefLabelText={underlayTextTwo ?? 'Critical'}
                                         width="100%"
                                     />
                                 }
