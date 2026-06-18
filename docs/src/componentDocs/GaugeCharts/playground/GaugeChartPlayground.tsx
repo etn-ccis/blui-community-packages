@@ -252,13 +252,18 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showThresholdLabels",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Show threshold value labels outside the arc",
+    id: "thresholdVariant",
+    type: "select",
+    typeLabel: `'scale' | 'info'`,
+    description:
+      "Display mode for threshold gauges: scale labels or info icon with subtitle",
     required: false,
-    defaultValue: true,
+    initialValue: "scale",
+    options: [
+      { label: "scale", value: "scale" },
+      { label: "info", value: "info" },
+    ],
+    defaultValue: "scale",
     category: "Optional Props",
   },
   {
