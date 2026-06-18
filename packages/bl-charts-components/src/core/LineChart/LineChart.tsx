@@ -73,15 +73,25 @@ const CustomRefLabel = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height]);
 
-    const positionRef = (): number => (isOutside ? viewBox.width + 60 : viewBox.width - 10);
-
+    // Text style label: Open Sans SemiBold 14px (Figma "Subtitle 2"), uses the theme text color.
     const textStyle: React.CSSProperties = {
         fontFamily: 'Open Sans',
         fontStyle: 'normal',
         fontWeight: 600,
-        fontSize: '12px',
-        lineHeight: '16px',
+        fontSize: '14px',
+        lineHeight: 'normal',
         fill: lineColor,
+    };
+
+    // Tag/chip style label: Open Sans Bold 10px, white, uppercase, 1px letter-spacing (Figma "Label tag").
+    const chipTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
+        fontStyle: 'normal',
+        fontWeight: 700,
+        fontSize: '10px',
+        lineHeight: '16px',
+        letterSpacing: '1px',
+        fill: '#ffffff',
     };
 
     if (refLineStyle === 'text') {
@@ -128,36 +138,48 @@ const CustomRefLabel = ({
         );
     }
 
+    // Chip/tag style: a dark rounded tag with a white uppercase label. The line keeps a real
+    // transparent gap behind the tag (matching Figma) instead of drawing through it.
+    const chipText = (labelText ?? '').toUpperCase();
+    const chipPadX = 6;
+    const chipPadY = 3;
+    const chipTextX = isHorizontal ? lineEndX - 6 : lineStart;
+    const chipTextY = isHorizontal ? lineTopY : lineTopY + 12;
+    const chipAnchor = isHorizontal ? 'end' : 'middle';
+    const rectX = textBox ? textBox.x - chipPadX : 0;
+    const rectY = textBox ? textBox.y - chipPadY : 0;
+    const rectW = textBox ? textBox.width + chipPadX * 2 : 0;
+    const rectH = textBox ? textBox.height + chipPadY * 2 : 0;
+
     return (
         <g>
             {isHorizontal ? (
-                <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                textBox ? (
+                    <>
+                        <line x1={lineStart} y1={lineTopY} x2={rectX} y2={lineTopY} stroke={lineColor} />
+                        <line x1={rectX + rectW} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                    </>
+                ) : (
+                    <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                )
+            ) : textBox ? (
+                <>
+                    <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={rectY} stroke={lineColor} />
+                    <line x1={lineStart} y1={rectY + rectH} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                </>
             ) : (
                 <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
             )}
-            <rect
-                x={isHorizontal ? positionRef() : viewBox.x - 35}
-                y={isHorizontal ? viewBox.y - 15 : viewBox.y}
-                width={70}
-                height="30px"
-                rx="15px"
-                fill="#424e54"
-            />
+            {textBox && <rect x={rectX} y={rectY} width={rectW} height={rectH} rx={2} fill="#424e54" />}
             <text
-                x={isHorizontal ? positionRef() : viewBox.x}
-                y={viewBox.y}
-                dy={isHorizontal ? 4 : 20}
-                dx={isHorizontal ? 11 : -23}
-                style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: 600,
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    fill: '#ffffff',
-                }}
+                ref={textRef}
+                x={chipTextX}
+                y={chipTextY}
+                dy={isHorizontal ? 4 : 0}
+                textAnchor={chipAnchor}
+                style={chipTextStyle}
             >
-                {labelText}
+                {chipText}
             </text>
         </g>
     );
@@ -628,6 +650,7 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelVal
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
+
     return (
         <foreignObject x="0" y={ypos} width={'60px'} height={`${labelHeight}px`}>
             <Box
@@ -685,7 +708,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         criticalRangeIcon,
     } = props;
     const theme = useTheme();
-    const channelFont = size === 'large' ? 16 : 12;
+    const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
 
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
@@ -694,7 +717,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
-    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 0 : 2);
 
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
@@ -861,9 +883,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     data={isPredictiveData ? undefined : data}
                     margin={{
                         left: size === 'large' ? 16 : 8,
+                        right: size === 'large' ? 24 : 16,
                         top: 18,
                     }}
-                    width={1080}
+                    width={size === 'large' ? 1080 : size === 'medium' ? 540 : 440}
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis
@@ -882,8 +905,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         }
                         scale={isPredictiveData ? 'time' : undefined}
                         domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                        // interval={!isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined}
-                        interval={tickInterval}
+                        interval={0}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                         stroke={data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'}
                         strokeDasharray={
