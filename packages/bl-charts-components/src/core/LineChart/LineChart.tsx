@@ -586,8 +586,8 @@ const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     </Box>
 );
 
-// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.
-//The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
+// handleLegendClick, handleLegendChange, and CheckboxLegend all work together.
+// The click/change handlers are used within CheckboxLegend to create an interactive legend.
 const handleLegendClick = (
     dataKey: string,
     disable: string[],
