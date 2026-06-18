@@ -13,7 +13,6 @@ const codeSnippet = `const data = [
 
 <PieChart
     data={data}
-    donut={false}
 />`;
 
 export const SimplePieChart = (): JSX.Element => (

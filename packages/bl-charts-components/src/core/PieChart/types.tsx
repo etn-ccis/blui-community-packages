@@ -9,9 +9,13 @@ export type PieChartProps = {
     data: PieChartData[];
     size?: 'small' | 'medium' | 'large';
     legend?: 'off' | 'left' | 'right';
-    donut?: boolean;
+    /** Controls the chart shape. `'pie'` renders a solid filled circle; `'ring'` renders a hollow donut/ring shape with a central value. */
+    variant?: 'pie' | 'ring';
     showLegendValues?: 'off' | 'horizontal' | 'vertical';
+    showVerticalLegendPercentage?: boolean;
     tooltip?: boolean;
+    /** Hide the total value and unit shown in the center of the ring. Only applies when `variant='ring'`. */
+    hideCentralValue?: boolean;
 };
 
 export type HighlightPieChartSegmentProps = {
