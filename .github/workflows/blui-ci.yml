@@ -139,7 +139,7 @@ jobs:
     needs: build_community_docs
     env:
       DEV_DEPLOY_TOKEN: ${{secrets.DEV_DEPLOY_TOKEN}}
-      DOCS_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'brightlayer-ui-community/brightlayer-ui-community.github.io' || 'brightlayer-ui-community-dev/brightlayer-ui-community-dev.github.io' }}
+      DOCS_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'brightlayer-ui-community/brightlayer-ui-community.github.io' || 'brightlayer-ui-community/brightlayer-ui-community-dev.github.io' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
