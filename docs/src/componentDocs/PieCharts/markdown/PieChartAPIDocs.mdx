@@ -14,6 +14,8 @@
 | `data`             | An array of objects representing the dataset. Each object requires `name` and `value`; `color` and `unit` are optional. | `Array`  | Yes      |             |
 | `size`             | The size of the chart.                                                                               | `string` | No       | `'large'`   |
 | `legend`           | The position of the legend (`off`, `left`, or `right`).                                              | `string` | No       | `'right'`   |
-| `donut`            | Whether to display the pie chart as a donut chart.                                                   | `boolean`| No       | `false`     |
-| `showLegendValues` | Show value and unit next to each legend label (`off`, `horizontal`, or `vertical`).                  | `string` | No       | `'off'`     |
-| `tooltip`          | Whether to show the tooltip on segment hover.                                                        | `boolean`| No       | `true`      |
+| `variant`          | The chart shape: `'pie'` renders a solid circle; `'ring'` renders a hollow donut with a central value.  | `string` | No       | `'pie'`     |
+| `showLegendValues`      | Show value and unit next to each legend label (`off`, `horizontal`, or `vertical`).                  | `string` | No       | `'off'`     |
+| `showVerticalLegendPercentage`  | When `showLegendValues="vertical"`, also show the percentage for each segment and use a two-column grid layout. | `boolean`| No       | `false`     |
+| `hideCentralValue`              | When `variant='ring'`, hide the total value and unit shown in the center of the ring.                                | `boolean`| No       | `false`     |
+| `tooltip`               | Whether to show the tooltip on segment hover.                                                        | `boolean`| No       | `true`      |
