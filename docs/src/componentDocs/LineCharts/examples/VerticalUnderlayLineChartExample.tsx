@@ -14,8 +14,9 @@ export const VerticalUnderlayLineChartExample = (): JSX.Element => (
         { dataKey: "Battery1", stroke: "#f47721" },
       ]}
       underlays="vertical"
-      startOfRange="Wed"
+      startOfRange="Thu"
       endOfRange="Sat"
+      underlayLine={true}
       xAxisKey="name"
       yAxisUnit="W"
       legendType="standard"
