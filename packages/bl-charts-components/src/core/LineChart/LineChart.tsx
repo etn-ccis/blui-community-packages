@@ -9,7 +9,6 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    Legend,
     ReferenceLine,
     ReferenceArea,
     ResponsiveContainer,
@@ -30,181 +29,16 @@ import {
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
-import { dataVisUnderlay } from '../../tokens';
-import { CheckCircle, Warning, NotificationsActive } from '@mui/icons-material';
+import { CheckCircle, Warning, NotificationImportant } from '@mui/icons-material';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
 //----------------------------------------------------------------------------------------------------
 
-// handleLegendClick, handleLegendChange, CheckboxLegend all work togther.
-//The click and change functions are accessing within the CheckboxLegend funtion. These functions create the clickable legend.
-
-const handleLegendClick = (
-    dataKey: string,
-    disable: string[],
-    setDisable: React.Dispatch<React.SetStateAction<string[]>>
-): void => {
-    if (_.includes(disable, dataKey)) {
-        setDisable([...disable.filter((obj) => obj !== dataKey)]);
-    } else {
-        setDisable([...disable, dataKey]);
-    }
-};
-
-const handleLegendChange = (
-    index: number,
-    checked: boolean[],
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>
-): void => {
-    const newStateCheck = [...checked];
-    newStateCheck[index] = !checked[index];
-    setChecked(newStateCheck);
-};
-
-const CheckboxLegend = ({
-    payload,
-    disable,
-    setDisable,
-    checked,
-    setChecked,
-}: LineChartCheckboxLegendProps & {
-    checked: boolean[];
-    setChecked: React.Dispatch<React.SetStateAction<boolean[]>>;
-}): JSX.Element => {
-    const theme = useTheme();
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
-            {payload.map((entry, index) => {
-                const { dataKey, color } = entry;
-                return (
-                    <FormControlLabel
-                        key={dataKey}
-                        control={
-                            <Checkbox
-                                checked={checked[index]}
-                                name={dataKey}
-                                sx={{
-                                    color,
-                                    '&.Mui-checked': {
-                                        color,
-                                    },
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                    },
-                                }}
-                                onClick={() => {
-                                    handleLegendClick(dataKey, disable, setDisable);
-                                    handleLegendChange(index, checked, setChecked);
-                                }}
-                                value={dataKey}
-                            />
-                        }
-                        label={dataKey}
-                        sx={{ color: theme?.palette.text.primary }}
-                    />
-                );
-            })}
-        </Box>
-    );
-};
-
-// changes the default legend to a colored square and then the name of the data.
-const CustomLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element | null => {
-    const theme = useTheme();
-
-    if (!payload) {
-        return null;
-    }
-
-    return (
-        <Box
-            sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px', paddingBottom: '24px' }}
-        >
-            {payload.map((item) => (
-                <Box
-                    key={item.dataKey}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: '8px',
-                        fontFamily: 'Open Sans',
-                        fontStyle: 'normal',
-                        fontWeight: 400,
-                        fontSize: '14px',
-                    }}
-                >
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            width: '12px',
-                            height: '12px',
-                            backgroundColor: item.color,
-                            borderRadius: '50%',
-                        }}
-                    />
-                    <Typography color={theme?.palette.text.primary}>{item.value}</Typography>
-                </Box>
-            ))}
-        </Box>
-    );
-};
-
-// Create custom y axis tick with units.  Uses the BLUI channel value style
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
-    const theme = useTheme();
-    const ypos = y - 10;
-    return (
-        <foreignObject x="0" y={ypos} width={'50px'} height={'417px'}>
-            <Box sx={{ display: 'flex', justifyContent: 'right', alignItems: 'center' }}>
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="show"
-                    color={theme?.palette.text.primary}
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
-            </Box>
-        </foreignObject>
-    );
-};
-
-// Create custom x axis tick.  Uses the BLUI channel value style
-const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => {
-    const theme = useTheme();
-
-    // Convert the payload value to a human-readable date format if it's a timestamp
-    const formattedValue =
-        typeof payload?.value === 'number'
-            ? new Date(payload.value * 1000).toLocaleString('en-GB', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-              })
-            : payload.value;
-
-    return (
-        // <foreignObject x={x - 12} y={y} width="100px" height="417px">
-        <foreignObject x={(x ?? 0) - 12} y={y} width="80px" height="30px">
-            <ChannelValue
-                value={formattedValue}
-                fontSize={channelFont}
-                unitSpace="hide"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-                color={theme?.palette.text.primary}
-            />
-        </foreignObject>
-    );
-};
 // function for label of reference line both text and chip style
-// Please be aware if you label text is long you may need to alter the css to accomodate the longer text.
+// The reference line is drawn here (the recharts ReferenceLine stroke is set to transparent) so that
+// for the "text" style we can leave a real transparent gap in the line behind the label. This matches
+// the Figma design where the line is hidden behind the label with no background color added.
 const CustomRefLabel = ({
     refLineStyle,
     pos,
@@ -213,60 +47,138 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
 }: LineChartCustomRefLabelProps): JSX.Element => {
-    const positionRef = (): number => (isOutside ? viewBox.width + 60 : viewBox.width - 10);
+    const theme = useTheme();
+    const textRef = useRef<SVGTextElement | null>(null);
+    const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
-    return refLineStyle === 'text' ? (
+    const isHorizontal = pos === 'y';
+    const labelText = isHorizontal ? yRefLabelText : xRefLabelText;
+    const lineColor = theme.palette.text.primary;
+
+    const lineStart = viewBox.x;
+    const lineEndX = viewBox.x + viewBox.width;
+    const lineTopY = viewBox.y;
+    const lineBottomY = viewBox.y + (viewBox.height ?? 0);
+    const gapPad = 2;
+
+    useEffect(() => {
+        const node = textRef.current as unknown as {
+            getBBox?: () => { x: number; y: number; width: number; height: number };
+        } | null;
+        if (node?.getBBox) {
+            const box = node.getBBox();
+            setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height]);
+
+    // Text style label: Open Sans SemiBold 14px (Figma "Subtitle 2"), uses the theme text color.
+    const textStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
+        fontStyle: 'normal',
+        fontWeight: 600,
+        fontSize: '14px',
+        lineHeight: 'normal',
+        fill: lineColor,
+    };
+
+    // Tag/chip style label: Open Sans Bold 10px, white, uppercase, 1px letter-spacing (Figma "Label tag").
+    const chipTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
+        fontStyle: 'normal',
+        fontWeight: 700,
+        fontSize: '10px',
+        lineHeight: '16px',
+        letterSpacing: '1px',
+        fill: '#ffffff',
+    };
+
+    if (refLineStyle === 'text') {
+        // Reference line label sits on the line, and the line has a real transparent gap behind it.
+        // Horizontal: label at the right with a horizontal gap. Vertical: label near the top with a vertical gap.
+        const textX = isHorizontal ? (isOutside ? lineEndX + 60 : lineEndX - 24) : viewBox.x;
+        const textAnchor = isHorizontal ? (isOutside ? 'start' : 'end') : 'middle';
+        const verticalTextY = lineTopY + 40;
+        const gapStartX = textBox ? textBox.x - gapPad : 0;
+        const gapEndX = textBox ? textBox.x + textBox.width + gapPad : 0;
+        const gapStartY = textBox ? textBox.y - gapPad : 0;
+        const gapEndY = textBox ? textBox.y + textBox.height + gapPad : 0;
+
+        return (
+            <g>
+                {isHorizontal ? (
+                    textBox ? (
+                        <>
+                            <line x1={lineStart} y1={lineTopY} x2={gapStartX} y2={lineTopY} stroke={lineColor} />
+                            <line x1={gapEndX} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                        </>
+                    ) : (
+                        <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                    )
+                ) : textBox ? (
+                    <>
+                        <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={gapStartY} stroke={lineColor} />
+                        <line x1={lineStart} y1={gapEndY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                    </>
+                ) : (
+                    <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                )}
+                <text
+                    ref={textRef}
+                    x={textX}
+                    y={isHorizontal ? lineTopY : verticalTextY}
+                    dy={isHorizontal ? 4 : 0}
+                    textAnchor={textAnchor}
+                    style={textStyle}
+                >
+                    {labelText}
+                </text>
+            </g>
+        );
+    }
+
+    // Chip/tag style: a dark rounded tag with a white uppercase label. The line keeps a real
+    // transparent gap behind the tag (matching Figma) instead of drawing through it.
+    const chipText = (labelText ?? '').toUpperCase();
+    const chipPadX = 6;
+    const chipPadY = 3;
+    const chipTextX = isHorizontal ? lineEndX - 6 : lineStart;
+    const chipTextY = isHorizontal ? lineTopY : lineTopY + 12;
+    const chipAnchor = isHorizontal ? 'end' : 'middle';
+    const rectX = textBox ? textBox.x - chipPadX : 0;
+    const rectY = textBox ? textBox.y - chipPadY : 0;
+    const rectW = textBox ? textBox.width + chipPadX * 2 : 0;
+    const rectH = textBox ? textBox.height + chipPadY * 2 : 0;
+
+    return (
         <g>
+            {isHorizontal ? (
+                textBox ? (
+                    <>
+                        <line x1={lineStart} y1={lineTopY} x2={rectX} y2={lineTopY} stroke={lineColor} />
+                        <line x1={rectX + rectW} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                    </>
+                ) : (
+                    <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
+                )
+            ) : textBox ? (
+                <>
+                    <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={rectY} stroke={lineColor} />
+                    <line x1={lineStart} y1={rectY + rectH} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+                </>
+            ) : (
+                <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
+            )}
+            {textBox && <rect x={rectX} y={rectY} width={rectW} height={rectH} rx={2} fill="#424e54" />}
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
-                fill="#ffffff"
-                dy={pos === 'y' ? 3 : 0}
-                dx={pos === 'y' ? 0 : -25}
-                style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
-                    borderColor: 'white',
-                    borderWidth: 5,
-                    fill: '#424e54',
-                    backgroundColor: 'white',
-                    textShadow: '1px 0 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff',
-                }}
+                ref={textRef}
+                x={chipTextX}
+                y={chipTextY}
+                dy={isHorizontal ? 4 : 0}
+                textAnchor={chipAnchor}
+                style={chipTextStyle}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
-            </text>
-        </g>
-    ) : (
-        <g>
-            <rect
-                x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y}
-                width={70}
-                height="30px"
-                rx="15px"
-                fill="#424e54"
-            />
-            <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y}
-                fill="#111"
-                dy={pos === 'y' ? 4 : 20}
-                dx={pos === 'y' ? 11 : -23}
-                style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
-                    fill: '#ffffff',
-                }}
-            >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {chipText}
             </text>
         </g>
     );
@@ -338,59 +250,77 @@ const MultiPointTooltipWithHeading = ({
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
-                    background: theme.palette.background.paper,
+                    padding: '16px 24px',
+                    gap: '12px',
+                    background: isDarkMode ? '#13181B' : '#FFFFFF',
                     border: `1px solid rgba(77, 92, 106, 0.12)`,
                     boxShadow: isDarkMode
                         ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
                         : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
+                    borderRadius: '8px',
                     fontFamily: 'Open Sans',
                     fontStyle: 'normal',
-                    fontWeight: 400,
                     fontSize: '16px',
-                    lineHeight: '20px',
+                    lineHeight: 'normal',
                     color: theme.palette.text.primary,
+                    width: '228px',
                 }}
             >
-                {payload?.[0]?.payload[xAxisKey]}
+                <Typography
+                    sx={{
+                        fontFamily: 'Open Sans',
+                        fontWeight: 600,
+                        fontSize: '16px',
+                        lineHeight: 'normal',
+                        color: theme.palette.text.primary,
+                    }}
+                >
+                    {payload?.[0]?.payload[xAxisKey]}
+                </Typography>
                 {payload?.map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload?.[index]?.name}
-                        </Typography>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
-                            <ChannelValue
-                                key={line.dataKey}
-                                value={payload?.[0]?.payload[line.dataKey]}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color={theme.palette.text.primary}
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
+                    <Box
+                        key={line.color}
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%',
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+                            <Box
+                                sx={{
+                                    width: '12px',
+                                    height: '12px',
+                                    backgroundColor: line.color,
+                                    borderRadius: '50%',
+                                    flexShrink: 0,
+                                }}
                             />
+                            <Typography
+                                sx={{
+                                    fontFamily: 'Open Sans',
+                                    fontWeight: 400,
+                                    fontSize: '16px',
+                                    lineHeight: 'normal',
+                                    maxWidth: '160px',
+                                    color: theme.palette.text.primary,
+                                }}
+                            >
+                                {payload?.[index]?.name}
+                            </Typography>
                         </Box>
-                        <br />
+                        <ChannelValue
+                            key={line.dataKey}
+                            value={payload?.[0]?.payload[line.dataKey]}
+                            units={yAxisUnit}
+                            unitSpace="show"
+                            color={theme.palette.text.primary}
+                            placeholder={undefined}
+                            onPointerEnterCapture={undefined}
+                            onPointerLeaveCapture={undefined}
+                        />
                     </Box>
                 ))}
             </Box>
@@ -478,6 +408,7 @@ const SinglePointTooltipWithHeading = ({
     }
     return null;
 };
+
 //----------------------------------------------------------------------------------------------------
 //                                        Custom functions for Predictive Line Chart
 //----------------------------------------------------------------------------------------------------
@@ -626,9 +557,140 @@ const MultiPointTooltipWithHeadingEpoch = ({
     return null;
 };
 
-//----------------------------------------------------------------------------------------------------
-//                                        Chart Code
-//----------------------------------------------------------------------------------------------------
+const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+        {payload.map((entry) => {
+            const { dataKey, color } = entry;
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: '8px',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            width: '12px',
+                            height: '12px',
+                            borderRadius: '50%',
+                            backgroundColor: color,
+                        }}
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
+
+// handleLegendClick, handleLegendChange, and CheckboxLegend all work together.
+// The click/change handlers are used within CheckboxLegend to create an interactive legend.
+const handleLegendClick = (
+    dataKey: string,
+    disable: string[],
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>
+): void => {
+    if (_.includes(disable, dataKey)) {
+        setDisable([...disable.filter((obj) => obj !== dataKey)]);
+    } else {
+        setDisable([...disable, dataKey]);
+    }
+};
+
+const CheckboxLegend = ({
+    payload,
+    disable,
+    setDisable,
+    checked,
+    handleLegendChange,
+}: LineChartCheckboxLegendProps & {
+    checked: boolean[];
+}): JSX.Element => {
+    const theme = useTheme();
+    return (
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
+            {payload.map((entry, index) => {
+                const { dataKey, color } = entry;
+                return (
+                    <FormControlLabel
+                        key={dataKey}
+                        control={
+                            <Checkbox
+                                checked={checked[index]}
+                                name={dataKey}
+                                sx={{
+                                    color,
+                                    '&.Mui-checked': {
+                                        color,
+                                    },
+                                    '&:hover': {
+                                        backgroundColor: 'transparent',
+                                    },
+                                }}
+                                onClick={() => {
+                                    handleLegendClick(dataKey, disable, setDisable);
+                                    handleLegendChange?.(index);
+                                }}
+                                value={dataKey}
+                            />
+                        }
+                        label={dataKey}
+                        sx={{ color: theme?.palette.text.primary }}
+                    />
+                );
+            })}
+        </Box>
+    );
+};
+
+// Create custom x axis tick with units.  Uses the BLUI channel value style
+const XChannelValueLabel = ({ x, y, payload, channelFont }: LineChartXChannelValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 12} y={y} width="100px" height="30px">
+        <ChannelValue
+            value={payload.value}
+            fontSize={channelFont}
+            unitSpace="show"
+            justify-content="flex-start"
+            flex-wrap="wrap"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
+
+// Create custom y axis tick with units.  Uses the BLUI channel value style
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: LineChartYChannelValueLabelProps): JSX.Element => {
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
+
+    return (
+        <foreignObject x="0" y={ypos} width={'60px'} height={`${labelHeight}px`}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
+        </foreignObject>
+    );
+};
 
 export const LineChart: React.FC<LineChartProps> = (props) => {
     const {
@@ -657,9 +719,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         underlayTextOne,
         underlayTextTwo,
         useMinMaxDomain = false,
+        thresholdOneIcon,
+        thresholdTwoIcon,
+        criticalRangeIcon,
     } = props;
     const theme = useTheme();
-    const channelFont = size === 'large' ? 16 : 12;
+    const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
 
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
@@ -668,51 +733,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
-
-    const legendOn: JSX.Element | null = ((): JSX.Element | null => {
-        if (legendType === 'interactive') {
-            return (
-                <Legend
-                    className="legend-label"
-                    layout="horizontal"
-                    verticalAlign="top"
-                    content={() => (
-                        <CheckboxLegend
-                            payload={lines?.map((line) => ({
-                                dataKey: line.dataKey,
-                                color: line.stroke ?? '',
-                                value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
-                            }))}
-                            disable={disable}
-                            setDisable={setDisable}
-                            checked={checked}
-                            setChecked={setChecked}
-                        />
-                    )}
-                />
-            );
-        } else if (legendType === 'standard') {
-            return (
-                <Legend
-                    verticalAlign="top"
-                    // height={48}
-                    align="center"
-                    layout="horizontal"
-                    content={() => (
-                        <CustomLegend
-                            payload={lines?.map((line) => ({
-                                dataKey: line.dataKey,
-                                color: line.stroke ?? '',
-                                value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
-                            }))}
-                        />
-                    )}
-                    wrapperStyle={{ display: 'flex', justifyContent: 'left' }}
-                />
-            );
-        }
-        return null;
-    })();
 
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
@@ -837,32 +857,53 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
     }, [dots]);
 
+    const legendPayload = lines?.map((line) => ({
+        dataKey: line.dataKey,
+        color: line.stroke ?? '',
+        value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
+    }));
+
+    const handleLegendChange = (index: number): void => {
+        setChecked((prevChecked) => {
+            const newStateCheck = [...prevChecked];
+            newStateCheck[index] = !prevChecked[index];
+            return newStateCheck;
+        });
+    };
+
     return (
         <Box
             className={`${size}Axis`}
             ref={wrapperRef}
             sx={{
-                fontFamily: 'Open Sans',
-                fontStyle: 'normal',
-                fontWeight: '600',
-                fontSize: size === 'large' ? '16px' : '12px',
-                lineHeight: size === 'large' ? '22px' : '16px',
-                color: '#424e54',
                 maxWidth: size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                maxHeight: maxHeight,
             }}
         >
+            {legendType &&
+                (legendType === 'standard' ? (
+                    <CircleLegend payload={legendPayload} />
+                ) : (
+                    legendType === 'interactive' && (
+                        <CheckboxLegend
+                            payload={legendPayload}
+                            disable={disable}
+                            setDisable={setDisable}
+                            checked={checked}
+                            handleLegendChange={handleLegendChange}
+                        />
+                    )
+                ))}
             <ResponsiveContainer height={maxHeight}>
                 <RechartsLineChart
                     data={isPredictiveData ? undefined : data}
                     margin={{
-                        right: 24,
+                        left: size === 'large' ? 16 : 8,
+                        right: size === 'large' ? 24 : 16,
+                        top: 18,
                     }}
+                    width={size === 'large' ? 1080 : size === 'medium' ? 540 : 440}
                 >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} style={{ stroke: theme?.palette.divider }} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
                     <XAxis
                         tickLine={false}
                         dataKey={xAxisKey}
@@ -879,7 +920,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         }
                         scale={isPredictiveData ? 'time' : undefined}
                         domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                        interval={!isPredictiveData ? (size === 'large' ? 0 : size === 'medium' ? 1 : 2) : undefined}
+                        interval={0}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                         stroke={data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'}
                         strokeDasharray={
@@ -892,12 +933,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         tickMargin={10}
                         interval={0}
                         tick={(tickProps) => (
-                            <YChannelValueLabel
-                                {...tickProps}
-                                yAxisUnit={yAxisUnit ?? ''}
-                                channelFont={channelFont}
-                                theme={theme}
-                            />
+                            <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit ?? ''} channelFont={channelFont} />
                         )}
                         {...(useMinMaxDomain && {
                             domain: [
@@ -908,7 +944,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         axisLine={false}
                     />
                     {tooltipon}
-                    {legendOn}
                     {underlays === 'horizontal' ? (
                         <>
                             <ReferenceArea
@@ -927,14 +962,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.error.main,
+                                                color: '#CA3C3D',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
                                                 },
                                             }}
                                         >
-                                            <NotificationsActive fontSize="small" />
+                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -956,14 +991,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: theme.palette.warning.main,
+                                                color: '#F0CB2F',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
                                                 },
                                             }}
                                         >
-                                            <Warning fontSize="small" />
+                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -984,14 +1019,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: dataVisUnderlay.normal,
+                                                color: '#39B620',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
                                                 },
                                             }}
                                         >
-                                            <CheckCircle fontSize="small" />
+                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
                                         </Box>
                                     </foreignObject>
                                 )}
@@ -999,9 +1034,91 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         </>
                     ) : underlays === 'vertical' ? (
                         <>
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x2={StartOfRange} />
-                            <ReferenceArea fill="#fffcf2" fillOpacity="1" x1={StartOfRange} x2={EndOfRange} />
-                            <ReferenceArea fill="#F1F8FA" fillOpacity="1" x1={EndOfRange} />
+                            <ReferenceArea
+                                fill="rgba(85, 144, 239, 0.10)"
+                                fillOpacity="1"
+                                x2={StartOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: '#CA3C3D',
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
+                            <ReferenceArea
+                                fill="rgba(242, 183, 65, 0.10)"
+                                fillOpacity="1"
+                                x1={StartOfRange}
+                                x2={EndOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: '#F0CB2F',
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
+                            <ReferenceArea
+                                fill="rgba(85, 144, 239, 0.10)"
+                                fillOpacity="1"
+                                x1={EndOfRange}
+                                label={({ viewBox }) => (
+                                    <foreignObject
+                                        x={(viewBox.x || 0) + 4}
+                                        y={(viewBox.y || 0) + 4}
+                                        width={16}
+                                        height={16}
+                                    >
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                color: '#39B620',
+                                                '& svg': {
+                                                    width: 14,
+                                                    height: 14,
+                                                },
+                                            }}
+                                        >
+                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
+                                        </Box>
+                                    </foreignObject>
+                                )}
+                            />
                         </>
                     ) : null}
                     {lines
@@ -1071,26 +1188,26 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <>
                             <ReferenceLine
                                 y={ThresholdOne}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
                                         size={size}
                                         refLineStyle="text"
-                                        yRefLabelText={underlayTextOne || 'Warning'}
+                                        yRefLabelText={underlayTextOne ?? 'Warning'}
                                         width="100%"
                                     />
                                 }
                             />
                             <ReferenceLine
                                 y={ThresholdTwo}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
                                         size={size}
                                         refLineStyle="text"
-                                        yRefLabelText={underlayTextTwo || 'Critical'}
+                                        yRefLabelText={underlayTextTwo ?? 'Critical'}
                                         width="100%"
                                     />
                                 }
@@ -1101,26 +1218,26 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         <>
                             <ReferenceLine
                                 x={StartOfRange}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextOne}
+                                        xRefLabelText={underlayTextOne ?? 'Warning'}
                                         width="100%"
                                     />
                                 }
                             />
                             <ReferenceLine
                                 x={EndOfRange}
-                                stroke={theme.palette.text.primary}
+                                stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="x"
                                         size={size}
                                         refLineStyle="text"
-                                        xRefLabelText={underlayTextTwo}
+                                        xRefLabelText={underlayTextTwo ?? 'Critical'}
                                         width="100%"
                                     />
                                 }
@@ -1130,7 +1247,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {yRefLineValue && (
                         <ReferenceLine
                             y={yRefLineValue}
-                            stroke={theme.palette.text.primary}
+                            stroke="transparent"
                             label={
                                 <CustomRefLabel
                                     pos="y"
@@ -1145,7 +1262,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {xRefLineValue && (
                         <ReferenceLine
                             x={xRefLineValue}
-                            stroke={theme.palette.text.primary}
+                            stroke="transparent"
                             label={
                                 <CustomRefLabel
                                     refLineStyle={xRefLineStyle}
