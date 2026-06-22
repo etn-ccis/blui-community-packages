@@ -1,0 +1,1051 @@
+import React, { useState } from 'react';
+import { ChannelValue } from '@brightlayer-ui/react-components';
+import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import {
+    ComposedChart,
+    Bar,
+    Line,
+    Cell,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    CartesianAxis,
+    ReferenceLine,
+    ReferenceArea,
+    ResponsiveContainer,
+} from 'recharts';
+import _ from 'lodash';
+import { LineBarChartProps } from './types';
+import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
+
+//----------------------------------------------------------------------------------------------------
+//                                       Helper Functions
+//----------------------------------------------------------------------------------------------------
+
+/**
+ * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
+ * or only right corners rounded (horizontal).
+ */
+const getRoundedRectPath = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+    isHorizontal: boolean
+): string => {
+    const r = Math.min(radius, width / 2, height / 2);
+    if (isHorizontal) {
+        return `
+            M ${x},${y}
+            L ${x + width - r},${y}
+            Q ${x + width},${y} ${x + width},${y + r}
+            L ${x + width},${y + height - r}
+            Q ${x + width},${y + height} ${x + width - r},${y + height}
+            L ${x},${y + height}
+            L ${x},${y}
+            Z
+        `;
+    }
+    return `
+        M ${x},${y + height}
+        L ${x},${y + r}
+        Q ${x},${y} ${x + r},${y}
+        L ${x + width - r},${y}
+        Q ${x + width},${y} ${x + width},${y + r}
+        L ${x + width},${y + height}
+        L ${x},${y + height}
+        Z
+    `;
+};
+
+//----------------------------------------------------------------------------------------------------
+//                                       Custom Bar Shape
+//----------------------------------------------------------------------------------------------------
+
+interface ThresholdBarShapeProps {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fill: string;
+    threshold?: number;
+    thresholdColor?: string;
+    value: number;
+    radius?: [number, number, number, number];
+    isHorizontal?: boolean;
+    strokeWidth?: number;
+}
+
+const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
+    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
+
+    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
+    const gap = strokeWidth || 0;
+    const adjustedHeight = isHorizontal ? height : Math.max(0, height - gap);
+    const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
+    const adjustedY = isHorizontal ? y : y + gap;
+
+    if (threshold === undefined) {
+        if (topRadius === 0) {
+            return (
+                <rect
+                    x={x}
+                    y={adjustedY}
+                    width={adjustedWidth}
+                    height={adjustedHeight}
+                    fill={fill}
+                    style={{ cursor: 'pointer' }}
+                />
+            );
+        }
+        return (
+            <path
+                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal ?? false)}
+                fill={fill}
+                style={{ cursor: 'pointer' }}
+            />
+        );
+    }
+
+    const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+
+    if (!exceedsThreshold) {
+        if (topRadius === 0) {
+            return (
+                <rect
+                    x={x}
+                    y={adjustedY}
+                    width={adjustedWidth}
+                    height={adjustedHeight}
+                    fill={fill}
+                    style={{ cursor: 'pointer' }}
+                />
+            );
+        }
+        return (
+            <path
+                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal ?? false)}
+                fill={fill}
+                style={{ cursor: 'pointer' }}
+            />
+        );
+    }
+
+    const thresholdRatio = Math.min(1, Math.max(0, Math.abs(threshold) / Math.abs(value)));
+
+    if (isHorizontal) {
+        const thresholdWidth = adjustedWidth * thresholdRatio;
+        const overflowWidth = adjustedWidth - thresholdWidth;
+
+        return (
+            <g style={{ cursor: 'pointer' }}>
+                <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
+                {topRadius === 0 ? (
+                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
+                ) : (
+                    <path
+                        d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
+                        fill={thresholdColor}
+                    />
+                )}
+            </g>
+        );
+    }
+
+    const thresholdHeight = adjustedHeight * thresholdRatio;
+    const overflowHeight = adjustedHeight - thresholdHeight;
+
+    return (
+        <g style={{ cursor: 'pointer' }}>
+            <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
+            {topRadius === 0 ? (
+                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
+            ) : (
+                <path
+                    d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
+                    fill={thresholdColor}
+                />
+            )}
+        </g>
+    );
+};
+
+//----------------------------------------------------------------------------------------------------
+//                                       Legend Components
+//----------------------------------------------------------------------------------------------------
+
+const handleLegendClick = (
+    dataKey: string,
+    disable: string[],
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>
+): void => {
+    if (_.includes(disable, dataKey)) {
+        setDisable([...disable.filter((obj) => obj !== dataKey)]);
+    } else {
+        setDisable([...disable, dataKey]);
+    }
+};
+
+interface LegendPayloadItem {
+    dataKey: string;
+    color: string;
+    value: string;
+}
+
+interface CheckboxLegendProps {
+    payload: LegendPayloadItem[];
+    disable: string[];
+    setDisable: React.Dispatch<React.SetStateAction<string[]>>;
+    checked: boolean[];
+    handleLegendChange: (index: number) => void;
+}
+
+const CheckboxLegend = ({
+    payload,
+    disable,
+    checked,
+    handleLegendChange,
+    setDisable,
+}: CheckboxLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+        {payload.map((entry, index) => {
+            const { dataKey, color } = entry;
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        lineHeight: '20px',
+                        height: '20px',
+                        paddingRight: '30px',
+                    }}
+                >
+                    <Checkbox
+                        checked={checked ? checked[index] : false}
+                        name={dataKey}
+                        sx={{
+                            color,
+                            '&.Mui-checked': {
+                                color: { color },
+                            },
+                            '&:hover': {
+                                backgroundColor: 'transparent',
+                            },
+                        }}
+                        onClick={() => {
+                            handleLegendClick(dataKey, disable, setDisable);
+                            handleLegendChange(index);
+                        }}
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
+
+interface CircleLegendProps {
+    payload: LegendPayloadItem[];
+}
+
+const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+        {payload.map((entry) => {
+            const { dataKey, color } = entry;
+            return (
+                <Box
+                    key={dataKey}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: '8px',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            width: '12px',
+                            height: '12px',
+                            borderRadius: '50%',
+                            backgroundColor: color,
+                        }}
+                    />
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                </Box>
+            );
+        })}
+    </Box>
+);
+
+//----------------------------------------------------------------------------------------------------
+//                                       Axis Label Components
+//----------------------------------------------------------------------------------------------------
+
+interface XChannelValueLabelProps {
+    x: number;
+    y: number;
+    payload: { value: string | number };
+    channelFont: number;
+}
+
+const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 12} y={y} width="100px" height="417px">
+        <ChannelValue
+            value={payload.value}
+            fontSize={channelFont}
+            unitSpace="show"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
+
+interface YChannelValueLabelProps {
+    y: number;
+    payload: { value: string | number };
+    yAxisUnit?: string;
+    channelFont: number;
+}
+
+const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
+    return (
+        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
+        </foreignObject>
+    );
+};
+
+interface YChannelValueLabelRightProps {
+    x: number;
+    y: number;
+    payload: { value: string | number };
+    yAxisUnit?: string;
+    channelFont: number;
+}
+
+const YChannelValueLabelRight = ({ x, y, payload, yAxisUnit, channelFont }: YChannelValueLabelRightProps): JSX.Element => {
+    const labelHeight = 20;
+    const ypos = y - labelHeight / 2;
+    return (
+        <foreignObject x={x + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
+        </foreignObject>
+    );
+};
+
+interface HorizontalXValueLabelProps {
+    x: number;
+    y: number;
+    payload: { value: string | number };
+    yAxisUnit?: string;
+    channelFont: number;
+}
+
+const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: HorizontalXValueLabelProps): JSX.Element => (
+    <foreignObject x={x - 30} y={y} width="80px" height="30px">
+        <ChannelValue
+            value={payload.value}
+            units={yAxisUnit}
+            fontSize={channelFont}
+            unitSpace="auto"
+            placeholder={undefined}
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
+        />
+    </foreignObject>
+);
+
+interface HorizontalYCategoryLabelProps {
+    x: number;
+    y: number;
+    payload: { value: string | number };
+    channelFont: number;
+}
+
+const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCategoryLabelProps): JSX.Element => (
+    <foreignObject x={x - 140} y={y - 10} width="140px" height="30px">
+        <Box
+            sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+                width: '100%',
+                height: '100%',
+                paddingRight: '16px',
+            }}
+        >
+            <ChannelValue
+                value={payload.value}
+                fontSize={channelFont}
+                unitSpace="show"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
+            />
+        </Box>
+    </foreignObject>
+);
+
+//----------------------------------------------------------------------------------------------------
+//                                       Tooltip Component
+//----------------------------------------------------------------------------------------------------
+
+interface MultiPointTooltipProps {
+    active?: boolean;
+    payload?: any[];
+    xAxisKey: string;
+    yAxisUnit: string;
+    yAxisRightUnit?: string;
+    showRightYAxis?: boolean;
+}
+
+const MultiPointTooltip = ({
+    active,
+    payload,
+    xAxisKey,
+    yAxisUnit,
+    yAxisRightUnit,
+    showRightYAxis,
+}: MultiPointTooltipProps): JSX.Element | null => {
+    const theme = useTheme();
+    const isDarkMode = theme.palette.mode === 'dark';
+
+    if (active && payload && payload.length > 0) {
+        return (
+            <Box
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    padding: '16px',
+                    gap: '8px',
+                    background: theme.palette.background.paper,
+                    border: `1px solid rgba(77, 92, 106, 0.12)`,
+                    boxShadow: isDarkMode
+                        ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
+                        : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
+                    borderRadius: '4px',
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: 400,
+                    fontSize: '16px',
+                    lineHeight: '20px',
+                    color: theme.palette.text.primary,
+                }}
+            >
+                <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0]?.payload?.[xAxisKey]}</Box>
+                {payload.map((line, index) => {
+                    const isLastItem = index === payload.length - 1;
+                    const unitForItem = showRightYAxis && isLastItem ? yAxisRightUnit || yAxisUnit : yAxisUnit;
+
+                    return (
+                    <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                width: '14px',
+                                height: '14px',
+                                backgroundColor: line.color || theme.palette.text.primary,
+                                borderRadius: '50%',
+                            }}
+                        />
+                        <Box
+                            sx={{
+                                left: '10px',
+                                bottom: '3px',
+                                position: 'relative',
+                            }}
+                        >
+                            {line.name}
+                        </Box>
+                        <Box
+                            sx={{
+                                paddingLeft: '50px',
+                                bottom: '3px',
+                                position: 'relative',
+                                float: 'right',
+                                marginLeft: 'auto',
+                                marginRight: 0,
+                            }}
+                        >
+                            <ChannelValue
+                                value={payload[0]?.payload?.[line.dataKey]}
+                                units={unitForItem}
+                                unitSpace="show"
+                                color={theme.palette.text.primary}
+                                placeholder={undefined}
+                                onPointerEnterCapture={undefined}
+                                onPointerLeaveCapture={undefined}
+                            />
+                        </Box>
+                    </Box>
+                    );
+                })}
+            </Box>
+        );
+    }
+    return null;
+};
+
+//----------------------------------------------------------------------------------------------------
+//                                       Reference Line Label Component
+//----------------------------------------------------------------------------------------------------
+
+interface CustomRefLabelProps {
+    refLineStyle?: 'text' | 'chip';
+    pos: 'x' | 'y';
+    viewBox?: { x: number; y: number; width: number; height: number };
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    isOutside?: boolean;
+    size?: 'small' | 'medium' | 'large';
+}
+
+const CustomRefLabel = ({
+    refLineStyle,
+    pos,
+    viewBox = { x: 0, y: 0, width: 0, height: 0 },
+    yRefLabelText,
+    xRefLabelText,
+    isOutside,
+}: CustomRefLabelProps): JSX.Element => {
+    const theme = useTheme();
+    const positionRef = (): number => {
+        if (isOutside) {
+            return viewBox.width + 60;
+        }
+        return viewBox.width - 10;
+    };
+
+    return !refLineStyle || refLineStyle === 'text' ? (
+        <g>
+            <text
+                x={pos === 'y' ? positionRef() : viewBox.x}
+                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
+                dy={pos === 'y' ? 3 : 3}
+                dx={pos === 'y' ? 0 : -25}
+                fill={theme.palette.text.primary}
+                stroke={theme.palette.background.paper}
+                strokeWidth={3}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                paintOrder="stroke fill"
+                style={{
+                    fontFamily: 'Open Sans',
+                    fontSize: '14px',
+                    fontStyle: 'normal',
+                    fontWeight: 700,
+                    lineHeight: '16px',
+                    letterSpacing: '0.2px',
+                }}
+            >
+                {pos === 'y' ? yRefLabelText : xRefLabelText}
+            </text>
+        </g>
+    ) : (
+        <g>
+            <rect
+                x={pos === 'y' ? positionRef() : viewBox.x - 35}
+                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 20}
+                width={70}
+                height={30}
+                rx={15}
+                fill="#424e54"
+            />
+            <text
+                x={pos === 'y' ? positionRef() : viewBox.x}
+                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
+                fill="#ffffff"
+                dy={pos === 'y' ? 4 : 10}
+                dx={pos === 'y' ? 11 : -23}
+                style={{
+                    fontFamily: 'Open Sans',
+                    fontStyle: 'normal',
+                    fontWeight: '600',
+                    fontSize: '12px',
+                    lineHeight: '16px',
+                    textAlign: 'center',
+                }}
+            >
+                {pos === 'y' ? yRefLabelText : xRefLabelText}
+            </text>
+        </g>
+    );
+};
+
+//----------------------------------------------------------------------------------------------------
+//                                       Main LineBarChart Component
+//----------------------------------------------------------------------------------------------------
+
+export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
+    const {
+        bars,
+        lines,
+        xAxisKey,
+        data,
+        yAxisUnit,
+        tooltip,
+        legend,
+        size = 'medium',
+        xRefLineValue,
+        yRefLineValue,
+        yRefLabelText,
+        xRefLabelText,
+        yRefLineStyle,
+        xRefLineStyle,
+        negative,
+        orientation = 'vertical',
+        legendType = 'circle',
+        threshold,
+        thresholdColor = dataVisUnderlay.danger,
+        thresholdZones,
+        barGap = 4,
+        showRightYAxis = false,
+        yAxisRightUnit,
+    } = props;
+
+    const theme = useTheme();
+    const isDarkMode = theme.palette.mode === 'dark';
+    const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
+    const isHorizontal = orientation === 'horizontal';
+    const channelFont = size === 'large' ? 16 : 12;
+    const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
+
+    const radiusArray: [number, number, number, number] = isHorizontal
+        ? size === 'small'
+            ? [0, 2, 2, 0]
+            : [0, 3, 3, 0]
+        : size === 'small'
+          ? [2, 2, 0, 0]
+          : [3, 3, 0, 0];
+
+    const [disable, setDisable] = useState<string[]>([]);
+    const [checked, setChecked] = useState(new Array(bars.length + lines.length).fill(true));
+    const [focusBar, setFocusBar] = useState<number | null>(null);
+    const [mouseLeave, setMouseLeave] = useState(true);
+    const [isHoveringBar, setIsHoveringBar] = useState(false);
+
+    const handleLegendChange = (index: number): void => {
+        setChecked((prevChecked) => {
+            const newStateCheck = [...prevChecked];
+            newStateCheck[index] = !prevChecked[index];
+            return newStateCheck;
+        });
+    };
+
+    const tooltipComponent = tooltip && (
+        <Tooltip
+            wrapperStyle={{ outline: 'none', visibility: !mouseLeave || isHoveringBar ? 'visible' : 'hidden' }}
+            cursor={{
+                stroke: theme.palette.text.primary,
+                strokeWidth: '1px',
+                strokeDasharray: '2 2',
+                cursor: 'pointer',
+            }}
+            filterNull
+            content={
+                <MultiPointTooltip
+                    active={false}
+                    payload={[]}
+                    xAxisKey={xAxisKey || ''}
+                    yAxisUnit={yAxisUnit || ''}
+                    yAxisRightUnit={yAxisRightUnit}
+                    showRightYAxis={showRightYAxis}
+                />
+            }
+        />
+    );
+
+    const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
+
+    // Build legend payload from both bars and lines
+    const legendPayload = [
+        ...bars.map((bar, index) => ({
+            dataKey: bar.dataKey,
+            color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
+            value: bar.dataKey,
+        })),
+        ...lines.map((line, index) => ({
+            dataKey: line.dataKey,
+            color: line.stroke || colorPalette[(bars.length + index) % colorPalette.length],
+            value: line.dataKey,
+        })),
+    ];
+
+    const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
+    const showLegend = legend && (bars.length + lines.length) > 1;
+
+    return (
+        <Box data-testid="line-bar-chart">
+            <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}>
+                {showLegend &&
+                    (legendType === 'circle' ? (
+                        <CircleLegend payload={legendPayload} />
+                    ) : (
+                        <CheckboxLegend
+                            payload={legendPayload}
+                            disable={disable}
+                            setDisable={setDisable}
+                            checked={checked}
+                            handleLegendChange={handleLegendChange}
+                        />
+                    ))}
+                <ResponsiveContainer height={maxHeight}>
+                    <ComposedChart
+                        layout={isHorizontal ? 'vertical' : 'horizontal'}
+                        barCategoryGap="20%"
+                        barGap={barGap}
+                        height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
+                        data={data}
+                        style={{ cursor: mouseLeave ? 'default' : 'pointer' }}
+                        margin={{
+                            right: 80,
+                            top: 18,
+                            left: isHorizontal ? 56 : 16,
+                        }}
+                        onMouseMove={(state) => {
+                            if (state?.isTooltipActive) {
+                                setFocusBar(state.activeTooltipIndex ?? null);
+                                setMouseLeave(false);
+                            } else {
+                                setFocusBar(null);
+                                setMouseLeave(true);
+                            }
+                        }}
+                    >
+                        <CartesianAxis tickMargin={4} />
+
+                        {/* Threshold zone backgrounds */}
+                        {thresholdZones?.map((zone, index) => (
+                            <ReferenceArea
+                                key={`threshold-zone-${index}`}
+                                yAxisId="left"
+                                y1={isHorizontal ? undefined : zone.min}
+                                y2={isHorizontal ? undefined : zone.max}
+                                x1={isHorizontal ? zone.min : undefined}
+                                x2={isHorizontal ? zone.max : undefined}
+                                fill={zone.color}
+                                fillOpacity={0.15}
+                                stroke="none"
+                            />
+                        ))}
+
+                        {/* Threshold zone icons */}
+                        {thresholdZones?.map(
+                            (zone, index) =>
+                                zone.icon && (
+                                    <ReferenceLine
+                                        key={`threshold-zone-icon-${index}`}
+                                        yAxisId="left"
+                                        y={isHorizontal ? undefined : zone.max}
+                                        x={isHorizontal ? zone.max : undefined}
+                                        stroke="none"
+                                        label={({ viewBox }) => (
+                                            <foreignObject
+                                                x={(viewBox.x || 0) + 4}
+                                                y={(viewBox.y || 0) + 4}
+                                                width={16}
+                                                height={16}
+                                            >
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        color: zone.color,
+                                                        '& svg': {
+                                                            width: 14,
+                                                            height: 14,
+                                                        },
+                                                    }}
+                                                >
+                                                    {zone.icon}
+                                                </Box>
+                                            </foreignObject>
+                                        )}
+                                    />
+                                )
+                        )}
+
+                        <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke={theme.palette.divider}
+                            vertical={isHorizontal}
+                            horizontal={!isHorizontal}
+                        />
+
+                        {isHorizontal ? (
+                            <>
+                                <XAxis
+                                    type="number"
+                                    axisLine={false}
+                                    tickLine={false}
+                                    tick={(tickProps) => (
+                                        <HorizontalXValueLabel
+                                            {...tickProps}
+                                            yAxisUnit={yAxisUnit}
+                                            channelFont={channelFont}
+                                        />
+                                    )}
+                                    interval="preserveStartEnd"
+                                />
+                                <YAxis
+                                    type="category"
+                                    dataKey={xAxisKey}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    interval={0}
+                                    tick={(tickProps) => (
+                                        <HorizontalYCategoryLabel {...tickProps} channelFont={channelFont} />
+                                    )}
+                                    width={100}
+                                    tickMargin={10}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                {negative ? (
+                                    <XAxis
+                                        dataKey={xAxisKey}
+                                        interval={tickInterval}
+                                        tick={{ fill: '#424E54' }}
+                                        strokeDasharray="3 3"
+                                        tickLine={false}
+                                        axisLine={false}
+                                    />
+                                ) : (
+                                    <XAxis
+                                        axisLine={false}
+                                        interval={tickInterval}
+                                        dataKey={xAxisKey}
+                                        tickLine={false}
+                                        tick={(tickProps) => (
+                                            <XChannelValueLabel {...tickProps} channelFont={channelFont} />
+                                        )}
+                                    />
+                                )}
+                                <YAxis
+                                    yAxisId="left"
+                                    tickLine={false}
+                                    tick={(tickProps) => (
+                                        <YChannelValueLabel
+                                            {...tickProps}
+                                            yAxisUnit={yAxisUnit}
+                                            channelFont={channelFont}
+                                        />
+                                    )}
+                                    axisLine={false}
+                                />
+                                {showRightYAxis && (
+                                    <YAxis
+                                        yAxisId="right"
+                                        orientation="right"
+                                        tickLine={false}
+                                        tick={(tickProps) => (
+                                            <YChannelValueLabelRight
+                                                {...tickProps}
+                                                yAxisUnit={yAxisRightUnit}
+                                                channelFont={channelFont}
+                                            />
+                                        )}
+                                        axisLine={false}
+                                    />
+                                )}
+                            </>
+                        )}
+
+                        {/* Render bars */}
+                        {bars &&
+                            bars
+                                .filter((bar) => !_.includes(disable, bar.dataKey))
+                                .map((bar, index, filteredBars) => {
+                                    const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
+                                    const isTopOfStack = bar.stackId
+                                        ? filteredBars.filter((b) => b.stackId === bar.stackId).pop()?.dataKey ===
+                                          bar.dataKey
+                                        : true;
+                                    const barRadius = isTopOfStack
+                                        ? radiusArray
+                                        : ([0, 0, 0, 0] as [number, number, number, number]);
+                                    const barFill = bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+
+                                    return (
+                                        <Bar
+                                            key={bar.dataKey}
+                                            type="monotone"
+                                            dataKey={bar.dataKey}
+                                            stackId={bar.stackId}
+                                            yAxisId={bar.yAxisId || 'left'}
+                                            fill={barFill}
+                                            radius={barRadius}
+                                            style={{ cursor: 'pointer' }}
+                                            onMouseEnter={() => setIsHoveringBar(true)}
+                                            onMouseLeave={() => setIsHoveringBar(false)}
+                                            shape={(shapeProps: any) => (
+                                                <ThresholdBarShape
+                                                    {...shapeProps}
+                                                    fill={barFill}
+                                                    threshold={threshold}
+                                                    thresholdColor={thresholdColor}
+                                                    value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
+                                                    radius={barRadius}
+                                                    isHorizontal={isHorizontal}
+                                                    strokeWidth={bar.stackId ? 2 : 0}
+                                                />
+                                            )}
+                                        >
+                                            {data.map((entry, idx) => (
+                                                <Cell
+                                                    opacity={focusBar !== idx || mouseLeave ? '100%' : '70%'}
+                                                    key={`${entry[xAxisKey || '']}${bar.dataKey}`}
+                                                />
+                                            ))}
+                                        </Bar>
+                                    );
+                                })}
+
+                        {/* Render lines */}
+                        {lines &&
+                            lines
+                                .filter((line) => !_.includes(disable, line.dataKey))
+                                .map((line, index) => {
+                                    const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
+                                    const lineColor = line.stroke || colorPalette[(bars.length + originalIndex) % colorPalette.length];
+
+                                    return (
+                                        <Line
+                                            key={line.dataKey}
+                                            type="linear"
+                                            dataKey={line.dataKey}
+                                            yAxisId={line.yAxisId || 'left'}
+                                            stroke={lineColor}
+                                            strokeWidth={lineStroke}
+                                            dot={line.dot !== false && {
+                                                r: 4,
+                                                fill: theme.palette.background.paper,
+                                                stroke: lineColor,
+                                                strokeWidth: 2,
+                                            }}
+                                            isAnimationActive={true}
+                                            style={{ cursor: 'pointer' }}
+                                            activeDot={{
+                                                r: 4,
+                                                fill: theme.palette.background.paper,
+                                                stroke: lineColor,
+                                                strokeWidth: 2,
+                                                onMouseEnter: () => setIsHoveringBar(true),
+                                                onMouseLeave: () => setIsHoveringBar(false),
+                                            }}
+                                        />
+                                    );
+                                })}
+
+                        {/* Reference lines */}
+                        {xRefLineValue !== undefined && (
+                            <ReferenceLine
+                                x={xRefLineValue}
+                                stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle={xRefLineStyle || 'text'}
+                                        pos="x"
+                                        xRefLabelText={xRefLabelText}
+                                        isOutside={false}
+                                        size={size}
+                                    />
+                                }
+                            />
+                        )}
+
+                        {negative ? (
+                            <ReferenceLine y={0} yAxisId="left" stroke="black" ifOverflow="visible" />
+                        ) : (
+                            yRefLineValue !== undefined && (
+                                <ReferenceLine
+                                    y={yRefLineValue}
+                                    yAxisId="left"
+                                    stroke={theme.palette.text.primary}
+                                    ifOverflow="visible"
+                                    label={
+                                        <CustomRefLabel
+                                            refLineStyle={yRefLineStyle || 'text'}
+                                            pos="y"
+                                            yRefLabelText={yRefLabelText}
+                                            isOutside={false}
+                                            size={size}
+                                        />
+                                    }
+                                />
+                            )
+                        )}
+
+                        {/* Threshold reference line */}
+                        {threshold !== undefined && (
+                            <ReferenceLine
+                                y={isHorizontal ? undefined : threshold}
+                                x={isHorizontal ? threshold : undefined}
+                                yAxisId="left"
+                                stroke={theme.palette.text.primary}
+                                strokeWidth={1}
+                                ifOverflow="visible"
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle="text"
+                                        pos="y"
+                                        isOutside={false}
+                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                                        size={size}
+                                    />
+                                }
+                            />
+                        )}
+
+                        {tooltipComponent}
+                    </ComposedChart>
+                </ResponsiveContainer>
+            </Box>
+        </Box>
+    );
+};

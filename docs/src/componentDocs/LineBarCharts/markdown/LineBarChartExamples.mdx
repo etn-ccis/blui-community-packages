@@ -1,0 +1,52 @@
+import React, { useEffect } from 'react';
+import { SimpleLineBarChart } from '../examples/SimpleLineBarChart';
+import { MultiSeriesLineBarChart } from '../examples/MultiSeriesLineBarChart';
+import { StackedLineBarChart } from '../examples/StackedLineBarChart';
+import { ThresholdLineBarChart } from '../examples/ThresholdLineBarChart';
+import { InteractiveLineBarChart } from '../examples/InteractiveLineBarChart';
+import { SizeVariantsLineBarChart } from '../examples/SizeVariantsLineBarChart';
+
+export const LineBarChartExamples = ({ section }) => {
+
+  useEffect(() => {
+    if (section) {
+      const element = document.getElementById(section);
+      if (element) {
+        const headerOffset = 150;
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+        const offsetPosition = elementPosition - headerOffset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'instant'
+        });
+      }
+    }
+  }, [section]);
+
+  return (
+    <>
+      <h2 id="Simple_Line_Bar_Chart">Simple Line Bar Chart</h2>
+      <p>The <code>&lt;LineBarChart&gt;</code> component combines bar and line visualizations in a single chart using Recharts' ComposedChart. This is useful for displaying related data that benefits from different visual representations, such as showing actual values as bars and trends or targets as lines.</p>
+      <SimpleLineBarChart />
+
+      <h2 id="Stacked_Line_Bar_Chart">Stacked Bar Chart with Lines</h2>
+      <p>Use the <code>stackId</code> prop on bar series to stack them on top of each other. This is useful for showing cumulative values while overlaying trend lines for comparison.</p>
+      <StackedLineBarChart />
+
+      <h2 id="Threshold_Line_Bar_Chart">Line Bar Chart with Threshold</h2>
+      <p>The threshold feature allows you to highlight bars that exceed a specified value. The portion of each bar above the threshold is rendered in a different color, making it easy to identify data points that exceed limits.</p>
+      <ThresholdLineBarChart />
+
+      <h2 id="Interactive_Line_Bar_Chart">Interactive Legend Line Bar Chart</h2>
+      <p>Set the <code>legendType</code> to <code>"checkbox"</code> to enable an interactive legend. Users can toggle the visibility of individual bar and line series by clicking the checkboxes in the legend.</p>
+      <InteractiveLineBarChart />
+
+      <h2 id="Size_Variants">Size Variants</h2>
+      <p>The <code>size</code> prop controls the overall dimensions of the chart. Choose from <code>"small"</code> (255px height), <code>"medium"</code> (355px height, default), or <code>"large"</code> (520px height) to fit different layout requirements.</p>
+      <SizeVariantsLineBarChart />
+    </>
+  );
+};
+
+export default LineBarChartExamples;

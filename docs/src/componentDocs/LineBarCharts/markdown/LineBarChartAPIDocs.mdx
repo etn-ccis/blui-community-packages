@@ -1,0 +1,240 @@
+# Line Bar Chart API Documentation
+
+## Overview
+
+The `LineBarChart` component is a composable chart that combines bars and lines using Recharts' `ComposedChart`. It supports features from both BarChart and LineChart components.
+
+## Component Props
+
+### `LineBarChartProps`
+
+```typescript
+type LineBarChartProps = {
+    // Data and configuration
+    bars: LineBarChartBar[];
+    lines: LineBarChartLine[];
+    xAxisKey?: string;
+    data: any[];
+    yAxisUnit?: string;
+    
+    // Display options
+    tooltip?: boolean;
+    legend?: boolean;
+    legendType?: 'checkbox' | 'circle';
+    size?: 'small' | 'medium' | 'large';
+    
+    // Reference lines
+    xRefLineValue?: string;
+    yRefLineValue?: number;
+    yRefLabelText?: string;
+    xRefLabelText?: string;
+    yRefLineStyle?: 'text' | 'chip';
+    xRefLineStyle?: 'text' | 'chip';
+    
+    // Styling
+    orientation?: 'vertical' | 'horizontal';
+    negative?: boolean;
+    
+    // Bar-specific options
+    threshold?: number;
+    thresholdColor?: string;
+    thresholdZones?: LineBarChartThresholdZone[];
+    barGap?: number;
+};
+```
+
+## Types
+
+### `LineBarChartBar`
+
+Configuration for a bar series in the chart.
+
+```typescript
+type LineBarChartBar = {
+    dataKey: string;
+    stackId?: string;
+    stroke?: string;
+    fill?: string;
+};
+```
+
+**Properties:**
+- `dataKey` - The key to access data from the data array
+- `stackId` - Optional identifier for stacking bars together
+- `stroke` - Optional stroke color
+- `fill` - Fill color for the bar
+
+### `LineBarChartLine`
+
+Configuration for a line series in the chart.
+
+```typescript
+type LineBarChartLine = {
+    dataKey: string;
+    stroke?: string;
+    dataLabel?: string;
+    dot?: boolean;
+};
+```
+
+**Properties:**
+- `dataKey` - The key to access data from the data array
+- `stroke` - Line color
+- `dataLabel` - Optional label for the line
+- `dot` - Whether to show dots on the line (default: true)
+
+### `LineBarChartThresholdZone`
+
+A threshold zone for visual reference areas in the chart.
+
+```typescript
+type LineBarChartThresholdZone = {
+    min: number;
+    max: number;
+    color: string;
+    icon?: React.ReactNode;
+};
+```
+
+**Properties:**
+- `min` - Starting value of the zone
+- `max` - Ending value of the zone
+- `color` - Background color for the zone
+- `icon` - Optional icon element to display
+
+## Data Format
+
+The data prop should be an array of objects where each object represents a data point:
+
+```typescript
+const data = [
+    { name: 'Jan', barValue: 4000, lineValue: 2400 },
+    { name: 'Feb', barValue: 3000, lineValue: 1398 },
+    // ...
+];
+```
+
+## Size Variants
+
+The component supports three size variants that adjust the chart height and font sizes:
+
+| Size | Height | Use Case |
+|------|--------|----------|
+| `small` | 255px | Compact dashboards, limited space |
+| `medium` | 355px | Standard charts |
+| `large` | 520px | Full-page or prominent displays |
+
+## Legend Types
+
+### Circle Legend
+Simple circular legend indicators for each series.
+
+```tsx
+<LineBarChart
+    // ... other props
+    legend={true}
+    legendType="circle"
+/>
+```
+
+### Checkbox Legend
+Interactive legend with checkboxes to toggle series visibility.
+
+```tsx
+<LineBarChart
+    // ... other props
+    legend={true}
+    legendType="checkbox"
+/>
+```
+
+## Threshold Features
+
+The chart supports threshold values for bars, allowing visual indication when bars exceed a threshold:
+
+```tsx
+<LineBarChart
+    bars={[{ dataKey: 'performance' }]}
+    lines={[{ dataKey: 'target' }]}
+    threshold={3500}
+    thresholdColor="#FF0000"
+    // ...
+/>
+```
+
+## Threshold Zones
+
+Add background zones to indicate different value ranges:
+
+```tsx
+<LineBarChart
+    // ... other props
+    thresholdZones={[
+        { min: 0, max: 2000, color: '#4CAF50' },
+        { min: 2000, max: 4000, color: '#FFC107' },
+        { min: 4000, max: 6000, color: '#F44336' },
+    ]}
+/>
+```
+
+## Orientation
+
+Change chart orientation between vertical (default) and horizontal:
+
+```tsx
+// Vertical bars (default)
+<LineBarChart orientation="vertical" />
+
+// Horizontal bars
+<LineBarChart orientation="horizontal" />
+```
+
+## Stacked Bars
+
+Stack multiple bar series by providing the same `stackId`:
+
+```tsx
+<LineBarChart
+    bars={[
+        { dataKey: 'barA', stackId: 'stack1', fill: '#2196F3' },
+        { dataKey: 'barB', stackId: 'stack1', fill: '#4CAF50' },
+    ]}
+    // ...
+/>
+```
+
+## Styling
+
+The component uses MUI Theme for styling and supports light/dark modes automatically.
+
+### Custom Colors
+
+Specify custom colors for bars and lines:
+
+```tsx
+<LineBarChart
+    bars={[
+        { dataKey: 'sales', fill: '#2196F3' },
+        { dataKey: 'expenses', fill: '#F44336' },
+    ]}
+    lines={[
+        { dataKey: 'profit', stroke: '#4CAF50' },
+    ]}
+    // ...
+/>
+```
+
+## Events and Interactions
+
+- **Hover Effects**: Bars show reduced opacity when another bar is hovered
+- **Tooltip**: Display detailed information on hover
+- **Legend Toggle**: Click checkbox legend items to show/hide series
+- **Reference Lines**: Customize reference lines with labels and styling
+
+## Accessibility
+
+The component includes:
+- Semantic HTML structure
+- Keyboard navigation support through legend checkboxes
+- Color contrast compliant with WCAG guidelines
+- `data-testid` attribute for testing

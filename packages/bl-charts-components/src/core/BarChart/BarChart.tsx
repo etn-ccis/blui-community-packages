@@ -583,6 +583,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
+        showCursor = false,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -616,7 +617,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const tooltipon = tooltip && (
         <Tooltip
             wrapperStyle={{ outline: 'none', visibility: isHoveringBar ? 'visible' : 'hidden' }}
-            cursor={false}
+            cursor={
+                showCursor
+                    ? {
+                          stroke: theme.palette.text.primary,
+                          strokeWidth: 1,
+                          strokeDasharray: '6 6',
+                      }
+                    : false
+            }
             filterNull
             content={
                 <MultiPointTooltipWithHeading
