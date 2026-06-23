@@ -1,90 +1,223 @@
-import React, { useState } from 'react';
-import { LineBarChart } from '@blui-community/bl-charts-components';
-import { Box, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Switch } from '@mui/material';
+import React from "react";
+import Box from "@mui/material/Box";
+import {
+  InputConfig,
+  PreviewComponent,
+  CodeSnippetFunction,
+  getPropsToString,
+  getPropsMapping,
+  Playground,
+} from "@brightlayer-ui/react-doc-components";
+import { removeEmptyProps } from "../../../utils";
+import { LineBarChart } from "@blui-community/bl-charts-components";
 
-const sampleData = [
-    { name: 'Mon', bars: 4000, lines: 2400 },
-    { name: 'Tue', bars: 3000, lines: 1398 },
-    { name: 'Wed', bars: 2000, lines: 9800 },
-    { name: 'Thu', bars: 2780, lines: 3908 },
-    { name: 'Fri', bars: 1890, lines: 4800 },
-    { name: 'Sat', bars: 2390, lines: 3800 },
-    { name: 'Sun', bars: 2490, lines: 4300 },
+const chartData = [
+  { name: "Mon", Consumption: 4000, Temperature: 22, Humidity: 65 },
+  { name: "Tue", Consumption: 3000, Temperature: 24, Humidity: 72 },
+  { name: "Wed", Consumption: 2000, Temperature: 23, Humidity: 68 },
+  { name: "Thu", Consumption: 2780, Temperature: 25, Humidity: 70 },
+  { name: "Fri", Consumption: 1890, Temperature: 26, Humidity: 75 },
+  { name: "Sat", Consumption: 2390, Temperature: 24, Humidity: 80 },
+  { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
 ];
 
-export const LineBarChartPlaygroundComponent = (): JSX.Element => {
-    const [size, setSize] = useState<'small' | 'medium' | 'large'>('medium');
-    const [legendType, setLegendType] = useState<'circle' | 'checkbox'>('circle');
-    const [showLegend, setShowLegend] = useState(true);
-    const [showTooltip, setShowTooltip] = useState(true);
-    const [orientation, setOrientation] = useState<'vertical' | 'horizontal'>('vertical');
+const inputConfig: InputConfig = [
+  {
+    id: "legend",
+    type: "boolean",
+    initialValue: true,
+    typeLabel: "boolean",
+    description: "Show the legend of chart",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "legendType",
+    type: "select",
+    typeLabel: `'circle', 'checkbox'`,
+    description: "Type of legend to display",
+    required: false,
+    initialValue: "circle",
+    options: [
+      { label: "Circle", value: "circle" },
+      { label: "Checkbox", value: "checkbox" },
+    ],
+    defaultValue: "circle",
+    category: "Optional Props",
+  },
+  {
+    id: "tooltip",
+    type: "boolean",
+    initialValue: true,
+    typeLabel: "boolean",
+    description: "Show the tooltip",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "size",
+    type: "select",
+    typeLabel: `'small', 'medium', 'large'`,
+    description: "Size of line bar chart",
+    required: true,
+    initialValue: "large",
+    options: [
+      { label: "small", value: "small" },
+      { label: "medium", value: "medium" },
+      { label: "large", value: "large" },
+    ],
+    defaultValue: "medium",
+    category: "Optional Props",
+  },
+  {
+    id: "showRightYAxis",
+    type: "boolean",
+    initialValue: true,
+    typeLabel: "boolean",
+    description: "Show secondary Y-axis on the right",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "yRefLineValue",
+    type: "number",
+    typeLabel: `number`,
+    description: "y ref line value",
+    required: false,
+    minValue: 0,
+    maxValue: 5000,
+    valueStep: 500,
+    initialValue: 2500,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yRefLabelText",
+    label: "yRefLabelText",
+    type: "string",
+    typeLabel: "string",
+    description: "The y Ref Label Text",
+    required: false,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLabelText",
+    label: "xRefLabelText",
+    type: "string",
+    typeLabel: "string",
+    description: "The x Ref Label Text",
+    required: false,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yRefLineStyle",
+    type: "select",
+    typeLabel: `'text', 'chip'`,
+    description: "The y Ref line style",
+    required: true,
+    options: [
+      { label: "text", value: "text" },
+      { label: "chip", value: "chip" },
+    ],
+    initialValue: "text",
+    category: "Optional Props",
+  },
+  {
+    id: "xRefLineStyle",
+    type: "select",
+    typeLabel: `'text', 'chip'`,
+    description: "The x Ref line style",
+    required: true,
+    options: [
+      { label: "text", value: "text" },
+      { label: "chip", value: "chip" },
+    ],
+    initialValue: "text",
+    category: "Optional Props",
+  },
+];
 
-    return (
-        <Box sx={{ padding: '24px', display: 'flex', gap: '32px' }}>
-            <Box sx={{ flex: 1 }}>
-                <LineBarChart
-                    bars={[
-                        { dataKey: 'bars', fill: '#2196F3' },
-                    ]}
-                    lines={[
-                        { dataKey: 'lines', stroke: '#FF9800' },
-                    ]}
-                    xAxisKey="name"
-                    data={sampleData}
-                    yAxisUnit="units"
-                    size={size}
-                    legend={showLegend}
-                    legendType={legendType}
-                    tooltip={showTooltip}
-                    orientation={orientation}
-                />
-            </Box>
-
-            <Box sx={{ width: '300px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                <FormControl fullWidth>
-                    <FormLabel>Size</FormLabel>
-                    <RadioGroup
-                        value={size}
-                        onChange={(e) => setSize(e.target.value as 'small' | 'medium' | 'large')}
-                    >
-                        <FormControlLabel value="small" control={<Radio />} label="Small" />
-                        <FormControlLabel value="medium" control={<Radio />} label="Medium" />
-                        <FormControlLabel value="large" control={<Radio />} label="Large" />
-                    </RadioGroup>
-                </FormControl>
-
-                <FormControl fullWidth>
-                    <FormLabel>Orientation</FormLabel>
-                    <RadioGroup
-                        value={orientation}
-                        onChange={(e) => setOrientation(e.target.value as 'vertical' | 'horizontal')}
-                    >
-                        <FormControlLabel value="vertical" control={<Radio />} label="Vertical" />
-                        <FormControlLabel value="horizontal" control={<Radio />} label="Horizontal" />
-                    </RadioGroup>
-                </FormControl>
-
-                <FormControl fullWidth>
-                    <FormLabel>Legend Type</FormLabel>
-                    <RadioGroup
-                        value={legendType}
-                        onChange={(e) => setLegendType(e.target.value as 'circle' | 'checkbox')}
-                    >
-                        <FormControlLabel value="circle" control={<Radio />} label="Circle" />
-                        <FormControlLabel value="checkbox" control={<Radio />} label="Checkbox" />
-                    </RadioGroup>
-                </FormControl>
-
-                <FormControlLabel
-                    control={<Switch checked={showLegend} onChange={(e) => setShowLegend(e.target.checked)} />}
-                    label="Show Legend"
-                />
-
-                <FormControlLabel
-                    control={<Switch checked={showTooltip} onChange={(e) => setShowTooltip(e.target.checked)} />}
-                    label="Show Tooltip"
-                />
-            </Box>
-        </Box>
-    );
+const LineBarChartPreview: PreviewComponent = ({ data }) => {
+  const {
+    legend,
+    tooltip,
+    size,
+    yRefLabelText,
+    xRefLabelText,
+    yRefLineValue,
+    yRefLineStyle,
+    showRightYAxis,
+    ...rest
+  } = data;
+  return (
+    <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
+      <LineBarChart
+        data={chartData}
+        xAxisKey="name"
+        bars={[{ dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }]}
+        lines={[
+          { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: "#E2721A" },
+          { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: "#00A651" },
+        ]}
+        yAxisUnit="kWh"
+        yRefLabelText={yRefLabelText}
+        xRefLabelText={xRefLabelText}
+        legend={legend}
+        tooltip={tooltip}
+        size={size}
+        yRefLineValue={yRefLineValue}
+        yRefLineStyle={yRefLineStyle}
+        showRightYAxis={showRightYAxis}
+        {...removeEmptyProps(rest)}
+      />
+    </Box>
+  );
 };
+
+const generateSnippet: CodeSnippetFunction = (data) =>
+  `<LineBarChart 
+    data={[
+      { name: "Mon", Consumption: 4000, Temperature: 22, Humidity: 65 },
+      { name: "Tue", Consumption: 3000, Temperature: 24, Humidity: 72 },
+      { name: "Wed", Consumption: 2000, Temperature: 23, Humidity: 68 },
+      { name: "Thu", Consumption: 2780, Temperature: 25, Humidity: 70 },
+      { name: "Fri", Consumption: 1890, Temperature: 26, Humidity: 75 },
+      { name: "Sat", Consumption: 2390, Temperature: 24, Humidity: 80 },
+      { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
+    ]}
+    xAxisKey="name"
+    bars={[
+      { dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }
+    ]}
+    lines={[
+      { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: "#E2721A" },
+      { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: "#00A651" }
+    ]}
+    yAxisUnit="kWh"
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+/>`
+    .replace(/^\s*$(?:\r\n?|\n)/gm, "")
+    .replace(/(?:^|)( {4}|\t)/gm, "    ");
+
+export const LineBarChartPlaygroundComponent = (): JSX.Element => (
+  <Box
+    sx={{
+      width: "100%",
+      height: { xs: "calc(100vh - 105px)", sm: "calc(100vh - 113px)" },
+      "& .mediumAxis, & .largeAxis, & .smallAxis": {
+        margin: "auto",
+      },
+    }}
+  >
+    <Playground
+      inputConfig={inputConfig}
+      codeSnippet={generateSnippet}
+      previewComponent={LineBarChartPreview}
+    />
+  </Box>
+);
