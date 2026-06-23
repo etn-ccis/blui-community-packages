@@ -96,7 +96,7 @@ jobs:
         node-version: [20.x]
     env:
       REACT_APP_BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'dev' }}
-      PUBLIC_URL: ${{ github.ref == 'refs/heads/main' && '/' || '/brightlayer-ui-community-dev.github.io/' }}
+      PUBLIC_URL: '/'
 
     steps:
       - name: Checkout Workspace
