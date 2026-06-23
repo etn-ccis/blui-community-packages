@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -140,9 +139,88 @@ const inputConfig: InputConfig = [
     initialValue: "text",
     category: "Optional Props",
   },
+  {
+    id: "xRefLineValue",
+    type: "select",
+    typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
+    description: "The x-axis reference line value",
+    required: false,
+    initialValue: "Wed",
+    options: [
+      { label: "Mon", value: "Mon" },
+      { label: "Tue", value: "Tue" },
+      { label: "Wed", value: "Wed" },
+      { label: "Thu", value: "Thu" },
+      { label: "Fri", value: "Fri" },
+      { label: "Sat", value: "Sat" },
+      { label: "Sun", value: "Sun" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "orientation",
+    type: "select",
+    typeLabel: `'vertical', 'horizontal'`,
+    description: "Orientation of the chart",
+    required: false,
+    initialValue: "vertical",
+    options: [
+      { label: "vertical", value: "vertical" },
+      { label: "horizontal", value: "horizontal" },
+    ],
+    defaultValue: "vertical",
+    category: "Optional Props",
+  },
+  {
+    id: "negative",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Show negative axis reference line at y=0",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "barGap",
+    type: "number",
+    typeLabel: "number",
+    description: "Gap between bars in a grouped bar chart",
+    required: false,
+    minValue: 0,
+    maxValue: 20,
+    valueStep: 2,
+    initialValue: 4,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisRightUnit",
+    label: "yAxisRightUnit",
+    type: "string",
+    typeLabel: "string",
+    description: "Fallback unit label for the right Y-axis",
+    required: false,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "threshold",
+    type: "number",
+    typeLabel: "number",
+    description: "Bars exceeding this value will use thresholdColor",
+    required: false,
+    minValue: 0,
+    maxValue: 5000,
+    valueStep: 500,
+    initialValue: 0,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
 ];
 
-const LineBarChartPreview: PreviewComponent = ({ data }) => {
+const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
+  const data = _data as Record<string, any>;
   const {
     legend,
     tooltip,
@@ -151,7 +229,14 @@ const LineBarChartPreview: PreviewComponent = ({ data }) => {
     xRefLabelText,
     yRefLineValue,
     yRefLineStyle,
+    xRefLineValue,
+    xRefLineStyle,
     showRightYAxis,
+    orientation,
+    negative,
+    barGap,
+    yAxisRightUnit,
+    threshold,
     ...rest
   } = data;
   return (
@@ -177,12 +262,19 @@ const LineBarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnit="kWh"
         yRefLabelText={yRefLabelText}
         xRefLabelText={xRefLabelText}
+        xRefLineValue={xRefLineValue}
+        xRefLineStyle={xRefLineStyle}
         legend={legend}
         tooltip={tooltip}
         size={size}
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
         showRightYAxis={showRightYAxis}
+        orientation={orientation}
+        negative={negative}
+        barGap={barGap}
+        yAxisRightUnit={yAxisRightUnit}
+        threshold={threshold}
         {...removeEmptyProps(rest)}
       />
     </Box>

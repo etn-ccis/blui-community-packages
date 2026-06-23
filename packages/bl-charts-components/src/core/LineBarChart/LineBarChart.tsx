@@ -10,7 +10,6 @@ import {
     YAxis,
     CartesianGrid,
     Tooltip,
-    CartesianAxis,
     ReferenceLine,
     ReferenceArea,
     ResponsiveContainer,
@@ -823,8 +822,6 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                              setIsHoveringBar(false);
                          }}
                     >
-                        <CartesianAxis tickMargin={4} />
-
                         {/* Threshold zone backgrounds */}
                         {thresholdZones?.map((zone, index) => (
                             <ReferenceArea
@@ -1072,6 +1069,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         {xRefLineValue !== undefined && (
                             <ReferenceLine
                                 x={xRefLineValue}
+                                yAxisId="left"
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
