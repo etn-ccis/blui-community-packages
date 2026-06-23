@@ -65,7 +65,7 @@ const getRoundedRectPath = (
 //                                       Custom Bar Shape
 //----------------------------------------------------------------------------------------------------
 
-interface ThresholdBarShapeProps {
+type ThresholdBarShapeProps = {
     x: number;
     y: number;
     width: number;
@@ -77,7 +77,7 @@ interface ThresholdBarShapeProps {
     radius?: [number, number, number, number];
     isHorizontal?: boolean;
     strokeWidth?: number;
-}
+};
 
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
@@ -189,20 +189,20 @@ const handleLegendClick = (
     }
 };
 
-interface LegendPayloadItem {
+type LegendPayloadItem = {
     dataKey: string;
     color: string;
     value: string;
     icon?: React.ReactNode;
-}
+};
 
-interface CheckboxLegendProps {
+type CheckboxLegendProps = {
     payload: LegendPayloadItem[];
     disable: string[];
     setDisable: React.Dispatch<React.SetStateAction<string[]>>;
     checked: boolean[];
     handleLegendChange: (index: number) => void;
-}
+};
 
 const CheckboxLegend = ({
     payload,
@@ -256,9 +256,9 @@ const CheckboxLegend = ({
     </Box>
 );
 
-interface CircleLegendProps {
+type CircleLegendProps = {
     payload: LegendPayloadItem[];
-}
+};
 
 const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
@@ -297,12 +297,12 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
 //                                       Axis Label Components
 //----------------------------------------------------------------------------------------------------
 
-interface XChannelValueLabelProps {
+type XChannelValueLabelProps = {
     x: number;
     y: number;
     payload: { value: string | number };
     channelFont: number;
-}
+};
 
 const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
     <foreignObject x={x - 12} y={y} width="100px" height="417px">
@@ -317,12 +317,12 @@ const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelPr
     </foreignObject>
 );
 
-interface YChannelValueLabelProps {
+type YChannelValueLabelProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
     channelFont: number;
-}
+};
 
 const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
     const labelHeight = 20;
@@ -352,13 +352,13 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     );
 };
 
-interface YChannelValueLabelRightProps {
+type YChannelValueLabelRightProps = {
     x: number;
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
     channelFont: number;
-}
+};
 
 const YChannelValueLabelRight = ({
     x,
@@ -394,13 +394,13 @@ const YChannelValueLabelRight = ({
     );
 };
 
-interface HorizontalXValueLabelProps {
+type HorizontalXValueLabelProps = {
     x: number;
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
     channelFont: number;
-}
+};
 
 const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: HorizontalXValueLabelProps): JSX.Element => (
     <foreignObject x={x - 30} y={y} width="80px" height="30px">
@@ -416,12 +416,12 @@ const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: Horizo
     </foreignObject>
 );
 
-interface HorizontalYCategoryLabelProps {
+type HorizontalYCategoryLabelProps = {
     x: number;
     y: number;
     payload: { value: string | number };
     channelFont: number;
-}
+};
 
 const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCategoryLabelProps): JSX.Element => (
     <foreignObject x={x - 140} y={y - 10} width="140px" height="30px">
@@ -451,7 +451,7 @@ const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCat
 //                                       Tooltip Component
 //----------------------------------------------------------------------------------------------------
 
-interface MultiPointTooltipProps {
+type MultiPointTooltipProps = {
     active?: boolean;
     payload?: any[];
     xAxisKey: string;
@@ -460,7 +460,7 @@ interface MultiPointTooltipProps {
     showRightYAxis?: boolean;
     lines?: LineBarChartLine[];
     bars?: LineBarChartBar[];
-}
+};
 
 const MultiPointTooltip = ({
     active,
@@ -468,7 +468,6 @@ const MultiPointTooltip = ({
     xAxisKey,
     yAxisUnit,
     yAxisRightUnit,
-    showRightYAxis,
     lines = [],
     bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
@@ -498,7 +497,7 @@ const MultiPointTooltip = ({
                 }}
             >
                 <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0]?.payload?.[xAxisKey]}</Box>
-                {payload.map((line, index) => {
+                {payload.map((line) => {
                     // Find which series (bar or line) this payload belongs to
                     const barMatch = bars.find((b) => b.dataKey === line.dataKey);
                     const lineMatch = lines.find((l) => l.dataKey === line.dataKey);
@@ -570,7 +569,7 @@ const MultiPointTooltip = ({
 //                                       Reference Line Label Component
 //----------------------------------------------------------------------------------------------------
 
-interface CustomRefLabelProps {
+type CustomRefLabelProps = {
     refLineStyle?: 'text' | 'chip';
     pos: 'x' | 'y';
     viewBox?: { x: number; y: number; width: number; height: number };
@@ -578,7 +577,7 @@ interface CustomRefLabelProps {
     xRefLabelText?: string;
     isOutside?: boolean;
     size?: 'small' | 'medium' | 'large';
-}
+};
 
 const CustomRefLabel = ({
     refLineStyle,
@@ -945,7 +944,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     )}
                                     axisLine={false}
                                 />
-                                {rightAxisArray.map((axisId, idx) => {
+                                {rightAxisArray.map((axisId) => {
                                     // Get unit for this axis from first line/bar that uses it
                                     const seriesForAxis = [
                                         ...bars.filter((b) => b.yAxisId === axisId),
@@ -977,7 +976,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         {bars &&
                             bars
                                 .filter((bar) => !_.includes(disable, bar.dataKey))
-                                .map((bar, index, filteredBars) => {
+                                .map((bar, _barIndex, filteredBars) => {
                                     const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
                                     const isTopOfStack = bar.stackId
                                         ? filteredBars.filter((b) => b.stackId === bar.stackId).pop()?.dataKey ===
@@ -1028,7 +1027,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         {lines &&
                             lines
                                 .filter((line) => !_.includes(disable, line.dataKey))
-                                .map((line, index) => {
+                                .map((line) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
                                     const lineColor =
                                         line.stroke ||

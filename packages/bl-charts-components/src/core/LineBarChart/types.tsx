@@ -1,6 +1,3 @@
-import { BarChartProps } from '../BarChart/types';
-import { LineChartProps } from '../LineChart/types';
-
 /**
  * Configuration for a bar series in the LineBarChart
  */
