@@ -308,7 +308,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                         position: 'absolute',
                         ...(isLargerThanSemiCircle
                             ? {
-                                  top: '55%',
+                                  top: isThreshold ? '55%' : '50%',
                                   left: '50%',
                                   transform: 'translate(-50%, -50%)',
                               }
