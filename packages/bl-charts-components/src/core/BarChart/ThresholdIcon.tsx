@@ -1,9 +1,9 @@
 import React from 'react';
 
-export const ThresholdIcon = ({ 
-    color, 
-    size = 'small' 
-}: { 
+export const ThresholdIcon = ({
+    color,
+    size = 'small',
+}: {
     color: string;
     size?: 'small' | 'medium' | 'large';
 }): JSX.Element => {

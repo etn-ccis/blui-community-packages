@@ -243,7 +243,9 @@ const CheckboxLegend = ({
                         }}
                     />
                     {icon ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '8px' }}>
+                        <Box
+                            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '8px' }}
+                        >
                             {icon}
                         </Box>
                     ) : null}
@@ -273,9 +275,7 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                     }}
                 >
                     {icon ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            {icon}
-                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</Box>
                     ) : (
                         <Box
                             sx={{
@@ -360,7 +360,13 @@ interface YChannelValueLabelRightProps {
     channelFont: number;
 }
 
-const YChannelValueLabelRight = ({ x, y, payload, yAxisUnit, channelFont }: YChannelValueLabelRightProps): JSX.Element => {
+const YChannelValueLabelRight = ({
+    x,
+    y,
+    payload,
+    yAxisUnit,
+    channelFont,
+}: YChannelValueLabelRightProps): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
     return (
@@ -496,11 +502,13 @@ const MultiPointTooltip = ({
                     // Find which series (bar or line) this payload belongs to
                     const barMatch = bars.find((b) => b.dataKey === line.dataKey);
                     const lineMatch = lines.find((l) => l.dataKey === line.dataKey);
-                    
+
                     // Determine unit: use per-line/bar unit if available, otherwise use axis unit
                     let unitForItem = yAxisUnit;
-                    const isRightAxis = barMatch?.yAxisId?.toString().startsWith('right') || lineMatch?.yAxisId?.toString().startsWith('right');
-                    
+                    const isRightAxis =
+                        barMatch?.yAxisId?.toString().startsWith('right') ||
+                        lineMatch?.yAxisId?.toString().startsWith('right');
+
                     if (isRightAxis) {
                         unitForItem = lineMatch?.unit || barMatch?.unit || yAxisRightUnit || yAxisUnit;
                     } else if (lineMatch?.unit) {
@@ -510,46 +518,46 @@ const MultiPointTooltip = ({
                     }
 
                     return (
-                    <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: line.color || theme.palette.text.primary,
-                                borderRadius: '50%',
-                            }}
-                        />
-                        <Box
-                            sx={{
-                                left: '10px',
-                                bottom: '3px',
-                                position: 'relative',
-                            }}
-                        >
-                            {line.name}
-                        </Box>
-                        <Box
-                            sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
-                            }}
-                        >
-                            <ChannelValue
-                                value={payload[0]?.payload?.[line.dataKey]}
-                                units={unitForItem}
-                                unitSpace="show"
-                                color={theme.palette.text.primary}
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
+                        <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    width: '14px',
+                                    height: '14px',
+                                    backgroundColor: line.color || theme.palette.text.primary,
+                                    borderRadius: '50%',
+                                }}
                             />
+                            <Box
+                                sx={{
+                                    left: '10px',
+                                    bottom: '3px',
+                                    position: 'relative',
+                                }}
+                            >
+                                {line.name}
+                            </Box>
+                            <Box
+                                sx={{
+                                    paddingLeft: '50px',
+                                    bottom: '3px',
+                                    position: 'relative',
+                                    float: 'right',
+                                    marginLeft: 'auto',
+                                    marginRight: 0,
+                                }}
+                            >
+                                <ChannelValue
+                                    value={payload[0]?.payload?.[line.dataKey]}
+                                    units={unitForItem}
+                                    unitSpace="show"
+                                    color={theme.palette.text.primary}
+                                    placeholder={undefined}
+                                    onPointerEnterCapture={undefined}
+                                    onPointerLeaveCapture={undefined}
+                                />
+                            </Box>
                         </Box>
-                    </Box>
                     );
                 })}
             </Box>
@@ -750,7 +758,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
     ];
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
-    const showLegend = legend && (bars.length + lines.length) > 1;
+    const showLegend = legend && bars.length + lines.length > 1;
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
@@ -978,7 +986,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     const barRadius = isTopOfStack
                                         ? radiusArray
                                         : ([0, 0, 0, 0] as [number, number, number, number]);
-                                    const barFill = bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+                                    const barFill =
+                                        bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
 
                                     return (
                                         <Bar
@@ -1021,7 +1030,9 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                 .filter((line) => !_.includes(disable, line.dataKey))
                                 .map((line, index) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
-                                    const lineColor = line.stroke || colorPalette[(bars.length + originalIndex) % colorPalette.length];
+                                    const lineColor =
+                                        line.stroke ||
+                                        colorPalette[(bars.length + originalIndex) % colorPalette.length];
 
                                     return (
                                         <Line
@@ -1031,12 +1042,14 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             yAxisId={line.yAxisId || (showRightYAxis ? 'right' : 'left')}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
-                                            dot={line.dot !== false && {
-                                                r: 4,
-                                                fill: theme.palette.background.paper,
-                                                stroke: lineColor,
-                                                strokeWidth: 2,
-                                            }}
+                                            dot={
+                                                line.dot !== false && {
+                                                    r: 4,
+                                                    fill: theme.palette.background.paper,
+                                                    stroke: lineColor,
+                                                    strokeWidth: 2,
+                                                }
+                                            }
                                             isAnimationActive={true}
                                             style={{ cursor: 'pointer' }}
                                             activeDot={{

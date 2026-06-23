@@ -122,28 +122,28 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
-           {
-             title: "Line Bar Chart",
-             path: "line-bar-charts/",
-             element: <ComponentPreviewPage title={"Line Bar Chart"} />,
-             children: [
-               {
-                 title: "examples",
-                 path: "examples",
-                 element: <LineBarChartExamples />,
-               },
-               {
-                 title: "API Docs",
-                 path: "api-docs",
-                 element: <LineBarChartAPIDocs />,
-               },
-               {
-                 title: "playground",
-                 path: "playground",
-                 element: <LineBarChartPlaygroundComponent />,
-               },
-             ],
-           },
+          {
+            title: "Line Bar Chart",
+            path: "line-bar-charts/",
+            element: <ComponentPreviewPage title={"Line Bar Chart"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <LineBarChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <LineBarChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <LineBarChartPlaygroundComponent />,
+              },
+            ],
+          },
           {
             title: "Pie Chart",
             path: "pie-charts/",

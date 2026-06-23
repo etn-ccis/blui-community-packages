@@ -17,12 +17,20 @@ export const SimpleLineBarChartExample = () => (
     <LineBarChart
       data={lineBarData}
       xAxisKey="name"
-      bars={[
-        { dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }
-      ]}
+      bars={[{ dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }]}
       lines={[
-        { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: "#E2721A" },
-        { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: "#00A651" }
+        {
+          dataKey: "Temperature",
+          unit: "℃",
+          yAxisId: "right",
+          stroke: "#E2721A",
+        },
+        {
+          dataKey: "Humidity",
+          unit: "%",
+          yAxisId: "right2",
+          stroke: "#00A651",
+        },
       ]}
       yAxisUnit="kWh"
       showRightYAxis={true}
