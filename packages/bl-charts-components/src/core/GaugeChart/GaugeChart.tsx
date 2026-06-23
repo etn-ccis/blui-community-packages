@@ -19,7 +19,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     color = dataVisLightPalette.primaryBlue,
     trackColor = '#E0E0E0',
     showValue = true,
-    valueFontSize = '34px',
+    valueFontSize,
     unitFontSize = '20px',
     arcThickness = 18,
     startAngle = 180,
@@ -31,7 +31,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     labelFontColor,
     tooltipText,
     isThreshold = false,
-    showThresholdLabels,
+    thresholdVariant = 'scale',
     thresholdWarningValue = 60,
     thresholdHealthyValue = 80,
     thresholdGreenColor = Colors.green[700],
@@ -79,12 +79,15 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         if (normalizedValue > clampedHealthyValue) return thresholdGreenColor;
         return undefined;
     };
+    const shouldShowInfoIcon = isThreshold && thresholdVariant === 'info';
+    const resolvedValueFontSize = valueFontSize ?? (isThreshold ? '64px' : '34px');
+    const resolvedValueLineHeight = isThreshold ? 'normal' : '40px';
     const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
     const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
     const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
     const displayTooltipText =
         tooltipText ??
-        (isThreshold ? (
+        (shouldShowInfoIcon ? (
             <>
                 {`High Risk: ${min}-${clampedWarningValue}`}
                 <br />
@@ -180,13 +183,13 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     ]);
 
     // Calculate threshold label positions
-    const shouldShowThresholdLabels = showThresholdLabels ?? isThreshold;
+    const shouldShowThresholdLabels = isThreshold && thresholdVariant === 'scale';
     const containerWidth = 240;
     const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number } => {
         const totalAngle = startAngle - endAngle;
         const angle = startAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
-        const radius = 130; // 10px outside the outer radius (120)
+        const radius = 134;
 
         // Parse centerX and centerY percentages to get actual pixel positions
         const cxPercent = parseFloat(centerX) / 100;
@@ -231,6 +234,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                         dataKey="value"
                         stroke="none"
                         paddingAngle={0}
+                        cornerRadius={1}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
@@ -246,7 +250,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdMinPosition.x}px)`,
                             top: `${thresholdMinPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -260,7 +264,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdWarningPosition.x}px)`,
                             top: `${thresholdWarningPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -274,7 +278,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdHealthyPosition.x}px)`,
                             top: `${thresholdHealthyPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -288,7 +292,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdMaxPosition.x}px)`,
                             top: `${thresholdMaxPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -313,17 +317,30 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                   left: '50%',
                                   transform: 'translateX(-50%)',
                               }),
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
                         textAlign: 'center',
                     }}
                 >
                     {displayLabel && (
                         <Box
                             sx={{
-                                display: 'flex',
+                                display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: 0.5,
-                                mb: -0.5,
+                                ...(isThreshold
+                                    ? {
+                                          position: 'absolute',
+                                          bottom: '100%',
+                                          left: '50%',
+                                          transform: 'translateX(-50%)',
+                                          mb: 0.5,
+                                      }
+                                    : {
+                                          position: 'relative',
+                                          mb: -0.5,
+                                      }),
                             }}
                         >
                             <SafeListItemTag
@@ -332,43 +349,54 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 fontColor={displayLabelFontColor}
                             />
                             {displayTooltipText ? (
-                                <Tooltip
-                                    title={displayTooltipText}
-                                    arrow
-                                    slotProps={{
-                                        tooltip: {
-                                            sx: {
-                                                bgcolor: Colors.white[50],
-                                                color: '#353C44',
-                                                border: '1px solid rgba(77, 92, 106, 0.12)',
-                                                boxShadow:
-                                                    '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)',
-                                                fontFamily: 'Open Sans, sans-serif',
-                                                fontSize: '16px',
-                                                fontWeight: 400,
-                                                lineHeight: '24px',
-                                                p: '12px',
-                                            },
-                                        },
-                                        arrow: {
-                                            sx: {
-                                                color: Colors.white[50],
-                                                '&:before': {
-                                                    border: '1px solid rgba(77, 92, 106, 0.12)',
-                                                    boxSizing: 'border-box',
-                                                },
-                                            },
-                                        },
+                                <Box
+                                    sx={{
+                                        position: 'absolute',
+                                        left: '100%',
+                                        ml: 0.5,
+                                        top: '50%',
+                                        transform: 'translateY(-50%)',
+                                        display: 'inline-flex',
                                     }}
                                 >
-                                    <InfoOutlinedIcon
-                                        sx={{
-                                            fontSize: '16px',
-                                            color: Colors.gray[500],
-                                            cursor: 'pointer',
+                                    <Tooltip
+                                        title={displayTooltipText}
+                                        arrow
+                                        slotProps={{
+                                            tooltip: {
+                                                sx: {
+                                                    bgcolor: Colors.white[50],
+                                                    color: '#353C44',
+                                                    border: '1px solid rgba(77, 92, 106, 0.12)',
+                                                    boxShadow:
+                                                        '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)',
+                                                    fontFamily: 'Open Sans, sans-serif',
+                                                    fontSize: '16px',
+                                                    fontWeight: 400,
+                                                    lineHeight: '24px',
+                                                    p: '12px',
+                                                },
+                                            },
+                                            arrow: {
+                                                sx: {
+                                                    color: Colors.white[50],
+                                                    '&:before': {
+                                                        border: '1px solid rgba(77, 92, 106, 0.12)',
+                                                        boxSizing: 'border-box',
+                                                    },
+                                                },
+                                            },
                                         }}
-                                    />
-                                </Tooltip>
+                                    >
+                                        <InfoOutlinedIcon
+                                            sx={{
+                                                fontSize: '16px',
+                                                color: Colors.gray[500],
+                                                cursor: 'pointer',
+                                            }}
+                                        />
+                                    </Tooltip>
+                                </Box>
                             ) : null}
                         </Box>
                     )}
@@ -378,12 +406,13 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 sx={{
                                     fontFamily: '"Open Sans", sans-serif',
                                     fontWeight: 600,
-                                    fontSize: valueFontSize,
-                                    lineHeight: '40px',
+                                    fontSize: resolvedValueFontSize,
+                                    lineHeight: resolvedValueLineHeight,
                                     fontStyle: 'normal',
                                     color: valueTextColor,
                                     textAlign: 'center',
-                                    mt: 1,
+                                    mt: isThreshold ? 0 : 1,
+                                    ...(isThreshold ? { transform: 'translateY(-6px)' } : {}),
                                 }}
                             >
                                 {normalizedValue.toLocaleString()}
@@ -411,8 +440,19 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 lineHeight: 'normal',
                                 color: valueTextColor,
                                 textAlign: 'center',
-                                mt: showValue ? 1.5 : 0,
-                                transform: 'translateY(12px)',
+                                whiteSpace: 'nowrap',
+                                ...(isThreshold
+                                    ? {
+                                          position: 'absolute',
+                                          top: '100%',
+                                          left: '50%',
+                                          transform: 'translateX(-50%)',
+                                          mt: 1.5,
+                                      }
+                                    : {
+                                          mt: showValue ? 1.5 : 0,
+                                          transform: 'translateY(12px)',
+                                      }),
                             }}
                         >
                             {subtitle}

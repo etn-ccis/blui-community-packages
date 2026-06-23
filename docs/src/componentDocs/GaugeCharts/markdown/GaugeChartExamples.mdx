@@ -1,6 +1,7 @@
 import { BasicGaugeChart } from '../examples/BasicGaugeChart';
 import { ExtendedGaugeChart } from '../examples/ExtendedGaugeChart';
 import { GaugeChartWithThreshold } from '../examples/GaugeChartWithThreshold';
+import { GaugeChartWithInfoThreshold } from '../examples/GaugeChartWithInfoThreshold';
 
 ## Basic Gauge
 
@@ -15,8 +16,14 @@ Use `startAngle` and `endAngle` props to create gauge arcs larger than a semicir
 <ExtendedGaugeChart />
 
 
-## Threshold Gauge
+## Threshold Gauge (Scale Variant)
 
-Use `isThreshold` to automatically color the arc based on the percentage value: green, yellow, or red.
+Use `isThreshold` (default `thresholdVariant="scale"`) to automatically color the arc based on the value and display threshold labels around the arc.
 
 <GaugeChartWithThreshold />
+
+## Threshold Gauge (Info Variant)
+
+Use `thresholdVariant="info"` with `isThreshold` to show an info icon and subtitle while keeping threshold-based coloring.
+
+<GaugeChartWithInfoThreshold />

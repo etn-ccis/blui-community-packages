@@ -24,13 +24,17 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "donut",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Show the donut",
+    id: "variant",
+    type: "select",
+    typeLabel: `'pie' | 'ring'`,
+    description: "Chart shape: 'pie' renders a solid circle; 'ring' renders a hollow donut with a central value",
     required: false,
-    defaultValue: false,
+    initialValue: "pie",
+    defaultValue: "pie",
+    options: [
+      { label: "pie", value: "pie" },
+      { label: "ring", value: "ring" },
+    ],
     category: "Optional Props",
   },
   {
@@ -78,10 +82,30 @@ const inputConfig: InputConfig = [
     defaultValue: "left",
     category: "Optional Props",
   },
+  {
+    id: "showVerticalLegendPercentage",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "When showLegendValues=\"vertical\", also show percentage and use a two-column grid layout",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "hideCentralValue",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "When variant='ring', hide the total value and unit from the center of the ring.",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
 ];
 
 const PieChartPreview: PreviewComponent = ({ data }) => {
-  const { size, donut, legend, showLegendValues, tooltip, ...rest } = data;
+  const { size, variant, legend, showLegendValues, showVerticalLegendPercentage, hideCentralValue, tooltip, ...rest } = data;
   return (
     <Box
       sx={{
@@ -94,9 +118,11 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
       <PieChart
         data={chartData}
         size={size as "small" | "medium" | "large"}
-        donut={donut as boolean}
+        variant={variant as "pie" | "ring"}
         legend={legend as "left" | "right" | "off"}
         showLegendValues={showLegendValues as "off" | "horizontal" | "vertical"}
+        showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
+        hideCentralValue={hideCentralValue as boolean}
         tooltip={tooltip as boolean}
         {...removeEmptyProps(rest)}
       />

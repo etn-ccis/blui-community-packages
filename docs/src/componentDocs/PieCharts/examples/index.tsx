@@ -2,3 +2,8 @@ export * from "./DataPieChart";
 export * from "./SimplePieChart";
 export * from "./PieChartHorizontalLegendValues";
 export * from "./PieChartVerticalLegendValues";
+export * from "./PieChartVerticalLegendPercentage";
+export * from "./RingChartWithTotalValue";
+export * from "./RingChartHorizontalLegendValues";
+export * from "./RingChartVerticalLegendValues";
+export * from "./RingChartVerticalLegendPercentage";

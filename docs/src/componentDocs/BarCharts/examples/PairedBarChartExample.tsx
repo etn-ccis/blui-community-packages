@@ -22,6 +22,7 @@ export const PairedBarChartExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       barGap={4}
+      legend
     />
   </ExampleShowcase>
 );

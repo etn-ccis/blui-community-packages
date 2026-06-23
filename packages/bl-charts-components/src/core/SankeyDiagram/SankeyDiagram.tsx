@@ -335,13 +335,14 @@ const SankeyTooltip = ({
     );
 };
 
-// ---------------------------------------------------------------------------
 // Sub-components
 // ---------------------------------------------------------------------------
 
 const SankeyNodeShape = ({
     node,
     showLabels,
+    showNodeValuesBelowLabel,
+    primaryValueUnit,
     nodeWidth,
     labelColor,
     nodeOpacity,
@@ -356,20 +357,64 @@ const SankeyNodeShape = ({
     >
         <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={0} ry={0} />
         {showLabels && (
-            <text
-                x={node.x + nodeWidth + 8}
-                y={node.y + node.height / 2}
-                dominantBaseline="middle"
-                style={{
-                    fontFamily: 'Open Sans',
-                    fontSize: '12px',
-                    fontWeight: 400,
-                    fill: labelColor,
-                    userSelect: 'none',
-                }}
-            >
-                {node.label}
-            </text>
+            <>
+                <text
+                    x={node.x + nodeWidth + 8}
+                    y={node.y + node.height / 2}
+                    dominantBaseline="middle"
+                    style={{
+                        fontFamily: 'Open Sans',
+                        fontWeight: 400,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: 0,
+                        fill: labelColor,
+                        userSelect: 'none',
+                    }}
+                >
+                    {node.label}
+                </text>
+                {showNodeValuesBelowLabel && (
+                    <text
+                        x={node.x + nodeWidth + 8}
+                        y={node.y + node.height / 2 + 20}
+                        dominantBaseline="middle"
+                        style={{
+                            fontFamily: 'Open Sans',
+                            fontSize: '16px',
+                            fill: labelColor,
+                            userSelect: 'none',
+                            lineHeight: '100%',
+                            letterSpacing: 0,
+                        }}
+                    >
+                        <tspan
+                            style={{
+                                fontFamily: 'Open Sans',
+                                fontWeight: 600,
+                                fontSize: '16px',
+                                lineHeight: '100%',
+                                letterSpacing: 0,
+                            }}
+                        >
+                            {node.value.toLocaleString()}
+                        </tspan>
+                        {primaryValueUnit && (
+                            <tspan
+                                style={{
+                                    fontFamily: 'Open Sans',
+                                    fontWeight: 300,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                }}
+                            >
+                                {` ${primaryValueUnit}`}
+                            </tspan>
+                        )}
+                    </text>
+                )}
+            </>
         )}
     </g>
 );
@@ -432,6 +477,7 @@ const SankeyDiagramInner = ({
     nodes,
     links,
     showLabels,
+    showNodeValuesBelowLabel,
     tooltip,
     linkOpacity,
     nodeWidth,
@@ -530,6 +576,8 @@ const SankeyDiagramInner = ({
                             key={node.id}
                             node={node}
                             showLabels={showLabels}
+                            showNodeValuesBelowLabel={showNodeValuesBelowLabel}
+                            primaryValueUnit={primaryValueUnit}
                             nodeWidth={nodeWidth}
                             labelColor={labelColor}
                             nodeOpacity={getNodeOpacity(node.id)}
@@ -566,6 +614,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         height = 520,
         width = 960,
         showLabels = true,
+        showNodeValuesBelowLabel = false,
         tooltip = true,
         linkOpacity = 0.15,
         nodeWidth = 24,
@@ -596,6 +645,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         nodes={nodes}
                         links={links}
                         showLabels={showLabels}
+                        showNodeValuesBelowLabel={showNodeValuesBelowLabel}
                         tooltip={tooltip}
                         linkOpacity={linkOpacity}
                         nodeWidth={nodeWidth}
