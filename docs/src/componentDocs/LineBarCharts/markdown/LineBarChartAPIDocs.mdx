@@ -33,6 +33,7 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 | `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
 | `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
 | `negative`      | Whether to display a negative axis line.                                    | `boolean`| No      |             |
+| `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
 | `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |

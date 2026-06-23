@@ -33,6 +33,7 @@ type LineBarChartPlaygroundData = {
   xRefLineStyle?: "text" | "chip";
   xRefLineValue?: string;
   negative?: boolean;
+  isThreshold?: boolean;
   barGap?: number;
   yAxisRightUnit?: string;
   threshold?: number;
@@ -181,6 +182,16 @@ const inputConfig: InputConfig = [
     initialValue: false,
     typeLabel: "boolean",
     description: "Show negative axis reference line at y=0",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "isThreshold",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Enable threshold-based bar color switching",
     required: false,
     defaultValue: false,
     category: "Optional Props",

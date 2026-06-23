@@ -671,6 +671,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         yRefLineStyle,
         xRefLineStyle,
         negative,
+        isThreshold = false,
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
@@ -1006,7 +1007,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                                 <ThresholdBarShape
                                                     {...shapeProps}
                                                     fill={barFill}
-                                                    threshold={threshold}
+                                                    threshold={isThreshold ? threshold : undefined}
                                                     thresholdColor={thresholdColor}
                                                     value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
                                                     radius={barRadius}
