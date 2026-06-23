@@ -20,6 +20,24 @@ const chartData = [
   { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
 ];
 
+type LineBarChartPlaygroundData = {
+  legend?: boolean;
+  legendType?: "circle" | "checkbox";
+  tooltip?: boolean;
+  size?: "small" | "medium" | "large";
+  showRightYAxis?: boolean;
+  yRefLineValue?: number;
+  yRefLabelText?: string;
+  xRefLabelText?: string;
+  yRefLineStyle?: "text" | "chip";
+  xRefLineStyle?: "text" | "chip";
+  xRefLineValue?: string;
+  negative?: boolean;
+  barGap?: number;
+  yAxisRightUnit?: string;
+  threshold?: number;
+};
+
 const inputConfig: InputConfig = [
   {
     id: "legend",
@@ -206,7 +224,7 @@ const inputConfig: InputConfig = [
 ];
 
 const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
-  const data = _data as Record<string, any>;
+  const data = _data as unknown as LineBarChartPlaygroundData;
   const {
     legend,
     tooltip,

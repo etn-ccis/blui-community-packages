@@ -27,7 +27,8 @@ const inputConfig: InputConfig = [
     id: "variant",
     type: "select",
     typeLabel: `'pie' | 'ring'`,
-    description: "Chart shape: 'pie' renders a solid circle; 'ring' renders a hollow donut with a central value",
+    description:
+      "Chart shape: 'pie' renders a solid circle; 'ring' renders a hollow donut with a central value",
     required: false,
     initialValue: "pie",
     defaultValue: "pie",
@@ -87,7 +88,8 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "When showLegendValues=\"vertical\", also show percentage and use a two-column grid layout",
+    description:
+      'When showLegendValues="vertical", also show percentage and use a two-column grid layout',
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -97,7 +99,8 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "When variant='ring', hide the total value and unit from the center of the ring.",
+    description:
+      "When variant='ring', hide the total value and unit from the center of the ring.",
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -105,7 +108,16 @@ const inputConfig: InputConfig = [
 ];
 
 const PieChartPreview: PreviewComponent = ({ data }) => {
-  const { size, variant, legend, showLegendValues, showVerticalLegendPercentage, hideCentralValue, tooltip, ...rest } = data;
+  const {
+    size,
+    variant,
+    legend,
+    showLegendValues,
+    showVerticalLegendPercentage,
+    hideCentralValue,
+    tooltip,
+    ...rest
+  } = data;
   return (
     <Box
       sx={{

@@ -816,10 +816,10 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                             }
                         }}
                         onMouseLeave={() => {
-                             setFocusBar(null);
-                             setMouseLeave(true);
-                             setIsHoveringBar(false);
-                         }}
+                            setFocusBar(null);
+                            setMouseLeave(true);
+                            setIsHoveringBar(false);
+                        }}
                     >
                         {/* Threshold zone backgrounds */}
                         {thresholdZones?.map((zone, index) => (
@@ -1040,7 +1040,11 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
-                                            yAxisId={isHorizontal ? 'left' : line.yAxisId || (showRightYAxis ? 'right' : 'left')}
+                                            yAxisId={
+                                                isHorizontal
+                                                    ? 'left'
+                                                    : line.yAxisId || (showRightYAxis ? 'right' : 'left')
+                                            }
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
                                             dot={
