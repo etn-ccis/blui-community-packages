@@ -23,9 +23,10 @@ export const RingChartVerticalLegendPercentage = (): JSX.Element => (
     <RingChartVerticalLegendPercentageExample />
     <Box sx={{ pb: 2 }}>
       Add <code>showVerticalLegendPercentage</code> alongside{" "}
-      <code>variant=&quot;ring&quot;</code> and <code>showLegendValues=&quot;vertical&quot;</code> to also
-      display the percentage for each segment. The legend switches to a
-      two-column grid layout.
+      <code>variant=&quot;ring&quot;</code> and{" "}
+      <code>showLegendValues=&quot;vertical&quot;</code> to also display the
+      percentage for each segment. The legend switches to a two-column grid
+      layout.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="15,16,17" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />

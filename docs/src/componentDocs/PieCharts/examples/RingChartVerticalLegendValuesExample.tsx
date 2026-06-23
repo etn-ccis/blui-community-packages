@@ -5,6 +5,11 @@ import { data } from "../../data/PieChartData";
 
 export const RingChartVerticalLegendValuesExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <PieChart data={data} size="large" variant="ring" showLegendValues="vertical" />
+    <PieChart
+      data={data}
+      size="large"
+      variant="ring"
+      showLegendValues="vertical"
+    />
   </ExampleShowcase>
 );
