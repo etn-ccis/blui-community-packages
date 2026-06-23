@@ -671,7 +671,6 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         yRefLineStyle,
         xRefLineStyle,
         negative,
-        orientation = 'vertical',
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
@@ -684,7 +683,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
-    const isHorizontal = orientation === 'horizontal';
+    const isHorizontal = false;
     const channelFont = size === 'large' ? 16 : 12;
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
 
@@ -897,6 +896,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     interval="preserveStartEnd"
                                 />
                                 <YAxis
+                                    yAxisId="left"
                                     type="category"
                                     dataKey={xAxisKey}
                                     axisLine={false}
@@ -996,7 +996,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             type="monotone"
                                             dataKey={bar.dataKey}
                                             stackId={bar.stackId}
-                                            yAxisId={bar.yAxisId || 'left'}
+                                            yAxisId={isHorizontal ? 'left' : bar.yAxisId || 'left'}
                                             fill={barFill}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
@@ -1040,7 +1040,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
-                                            yAxisId={line.yAxisId || (showRightYAxis ? 'right' : 'left')}
+                                            yAxisId={isHorizontal ? 'left' : line.yAxisId || (showRightYAxis ? 'right' : 'left')}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
                                             dot={

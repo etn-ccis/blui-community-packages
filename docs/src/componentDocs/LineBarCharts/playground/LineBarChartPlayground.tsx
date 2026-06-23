@@ -158,20 +158,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "orientation",
-    type: "select",
-    typeLabel: `'vertical', 'horizontal'`,
-    description: "Orientation of the chart",
-    required: false,
-    initialValue: "vertical",
-    options: [
-      { label: "vertical", value: "vertical" },
-      { label: "horizontal", value: "horizontal" },
-    ],
-    defaultValue: "vertical",
-    category: "Optional Props",
-  },
-  {
     id: "negative",
     type: "boolean",
     initialValue: false,
@@ -232,7 +218,6 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
     xRefLineValue,
     xRefLineStyle,
     showRightYAxis,
-    orientation,
     negative,
     barGap,
     yAxisRightUnit,
@@ -270,7 +255,6 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
         showRightYAxis={showRightYAxis}
-        orientation={orientation}
         negative={negative}
         barGap={barGap}
         yAxisRightUnit={yAxisRightUnit}
