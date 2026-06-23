@@ -189,7 +189,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         const totalAngle = startAngle - endAngle;
         const angle = startAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
-        const radius = 130; // 10px outside the outer radius (120)
+        const radius = 134;
 
         // Parse centerX and centerY percentages to get actual pixel positions
         const cxPercent = parseFloat(centerX) / 100;
@@ -234,6 +234,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                         dataKey="value"
                         stroke="none"
                         paddingAngle={0}
+                        cornerRadius={1}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} />
@@ -249,7 +250,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdMinPosition.x}px)`,
                             top: `${thresholdMinPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -263,7 +264,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdWarningPosition.x}px)`,
                             top: `${thresholdWarningPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -277,7 +278,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdHealthyPosition.x}px)`,
                             top: `${thresholdHealthyPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -291,7 +292,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             left: `calc(50% - 120px + ${thresholdMaxPosition.x}px)`,
                             top: `${thresholdMaxPosition.y}px`,
                             transform: 'translate(-50%, -50%)',
-                            fontSize: '12px',
+                            fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
                             color: '#6B7280',
@@ -325,11 +326,21 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                     {displayLabel && (
                         <Box
                             sx={{
-                                position: 'relative',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                mb: isThreshold ? 0.5 : -0.5,
+                                ...(isThreshold
+                                    ? {
+                                          position: 'absolute',
+                                          bottom: '100%',
+                                          left: '50%',
+                                          transform: 'translateX(-50%)',
+                                          mb: 0.5,
+                                      }
+                                    : {
+                                          position: 'relative',
+                                          mb: -0.5,
+                                      }),
                             }}
                         >
                             <SafeListItemTag
@@ -395,12 +406,13 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 sx={{
                                     fontFamily: '"Open Sans", sans-serif',
                                     fontWeight: 600,
-                                      fontSize: resolvedValueFontSize,
-                                      lineHeight: resolvedValueLineHeight,
+                                    fontSize: resolvedValueFontSize,
+                                    lineHeight: resolvedValueLineHeight,
                                     fontStyle: 'normal',
                                     color: valueTextColor,
                                     textAlign: 'center',
                                     mt: isThreshold ? 0 : 1,
+                                    ...(isThreshold ? { transform: 'translateY(-6px)' } : {}),
                                 }}
                             >
                                 {normalizedValue.toLocaleString()}
@@ -428,8 +440,19 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                 lineHeight: 'normal',
                                 color: valueTextColor,
                                 textAlign: 'center',
-                                mt: showValue ? 1.5 : 0,
-                                transform: 'translateY(12px)',
+                                whiteSpace: 'nowrap',
+                                ...(isThreshold
+                                    ? {
+                                          position: 'absolute',
+                                          top: '100%',
+                                          left: '50%',
+                                          transform: 'translateX(-50%)',
+                                          mt: 1.5,
+                                      }
+                                    : {
+                                          mt: showValue ? 1.5 : 0,
+                                          transform: 'translateY(12px)',
+                                      }),
                             }}
                         >
                             {subtitle}
