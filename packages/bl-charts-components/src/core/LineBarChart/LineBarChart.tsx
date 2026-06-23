@@ -16,8 +16,9 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarChartProps } from './types';
+import { LineBarChartProps, LineBarChartLine, LineBarChartBar } from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
+import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Helper Functions
@@ -192,6 +193,7 @@ interface LegendPayloadItem {
     dataKey: string;
     color: string;
     value: string;
+    icon?: React.ReactNode;
 }
 
 interface CheckboxLegendProps {
@@ -211,7 +213,7 @@ const CheckboxLegend = ({
 }: CheckboxLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
         {payload.map((entry, index) => {
-            const { dataKey, color } = entry;
+            const { dataKey, color, icon } = entry;
             return (
                 <Box
                     key={dataKey}
@@ -240,6 +242,11 @@ const CheckboxLegend = ({
                             handleLegendChange(index);
                         }}
                     />
+                    {icon ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '8px' }}>
+                            {icon}
+                        </Box>
+                    ) : null}
                     <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
@@ -254,7 +261,7 @@ interface CircleLegendProps {
 const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry) => {
-            const { dataKey, color } = entry;
+            const { dataKey, color, icon } = entry;
             return (
                 <Box
                     key={dataKey}
@@ -265,14 +272,20 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                         gap: '8px',
                     }}
                 >
-                    <Box
-                        sx={{
-                            width: '12px',
-                            height: '12px',
-                            borderRadius: '50%',
-                            backgroundColor: color,
-                        }}
-                    />
+                    {icon ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            {icon}
+                        </Box>
+                    ) : (
+                        <Box
+                            sx={{
+                                width: '12px',
+                                height: '12px',
+                                borderRadius: '50%',
+                                backgroundColor: color,
+                            }}
+                        />
+                    )}
                     <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
@@ -315,7 +328,7 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
     return (
-        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+        <foreignObject x="0" y={ypos} width="80px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
@@ -439,6 +452,8 @@ interface MultiPointTooltipProps {
     yAxisUnit: string;
     yAxisRightUnit?: string;
     showRightYAxis?: boolean;
+    lines?: LineBarChartLine[];
+    bars?: LineBarChartBar[];
 }
 
 const MultiPointTooltip = ({
@@ -448,6 +463,8 @@ const MultiPointTooltip = ({
     yAxisUnit,
     yAxisRightUnit,
     showRightYAxis,
+    lines = [],
+    bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -476,8 +493,21 @@ const MultiPointTooltip = ({
             >
                 <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0]?.payload?.[xAxisKey]}</Box>
                 {payload.map((line, index) => {
-                    const isLastItem = index === payload.length - 1;
-                    const unitForItem = showRightYAxis && isLastItem ? yAxisRightUnit || yAxisUnit : yAxisUnit;
+                    // Find which series (bar or line) this payload belongs to
+                    const barMatch = bars.find((b) => b.dataKey === line.dataKey);
+                    const lineMatch = lines.find((l) => l.dataKey === line.dataKey);
+                    
+                    // Determine unit: use per-line/bar unit if available, otherwise use axis unit
+                    let unitForItem = yAxisUnit;
+                    const isRightAxis = barMatch?.yAxisId?.toString().startsWith('right') || lineMatch?.yAxisId?.toString().startsWith('right');
+                    
+                    if (isRightAxis) {
+                        unitForItem = lineMatch?.unit || barMatch?.unit || yAxisRightUnit || yAxisUnit;
+                    } else if (lineMatch?.unit) {
+                        unitForItem = lineMatch.unit;
+                    } else if (barMatch?.unit) {
+                        unitForItem = barMatch.unit;
+                    }
 
                     return (
                     <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
@@ -641,7 +671,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
-        showRightYAxis = false,
+        showRightYAxis = true,
         yAxisRightUnit,
     } = props;
 
@@ -692,6 +722,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                     yAxisUnit={yAxisUnit || ''}
                     yAxisRightUnit={yAxisRightUnit}
                     showRightYAxis={showRightYAxis}
+                    lines={lines}
+                    bars={bars}
                 />
             }
         />
@@ -706,15 +738,39 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
             color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
             value: bar.dataKey,
         })),
-        ...lines.map((line, index) => ({
-            dataKey: line.dataKey,
-            color: line.stroke || colorPalette[(bars.length + index) % colorPalette.length],
-            value: line.dataKey,
-        })),
+        ...lines.map((line, index) => {
+            const lineColor = line.stroke || colorPalette[(bars.length + index) % colorPalette.length];
+            return {
+                dataKey: line.dataKey,
+                color: lineColor,
+                value: line.dataKey,
+                icon: <ThresholdIcon color={lineColor} />,
+            };
+        }),
     ];
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
     const showLegend = legend && (bars.length + lines.length) > 1;
+
+    // Determine all unique right Y-axis IDs being used
+    const rightAxisIds = new Set<string>();
+    bars.forEach((bar) => {
+        if (bar.yAxisId?.startsWith('right')) {
+            rightAxisIds.add(bar.yAxisId);
+        }
+    });
+    lines.forEach((line) => {
+        if (line.yAxisId?.startsWith('right')) {
+            rightAxisIds.add(line.yAxisId);
+        }
+    });
+    // If showRightYAxis is true but no explicit right axes, add 'right'
+    if (showRightYAxis && rightAxisIds.size === 0) {
+        rightAxisIds.add('right');
+    }
+    const rightAxisArray = Array.from(rightAxisIds);
+    const chartRightMargin = 20 + rightAxisArray.length * 40;
+    const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
         <Box data-testid="line-bar-chart">
@@ -736,13 +792,14 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
+                        maxBarSize={60}
                         height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
                         data={data}
                         style={{ cursor: mouseLeave ? 'default' : 'pointer' }}
                         margin={{
-                            right: 80,
+                            right: chartRightMargin,
                             top: 18,
-                            left: isHorizontal ? 56 : 16,
+                            left: chartLeftMargin,
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
@@ -853,6 +910,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                         strokeDasharray="3 3"
                                         tickLine={false}
                                         axisLine={false}
+                                        padding={{ left: 12, right: 12 }}
                                     />
                                 ) : (
                                     <XAxis
@@ -860,6 +918,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                         interval={tickInterval}
                                         dataKey={xAxisKey}
                                         tickLine={false}
+                                        padding={{ left: 12, right: 12 }}
                                         tick={(tickProps) => (
                                             <XChannelValueLabel {...tickProps} channelFont={channelFont} />
                                         )}
@@ -867,6 +926,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                 )}
                                 <YAxis
                                     yAxisId="left"
+                                    width={80}
                                     tickLine={false}
                                     tick={(tickProps) => (
                                         <YChannelValueLabel
@@ -877,21 +937,31 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     )}
                                     axisLine={false}
                                 />
-                                {showRightYAxis && (
-                                    <YAxis
-                                        yAxisId="right"
-                                        orientation="right"
-                                        tickLine={false}
-                                        tick={(tickProps) => (
-                                            <YChannelValueLabelRight
-                                                {...tickProps}
-                                                yAxisUnit={yAxisRightUnit}
-                                                channelFont={channelFont}
-                                            />
-                                        )}
-                                        axisLine={false}
-                                    />
-                                )}
+                                {rightAxisArray.map((axisId, idx) => {
+                                    // Get unit for this axis from first line/bar that uses it
+                                    const seriesForAxis = [
+                                        ...bars.filter((b) => b.yAxisId === axisId),
+                                        ...lines.filter((l) => l.yAxisId === axisId),
+                                    ];
+                                    const unitForAxis = seriesForAxis[0]?.unit || yAxisRightUnit;
+
+                                    return (
+                                        <YAxis
+                                            key={`${axisId}-axis`}
+                                            yAxisId={axisId}
+                                            orientation="right"
+                                            tickLine={false}
+                                            tick={(tickProps) => (
+                                                <YChannelValueLabelRight
+                                                    {...tickProps}
+                                                    yAxisUnit={unitForAxis}
+                                                    channelFont={channelFont}
+                                                />
+                                            )}
+                                            axisLine={false}
+                                        />
+                                    );
+                                })}
                             </>
                         )}
 
@@ -958,7 +1028,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
-                                            yAxisId={line.yAxisId || 'left'}
+                                            yAxisId={line.yAxisId || (showRightYAxis ? 'right' : 'left')}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
                                             dot={line.dot !== false && {

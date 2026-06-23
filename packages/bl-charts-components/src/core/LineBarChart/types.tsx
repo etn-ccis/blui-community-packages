@@ -9,8 +9,10 @@ export type LineBarChartBar = {
     stackId?: string;
     stroke?: string;
     fill?: string;
-    /** Which Y axis this bar series should use */
-    yAxisId?: 'left' | 'right';
+    /** Which Y axis this bar series should use (e.g., 'left', 'right', 'right2', 'right3', etc.) */
+    yAxisId?: string;
+    /** Unit label for this specific bar (overrides axis unit in tooltip) */
+    unit?: string;
 };
 
 /**
@@ -21,8 +23,10 @@ export type LineBarChartLine = {
     stroke?: string;
     dataLabel?: string;
     dot?: boolean;
-    /** Which Y axis this line series should use */
-    yAxisId?: 'left' | 'right';
+    /** Which Y axis this line series should use (e.g., 'left', 'right', 'right2', 'right3', etc.) */
+    yAxisId?: string;
+    /** Unit label for this specific line (overrides axis unit in tooltip) */
+    unit?: string;
 };
 
 /**
