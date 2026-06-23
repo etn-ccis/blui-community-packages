@@ -231,7 +231,7 @@ const CheckboxLegend = ({
                         sx={{
                             color,
                             '&.Mui-checked': {
-                                color: { color },
+                                color: color,
                             },
                             '&:hover': {
                                 backgroundColor: 'transparent',
@@ -817,6 +817,11 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                 setMouseLeave(true);
                             }
                         }}
+                        onMouseLeave={() => {
+                             setFocusBar(null);
+                             setMouseLeave(true);
+                             setIsHoveringBar(false);
+                         }}
                     >
                         <CartesianAxis tickMargin={4} />
 
