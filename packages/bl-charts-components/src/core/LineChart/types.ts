@@ -1,9 +1,14 @@
+import { AxisInterval } from 'recharts/types/util/types';
+
 type CommonLineChartProps = {
     // Dataset for the chart
     data: Array<Record<string, any>>;
 
     // Key for x-axis values
     xAxisKey: string;
+
+    // interval for x-axis values
+    xAxisInterval?: AxisInterval;
 
     // Unit for y-axis
     yAxisUnit?: string;
@@ -32,8 +37,11 @@ type CommonLineChartProps = {
     // Size of the chart
     size?: 'small' | 'medium' | 'large';
 
-    // Whether to display underlay reference lines
-    underlayLine?: boolean;
+    // Whether to display horizontal underlay reference lines
+    horizontalUnderlayLine?: boolean;
+
+    // Whether to display vertical underlay reference lines
+    verticalUnderlayLine?: boolean;
 
     // First threshold value for horizontal underlays
     thresholdOne?: number;
@@ -103,7 +111,6 @@ type PredictiveLineChartProps = CommonLineChartProps & {
     xRefLineValue?: number;
     yAxisKey: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
-
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;

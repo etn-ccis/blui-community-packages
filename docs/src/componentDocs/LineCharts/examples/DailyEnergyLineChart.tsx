@@ -32,12 +32,12 @@ export const DailyEnergyLineChart = (): JSX.Element => (
     <Box sx={{ pb: 2 }}>
       This variant combines several features into a single real-world energy
       dashboard view. It plots five series from the Brightlayer UI data
-      visualization palette with an interactive checkbox legend
-      (<code>legendType="interactive"</code>) so users can toggle each series. A
-      vertical underlay highlights the daytime range between{" "}
-      <b>startOfRange</b> "06:00" and <b>endOfRange</b> "18:00", a chip-styled
-      reference line marks the <b>Current Time</b>, and a multi-item tooltip
-      compares every series at the hovered point along the 24-hour timeline.
+      visualization palette with an interactive checkbox legend (
+      <code>legendType="interactive"</code>) so users can toggle each series. A
+      vertical underlay highlights the daytime range between <b>startOfRange</b>{" "}
+      "06:00" and <b>endOfRange</b> "18:00", a chip-styled reference line marks
+      the <b>Current Time</b>, and a multi-item tooltip compares every series at
+      the hovered point along the 24-hour timeline.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5,6,7" />
     <CodeBlockActionButtonRow

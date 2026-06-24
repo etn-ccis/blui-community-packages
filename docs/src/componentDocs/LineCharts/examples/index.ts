@@ -8,3 +8,6 @@ export * from "./VerticalUnderlayLineChart";
 export * from "./FullConfigLineChart";
 export * from "./PredictiveLineChart";
 export * from "./PredictiveFullConfigLineChart";
+export * from "./LineChartWithThreshold1";
+export * from "./LineChartWithThreshold2";
+export * from "./LineChartWithThreshold3";

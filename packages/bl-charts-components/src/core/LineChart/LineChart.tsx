@@ -698,6 +698,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         lines,
         lineType = 'linear',
         xAxisKey,
+        xAxisInterval = 0,
         data,
         yAxisUnit,
         tooltipType = 'none',
@@ -706,7 +707,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         size = 'medium',
         yAxisKey,
         underlays,
-        underlayLine = false,
+        horizontalUnderlayLine = false,
+        verticalUnderlayLine = false,
         xRefLineValue,
         xRefLabelText,
         yRefLineValue,
@@ -724,7 +726,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholdTwoIcon,
         criticalRangeIcon,
     } = props;
-    
+
     const theme = useTheme();
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
 
@@ -854,10 +856,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         ];
     }
 
-    const [dotsChanged, setDotsChanged] = useState(0);
-    useEffect(() => {
-        setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
-    }, [dots]);
+    // const [dotsChanged, setDotsChanged] = useState(0);
+    // useEffect(() => {
+    //     setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
+    // }, [dots]);
 
     const legendPayload = lines?.map((line) => ({
         dataKey: line.dataKey,
@@ -922,7 +924,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         }
                         scale={isPredictiveData ? 'time' : undefined}
                         domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                        interval={0}
+                        interval={xAxisInterval}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                         stroke={data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '#D5D8DA' : 'black'}
                         strokeDasharray={
@@ -1125,31 +1127,31 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     ) : null}
                     {lines
                         .filter((line) => !_.includes(disable, line.dataKey))
-                        .map((line, i) => (
-                                <Line
-                                    type={lineType}
-                                    key={`${line.dataKey}${disable.length}`}
-                                    dataKey={line.dataKey}
-                                    stroke={line.stroke}
-                                    dot={
-                                        dots && {
-                                            fill: line.stroke,
-                                        }
+                        .map((line) => (
+                            <Line
+                                type={lineType}
+                                key={`${line.dataKey}${disable.length}`}
+                                dataKey={line.dataKey}
+                                stroke={line.stroke}
+                                dot={
+                                    dots && {
+                                        fill: line.stroke,
                                     }
-                                    strokeWidth={lineStroke}
-                                    activeDot={{
-                                        r: 6,
-                                        onMouseOver: () => {
-                                            setActiveLine([line]);
-                                        },
-                                        onMouseLeave: () => {
-                                            setActiveLine([]);
-                                        },
-                                    }}
-                                />
+                                }
+                                strokeWidth={lineStroke}
+                                activeDot={{
+                                    r: 6,
+                                    onMouseOver: () => {
+                                        setActiveLine([line]);
+                                    },
+                                    onMouseLeave: () => {
+                                        setActiveLine([]);
+                                    },
+                                }}
+                            />
                         ))}
                     {/* Reference lines */}
-                    {underlayLine && underlays === 'horizontal' && (
+                    {horizontalUnderlayLine && (
                         <>
                             <ReferenceLine
                                 y={ThresholdOne}
@@ -1179,7 +1181,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             />
                         </>
                     )}
-                    {underlayLine && underlays === 'vertical' && (
+                    {verticalUnderlayLine && (
                         <>
                             <ReferenceLine
                                 x={StartOfRange}

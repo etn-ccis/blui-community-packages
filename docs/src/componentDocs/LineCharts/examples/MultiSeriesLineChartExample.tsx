@@ -8,7 +8,7 @@ const monthlyData = [
   { name: "Mar", "Legend 1": 150, "Legend 2": 70, "Legend 3": 25 },
   { name: "Apr", "Legend 1": 170, "Legend 2": 90, "Legend 3": 45 },
   { name: "May", "Legend 1": 135, "Legend 2": 105, "Legend 3": 50 },
-  { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 80 },
+  { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
 ];
 
 export const MultiSeriesLineChartExample = (): JSX.Element => (
