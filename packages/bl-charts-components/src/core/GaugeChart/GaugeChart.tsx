@@ -39,9 +39,16 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     thresholdRedColor = Colors.red[500],
 }) => {
     const theme = useTheme();
-    const valueTextColor = theme.palette.mode === 'dark' ? Colors.white[500] : Colors.black[500];
-    const thresholdScaleLabelColor = theme.palette.mode === 'dark' ? Colors.black[50] : '#353C44';
-    const thresholdIntervalColor = theme.palette.mode === 'dark' ? '#11171D' : theme.palette.background.paper;
+    const isDarkMode = theme.palette.mode === 'dark';
+    const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];
+    const thresholdScaleLabelColor = isDarkMode ? Colors.black[50] : '#353C44';
+    const thresholdIntervalColor = isDarkMode ? '#11171D' : theme.palette.background.paper;
+    const tooltipBgColor = isDarkMode ? '#1B2028' : Colors.white[50];
+    const tooltipTextColor = isDarkMode ? Colors.black[50] : '#353C44';
+    const tooltipBorderColor = isDarkMode ? 'rgba(245, 250, 255, 0.1)' : 'rgba(77, 92, 106, 0.12)';
+    const tooltipBoxShadow = isDarkMode
+        ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
+        : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
 
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
@@ -75,13 +82,15 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         if (normalizedValue > clampedWarningValue) return 'MEDIUM RISK';
         return 'HIGH RISK';
     };
+    const healthyTagColor = isDarkMode ? Colors.green[200] : thresholdGreenColor;
+    const healthyTagBgColor = isDarkMode ? `${Colors.green[500]}33` : `${thresholdGreenColor}1A`;
     const getThresholdLabelBgColor = (): string => {
-        if (normalizedValue > clampedHealthyValue) return `${thresholdGreenColor}1A`;
+        if (normalizedValue > clampedHealthyValue) return healthyTagBgColor;
         if (normalizedValue > clampedWarningValue) return thresholdYellowColor;
         return thresholdRedColor;
     };
     const getThresholdLabelFontColor = (): string | undefined => {
-        if (normalizedValue > clampedHealthyValue) return thresholdGreenColor;
+        if (normalizedValue > clampedHealthyValue) return healthyTagColor;
         return undefined;
     };
     const shouldShowInfoIcon = isThreshold && thresholdVariant === 'info';
@@ -371,11 +380,10 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                         slotProps={{
                                             tooltip: {
                                                 sx: {
-                                                    bgcolor: Colors.white[50],
-                                                    color: '#353C44',
-                                                    border: '1px solid rgba(77, 92, 106, 0.12)',
-                                                    boxShadow:
-                                                        '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)',
+                                                    bgcolor: tooltipBgColor,
+                                                    color: tooltipTextColor,
+                                                    border: `1px solid ${tooltipBorderColor}`,
+                                                    boxShadow: tooltipBoxShadow,
                                                     fontFamily: 'Open Sans, sans-serif',
                                                     fontSize: '16px',
                                                     fontWeight: 400,
@@ -385,9 +393,9 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                             },
                                             arrow: {
                                                 sx: {
-                                                    color: Colors.white[50],
+                                                    color: tooltipBgColor,
                                                     '&:before': {
-                                                        border: '1px solid rgba(77, 92, 106, 0.12)',
+                                                        border: `1px solid ${tooltipBorderColor}`,
                                                         boxSizing: 'border-box',
                                                     },
                                                 },
