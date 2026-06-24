@@ -40,6 +40,8 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
 }) => {
     const theme = useTheme();
     const valueTextColor = theme.palette.mode === 'dark' ? Colors.white[500] : Colors.black[500];
+    const thresholdScaleLabelColor = theme.palette.mode === 'dark' ? Colors.black[50] : '#353C44';
+    const thresholdIntervalColor = theme.palette.mode === 'dark' ? '#11171D' : theme.palette.background.paper;
 
     // Normalize value between min and max
     const normalizedValue = Math.min(Math.max(value, min), max);
@@ -48,6 +50,9 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     // Calculate arc span to determine text positioning
     const arcSpan = Math.abs(startAngle - endAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
+    const isSemiCircleOrLarger = arcSpan >= 180;
+    const nonThresholdTrackColor =
+        theme.palette.mode === 'dark' && !isThreshold && isSemiCircleOrLarger ? '#30363F' : trackColor;
     const safeRange = max - min || 1;
     const clampedWarningValue = Math.min(Math.max(thresholdWarningValue, min), max);
     const clampedHealthyValue = Math.min(Math.max(thresholdHealthyValue, clampedWarningValue), max);
@@ -127,7 +132,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
             }
 
             if (safeWarningPercentage > 0 && safeWarningPercentage < 100) {
-                segments.push({ name: 'gap1', value: gapSize, color: trackColor });
+                segments.push({ name: 'gap1', value: gapSize, color: thresholdIntervalColor });
             }
 
             const zone2Start = safeWarningPercentage;
@@ -146,7 +151,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
             }
 
             if (safeHealthyPercentage > 0 && safeHealthyPercentage < 100) {
-                segments.push({ name: 'gap2', value: gapSize, color: trackColor });
+                segments.push({ name: 'gap2', value: gapSize, color: thresholdIntervalColor });
             }
 
             const zone3Start = safeHealthyPercentage;
@@ -168,17 +173,18 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         // Non-threshold mode: simple filled/track
         return [
             { name: 'filled', value: percentage, color: arcColor },
-            { name: 'track', value: 100 - percentage, color: trackColor },
+            { name: 'track', value: 100 - percentage, color: nonThresholdTrackColor },
         ];
     }, [
         arcColor,
         healthyPercentage,
         isThreshold,
+        nonThresholdTrackColor,
         percentage,
         thresholdGreenColor,
         thresholdRedColor,
         thresholdYellowColor,
-        trackColor,
+        thresholdIntervalColor,
         warningPercentage,
     ]);
 
@@ -253,7 +259,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
-                            color: '#6B7280',
+                            color: thresholdScaleLabelColor,
                         }}
                     >
                         {min}
@@ -267,7 +273,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
-                            color: '#6B7280',
+                            color: thresholdScaleLabelColor,
                         }}
                     >
                         {clampedWarningValue}
@@ -281,7 +287,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
-                            color: '#6B7280',
+                            color: thresholdScaleLabelColor,
                         }}
                     >
                         {clampedHealthyValue}
@@ -295,7 +301,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                             fontSize: '14px',
                             fontFamily: 'Open Sans, sans-serif',
                             fontWeight: 400,
-                            color: '#6B7280',
+                            color: thresholdScaleLabelColor,
                         }}
                     >
                         {max}
