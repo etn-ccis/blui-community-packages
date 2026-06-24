@@ -114,6 +114,8 @@ export type BarChartProps = {
     thresholdZones?: ThresholdZone[];
     /** Gap between bars in a paired/grouped bar chart (default: 4) */
     barGap?: number;
+    /** Show a vertical dashed cursor line when hovering over the chart (default: false) */
+    showCursor?: boolean;
 };
 
 export type ThresholdBarShapeProps = {

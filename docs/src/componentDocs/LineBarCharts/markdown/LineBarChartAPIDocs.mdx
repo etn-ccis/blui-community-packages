@@ -1,0 +1,68 @@
+# Line Bar Chart API Documentation
+
+## Overview
+
+The `LineBarChart` component combines bars and lines using Recharts' `ComposedChart`. It supports dual Y-axes, stacked bars, threshold zones, and reference lines. Each bar and line series can have its own unit, allowing flexible multi-unit visualization.
+
+## Data
+
+| Key             | Description                                                                 | Type     | Example  |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|
+| `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
+| `dataKey`     | The value for a specific data series (e.g., `Consumption`, `Temperature`). The value can be positive or negative. | `number` | `4000`   |
+
+## Line Bar Chart API
+
+| Prop Name       | Description                                                                 | Type     | Required | Default     |
+|-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
+| `data`          | An array of objects representing the dataset to be displayed in the chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
+| `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | No      |             |
+| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties. | `Array`  | Yes      |             |
+| `lines`         | An array of objects defining the lines to be displayed. Each object should contain a `dataKey` and optional styling properties. | `Array`  | Yes      |             |
+| `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
+| `yAxisUnit`     | The unit to be displayed on the left y-axis.                                | `string` | No      |             |
+| `yAxisRightUnit`| The unit to be displayed on the right y-axis.                               | `string` | No      |             |
+| `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
+| `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
+| `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
+| `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
+| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | No      |             |
+| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No      |             |
+| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No      |             |
+| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No      |             |
+| `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
+| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
+| `negative`      | Whether to display a negative axis line.                                    | `boolean`| No      |             |
+| `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
+| `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
+| `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
+| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |
+| `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
+
+## Bar Series Configuration
+
+### `LineBarChartBar`
+
+Configuration for each bar series.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `dataKey`| The key to access data from the data array                                  | `string` |         |
+| `stackId`| Optional identifier for stacking bars together. Bars with the same `stackId` will be stacked. | `string` |         |
+| `fill`   | Fill color for the bar                                                      | `string` |         |
+| `stroke` | Stroke color for the bar                                                    | `string` |         |
+| `yAxisId`| Which Y-axis this bar should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'left'` |
+| `unit`   | Unit label for this specific bar (overrides axis unit in tooltip)           | `string` |         |
+
+### `LineBarChartLine`
+
+Configuration for each line series.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `dataKey`| The key to access data from the data array                                  | `string` |         |
+| `stroke` | Line color                                                                   | `string` |         |
+| `dataLabel` | Optional label for the line                                                 | `string` |         |
+| `dot`    | Whether to show dots on the line (default: true)                            | `boolean`| `true`  |
+| `yAxisId`| Which Y-axis this line should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'right'` |
+| `unit`   | Unit label for this specific line (overrides axis unit in tooltip)          | `string` |         |
