@@ -93,6 +93,7 @@ type StandardLineChartProps = CommonLineChartProps & {
     lines: StandardLine[];
     tooltipType?: 'single' | 'multi' | 'none';
     xRefLineValue?: string;
+    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
@@ -101,6 +102,8 @@ type PredictiveLineChartProps = CommonLineChartProps & {
     tooltipType?: 'single' | 'none';
     xRefLineValue?: number;
     yAxisKey: string;
+    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
+
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;

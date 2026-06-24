@@ -696,6 +696,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const {
         type,
         lines,
+        lineType = 'linear',
         xAxisKey,
         data,
         yAxisUnit,
@@ -723,6 +724,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholdTwoIcon,
         criticalRangeIcon,
     } = props;
+    
     const theme = useTheme();
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
 
@@ -1123,45 +1125,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     ) : null}
                     {lines
                         .filter((line) => !_.includes(disable, line.dataKey))
-                        .map((line, i) => {
-                            if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
-                                const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[i];
-                                return (
-                                    <Fragment key={`${line.dataKey1}`}>
-                                        <Line
-                                            type="monotone"
-                                            key={`${line.dataLabel1}${dotsChanged}`}
-                                            name={line.dataLabel1}
-                                            data={actual}
-                                            dataKey={yAxisKey}
-                                            stroke={line.stroke}
-                                            dot={
-                                                dots && {
-                                                    fill: line.stroke,
-                                                }
-                                            }
-                                            strokeWidth={lineStroke}
-                                        />
-                                        <Line
-                                            name={line.dataLabel2}
-                                            key={`${line.dataLabel2}${dotsChanged}`}
-                                            type="monotone"
-                                            data={predict}
-                                            dataKey={yAxisKey}
-                                            stroke={line.stroke}
-                                            dot={
-                                                dots && {
-                                                    fill: line.stroke,
-                                                }
-                                            }
-                                            strokeDasharray="3 3"
-                                            strokeWidth={lineStroke}
-                                        />
-                                    </Fragment>
-                                );
-                            }
-                            return (
+                        .map((line, i) => (
                                 <Line
+                                    type={lineType}
                                     key={`${line.dataKey}${disable.length}`}
                                     dataKey={line.dataKey}
                                     stroke={line.stroke}
@@ -1181,8 +1147,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         },
                                     }}
                                 />
-                            );
-                        })}
+                        ))}
                     {/* Reference lines */}
                     {underlayLine && underlays === 'horizontal' && (
                         <>

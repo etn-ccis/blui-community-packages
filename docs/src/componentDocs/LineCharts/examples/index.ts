@@ -1,5 +1,7 @@
 export * from "./DataLineChart";
 export * from "./SimpleLineChart";
+export * from "./MultiSeriesLineChart";
+export * from "./DailyEnergyLineChart";
 export * from "./InteractiveLineChart";
 export * from "./HorizontalUnderlayLineChart";
 export * from "./VerticalUnderlayLineChart";
