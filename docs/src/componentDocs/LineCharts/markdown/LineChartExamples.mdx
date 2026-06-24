@@ -1,21 +1,10 @@
 import React, { useEffect } from 'react';
-import { SimpleLineChart } from '../examples/SimpleLineChart';
-import { MultiSeriesLineChart } from '../examples/MultiSeriesLineChart';
-import { DailyEnergyLineChart } from '../examples/DailyEnergyLineChart';
-import { InteractiveLineChart } from '../examples/InteractiveLineChart';
-import { HorizontalUnderlayLineChart } from '../examples/HorizontalUnderlayLineChart';
-import { VerticalUnderlayLineChart } from '../examples/VerticalUnderlayLineChart';
-import { LineWithNegative } from '../examples/LineWithNegative';
-import { LineWithRefLine } from '../examples/LineWithRefLine';
-import { LineWithSingleItemTooltip } from '../examples/LineWithSingleItemTooltip';
-import { LineWithMultipleItemTooltip } from '../examples/LineWithMultipleItemTooltip';
-import { PredictiveLineChart } from '../examples/PredictiveLineChart';
-import { FullConfigLineChart } from '../examples/FullConfigLineChart';
-import { PredictiveFullConfigLineChart } from '../examples/PredictiveFullConfigLineChart';
 import { DataLineChart } from '../examples/DataLineChart';
+import { MultiSeriesLineChart } from '../examples/MultiSeriesLineChart';
 import { LineChartWithThreshold1 } from '../examples/LineChartWithThreshold1';
 import { LineChartWithThreshold2 } from '../examples/LineChartWithThreshold2';
 import { LineChartWithThreshold3 } from '../examples/LineChartWithThreshold3';
+import { DailyEnergyLineChart } from '../examples/DailyEnergyLineChart';
 
 export const LineChartExamples = ({ section }) => {
 
@@ -58,38 +47,6 @@ export const LineChartExamples = ({ section }) => {
       <h2 id="Line_Chart_with_Threshold_3">Line Chart with Threshold-3</h2>
       <p>This variant tracks a single time-series line against two horizontal threshold reference lines. The labeled boundaries (<code>50%</code> and <code>80%</code>) make it easy to see when the measured value moves from a normal range into warning and critical zones over time.</p>
       <LineChartWithThreshold3 />   
-
-      <h2 id="Interactive_Legend_Line_Chart">Interactive Legend Line Chart</h2>
-      <p>This variant enhances the simple line chart by including a legend with checkboxes, allowing users to toggle the visibility of lines on the graph. While no additional controls are provided, the legend itself is fully clickable, offering an interactive experience.</p>
-      <InteractiveLineChart />
-
-      <h2 id="Line_Chart_with_Single_Item_Tooltip">Line Chart with Single Item Tooltip</h2>
-      <p>This variant uses a single-item tooltip to display information about a single data point on the chart. When hovering over the chart, the tooltip shows the X-axis value, the Y-axis value, and the label of the hovered line. This is ideal for focusing on individual datasets.</p>
-      <LineWithSingleItemTooltip />
-
-      <h2 id="Line_Chart_with_Multiple_Item_Tooltip">Line Chart with Multiple Item Tooltip</h2>
-      <p>This variant uses a multi-item tooltip to display information about all data points at the hovered X-axis position. The tooltip shows the X-axis value, the Y-axis values for all lines, and their respective labels. This is useful for comparing multiple datasets at the same X-axis position.</p>
-      <LineWithMultipleItemTooltip />
-
-      <h2 id="Line_Chart_with_Negative_Values">Line Chart with Negative Values</h2>
-      <p>This example demonstrates how the line chart can handle datasets containing negative values. The chart automatically adjusts to display negative values on the Y-axis, ensuring accurate visualization of the data.</p>
-      <LineWithNegative />
-
-      <h2 id="Line_Chart_with_Reference_Lines">Line Chart with Reference Lines</h2>
-      <p>This example demonstrates how to use reference lines in a line chart. These reference lines help highlight specific thresholds or points of interest in the chart.</p>
-      <LineWithRefLine />
-
-      <h2 id="Line_Chart_with_Horizontal_Underlay">Line Chart with Horizontal Underlay</h2>
-      <p>Horizontal underlays are used to display healthy data ranges, which might represent safe, warning, and critical levels or other important thresholds. This variant offers the option to toggle reference lines at key transition points between these levels.</p>
-      <HorizontalUnderlayLineChart />
-
-      <h2 id="Line_Chart_with_Vertical_Underlay">Line Chart with Vertical Underlay</h2>
-      <p>Similar to the horizontal underlay, vertical underlays are used to highlight specific ranges within the data. For example, they might be used to mark daylight hours in a solar forecasting graph, emphasizing important periods in the dataset.</p>
-      <VerticalUnderlayLineChart />
-
-      <h2 id="Line_Chart_with_Full_Configuration">Line Chart with Full Configuration</h2>
-      <p>This example showcases all the features available for a standard line chart in BrightLayer Charts, specifically designed for datasets without predictions.</p>      
-      <FullConfigLineChart />
 
       <h2 id="Daily_Energy_Line_Chart">Daily Energy Line Chart</h2>
       <p>This real-world dashboard variant brings several features together over a 24-hour timeline. It plots five energy series from the Brightlayer UI data visualization palette with an interactive checkbox legend, highlights the daytime hours with a vertical underlay, marks the current time with a chip-styled reference line, and uses a multi-item tooltip to compare every series at the hovered point.</p>

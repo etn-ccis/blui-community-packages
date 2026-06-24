@@ -122,6 +122,7 @@ export const DailyEnergyLineChartExample = (): JSX.Element => (
         { dataKey: "xStorage", stroke: "#00998F" },
         { dataKey: "Other Loads", stroke: "#F0A920" },
       ]}
+      lineType="monotone"
       startOfRange="06:00"
       endOfRange="18:00"
       xRefLineValue="18:00"
@@ -130,6 +131,7 @@ export const DailyEnergyLineChartExample = (): JSX.Element => (
       legendType="interactive"
       tooltipType="multi"
       yAxisUnit="kW"
+      underlays="vertical"
     />
   </ExampleShowcase>
 );

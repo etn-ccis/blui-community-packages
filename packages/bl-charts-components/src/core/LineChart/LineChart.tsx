@@ -1140,7 +1140,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 }
                                 strokeWidth={lineStroke}
                                 activeDot={{
-                                    r: 6,
+                                    r: 5,
                                     onMouseOver: () => {
                                         setActiveLine([line]);
                                     },
