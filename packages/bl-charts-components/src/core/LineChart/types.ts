@@ -49,6 +49,10 @@ type CommonLineChartProps = {
     // Second threshold value for horizontal underlays
     thresholdTwo?: number;
 
+    // Whether to color the line stroke based on thresholdOne/thresholdTwo values
+    // (default below thresholdOne, #F0CB2F between thresholds, #CA3C3D above thresholdTwo)
+    colorByThreshold?: boolean;
+
     // Start value for vertical underlays
     startOfRange?: string | number;
 
@@ -78,6 +82,9 @@ type CommonLineChartProps = {
 
     // Icon for the critical range
     criticalRangeIcon?: JSX.Element;
+
+    // Width of the chart
+    chartWidth?: string | number;
 };
 
 type StandardLine = {

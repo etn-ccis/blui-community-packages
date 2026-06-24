@@ -725,6 +725,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholdOneIcon,
         thresholdTwoIcon,
         criticalRangeIcon,
+        colorByThreshold = false,
+        chartWidth,
     } = props;
 
     const theme = useTheme();
@@ -880,7 +882,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             className={`${size}Axis`}
             ref={wrapperRef}
             sx={{
-                maxWidth: size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px',
+                maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
             }}
         >
             {legendType &&
@@ -902,10 +904,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     data={isPredictiveData ? undefined : data}
                     margin={{
                         left: size === 'large' ? 16 : 8,
-                        right: size === 'large' ? 24 : 16,
+                        // right: size === 'large' ? 24 : 16,
                         top: 18,
                     }}
-                    width={size === 'large' ? 1080 : size === 'medium' ? 540 : 440}
+                    // width={size === 'large' ? 1080 : size === 'medium' ? 540 : 440}
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
                     <XAxis
@@ -1054,7 +1056,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: '#CA3C3D',
+                                                color: '#005EB8',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -1083,7 +1085,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: '#F0CB2F',
+                                                color: '#F0A920',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -1111,7 +1113,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                color: '#39B620',
+                                                color: '#005EB8',
                                                 '& svg': {
                                                     width: 14,
                                                     height: 14,
@@ -1127,29 +1129,67 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     ) : null}
                     {lines
                         .filter((line) => !_.includes(disable, line.dataKey))
-                        .map((line) => (
-                            <Line
-                                type={lineType}
-                                key={`${line.dataKey}${disable.length}`}
-                                dataKey={line.dataKey}
-                                stroke={line.stroke}
-                                dot={
-                                    dots && {
-                                        fill: line.stroke,
-                                    }
-                                }
-                                strokeWidth={lineStroke}
-                                activeDot={{
-                                    r: 5,
-                                    onMouseOver: () => {
-                                        setActiveLine([line]);
-                                    },
-                                    onMouseLeave: () => {
-                                        setActiveLine([]);
-                                    },
-                                }}
-                            />
-                        ))}
+                        .map((line) => {
+                            // When colorByThreshold is enabled, the line is painted with a vertical
+                            // linear gradient that has hard color stops at the threshold values:
+                            // below ThresholdOne -> line.stroke, between thresholds -> #F0CB2F,
+                            // above ThresholdTwo -> #CA3C3D. The gradient is mapped to the line's
+                            // own bounding box (objectBoundingBox), whose vertical extent matches the
+                            // line's data min/max, so threshold offsets are computed from those values.
+                            let strokeValue: string | undefined = line.stroke;
+                            let gradientDef: JSX.Element | null = null;
+
+                            if (colorByThreshold) {
+                                const lineValues = data
+                                    .map((item) => item[line.dataKey])
+                                    .filter((value): value is number => typeof value === 'number');
+                                const dataMin = Math.min(...lineValues);
+                                const dataMax = Math.max(...lineValues);
+                                const range = dataMax - dataMin || 1;
+                                const clamp = (value: number): number => Math.max(0, Math.min(1, value));
+                                // Gradient runs top (offset 0 = dataMax) to bottom (offset 1 = dataMin).
+                                const offsetTwo = clamp((dataMax - ThresholdTwo) / range);
+                                const offsetOne = clamp((dataMax - ThresholdOne) / range);
+                                const gradientId = `lineThresholdGradient-${line.dataKey}`;
+                                strokeValue = `url(#${gradientId})`;
+                                gradientDef = (
+                                    <defs key={`${gradientId}-defs`}>
+                                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset={offsetTwo} stopColor="#CA3C3D" />
+                                            <stop offset={offsetTwo} stopColor="#F0CB2F" />
+                                            <stop offset={offsetOne} stopColor="#F0CB2F" />
+                                            <stop offset={offsetOne} stopColor={line.stroke} />
+                                        </linearGradient>
+                                    </defs>
+                                );
+                            }
+
+                            return (
+                                <Fragment key={`${line.dataKey}${disable.length}`}>
+                                    {gradientDef}
+                                    <Line
+                                        type={lineType}
+                                        dataKey={line.dataKey}
+                                        stroke={strokeValue}
+                                        dot={
+                                            dots && {
+                                                fill: line.stroke,
+                                            }
+                                        }
+                                        strokeWidth={lineStroke}
+                                        activeDot={{
+                                            r: 5,
+                                            onMouseOver: () => {
+                                                setActiveLine([line]);
+                                            },
+                                            onMouseLeave: () => {
+                                                setActiveLine([]);
+                                            },
+                                        }}
+                                    />
+                                </Fragment>
+                            );
+                        })}
                     {/* Reference lines */}
                     {horizontalUnderlayLine && (
                         <>

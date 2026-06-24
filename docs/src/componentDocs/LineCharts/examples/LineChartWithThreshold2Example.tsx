@@ -52,6 +52,7 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       thresholdTwo={185}
       underlayTextOne={"50%"}
       underlayTextTwo={"80%"}
+      colorByThreshold={true}
     />
   </ExampleShowcase>
 );
