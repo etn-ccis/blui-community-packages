@@ -8,7 +8,10 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { LineBarChart } from "@blui-community/bl-charts-components";
+import {
+  LineBarChart,
+  dataVisLightPalette,
+} from "@blui-community/bl-charts-components";
 
 const chartData = [
   { name: "Mon", Consumption: 4000, Temperature: 22, Humidity: 65 },
@@ -258,19 +261,25 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
       <LineBarChart
         data={chartData}
         xAxisKey="name"
-        bars={[{ dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }]}
+        bars={[
+          {
+            dataKey: "Consumption",
+            unit: "kWh",
+            fill: dataVisLightPalette.primaryBlue,
+          },
+        ]}
         lines={[
           {
             dataKey: "Temperature",
             unit: "℃",
             yAxisId: "right",
-            stroke: "#E2721A",
+            stroke: dataVisLightPalette.sunset,
           },
           {
             dataKey: "Humidity",
             unit: "%",
             yAxisId: "right2",
-            stroke: "#00A651",
+            stroke: dataVisLightPalette.citron,
           },
         ]}
         yAxisUnit="kWh"
@@ -307,11 +316,11 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     ]}
     xAxisKey="name"
     bars={[
-      { dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }
+      { dataKey: "Consumption", unit: "kWh", fill: dataVisLightPalette.primaryBlue }
     ]}
     lines={[
-      { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: "#E2721A" },
-      { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: "#00A651" }
+      { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: dataVisLightPalette.sunset },
+      { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}

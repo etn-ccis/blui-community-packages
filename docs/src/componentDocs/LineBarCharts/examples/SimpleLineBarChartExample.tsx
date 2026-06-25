@@ -1,5 +1,8 @@
 import { ExampleShowcase } from "../../../shared";
-import { LineBarChart } from "@blui-community/bl-charts-components";
+import {
+  LineBarChart,
+  dataVisLightPalette,
+} from "@blui-community/bl-charts-components";
 
 // Local data demonstrating dual Y-axis with different units per series
 const lineBarData = [
@@ -17,19 +20,25 @@ export const SimpleLineBarChartExample = () => (
     <LineBarChart
       data={lineBarData}
       xAxisKey="name"
-      bars={[{ dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }]}
+      bars={[
+        {
+          dataKey: "Consumption",
+          unit: "kWh",
+          fill: dataVisLightPalette.primaryBlue,
+        },
+      ]}
       lines={[
         {
           dataKey: "Temperature",
           unit: "℃",
           yAxisId: "right",
-          stroke: "#E2721A",
+          stroke: dataVisLightPalette.sunset,
         },
         {
           dataKey: "Humidity",
           unit: "%",
           yAxisId: "right2",
-          stroke: "#00A651",
+          stroke: dataVisLightPalette.citron,
         },
       ]}
       yAxisUnit="kWh"
