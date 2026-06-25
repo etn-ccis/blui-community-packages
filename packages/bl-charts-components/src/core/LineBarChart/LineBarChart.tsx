@@ -798,7 +798,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        maxBarSize={60}
+                        barSize={24}
                         height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
                         data={data}
                         style={{ cursor: mouseLeave ? 'default' : 'pointer' }}

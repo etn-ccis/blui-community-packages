@@ -1,5 +1,8 @@
 import { ExampleShowcase } from "../../../shared";
-import { LineBarChart } from "@blui-community/bl-charts-components";
+import {
+  dataVisLightPalette,
+  LineBarChart,
+} from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Jan", Legend1: 400, Legend2: 300, Legend3: 200 },
@@ -16,10 +19,24 @@ export const StackedLineBarChartExample = (): JSX.Element => (
       data={data}
       xAxisKey="name"
       bars={[
-        { dataKey: "Legend1", fill: "#005EB8", stackId: "stack1", unit: "kWh" },
-        { dataKey: "Legend2", fill: "#A5B51C", stackId: "stack1", unit: "kWh" },
+        {
+          dataKey: "Legend1",
+          fill: dataVisLightPalette.primaryBlue,
+          stackId: "stack1",
+          unit: "kWh",
+        },
+        {
+          dataKey: "Legend2",
+          fill: dataVisLightPalette.citron,
+          stackId: "stack1",
+          unit: "kWh",
+        },
       ]}
-      lines={[{ dataKey: "Legend3", stroke: "#E2721A", unit: "W" }]}
+      lines={[
+        { dataKey: "Legend3", stroke: dataVisLightPalette.sunset, unit: "W" },
+      ]}
+      yAxisUnit="kWh"
+      yAxisRightUnit="W"
       tooltip={true}
       legend={true}
       legendType="circle"
