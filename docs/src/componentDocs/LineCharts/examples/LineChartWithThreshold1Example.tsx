@@ -30,6 +30,7 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       thresholdTwo={155}
       underlayTextOne={"50%"}
       underlayTextTwo={"80%"}
+      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );

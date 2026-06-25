@@ -127,6 +127,8 @@ export type LineChartXChannelValueLabelProps = {
     y: number;
     payload?: any;
     channelFont: number;
+    index?: number;
+    visibleTicksCount?: number;
 };
 
 export type LineChartYChannelValueLabelProps = {
@@ -152,6 +154,7 @@ export type LineChartMultiPointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type LineChartCheckboxLegendProps = {
@@ -180,6 +183,7 @@ export type MultiPointTooltipWithHeadingEpochProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type SinglePointTooltipWithHeadingProps = {
@@ -187,7 +191,7 @@ export type SinglePointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    lines: Array<{ dataKey: string }>;
+    lines: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type FindMinAndMaxXAxisValuesPredictionProps = {

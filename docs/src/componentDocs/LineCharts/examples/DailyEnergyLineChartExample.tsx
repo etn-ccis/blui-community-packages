@@ -127,14 +127,14 @@ export const DailyEnergyLineChartExample = (): JSX.Element => (
       lineType="monotone"
       startOfRange="06:00"
       endOfRange="18:00"
-      xRefLineValue="22:00"
+      xRefLineValue="10:00"
       xRefLabelText="Current Time"
       xRefLineStyle="chip"
       legendType="interactive"
       tooltipType="multi"
       yAxisUnit="kW"
       underlays="vertical"
-      xAxisInterval={"preserveEnd"}
+      xAxisInterval={1}
       thresholdOneIcon={<NightlightRoundIcon />}
       thresholdTwoIcon={<WbSunnyIcon />}
       criticalRangeIcon={<NightlightRoundIcon />}

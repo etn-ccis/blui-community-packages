@@ -25,6 +25,7 @@ export const MultiSeriesLineChartExample = (): JSX.Element => (
       legendType="standard"
       tooltipType="multi"
       yAxisUnit="kW"
+      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );

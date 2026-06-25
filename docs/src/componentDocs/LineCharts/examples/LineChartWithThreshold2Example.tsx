@@ -42,7 +42,7 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       type="standard"
       data={powerData}
       xAxisKey="name"
-      xAxisInterval={6}
+      xAxisInterval={5}
       lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
       legendType="none"
       tooltipType="single"
