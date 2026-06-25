@@ -1,9 +1,14 @@
+import { AxisInterval } from 'recharts/types/util/types';
+
 type CommonLineChartProps = {
     // Dataset for the chart
     data: Array<Record<string, any>>;
 
     // Key for x-axis values
     xAxisKey: string;
+
+    // interval for x-axis values
+    xAxisInterval?: AxisInterval;
 
     // Unit for y-axis
     yAxisUnit?: string;
@@ -32,14 +37,21 @@ type CommonLineChartProps = {
     // Size of the chart
     size?: 'small' | 'medium' | 'large';
 
-    // Whether to display underlay reference lines
-    underlayLine?: boolean;
+    // Whether to display horizontal underlay reference lines
+    horizontalUnderlayLine?: boolean;
+
+    // Whether to display vertical underlay reference lines
+    verticalUnderlayLine?: boolean;
 
     // First threshold value for horizontal underlays
     thresholdOne?: number;
 
     // Second threshold value for horizontal underlays
     thresholdTwo?: number;
+
+    // Whether to color the line stroke based on thresholdOne/thresholdTwo values
+    // (default below thresholdOne, #F0CB2F between thresholds, #CA3C3D above thresholdTwo)
+    colorByThreshold?: boolean;
 
     // Start value for vertical underlays
     startOfRange?: string | number;
@@ -70,6 +82,9 @@ type CommonLineChartProps = {
 
     // Icon for the critical range
     criticalRangeIcon?: JSX.Element;
+
+    // Width of the chart
+    chartWidth?: string | number;
 };
 
 type StandardLine = {
@@ -93,6 +108,7 @@ type StandardLineChartProps = CommonLineChartProps & {
     lines: StandardLine[];
     tooltipType?: 'single' | 'multi' | 'none';
     xRefLineValue?: string;
+    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
@@ -101,6 +117,7 @@ type PredictiveLineChartProps = CommonLineChartProps & {
     tooltipType?: 'single' | 'none';
     xRefLineValue?: number;
     yAxisKey: string;
+    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
@@ -110,6 +127,8 @@ export type LineChartXChannelValueLabelProps = {
     y: number;
     payload?: any;
     channelFont: number;
+    index?: number;
+    visibleTicksCount?: number;
 };
 
 export type LineChartYChannelValueLabelProps = {
@@ -135,6 +154,7 @@ export type LineChartMultiPointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type LineChartCheckboxLegendProps = {
@@ -163,6 +183,7 @@ export type MultiPointTooltipWithHeadingEpochProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type SinglePointTooltipWithHeadingProps = {
@@ -170,7 +191,7 @@ export type SinglePointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    lines: Array<{ dataKey: string }>;
+    lines: Array<{ dataKey: string; stroke?: string }>;
 };
 
 export type FindMinAndMaxXAxisValuesPredictionProps = {
