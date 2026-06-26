@@ -74,8 +74,6 @@ export type LineBarChartProps = {
     yRefLineStyle?: 'text' | 'chip';
     /** Style for x-axis reference line label */
     xRefLineStyle?: 'text' | 'chip';
-    /** Whether to show negative axis line */
-    negative?: boolean;
     /** Whether to enable threshold-based bar color switching */
     isThreshold?: boolean;
     /** Threshold value - bars exceeding this will use thresholdColor */
