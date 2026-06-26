@@ -252,7 +252,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "thresholdVariant",
+    id: "thresholdLabelVariant",
     type: "select",
     typeLabel: `'scale' | 'info'`,
     description:

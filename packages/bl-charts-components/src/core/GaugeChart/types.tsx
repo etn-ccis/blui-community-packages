@@ -44,7 +44,7 @@ export type GaugeChartProps = {
     /** Enable threshold-based coloring (green >80%, yellow 61-80%, red <=60%) */
     isThreshold?: boolean;
     /** Display mode for threshold gauges: 'scale' shows threshold value labels around the arc, 'info' shows an info icon with tooltip and subtitle (default: 'scale') */
-    thresholdVariant?: 'scale' | 'info';
+    thresholdLabelVariant?: 'scale' | 'info';
     /** Upper bound of the first threshold zone (default: 60) */
     thresholdWarningValue?: number;
     /** Upper bound of the second threshold zone (default: 80) */

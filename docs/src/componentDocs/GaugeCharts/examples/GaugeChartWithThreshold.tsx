@@ -26,8 +26,8 @@ export const GaugeChartWithThreshold = (): JSX.Element => (
     <GaugeChartWithThresholdExample />
     <Box sx={{ pb: 2 }}>
       Use the <code>isThreshold</code> prop to enable automatic color changes
-      based on the value. In <code>thresholdVariant="scale"</code> mode (the
-      default), threshold labels appear around the arc.
+      based on the value. In <code>thresholdLabelVariant="scale"</code> mode
+      (the default), threshold labels appear around the arc.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="5,11,17" />
     <CodeBlockActionButtonRow
