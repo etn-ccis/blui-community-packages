@@ -24,9 +24,6 @@ import {
     UnderLayValuesProps,
     FindMinAndMaxYAxisValuesProps,
     LineChartMultiPointTooltipWithHeadingProps,
-    MultiPointTooltipWithHeadingEpochProps,
-    FindMinAndMaxXAxisValuesPredictionProps,
-    UnderLayValuesForTimeDataPredictionProps,
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
@@ -441,44 +438,6 @@ const SinglePointTooltipWithHeading = ({
     return null;
 };
 
-//----------------------------------------------------------------------------------------------------
-//                                        Custom functions for Predictive Line Chart
-//----------------------------------------------------------------------------------------------------
-
-// function to iterate through json array and return max
-const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
-    let max;
-    for (let i = 0; i < arr.length; i += 1) {
-        if (max === null || max === undefined || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
-            max = arr[i];
-        }
-    }
-    return max;
-};
-
-// function to return dummy values for underlay with epoch type x axis
-// const UnderLayValuesForTimeDataPrediction = ({
-//     data,
-//     dataKey1,
-//     dataKey2,
-//     yAxisKey,
-//     xAxisKey,
-// }: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
-//     let globalMax = 0;
-//     let startOfRange;
-//     let endOfRange;
-//     for (let i = 0; i < data.length; i += 1) {
-//         const { [dataKey1]: actual } = data[i];
-//         const { [dataKey2]: predict } = data[i];
-//         const maxActual = getMaxPrediction(actual, yAxisKey);
-//         const maxForecast = getMaxPrediction(predict, yAxisKey);
-//         globalMax = Math.max(globalMax, maxActual?.[yAxisKey] ?? 0, maxForecast?.[yAxisKey] ?? 0);
-//         startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
-//         endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
-//     }
-//     return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
-// };
-
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry) => {
@@ -646,7 +605,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         dots = false,
         legendType = 'none',
         size = 'medium',
-        yAxisKey,
+        // yAxisKey,
         underlays,
         horizontalUnderlayLine = false,
         verticalUnderlayLine = false,
@@ -724,16 +683,17 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return null;
     })();
 
-    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] = UnderLayValues({ data });
-        // isPredictiveData
-        //     ? UnderLayValuesForTimeDataPrediction({
-        //           data,
-        //           dataKey1: lines[0]?.dataKey1,
-        //           dataKey2: lines[0]?.dataKey2,
-        //           yAxisKey,
-        //           xAxisKey,
-        //       })
-        //     : 
+    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
+        UnderLayValues({ data });
+    // isPredictiveData
+    //     ? UnderLayValuesForTimeDataPrediction({
+    //           data,
+    //           dataKey1: lines[0]?.dataKey1,
+    //           dataKey2: lines[0]?.dataKey2,
+    //           yAxisKey,
+    //           xAxisKey,
+    //       })
+    //     :
 
     // Use props if provided, otherwise use calculated values
     const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
@@ -1070,6 +1030,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                               cx={dotProps.cx}
                                                               cy={dotProps.cy}
                                                               r={5}
+                                                              cursor={'pointer'}
                                                               fill={fillColor}
                                                               stroke={theme.palette.background.paper}
                                                               onMouseOver={() => {
@@ -1087,10 +1048,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                       r: 5,
                                                       fill: line.stroke,
                                                       stroke: theme.palette.background.paper,
-                                                      onMouseOver: () => {
+                                                      onMouseOver: (): void => {
                                                           setActiveLine([line]);
                                                       },
-                                                      onMouseLeave: () => {
+                                                      onMouseLeave: (): void => {
                                                           setActiveLine([]);
                                                       },
                                                   }
