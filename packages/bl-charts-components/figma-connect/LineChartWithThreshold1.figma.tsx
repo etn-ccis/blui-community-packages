@@ -36,6 +36,7 @@ figma.connect(
         tooltipType="multi"
         yAxisUnit="kW"
         horizontalUnderlayLine={true}
+        underlays="horizontal"
         thresholdOne={100}
         thresholdTwo={150}
         underlayTextOne="50%"
