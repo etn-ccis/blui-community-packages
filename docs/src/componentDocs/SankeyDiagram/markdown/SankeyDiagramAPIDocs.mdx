@@ -25,12 +25,14 @@
 | `width`        | Maximum width of the diagram in pixels.                                                      | `number`                      | No       | `960`       |
 | `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle.         | `boolean`                     | No       | `true`      |
 | `showNodeValuesBelowLabel` | When `true` and `showLabels` is enabled, renders each node's primary value below its label. | `boolean` | No | `false` |
-| `linkOpacity`  | Fill opacity of the flow band paths, in the range `0`–`1`.                                   | `number`                      | No       | `0.15`      |
-| `nodeWidth`    | Width of each node rectangle in pixels.                                                      | `number`                      | No       | `24`        |
+| `linkOpacity`  | Fill opacity of the flow band paths, in the range `0.10`–`0.30`.                             | `number`                      | No       | `0.15`      |
+| `nodeWidth`    | Width of each node rectangle in pixels.                                                      | `16 \| 20 \| 24 \| 28 \| 32 \| 36 \| 40` | No       | `24`        |
 | `nodePadding`  | Vertical gap between nodes that share the same column, in pixels.                            | `number`                      | No       | `20`        |
 | `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. A per-node `color` prop takes precedence. | `string[]`     | No       |             |
 | `tooltip`      | Enable the hover tooltip.                                                                    | `boolean`                     | No       | `true`      |
 | `primaryValueLabel` | Label for the primary (flow) value shown in the tooltip.                              | `string`                      | No       | `''`        |
 | `primaryValueUnit`  | Unit appended to the primary value in the tooltip.                                    | `string`                      | No       | `''`        |
+| `primaryValueUnitType` | Whether the primary unit is shown before (`'prefix'`) or after (`'suffix'`) the value. | `'prefix' \| 'suffix'`     | No       | `'suffix'`  |
 | `secondaryValueLabel` | Label for the optional secondary value (e.g. CO₂ footprint). Hidden when empty.     | `string`                      | No       | `''`        |
 | `secondaryValueUnit`  | Unit appended to the secondary value in the tooltip.                                  | `string`                      | No       | `''`        |
+| `secondaryValueUnitType` | Whether the secondary unit is shown before (`'prefix'`) or after (`'suffix'`) the value. | `'prefix' \| 'suffix'` | No    | `'suffix'`  |

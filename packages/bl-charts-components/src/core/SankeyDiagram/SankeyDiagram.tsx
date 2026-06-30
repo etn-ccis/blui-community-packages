@@ -212,10 +212,12 @@ const SankeyTooltip = ({
     hoveredLink,
     x,
     y,
-    primaryValueLabel,
-    primaryValueUnit,
-    secondaryValueLabel,
-    secondaryValueUnit,
+    primaryValueLabel = '',
+    primaryValueUnit = '',
+    secondaryValueLabel = '',
+    secondaryValueUnit = '',
+    primaryValueUnitType = 'suffix',
+    secondaryValueUnitType = 'suffix',
 }: SankeyTooltipProps): JSX.Element | null => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
@@ -233,52 +235,24 @@ const SankeyTooltip = ({
     const safeLeft = x + OFFSET + TOOLTIP_WIDTH > window.innerWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
     const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > window.innerHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
-    const renderRow = (label: string, value: number, unit: string): JSX.Element => (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box
-                sx={{
-                    fontFamily: 'Open Sans',
-                    fontWeight: 400,
-                    fontSize: '16px',
-                    lineHeight: '100%',
-                    letterSpacing: 0,
-                    color: theme.palette.text.primary,
-                }}
-            >
-                {label}
-            </Box>
-            <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
-                <Box
-                    component="span"
-                    sx={{
-                        fontFamily: 'Open Sans',
-                        fontWeight: 600,
-                        fontSize: '16px',
-                        lineHeight: '100%',
-                        letterSpacing: 0,
-                        color: theme.palette.text.primary,
-                    }}
-                >
-                    {value.toLocaleString()}
+    const unitSpanSx = { fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
+    const renderRow = (label: string, value: number, unit: string, unitType: 'prefix' | 'suffix' = 'suffix'): JSX.Element => {
+        const unitEl = unit ? <Box component="span" sx={unitSpanSx}>{unit}</Box> : null;
+        return (
+            <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box sx={{ fontFamily: 'Open Sans', fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                    {label}
                 </Box>
-                {unit && (
-                    <Box
-                        component="span"
-                        sx={{
-                            fontFamily: 'Open Sans',
-                            fontWeight: 300,
-                            fontSize: '16px',
-                            lineHeight: '100%',
-                            letterSpacing: 0,
-                            color: theme.palette.text.primary,
-                        }}
-                    >
-                        {unit}
+                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
+                    {unitType === 'prefix' && unitEl}
+                    <Box component="span" sx={{ fontFamily: 'Open Sans', fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                        {value.toLocaleString()}
                     </Box>
-                )}
+                    {unitType === 'suffix' && unitEl}
+                </Box>
             </Box>
-        </Box>
-    );
+        );
+    };
 
     let heading = '';
     let primaryValue = 0;
@@ -327,10 +301,10 @@ const SankeyTooltip = ({
             >
                 {heading}
             </Box>
-            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit)}
+            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
             {secondaryValue !== undefined &&
                 secondaryValueLabel &&
-                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit)}
+                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
         </Box>
     );
 };
@@ -342,7 +316,8 @@ const SankeyNodeShape = ({
     node,
     showLabels,
     showNodeValuesBelowLabel,
-    primaryValueUnit,
+    primaryValueUnit = '',
+    primaryValueUnitType = 'suffix',
     nodeWidth,
     labelColor,
     nodeOpacity,
@@ -388,27 +363,16 @@ const SankeyNodeShape = ({
                             letterSpacing: 0,
                         }}
                     >
-                        <tspan
-                            style={{
-                                fontFamily: 'Open Sans',
-                                fontWeight: 600,
-                                fontSize: '16px',
-                                lineHeight: '100%',
-                                letterSpacing: 0,
-                            }}
-                        >
+                        {primaryValueUnitType === 'prefix' && primaryValueUnit && (
+                            <tspan style={{ fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                                {`${primaryValueUnit} `}
+                            </tspan>
+                        )}
+                        <tspan style={{ fontFamily: 'Open Sans', fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
                             {node.value.toLocaleString()}
                         </tspan>
-                        {primaryValueUnit && (
-                            <tspan
-                                style={{
-                                    fontFamily: 'Open Sans',
-                                    fontWeight: 300,
-                                    fontSize: '16px',
-                                    lineHeight: '100%',
-                                    letterSpacing: 0,
-                                }}
-                            >
+                        {primaryValueUnitType === 'suffix' && primaryValueUnit && (
+                            <tspan style={{ fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
                                 {` ${primaryValueUnit}`}
                             </tspan>
                         )}
@@ -488,6 +452,8 @@ const SankeyDiagramInner = ({
     primaryValueUnit,
     secondaryValueLabel,
     secondaryValueUnit,
+    primaryValueUnitType,
+    secondaryValueUnitType,
     margin,
     labelColor,
 }: SankeyDiagramInnerProps): JSX.Element => {
@@ -578,6 +544,7 @@ const SankeyDiagramInner = ({
                             showLabels={showLabels}
                             showNodeValuesBelowLabel={showNodeValuesBelowLabel}
                             primaryValueUnit={primaryValueUnit}
+                            primaryValueUnitType={primaryValueUnitType}
                             nodeWidth={nodeWidth}
                             labelColor={labelColor}
                             nodeOpacity={getNodeOpacity(node.id)}
@@ -597,6 +564,8 @@ const SankeyDiagramInner = ({
                     primaryValueUnit={primaryValueUnit}
                     secondaryValueLabel={secondaryValueLabel}
                     secondaryValueUnit={secondaryValueUnit}
+                    primaryValueUnitType={primaryValueUnitType}
+                    secondaryValueUnitType={secondaryValueUnitType}
                 />
             )}
         </>
@@ -624,6 +593,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         primaryValueUnit = '',
         secondaryValueLabel = '',
         secondaryValueUnit = '',
+        primaryValueUnitType = 'suffix' as const,
+        secondaryValueUnitType = 'suffix' as const,
     } = props;
 
     const theme = useTheme();
@@ -656,6 +627,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         primaryValueUnit={primaryValueUnit}
                         secondaryValueLabel={secondaryValueLabel}
                         secondaryValueUnit={secondaryValueUnit}
+                        primaryValueUnitType={primaryValueUnitType}
+                        secondaryValueUnitType={secondaryValueUnitType}
                         margin={margin}
                         labelColor={labelColor}
                     />
