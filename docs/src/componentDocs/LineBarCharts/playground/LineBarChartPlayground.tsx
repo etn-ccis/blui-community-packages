@@ -35,7 +35,6 @@ type LineBarChartPlaygroundData = {
   yRefLineStyle?: "text" | "chip";
   xRefLineStyle?: "text" | "chip";
   xRefLineValue?: string;
-  negative?: boolean;
   isThreshold?: boolean;
   barGap?: number;
   yAxisRightUnit?: string;
@@ -180,16 +179,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "negative",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Show negative axis reference line at y=0",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "isThreshold",
     type: "boolean",
     initialValue: false,
@@ -250,7 +239,6 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
     xRefLineValue,
     xRefLineStyle,
     showRightYAxis,
-    negative,
     barGap,
     yAxisRightUnit,
     threshold,
@@ -293,7 +281,6 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
         showRightYAxis={showRightYAxis}
-        negative={negative}
         barGap={barGap}
         yAxisRightUnit={yAxisRightUnit}
         threshold={threshold}

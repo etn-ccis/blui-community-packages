@@ -670,7 +670,6 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         xRefLabelText,
         yRefLineStyle,
         xRefLineStyle,
-        negative,
         isThreshold = false,
         legendType = 'circle',
         threshold,
@@ -912,28 +911,16 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                             </>
                         ) : (
                             <>
-                                {negative ? (
-                                    <XAxis
-                                        dataKey={xAxisKey}
-                                        interval={tickInterval}
-                                        tick={{ fill: '#424E54' }}
-                                        strokeDasharray="3 3"
-                                        tickLine={false}
-                                        axisLine={false}
-                                        padding={{ left: 12, right: 12 }}
-                                    />
-                                ) : (
-                                    <XAxis
-                                        axisLine={false}
-                                        interval={tickInterval}
-                                        dataKey={xAxisKey}
-                                        tickLine={false}
-                                        padding={{ left: 12, right: 12 }}
-                                        tick={(tickProps) => (
-                                            <XChannelValueLabel {...tickProps} channelFont={channelFont} />
-                                        )}
-                                    />
-                                )}
+                                <XAxis
+                                    axisLine={false}
+                                    interval={tickInterval}
+                                    dataKey={xAxisKey}
+                                    tickLine={false}
+                                    padding={{ left: 12, right: 12 }}
+                                    tick={(tickProps) => (
+                                        <XChannelValueLabel {...tickProps} channelFont={channelFont} />
+                                    )}
+                                />
                                 <YAxis
                                     yAxisId="left"
                                     width={80}
@@ -1089,26 +1076,22 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                             />
                         )}
 
-                        {negative ? (
-                            <ReferenceLine y={0} yAxisId="left" stroke="black" ifOverflow="visible" />
-                        ) : (
-                            yRefLineValue !== undefined && (
-                                <ReferenceLine
-                                    y={yRefLineValue}
-                                    yAxisId="left"
-                                    stroke={theme.palette.text.primary}
-                                    ifOverflow="visible"
-                                    label={
-                                        <CustomRefLabel
-                                            refLineStyle={yRefLineStyle || 'text'}
-                                            pos="y"
-                                            yRefLabelText={yRefLabelText}
-                                            isOutside={false}
-                                            size={size}
-                                        />
-                                    }
-                                />
-                            )
+                        {yRefLineValue !== undefined && (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                yAxisId="left"
+                                stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle={yRefLineStyle || 'text'}
+                                        pos="y"
+                                        yRefLabelText={yRefLabelText}
+                                        isOutside={false}
+                                        size={size}
+                                    />
+                                }
+                            />
                         )}
 
                         {/* Threshold reference line */}
