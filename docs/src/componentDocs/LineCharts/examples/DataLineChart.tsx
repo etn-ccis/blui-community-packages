@@ -3,51 +3,13 @@ import Box from "@mui/material/Box";
 import { CodeBlock } from "../../../shared";
 
 const codeSnippet = `export const data = [
-    {
-      name: 'Mon',
-      Battery: 4000,
-      'EV Charger': 2400,
-      Battery1: 2400,
-      'EV Charger1': -1000,
-    },
-    {
-      name: 'Tue',
-      Battery: 3000,
-      'EV Charger': 1398,
-      Battery1: 2210,
-      'EV Charger1': -2000,
-    },
-    // ...
-]`;
-
-const codeSnippet2 = `export const dataPredictive = {  
-  fields: [
-    {
-      id: '12345678-1234-1234-0000-123456789001',
-      dataUnit: 'kW',
-      name: 'Battery',
-      dataType: 'storage',
-      aggregate: '9.0',
-      step: '5_min',
-      measured: [
-        {
-          x: 1640995210,
-          y: 0.7206697555972708,
-        },
-        // ...
-      ],
-      forecast: [
-        {
-          x: 1641037510,
-          y: 3.03,
-        },
-      ]
-      // ...
-    },
-    // ... More IDs
-  ]
-},
-`;
+  { name: "Jan", "Legend 1": 115, "Legend 2": 150, "Legend 3": 30 },
+  { name: "Feb", "Legend 1": 160, "Legend 2": 65, "Legend 3": 80 },
+  { name: "Mar", "Legend 1": 150, "Legend 2": 70, "Legend 3": 25 },
+  { name: "Apr", "Legend 1": 170, "Legend 2": 90, "Legend 3": 45 },
+  { name: "May", "Legend 1": 135, "Legend 2": 105, "Legend 3": 50 },
+  { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
+];`;
 
 export const DataLineChart = (): JSX.Element => (
   <Box
@@ -57,7 +19,6 @@ export const DataLineChart = (): JSX.Element => (
     gap="12%"
     style={{ overflowY: "auto", maxHeight: "450px" }}
   >
-    <CodeBlock code={codeSnippet} language="jsx" width="35%" />
-    <CodeBlock code={codeSnippet2} language="jsx" width="55%" />
+    <CodeBlock code={codeSnippet} language="jsx" width="100%" />
   </Box>
 );

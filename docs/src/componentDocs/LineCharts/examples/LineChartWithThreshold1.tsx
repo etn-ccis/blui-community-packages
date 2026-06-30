@@ -4,20 +4,22 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithThreshold1Example } from "./LineChartWithThreshold1Example";
 
 const codeSnippet = `<LineChart
-    type="standard"
-    data={data}
-    xAxisKey="name"
-    lines={[
-      { dataKey: "Legend 1", stroke: "#005EB8" },
-      { dataKey: "Legend 2", stroke: "#A5B51C" },
-      { dataKey: "Legend 3", stroke: "#E2721A" },
-    ]}
-    legendType="standard"
-    tooltipType="multi"
-    yAxisUnit="kW"
-    horizontalUnderlayLine={true}
-    underlayTextOne={'80%'}
-    underlayTextTwo={'75%'}
+  type="standard"
+  data={monthlyData}
+  xAxisKey="name"
+  lines={[
+    { dataKey: "Legend 1", stroke: "#005EB8" },
+    { dataKey: "Legend 2", stroke: "#A5B51C" },
+    { dataKey: "Legend 3", stroke: "#E2721A" },
+  ]}
+  legendType="standard"
+  tooltipType="multi"
+  yAxisUnit="kW"
+  horizontalUnderlayLine={true}
+  thresholdOne={100}
+  thresholdTwo={155}
+  underlayTextOne={"50%"}
+  underlayTextTwo={"80%"}
 />`;
 
 export const LineChartWithThreshold1 = (): JSX.Element => (

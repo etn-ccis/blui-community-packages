@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 
@@ -25,7 +24,6 @@ export const MultiSeriesLineChartExample = (): JSX.Element => (
       legendType="standard"
       tooltipType="multi"
       yAxisUnit="kW"
-      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );

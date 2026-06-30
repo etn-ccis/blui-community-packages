@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 import NightlightRoundIcon from "@mui/icons-material/NightlightRound";
@@ -111,7 +110,7 @@ const dailyEnergyData = [
   },
 ];
 
-export const DailyEnergyLineChartExample = (): JSX.Element => (
+export const LineChartWithCheckboxExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
       type="standard"

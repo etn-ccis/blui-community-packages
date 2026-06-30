@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 
@@ -30,7 +29,6 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       thresholdTwo={155}
       underlayTextOne={"50%"}
       underlayTextTwo={"80%"}
-      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );

@@ -4,17 +4,17 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { MultiSeriesLineChartExample } from "./MultiSeriesLineChartExample";
 
 const codeSnippet = `<LineChart
-    type="standard"
-    data={data}
-    xAxisKey="name"
-    lines={[
-      { dataKey: "Legend 1", stroke: "#005EB8" },
-      { dataKey: "Legend 2", stroke: "#A5B51C" },
-      { dataKey: "Legend 3", stroke: "#E2721A" },
-    ]}
-    legendType="standard"
-    tooltipType="multi"
-    yAxisUnit="kW"
+  type="standard"
+  data={monthlyData}
+  xAxisKey="name"
+  lines={[
+    { dataKey: "Legend 1", stroke: "#005EB8" },
+    { dataKey: "Legend 2", stroke: "#A5B51C" },
+    { dataKey: "Legend 3", stroke: "#E2721A" },
+  ]}
+  legendType="standard"
+  tooltipType="multi"
+  yAxisUnit="kW"
 />`;
 
 export const MultiSeriesLineChart = (): JSX.Element => (

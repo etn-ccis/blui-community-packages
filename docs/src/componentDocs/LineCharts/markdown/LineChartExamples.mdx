@@ -4,7 +4,7 @@ import { MultiSeriesLineChart } from '../examples/MultiSeriesLineChart';
 import { LineChartWithThreshold1 } from '../examples/LineChartWithThreshold1';
 import { LineChartWithThreshold2 } from '../examples/LineChartWithThreshold2';
 import { LineChartWithThreshold3 } from '../examples/LineChartWithThreshold3';
-import { DailyEnergyLineChart } from '../examples/DailyEnergyLineChart';
+import { LineChartWithCheckbox } from '../examples/LineChartWithCheckbox';
 
 export const LineChartExamples = ({ section }) => {
 
@@ -50,7 +50,7 @@ export const LineChartExamples = ({ section }) => {
 
       <h2 id="Checkbox_Line_Chart">Line Chart with Checkbox</h2>
       <p>This real-world dashboard variant brings several features together over a 24-hour timeline. It plots five energy series from the Brightlayer UI data visualization palette with an interactive checkbox legend, highlights the daytime hours with a vertical underlay, marks the current time with a chip-styled reference line, and uses a multi-item tooltip to compare every series at the hovered point.</p>
-      <DailyEnergyLineChart />
+      <LineChartWithCheckbox />
     </>
   );
 };

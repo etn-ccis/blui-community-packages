@@ -1,34 +1,39 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { DailyEnergyLineChartExample } from "./DailyEnergyLineChartExample";
+import { LineChartWithCheckboxExample } from "./LineChartWithCheckboxExample";
 
 const codeSnippet = `<LineChart
-    data={data}
-    lines={[
-        { dataKey: "Electric Grid", stroke: "#005EB8" },
-        { dataKey: "EV Chargers", stroke: "#A5B51C" },
-        { dataKey: "Solar Panels", stroke: "#E2721A" },
-        { dataKey: "xStorage", stroke: "#00998F" },
-        { dataKey: "Other Loads", stroke: "#F0A920" },
-    ]}
-    xAxisKey="name"
-    underlays="vertical"
-    startOfRange="06:00"
-    endOfRange="18:00"
-    underlayLine={true}
-    xRefLineValue="18:00"
-    xRefLabelText="Current Time"
-    xRefLineStyle="chip"
-    legendType="interactive"
-    tooltipType="multi"
-    yAxisUnit="kW"
-    dots={true}
+  type="standard"
+  data={dailyEnergyData}
+  xAxisKey="name"
+  lines={[
+    { dataKey: "Electric_Grid", stroke: "#005EB8" },
+    { dataKey: "EV_Chargers", stroke: "#A5B51C" },
+    { dataKey: "Solar_Panels", stroke: "#E2721A" },
+    { dataKey: "xStorage", stroke: "#00998F" },
+    { dataKey: "Other_Loads", stroke: "#F0A920" },
+  ]}
+  lineType="monotone"
+  startOfRange="06:00"
+  endOfRange="18:00"
+  xRefLineValue="10:00"
+  xRefLabelText="Current Time"
+  xRefLineStyle="chip"
+  legendType="interactive"
+  tooltipType="multi"
+  yAxisUnit="kW"
+  underlays="vertical"
+  xAxisInterval={1}
+  thresholdOneIcon={<NightlightRoundIcon />}
+  thresholdTwoIcon={<WbSunnyIcon />}
+  criticalRangeIcon={<NightlightRoundIcon />}
+  chartWidth={780}
 />`;
 
-export const DailyEnergyLineChart = (): JSX.Element => (
+export const LineChartWithCheckbox = (): JSX.Element => (
   <Box>
-    <DailyEnergyLineChartExample />
+    <LineChartWithCheckboxExample />
     <Box sx={{ pb: 2 }}>
       This variant combines several features into a single real-world energy
       dashboard view. It plots five series from the Brightlayer UI data
