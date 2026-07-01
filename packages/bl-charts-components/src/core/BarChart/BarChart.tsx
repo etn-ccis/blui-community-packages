@@ -26,6 +26,7 @@ import {
     XChannelValueLabelProps,
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
+    ReferenceLineConfig,
 } from './types';
 import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
@@ -304,7 +305,8 @@ const CheckboxLegend = ({
 }: CheckboxLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
         {payload.map((entry, index) => {
-            const { dataKey, color } = entry;
+            const { dataKey, color, label } = entry;
+            const displayLabel = label || dataKey;
             return (
                 <Box
                     key={dataKey}
@@ -335,7 +337,7 @@ const CheckboxLegend = ({
                             }
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{displayLabel}</Typography>
                 </Box>
             );
         })}
@@ -345,7 +347,8 @@ const CheckboxLegend = ({
 const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry) => {
-            const { dataKey, color } = entry;
+            const { dataKey, color, label } = entry;
+            const displayLabel = label || dataKey;
             return (
                 <Box
                     key={dataKey}
@@ -364,33 +367,39 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{displayLabel}</Typography>
                 </Box>
             );
         })}
     </Box>
 );
 
-const XChannelValueLabel = ({ x, y, payload, channelFont }: XChannelValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 12} y={y} width="100px" height="417px">
-        <ChannelValue
-            value={payload.value}
-            fontSize={channelFont}
-            unitSpace="show"
-            justify-content="flex-start"
-            flex-wrap="wrap"
-            placeholder={undefined}
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
-        />
-    </foreignObject>
-);
+const XChannelValueLabel = ({ x, y, payload, xAxisValueFormatter, channelFont }: XChannelValueLabelProps): JSX.Element => {
+    const displayValue = xAxisValueFormatter ? xAxisValueFormatter(payload.value) : payload.value;
+    return (
+        <foreignObject x={x - 12} y={y} width="100px" height="417px">
+            <ChannelValue
+                value={displayValue}
+                fontSize={channelFont}
+                unitSpace="show"
+                justify-content="flex-start"
+                flex-wrap="wrap"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
+            />
+        </foreignObject>
+    );
+};
 
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({ y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, yAxisValueFormatter, channelFont }: YChannelValueLabelProps): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
+    const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
+    const prefix = yAxisUnitPrefix || '';
+    const suffix = yAxisUnitSuffix || '';
     return (
-        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+        <foreignObject x="0" y={ypos} width="80px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
@@ -400,6 +409,33 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
                     height: '100%',
                 }}
             >
+                {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                    <Typography sx={{ fontSize: channelFont }}>{prefix}{displayValue}{suffix}{yAxisUnit ? ` ${yAxisUnit}` : ''}</Typography>
+                ) : (
+                    <ChannelValue
+                        value={payload.value}
+                        units={yAxisUnit}
+                        fontSize={channelFont}
+                        unitSpace="auto"
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                )}
+            </Box>
+        </foreignObject>
+    );
+};
+
+const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, yAxisValueFormatter, channelFont }: HorizontalXValueLabelProps): JSX.Element => {
+    const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
+    const prefix = yAxisUnitPrefix || '';
+    const suffix = yAxisUnitSuffix || '';
+    return (
+        <foreignObject x={x - 30} y={y} width="80px" height="30px">
+            {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                <Typography sx={{ fontSize: channelFont }}>{prefix}{displayValue}{suffix}{yAxisUnit ? ` ${yAxisUnit}` : ''}</Typography>
+            ) : (
                 <ChannelValue
                     value={payload.value}
                     units={yAxisUnit}
@@ -409,24 +445,10 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
                     onPointerEnterCapture={undefined}
                     onPointerLeaveCapture={undefined}
                 />
-            </Box>
+            )}
         </foreignObject>
     );
 };
-
-const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: HorizontalXValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 30} y={y} width="80px" height="30px">
-        <ChannelValue
-            value={payload.value}
-            units={yAxisUnit}
-            fontSize={channelFont}
-            unitSpace="auto"
-            placeholder={undefined}
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
-        />
-    </foreignObject>
-);
 
 const HorizontalYCategoryLabel = ({ x, y, payload, channelFont }: HorizontalYCategoryLabelProps): JSX.Element => (
     <foreignObject x={x - 140} y={y - 10} width="140px" height="30px">
@@ -576,14 +598,21 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         xRefLabelText,
         yRefLineStyle,
         xRefLineStyle,
-        negative,
         orientation = 'vertical',
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
+        barWidth = 24,
         showCursor = false,
+        yAxisUnitPrefix,
+        yAxisUnitSuffix,
+        yAxisValueFormatter,
+        yAxisDomain,
+        xAxisValueFormatter,
+        gridLineCount,
+        referenceLines = [],
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -645,6 +674,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         dataKey: bar.dataKey,
         color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
         value: bar.dataKey,
+        label: bar.label,
     }));
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
 
@@ -671,7 +701,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={24}
+                        barSize={barWidth}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
@@ -700,8 +730,19 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 x1={isHorizontal ? zone.min : undefined}
                                 x2={isHorizontal ? zone.max : undefined}
                                 fill={zone.color}
-                                fillOpacity={0.15}
-                                stroke="none"
+                                fillOpacity={zone.fillOpacity ?? 0.15}
+                                stroke={zone.stroke || 'none'}
+                                strokeWidth={zone.strokeWidth}
+                                label={
+                                    zone.label
+                                        ? {
+                                              value: zone.label,
+                                              position: zone.labelPosition || 'top',
+                                              fill: theme.palette.text.primary,
+                                              fontSize: 12,
+                                          }
+                                        : undefined
+                                }
                             />
                         ))}
                         {/* Threshold zone icons - positioned at top-left of each zone */}
@@ -752,14 +793,19 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                     type="number"
                                     axisLine={false}
                                     tickLine={false}
+                                    tickCount={gridLineCount}
                                     tick={(tickProps) => (
                                         <HorizontalXValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
+                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                         />
                                     )}
                                     interval="preserveStartEnd"
+                                    domain={yAxisDomain}
                                 />
                                 <YAxis
                                     type="category"
@@ -777,36 +823,34 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         ) : (
                             // Vertical bar chart (default)
                             <>
-                                {negative ? (
-                                    <XAxis
-                                        dataKey={xAxisKey}
-                                        interval={tickInterval}
-                                        tick={{ fill: '#424E54' }}
-                                        strokeDasharray="3 3"
-                                        tickLine={false}
-                                        axisLine={false}
-                                    />
-                                ) : (
-                                    <XAxis
-                                        axisLine={false}
-                                        interval={tickInterval}
-                                        dataKey={xAxisKey}
-                                        tickLine={false}
-                                        tick={(tickProps) => (
-                                            <XChannelValueLabel {...tickProps} channelFont={channelFont} />
-                                        )}
-                                    />
-                                )}
+                                <XAxis
+                                    axisLine={false}
+                                    interval={tickInterval}
+                                    dataKey={xAxisKey}
+                                    tickLine={false}
+                                    tick={(tickProps) => (
+                                        <XChannelValueLabel
+                                            {...tickProps}
+                                            xAxisValueFormatter={xAxisValueFormatter}
+                                            channelFont={channelFont}
+                                        />
+                                    )}
+                                />
                                 <YAxis
                                     tickLine={false}
+                                    tickCount={gridLineCount}
                                     tick={(tickProps) => (
                                         <YChannelValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
+                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                         />
                                     )}
                                     axisLine={false}
+                                    domain={yAxisDomain}
                                 />
                             </>
                         )}
@@ -878,25 +922,46 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 />
                             }
                         />
-                        {negative ? (
-                            <ReferenceLine y={0} stroke="black" ifOverflow="visible" />
-                        ) : (
+                        <ReferenceLine
+                            y={yRefLineValue}
+                            stroke={theme.palette.text.primary}
+                            ifOverflow="visible"
+                            label={
+                                <CustomRefLabel
+                                    pos="y"
+                                    isOutside={false}
+                                    refLineStyle={yRefLineStyle || 'text'}
+                                    size={size}
+                                    yRefLabelText={yRefLabelText}
+                                    width="100%"
+                                />
+                            }
+                        />
+                        {/* Custom reference lines from referenceLines prop */}
+                        {referenceLines.map((refLine: ReferenceLineConfig, index: number) => (
                             <ReferenceLine
-                                y={yRefLineValue}
-                                stroke={theme.palette.text.primary}
+                                key={`ref-line-${index}`}
+                                x={refLine.axis === 'x' ? refLine.value : undefined}
+                                y={refLine.axis === 'y' ? refLine.value : undefined}
+                                stroke={refLine.stroke || theme.palette.text.primary}
+                                strokeWidth={refLine.strokeWidth || 1}
+                                strokeDasharray={refLine.strokeDasharray}
                                 ifOverflow="visible"
                                 label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        isOutside={false}
-                                        refLineStyle={yRefLineStyle || 'text'}
-                                        size={size}
-                                        yRefLabelText={yRefLabelText}
-                                        width="100%"
-                                    />
+                                    refLine.label ? (
+                                        <CustomRefLabel
+                                            refLineStyle={refLine.labelStyle || 'text'}
+                                            pos={refLine.axis}
+                                            yRefLabelText={refLine.axis === 'y' ? refLine.label : undefined}
+                                            xRefLabelText={refLine.axis === 'x' ? refLine.label : undefined}
+                                            width="100%"
+                                            isOutside={false}
+                                            size={size}
+                                        />
+                                    ) : undefined
                                 }
                             />
-                        )}
+                        ))}
                         {/* Threshold reference line */}
                         {threshold !== undefined && (
                             <ReferenceLine

@@ -125,6 +125,26 @@ const inputConfig: InputConfig = [
     initialValue: "text",
     category: "Optional Props",
   },
+  {
+    id: "yAxisUnitPrefix",
+    label: "yAxisUnitPrefix",
+    type: "string",
+    typeLabel: "string",
+    description: "Unit prefix displayed before the Y-axis value (e.g., '$' for '$100')",
+    required: false,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisUnitSuffix",
+    label: "yAxisUnitSuffix",
+    type: "string",
+    typeLabel: "string",
+    description: "Unit suffix displayed after the Y-axis value (e.g., '%' for '100%')",
+    required: false,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
@@ -137,6 +157,8 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     xRefLineValue,
     yRefLineValue,
     yRefLineStyle,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
     ...rest
   } = data;
   return (
@@ -154,6 +176,8 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         xRefLineValue={xRefLineValue}
         yRefLineValue={yRefLineValue}
         yRefLineStyle={yRefLineStyle}
+        yAxisUnitPrefix={yAxisUnitPrefix}
+        yAxisUnitSuffix={yAxisUnitSuffix}
         {...removeEmptyProps(rest)}
       />
     </Box>
