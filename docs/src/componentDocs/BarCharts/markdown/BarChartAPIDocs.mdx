@@ -78,3 +78,16 @@ Configuration for each reference line in the `referenceLines` array.
 | `stroke` | Color of the reference line stroke                                          | `string` | theme text color |
 | `strokeWidth` | Width of the reference line stroke                                     | `number` | `1`     |
 | `strokeDasharray` | Stroke dash array (e.g., `'3 3'` for dashed line)                  | `string` |         |
+
+## Style Overrides
+
+You can override the default styles used by:
+
+- using the `sx` prop
+- using the Global CSS Class in your main stylesheet
+
+| Name       | Global CSS Class | Description                                              |
+| :--------- | :--------------- | :------------------------------------------------------- |
+| smallAxis  | .smallAxis       | Styles applied to the chart container when size='small'  |
+| mediumAxis | .mediumAxis      | Styles applied to the chart container when size='medium' |
+| largeAxis  | .largeAxis       | Styles applied to the chart container when size='large'  |
