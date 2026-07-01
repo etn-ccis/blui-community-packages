@@ -194,12 +194,8 @@ const CustomRefLabel = ({
     backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
     const theme = useTheme();
-    const positionRef = (): number => {
-        if (isOutside) {
-            return viewBox.width + 60;
-        }
-        return viewBox.width - 10;
-    };
+    // Position for Y reference line label - at the right edge inside the chart area
+    const yLabelX = viewBox.x + viewBox.width - 8;
 
     const defaultTextStyle: React.CSSProperties = {
         fontFamily: 'Open Sans',
@@ -214,7 +210,7 @@ const CustomRefLabel = ({
         <g>
             {backgroundStyle && (
                 <rect
-                    x={pos === 'y' ? positionRef() : viewBox.x - 30}
+                    x={pos === 'y' ? yLabelX - (backgroundStyle.width ?? 60) : viewBox.x - 30}
                     y={pos === 'y' ? viewBox.y - 8 : viewBox.y + 20}
                     width={backgroundStyle.width ?? 60}
                     height={backgroundStyle.height ?? 20}
@@ -228,16 +224,18 @@ const CustomRefLabel = ({
                 />
             )}
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
-                dy={pos === 'y' ? 3 : 3}
-                dx={pos === 'y' ? 0 : -25}
+                x={pos === 'y' ? yLabelX : viewBox.x + 8}
+                y={pos === 'y' ? viewBox.y : viewBox.y + 20}
+                dy={pos === 'y' ? 3 : 0}
+                dx={pos === 'y' ? 0 : 0}
+                textAnchor={pos === 'y' ? 'end' : undefined}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
                 strokeWidth={3}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
+                transform={pos === 'x' ? `rotate(90, ${viewBox.x + 8}, ${viewBox.y + 20})` : undefined}
                 style={{
                     fontFamily: 'Open Sans',
                     fontSize: '14px',
@@ -252,10 +250,10 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g>
+        <g transform={pos === 'x' ? `rotate(90, ${viewBox.x + 8}, ${viewBox.y + 20})` : undefined}>
             <rect
-                x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 20}
+                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? 70) : viewBox.x - 27}
+                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 5}
                 width={backgroundStyle?.width ?? 70}
                 height={backgroundStyle?.height ?? 30}
                 rx={backgroundStyle?.rx ?? 15}
@@ -266,11 +264,12 @@ const CustomRefLabel = ({
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
+                x={pos === 'y' ? yLabelX : viewBox.x + 8}
+                y={pos === 'y' ? viewBox.y + 4 : viewBox.y + 25}
+                textAnchor={pos === 'y' ? 'end' : undefined}
                 fill="#111"
-                dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : -23}
+                dy={pos === 'y' ? 0 : 0}
+                dx={pos === 'y' ? 0 : 0}
                 style={{
                     ...defaultTextStyle,
                     fill: '#ffffff',

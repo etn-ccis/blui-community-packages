@@ -13,7 +13,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       ]}
       xAxisKey="name"
       yAxisUnit="W"
-      yRefLabelText="YrefLine"
+      yRefLabelText="YrefLineYrefLineYrefLineYrefLineYrefLine"
       xRefLabelText="XrefLine"
       xRefLineValue="Fri"
       yRefLineValue={500}
