@@ -33,10 +33,10 @@ export type SankeyDiagramProps = {
     showLabels?: boolean;
     /** Render each node's primary value below its label */
     showNodeValuesBelowLabel?: boolean;
-    /** Fill opacity of link paths (0–1). Default: 0.15 */
+    /** Fill opacity of link paths (0.10–0.30). Default: 0.15 */
     linkOpacity?: number;
     /** Width of node rectangles in pixels. Default: 24 */
-    nodeWidth?: number;
+    nodeWidth?: 16 | 20 | 24 | 28 | 32 | 36 | 40;
     /** Vertical padding between nodes within the same column in pixels. Default: 20 */
     nodePadding?: number;
     /**
@@ -55,6 +55,12 @@ export type SankeyDiagramProps = {
     secondaryValueLabel?: string;
     /** Unit string appended to the secondary value. Default: '' */
     secondaryValueUnit?: string;
+    /** Whether the primary value unit is shown before or after the value. Default: 'suffix' */
+    primaryValueUnitType?: 'prefix' | 'suffix';
+    /** Whether the secondary value unit is shown before or after the value. Default: 'suffix' */
+    secondaryValueUnitType?: 'prefix' | 'suffix';
+    /** Accessible label for the SVG, read by screen readers. Default: 'Sankey diagram' */
+    ariaLabel?: string;
 };
 
 /**
@@ -107,19 +113,23 @@ export type SankeyTooltipProps = {
     x: number;
     /** Y pixel position for the tooltip (mouse Y) */
     y: number;
-    primaryValueLabel: string;
-    primaryValueUnit: string;
-    secondaryValueLabel: string;
-    secondaryValueUnit: string;
+    primaryValueLabel?: string;
+    primaryValueUnit?: string;
+    secondaryValueLabel?: string;
+    secondaryValueUnit?: string;
+    primaryValueUnitType?: 'prefix' | 'suffix';
+    secondaryValueUnitType?: 'prefix' | 'suffix';
 };
 
 export type SankeyNodeShapeProps = {
     node: LayoutNode;
     showLabels: boolean;
     showNodeValuesBelowLabel: boolean;
-    primaryValueUnit: string;
-    nodeWidth: number;
+    primaryValueUnit?: string;
+    primaryValueUnitType?: 'prefix' | 'suffix';
+    nodeWidth: 16 | 20 | 24 | 28 | 32 | 36 | 40;
     labelColor: string;
+    fontFamily: string;
     nodeOpacity: number;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -127,9 +137,8 @@ export type SankeyNodeShapeProps = {
 
 export type SankeyLinkShapeProps = {
     link: LayoutLink;
-    opacity: number;
+    gradientId: string;
     groupOpacity: number;
-    instanceId: string;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 };
@@ -145,14 +154,18 @@ export type SankeyDiagramInnerProps = {
     showNodeValuesBelowLabel: boolean;
     tooltip: boolean;
     linkOpacity: number;
-    nodeWidth: number;
+    nodeWidth: 16 | 20 | 24 | 28 | 32 | 36 | 40;
     nodePadding: number;
     colorPalette: readonly string[];
     levelColors?: string[];
-    primaryValueLabel: string;
-    primaryValueUnit: string;
-    secondaryValueLabel: string;
-    secondaryValueUnit: string;
+    primaryValueLabel?: string;
+    primaryValueUnit?: string;
+    secondaryValueLabel?: string;
+    secondaryValueUnit?: string;
+    primaryValueUnitType?: 'prefix' | 'suffix';
+    secondaryValueUnitType?: 'prefix' | 'suffix';
     margin: { top: number; right: number; bottom: number; left: number };
     labelColor: string;
+    fontFamily: string;
+    ariaLabel?: string;
 };
