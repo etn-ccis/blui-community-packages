@@ -221,6 +221,7 @@ const SankeyTooltip = ({
 }: SankeyTooltipProps): JSX.Element | null => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     if (!hoveredNode && !hoveredLink) return null;
 
@@ -238,17 +239,17 @@ const SankeyTooltip = ({
     const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
     const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
-    const unitSpanSx = { fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
+    const unitSpanSx = { fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
     const renderRow = (label: string, value: number, unit: string, unitType: 'prefix' | 'suffix' = 'suffix'): JSX.Element => {
         const unitEl = unit ? <Box component="span" sx={unitSpanSx}>{unit}</Box> : null;
         return (
             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Box sx={{ fontFamily: 'Open Sans', fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                <Box sx={{ fontFamily, fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
                     {label}
                 </Box>
                 <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
                     {unitType === 'prefix' && unitEl}
-                    <Box component="span" sx={{ fontFamily: 'Open Sans', fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                    <Box component="span" sx={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
                         {value.toLocaleString()}
                     </Box>
                     {unitType === 'suffix' && unitEl}
@@ -287,14 +288,14 @@ const SankeyTooltip = ({
                 border: `1px solid rgba(77, 92, 106, 0.12)`,
                 boxShadow,
                 borderRadius: '8px',
-                fontFamily: 'Open Sans',
+                fontFamily,
                 minWidth: '180px',
                 width: '300px',
             }}
         >
             <Box
                 sx={{
-                    fontFamily: 'Open Sans',
+                    fontFamily,
                     fontWeight: 600,
                     fontSize: '16px',
                     lineHeight: '100%',
@@ -323,6 +324,7 @@ const SankeyNodeShape = ({
     primaryValueUnitType = 'suffix',
     nodeWidth,
     labelColor,
+    fontFamily,
     nodeOpacity,
     onMouseEnter,
     onMouseLeave,
@@ -341,7 +343,7 @@ const SankeyNodeShape = ({
                     y={node.y + node.height / 2}
                     dominantBaseline="middle"
                     style={{
-                        fontFamily: 'Open Sans',
+                        fontFamily,
                         fontWeight: 400,
                         fontSize: '16px',
                         lineHeight: '100%',
@@ -358,7 +360,7 @@ const SankeyNodeShape = ({
                         y={node.y + node.height / 2 + 20}
                         dominantBaseline="middle"
                         style={{
-                            fontFamily: 'Open Sans',
+                            fontFamily,
                             fontSize: '16px',
                             fill: labelColor,
                             userSelect: 'none',
@@ -367,15 +369,15 @@ const SankeyNodeShape = ({
                         }}
                     >
                         {primaryValueUnitType === 'prefix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
                                 {`${primaryValueUnit} `}
                             </tspan>
                         )}
-                        <tspan style={{ fontFamily: 'Open Sans', fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                        <tspan style={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
                             {node.value.toLocaleString()}
                         </tspan>
                         {primaryValueUnitType === 'suffix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
                                 {` ${primaryValueUnit}`}
                             </tspan>
                         )}
@@ -388,19 +390,15 @@ const SankeyNodeShape = ({
 
 const SankeyLinkShape = ({
     link,
-    opacity,
+    gradientId,
     groupOpacity,
-    instanceId,
     onMouseEnter,
     onMouseLeave,
 }: SankeyLinkShapeProps): JSX.Element => {
     const { source, target, sy, ty, thickness } = link;
     const x0 = source.x + source.width;
     const x1 = target.x;
-    // Control-point X sits at the horizontal midpoint — produces a smooth S-curve
     const cpX = (x0 + x1) / 2;
-    // Prefix with instanceId so multiple diagrams on the same page don't share gradient definitions
-    const gradientId = `sankey-link-grad-${instanceId}-${source.id}-${target.id}`;
 
     const d = [
         `M ${x0},${sy - thickness / 2}`,
@@ -417,18 +415,6 @@ const SankeyLinkShape = ({
             onMouseLeave={onMouseLeave}
             style={{ transition: 'opacity 0.15s ease' }}
         >
-            <defs>
-                {/*
-                 * gradientUnits="userSpaceOnUse" means x1/x2 are in the SVG
-                 * coordinate system (after the outer <g> translate), so the
-                 * gradient spans exactly from the source node's right edge to
-                 * the target node's left edge regardless of the link's Y path.
-                 */}
-                <linearGradient id={gradientId} x1={x0} y1={0} x2={x1} y2={0} gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor={source.color} stopOpacity={opacity} />
-                    <stop offset="100%" stopColor={target.color} stopOpacity={opacity} />
-                </linearGradient>
-            </defs>
             <path d={d} fill={`url(#${gradientId})`} stroke="none" style={{ cursor: 'pointer' }} />
         </g>
     );
@@ -459,6 +445,8 @@ const SankeyDiagramInner = ({
     secondaryValueUnitType,
     margin,
     labelColor,
+    fontFamily,
+    ariaLabel = 'Sankey diagram',
 }: SankeyDiagramInnerProps): JSX.Element => {
     const innerWidth = Math.max(0, width - margin.left - margin.right);
     const innerHeight = Math.max(0, height - margin.top - margin.bottom);
@@ -486,17 +474,22 @@ const SankeyDiagramInner = ({
     const DIM = 0.2;
     const isInteracting = hoveredNodeId !== null || hoveredLinkIndex !== null;
 
+    // Pre-compute the set of neighbour IDs so getNodeOpacity is O(1) per node rather than O(links)
+    const neighborSet = useMemo(() => {
+        if (hoveredNodeId === null) return null;
+        const set = new Set<string>();
+        processedLinks.forEach((l) => {
+            if (l.source.id === hoveredNodeId || l.target.id === hoveredNodeId) {
+                set.add(l.source.id);
+                set.add(l.target.id);
+            }
+        });
+        return set;
+    }, [hoveredNodeId, processedLinks]);
+
     const getNodeOpacity = (nodeId: string): number => {
         if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) {
-            if (nodeId === hoveredNodeId) return 1;
-            const isNeighbor = processedLinks.some(
-                (l) =>
-                    (l.source.id === hoveredNodeId || l.target.id === hoveredNodeId) &&
-                    (l.source.id === nodeId || l.target.id === nodeId)
-            );
-            return isNeighbor ? 1 : DIM;
-        }
+        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : DIM;
         // hovering a link
         const link = hoveredLinkIndex !== null ? processedLinks[hoveredLinkIndex] : undefined;
         return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : DIM;
@@ -523,23 +516,62 @@ const SankeyDiagramInner = ({
     const hoveredNode = hoveredNodeId ? (processedNodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
     const hoveredLink = hoveredLinkIndex !== null ? (processedLinks[hoveredLinkIndex] ?? null) : null;
 
+    if (nodes.length === 0) {
+        return (
+            <svg width={width} height={height} role="img" aria-label={ariaLabel}>
+                <text
+                    x={width / 2}
+                    y={height / 2}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    style={{ fontFamily, fontSize: '14px', fill: labelColor, opacity: 0.5 }}
+                >
+                    No data to display
+                </text>
+            </svg>
+        );
+    }
+
     return (
         <>
             {/* overflow="visible" ensures labels in the last column are not clipped */}
-            <svg width={width} height={height} overflow="visible" onMouseMove={handleMouseMove}>
+            <svg
+                width={width}
+                height={height}
+                overflow="visible"
+                role="img"
+                aria-label={ariaLabel}
+                onMouseMove={handleMouseMove}
+            >
                 <g transform={`translate(${margin.left},${margin.top})`}>
+                    {/* All gradient definitions hoisted into a single <defs> block */}
+                    <defs>
+                        {processedLinks.map((link, index) => {
+                            const gId = `sankey-link-grad-${instanceId}-${link.source.id}-${link.target.id}-${index}`;
+                            const x0 = link.source.x + link.source.width;
+                            const x1 = link.target.x;
+                            return (
+                                <linearGradient key={gId} id={gId} x1={x0} y1={0} x2={x1} y2={0} gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stopColor={link.source.color} stopOpacity={linkOpacity} />
+                                    <stop offset="100%" stopColor={link.target.color} stopOpacity={linkOpacity} />
+                                </linearGradient>
+                            );
+                        })}
+                    </defs>
                     {/* Links are rendered first so nodes appear on top */}
-                    {processedLinks.map((link, index) => (
-                        <SankeyLinkShape
-                            key={`link-${link.source.id}-${link.target.id}-${index}`}
-                            link={link}
-                            opacity={linkOpacity}
-                            groupOpacity={getLinkGroupOpacity(index)}
-                            instanceId={instanceId}
-                            onMouseEnter={() => setHoveredLinkIndex(index)}
-                            onMouseLeave={handleMouseLeave}
-                        />
-                    ))}
+                    {processedLinks.map((link, index) => {
+                        const gId = `sankey-link-grad-${instanceId}-${link.source.id}-${link.target.id}-${index}`;
+                        return (
+                            <SankeyLinkShape
+                                key={`link-${link.source.id}-${link.target.id}-${index}`}
+                                link={link}
+                                gradientId={gId}
+                                groupOpacity={getLinkGroupOpacity(index)}
+                                onMouseEnter={() => setHoveredLinkIndex(index)}
+                                onMouseLeave={handleMouseLeave}
+                            />
+                        );
+                    })}
                     {processedNodes.map((node) => (
                         <SankeyNodeShape
                             key={node.id}
@@ -550,6 +582,7 @@ const SankeyDiagramInner = ({
                             primaryValueUnitType={primaryValueUnitType}
                             nodeWidth={nodeWidth}
                             labelColor={labelColor}
+                            fontFamily={fontFamily}
                             nodeOpacity={getNodeOpacity(node.id)}
                             onMouseEnter={() => setHoveredNodeId(node.id)}
                             onMouseLeave={handleMouseLeave}
@@ -592,6 +625,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         nodeWidth = 24,
         nodePadding = 20,
         levelColors,
+        ariaLabel = 'Sankey diagram',
         primaryValueLabel = '',
         primaryValueUnit = '',
         secondaryValueLabel = '',
@@ -606,10 +640,15 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
     const clampedLinkOpacity = Math.min(0.30, Math.max(0.10, linkOpacity));
     const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
+    const VALID_NODE_WIDTHS = [16, 20, 24, 28, 32, 36, 40] as const;
+    const clampedNodeWidth = VALID_NODE_WIDTHS.reduce((prev, curr) =>
+        Math.abs(curr - nodeWidth) < Math.abs(prev - nodeWidth) ? curr : prev
+    );
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];
     const labelColor = theme.palette.text.primary;
+    const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     // Extra right margin gives labels on the last column room to breathe
     const margin = { top: 18, right: showLabels ? 100 : 18, bottom: 18, left: 18 };
@@ -625,7 +664,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         showNodeValuesBelowLabel={showNodeValuesBelowLabel}
                         tooltip={tooltip}
                         linkOpacity={clampedLinkOpacity}
-                        nodeWidth={nodeWidth}
+                        nodeWidth={clampedNodeWidth}
                         nodePadding={clampedNodePadding}
                         colorPalette={colorPalette}
                         levelColors={resolvedLevelColors}
@@ -637,6 +676,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         secondaryValueUnitType={secondaryValueUnitType}
                         margin={margin}
                         labelColor={labelColor}
+                        fontFamily={fontFamily}
+                        ariaLabel={ariaLabel}
                     />
                 </ResponsiveContainer>
             </Box>

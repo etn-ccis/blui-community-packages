@@ -59,6 +59,8 @@ export type SankeyDiagramProps = {
     primaryValueUnitType?: 'prefix' | 'suffix';
     /** Whether the secondary value unit is shown before or after the value. Default: 'suffix' */
     secondaryValueUnitType?: 'prefix' | 'suffix';
+    /** Accessible label for the SVG, read by screen readers. Default: 'Sankey diagram' */
+    ariaLabel?: string;
 };
 
 /**
@@ -127,6 +129,7 @@ export type SankeyNodeShapeProps = {
     primaryValueUnitType?: 'prefix' | 'suffix';
     nodeWidth: 16 | 20 | 24 | 28 | 32 | 36 | 40;
     labelColor: string;
+    fontFamily: string;
     nodeOpacity: number;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -134,9 +137,8 @@ export type SankeyNodeShapeProps = {
 
 export type SankeyLinkShapeProps = {
     link: LayoutLink;
-    opacity: number;
+    gradientId: string;
     groupOpacity: number;
-    instanceId: string;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 };
@@ -164,4 +166,6 @@ export type SankeyDiagramInnerProps = {
     secondaryValueUnitType?: 'prefix' | 'suffix';
     margin: { top: number; right: number; bottom: number; left: number };
     labelColor: string;
+    fontFamily: string;
+    ariaLabel?: string;
 };

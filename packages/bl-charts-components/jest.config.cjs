@@ -22,6 +22,9 @@ module.exports = {
     },
     setupFiles: ['<rootDir>/jest.setup.ts'],
     testMatch: ['**/__tests__/**/*.test.{ts,tsx}'],
+    // Prevent Jest from scanning build output — the dist/ folder contains
+    // compiled ESM that Jest cannot parse, including dist/__mocks__/recharts.js.
+    modulePathIgnorePatterns: ['<rootDir>/dist/'],
     transform: {
         '^.+\\.(ts|tsx)$': ['ts-jest', { tsconfig: 'tsconfig.test.json', diagnostics: false }],
     },
