@@ -8,6 +8,8 @@
 .yarn/install-state.gz
 
 # testing
+**/**/coverage
+**/**/.jest-cache
 
 # production
 **/**/dist

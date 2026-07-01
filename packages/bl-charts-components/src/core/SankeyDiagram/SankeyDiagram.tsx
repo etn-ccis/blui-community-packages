@@ -232,8 +232,11 @@ const SankeyTooltip = ({
     const TOOLTIP_WIDTH = 300;
     const TOOLTIP_HEIGHT_EST = 150;
 
-    const safeLeft = x + OFFSET + TOOLTIP_WIDTH > window.innerWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
-    const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > window.innerHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : Infinity;
+    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : Infinity;
+
+    const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
+    const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
     const unitSpanSx = { fontFamily: 'Open Sans', fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
     const renderRow = (label: string, value: number, unit: string, unitType: 'prefix' | 'suffix' = 'suffix'): JSX.Element => {
@@ -600,6 +603,9 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
+    // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
+    const clampedLinkOpacity = Math.min(0.30, Math.max(0.10, linkOpacity));
+    const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];
@@ -618,9 +624,9 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         showLabels={showLabels}
                         showNodeValuesBelowLabel={showNodeValuesBelowLabel}
                         tooltip={tooltip}
-                        linkOpacity={linkOpacity}
+                        linkOpacity={clampedLinkOpacity}
                         nodeWidth={nodeWidth}
-                        nodePadding={nodePadding}
+                        nodePadding={clampedNodePadding}
                         colorPalette={colorPalette}
                         levelColors={resolvedLevelColors}
                         primaryValueLabel={primaryValueLabel}
