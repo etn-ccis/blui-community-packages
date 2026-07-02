@@ -1,17 +1,11 @@
 import React, { useState, useCallback } from 'react';
-import { Box } from '@mui/material';
+import { Box, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, SinglePointTooltipNoHeadingProps } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
 import { cx } from '@emotion/css';
-import pieChartClasses, {
-    PieChartClasses,
-    PieChartClassKey,
-    getPieChartUtilityClass,
-} from './PieChartClasses';
-import { unstable_composeClasses as composeClasses, ThemeProvider } from '@mui/material';
-
+import pieChartClasses, { PieChartClassKey, getPieChartUtilityClass } from './PieChartClasses';
 
 const useUtilityClasses = (ownerState: PieChartProps): Record<PieChartClassKey, string> => {
     const { classes } = ownerState;
@@ -101,13 +95,13 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
 };
 
 const HighlightPieChartSegment = (shapeProps: any): JSX.Element => {
-    const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, color } = shapeProps;
+    const { cx: cxProp, cy: cyProp, innerRadius, outerRadius, startAngle, endAngle, fill, color } = shapeProps;
     const theme = useTheme();
 
     return (
         <Sector
-            cx={cx}
-            cy={cy}
+            cx={cxProp}
+            cy={cyProp}
             innerRadius={innerRadius}
             outerRadius={outerRadius}
             startAngle={startAngle}
@@ -147,7 +141,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         sx,
         ...OtherProps
     } = props;
-     const generatedClasses = useUtilityClasses(props);
+    const generatedClasses = useUtilityClasses(props);
     const isRing = variant === 'ring';
     const isHorizontalValues = showLegendValues === 'horizontal';
     const isVerticalValues = showLegendValues === 'vertical';
@@ -181,17 +175,17 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
 
     // ── Ring center label resolution ──────────────────────────────────────────
     const isCenterHidden = hideCentralValue || centerValue === null;
-    const resolvedCenterLabel = isRing && !isCenterHidden
-        ? (centerValue !== undefined && centerValue !== null
-            ? String(centerValue)
-            : total.toLocaleString())
-        : undefined;
-    const resolvedCenterUnit = isRing && !isCenterHidden
-        ? (centerUnit ?? enrichedData[0]?.unit ?? undefined)
-        : undefined;
+    const resolvedCenterLabel =
+        isRing && !isCenterHidden
+            ? centerValue !== undefined && centerValue !== null
+                ? String(centerValue)
+                : total.toLocaleString()
+            : undefined;
+    const resolvedCenterUnit =
+        isRing && !isCenterHidden ? (centerUnit ?? enrichedData[0]?.unit ?? undefined) : undefined;
 
     // ── Legend helper: resolve label / value / percentage for one item ────────
-    const getLegendLabel = (item: typeof enrichedData[number], index: number): React.ReactNode => {
+    const getLegendLabel = (item: (typeof enrichedData)[number], index: number): React.ReactNode => {
         if (formatLegendLabel) {
             const custom = formatLegendLabel({ item, index, total });
             if (custom !== undefined) return custom;
@@ -199,12 +193,12 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         return item.name;
     };
 
-    const getLegendValue = (item: typeof enrichedData[number], index: number): string | null => {
+    const getLegendValue = (item: (typeof enrichedData)[number], index: number): string | null => {
         if (formatLegendValue) return formatLegendValue({ item, index, total });
         return item.value.toLocaleString();
     };
 
-    const getLegendPercentage = (item: typeof enrichedData[number], index: number): string | null => {
+    const getLegendPercentage = (item: (typeof enrichedData)[number], index: number): string | null => {
         if (formatLegendPercentage) return formatLegendPercentage({ item, index, total });
         return String(Math.round((item.value / total) * 100));
     };
@@ -335,7 +329,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 }}
                                             />
                                             <span
-                                                className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
                                                 style={{
                                                     color: legendTextColor,
                                                     fontSize,
@@ -351,8 +348,38 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
-                                        {(() => { const v = getLegendValue(item, index); return v !== null ? <Box style={{ display: 'flex', height: '24px', paddingLeft: '16px', alignItems: 'center', alignSelf: 'stretch' }}>{renderChannelValue(v, item.unit)}</Box> : null; })()}
-                                        {(() => { const p = getLegendPercentage(item, index); return p !== null ? <Box style={{ display: 'flex', height: '24px', paddingLeft: '16px', alignItems: 'center', alignSelf: 'stretch' }}>{renderChannelValue(p, '%')}</Box> : null; })()}
+                                        {((): JSX.Element | null => {
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
+                                                </Box>
+                                            ) : null;
+                                        })()}
                                     </Box>
                                 ))}
                             </Box>
@@ -389,7 +416,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 }}
                                             />
                                             <span
-                                                className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
                                                 style={{
                                                     color: legendTextColor,
                                                     fontSize,
@@ -403,7 +433,14 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
-                                        {(() => { const v = getLegendValue(item, index); return v !== null ? <Box style={{ paddingLeft: '20px' }}>{renderChannelValue(v, item.unit)}</Box> : null; })()}
+                                        {((): JSX.Element | null => {
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box style={{ paddingLeft: '20px' }}>
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
                                     </Box>
                                 ))}
                             </Box>
@@ -465,13 +502,13 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             {getLegendLabel(item, index)}
                                         </span>
                                     </Box>
-                                    {(() => {
+                                    {((): JSX.Element | null => {
                                         const v = getLegendValue(item, index);
                                         return v !== null ? (
                                             <Box style={{ flexShrink: 0 }}>{renderChannelValue(v, item.unit)}</Box>
                                         ) : null;
                                     })()}
-                                    {(() => {
+                                    {((): JSX.Element | null => {
                                         const p = getLegendPercentage(item, index);
                                         return p !== null ? (
                                             <Box style={{ flexShrink: 0 }}>{renderChannelValue(p, '%')}</Box>
@@ -742,7 +779,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 }}
                                             />
                                             <span
-                                                className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
                                                 style={{
                                                     color: legendTextColor,
                                                     fontSize,
@@ -758,8 +798,38 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
-                                        {(() => { const v = getLegendValue(item, index); return v !== null ? <Box style={{ display: 'flex', height: '24px', paddingLeft: '16px', alignItems: 'center', alignSelf: 'stretch' }}>{renderChannelValue(v, item.unit)}</Box> : null; })()}
-                                        {(() => { const p = getLegendPercentage(item, index); return p !== null ? <Box style={{ display: 'flex', height: '24px', paddingLeft: '16px', alignItems: 'center', alignSelf: 'stretch' }}>{renderChannelValue(p, '%')}</Box> : null; })()}
+                                        {((): JSX.Element | null => {
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
+                                                </Box>
+                                            ) : null;
+                                        })()}
                                     </Box>
                                 ))}
                             </Box>
@@ -796,7 +866,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 }}
                                             />
                                             <span
-                                                className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
                                                 style={{
                                                     color: legendTextColor,
                                                     fontSize,
@@ -810,7 +883,14 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
-                                        {(() => { const v = getLegendValue(item, index); return v !== null ? <Box style={{ paddingLeft: '20px' }}>{renderChannelValue(v, item.unit)}</Box> : null; })()}
+                                        {((): JSX.Element | null => {
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box style={{ paddingLeft: '20px' }}>
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
                                     </Box>
                                 ))}
                             </Box>
@@ -872,13 +952,13 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             {getLegendLabel(item, index)}
                                         </span>
                                     </Box>
-                                    {(() => {
+                                    {((): JSX.Element | null => {
                                         const v = getLegendValue(item, index);
                                         return v !== null ? (
                                             <Box style={{ flexShrink: 0 }}>{renderChannelValue(v, item.unit)}</Box>
                                         ) : null;
                                     })()}
-                                    {(() => {
+                                    {((): JSX.Element | null => {
                                         const p = getLegendPercentage(item, index);
                                         return p !== null ? (
                                             <Box style={{ flexShrink: 0 }}>{renderChannelValue(p, '%')}</Box>

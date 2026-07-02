@@ -277,8 +277,7 @@ describe('PieChart — maxLegendItems', () => {
 
 describe('PieChart — formatLegendLabel', () => {
     it('renders custom label returned by formatLegendLabel', () => {
-        const formatLegendLabel = ({ item }: { item: { name: string } }): string =>
-            item.name.toUpperCase();
+        const formatLegendLabel = ({ item }: { item: { name: string } }): string => item.name.toUpperCase();
         wrap(<PieChart data={data} formatLegendLabel={formatLegendLabel} />);
         expect(screen.getByText('ELECTRIC GRID')).toBeInTheDocument();
         expect(screen.queryByText('Electric Grid')).not.toBeInTheDocument();
@@ -329,9 +328,7 @@ describe('PieChart — formatLegendPercentage', () => {
     it('renders custom percentage string', () => {
         const formatLegendPercentage = ({ item, total }: { item: { value: number }; total: number }): string =>
             `${((item.value / total) * 100).toFixed(1)}%`;
-        wrap(
-            <PieChart data={data} showLegendValues="horizontal" formatLegendPercentage={formatLegendPercentage} />
-        );
+        wrap(<PieChart data={data} showLegendValues="horizontal" formatLegendPercentage={formatLegendPercentage} />);
         // 5520/12000 = 46.0%
         expect(screen.getByText('46.0%')).toBeInTheDocument();
     });
@@ -339,9 +336,7 @@ describe('PieChart — formatLegendPercentage', () => {
     it('hides percentage for items where formatLegendPercentage returns null', () => {
         const formatLegendPercentage = ({ item }: { item: { name: string } }): string | null =>
             item.name === 'Electric Grid' ? null : '50';
-        wrap(
-            <PieChart data={data} showLegendValues="horizontal" formatLegendPercentage={formatLegendPercentage} />
-        );
+        wrap(<PieChart data={data} showLegendValues="horizontal" formatLegendPercentage={formatLegendPercentage} />);
         // The first item's percentage is suppressed; others show '50'
         const fifties = screen.getAllByText('50');
         expect(fifties.length).toBe(data.length - 1);
@@ -406,10 +401,9 @@ describe('PieChart — ring center overrides', () => {
         );
         // The prefix unit span should appear before the value span in DOM order
         const spans = container.querySelectorAll('span');
+        const total = data.reduce((acc, d) => acc + d.value, 0);
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
-        const valueIdx = Array.from(spans).findIndex((s) =>
-            s.textContent === data.reduce((s, d) => s + d.value, 0).toLocaleString()
-        );
+        const valueIdx = Array.from(spans).findIndex((s) => s.textContent === total.toLocaleString());
         expect(unitIdx).toBeLessThan(valueIdx);
     });
 
@@ -418,10 +412,9 @@ describe('PieChart — ring center overrides', () => {
             <PieChart data={data} variant="ring" legend="off" centerUnit="kWh" centerUnitPosition="suffix" />
         );
         const spans = container.querySelectorAll('span');
+        const total = data.reduce((acc, d) => acc + d.value, 0);
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
-        const valueIdx = Array.from(spans).findIndex((s) =>
-            s.textContent === data.reduce((s, d) => s + d.value, 0).toLocaleString()
-        );
+        const valueIdx = Array.from(spans).findIndex((s) => s.textContent === total.toLocaleString());
         expect(unitIdx).toBeGreaterThan(valueIdx);
     });
 });
@@ -454,7 +447,7 @@ describe('PieChart — edge cases', () => {
         expect(screen.getByText('Only One')).toBeInTheDocument();
     });
 
-    it('ring with single item: center shows that item\'s value', () => {
+    it("ring with single item: center shows that item's value", () => {
         wrap(<PieChart data={singleItem} variant="ring" />);
         expect(screen.getByText('100')).toBeInTheDocument();
     });
@@ -479,12 +472,10 @@ describe('PieChart — edge cases', () => {
         expect(screen.getByText('Blue item')).toBeInTheDocument();
     });
 
-    it('renders in ring mode with all legend variants without crashing', async () => {
+    it('renders in ring mode with all legend variants without crashing', () => {
         for (const showLegendValues of ['off', 'horizontal', 'vertical'] as const) {
-            const { unmount } = wrap(
-                <PieChart data={data} variant="ring" showLegendValues={showLegendValues} />
-            );
-            expect(await screen.findByTestId('pie-chart')).toBeInTheDocument();
+            const { unmount } = wrap(<PieChart data={data} variant="ring" showLegendValues={showLegendValues} />);
+            expect(screen.getByTestId('pie-chart')).toBeInTheDocument();
             unmount();
         }
     });
