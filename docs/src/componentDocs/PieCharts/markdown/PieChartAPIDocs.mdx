@@ -47,7 +47,7 @@ These props only apply when `variant='ring'`.
 |------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|----------|------------|
 | `centerValue`          | Override the value displayed in the ring center. Pass a `string` or `number` to replace the auto-computed total. Pass `null` to hide the center value entirely.    | `string \| number \| null`    | No       |            |
 | `centerUnit`           | Override the unit string shown in the ring center.                                                                                                                 | `string`                      | No       | `data[0].unit` |
-| `centerUnitPosition`   | Render the unit before the center value (`'prefix'`) or below it (`'suffix'`).                                                                                     | `'prefix' \| 'suffix'`        | No       | `'suffix'` |
+| `centerUnitPrefix`     | When `true`, render the unit before the center value instead of below it. Only applies when `variant='ring'`.                                                       | `boolean`                     | No       | `false`    |
 
 ### `PieChartLegendItemContext`
 

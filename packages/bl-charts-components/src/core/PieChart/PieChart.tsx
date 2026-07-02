@@ -134,7 +134,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         sliceValueAccessor,
         // Ring center overrides
         centerValue,
-        centerUnitPosition = 'suffix',
+        centerUnitPrefix = false,
         centerUnit,
         classes,
         className,
@@ -676,7 +676,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             zIndex: 1,
                         }}
                     >
-                        {resolvedCenterUnit && centerUnitPosition === 'prefix' && (
+                        {resolvedCenterUnit && centerUnitPrefix && (
                             <span
                                 className={cx(pieChartClasses.centerUnit, generatedClasses.centerUnit)}
                                 style={{
@@ -706,7 +706,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         >
                             {resolvedCenterLabel}
                         </span>
-                        {resolvedCenterUnit && centerUnitPosition !== 'prefix' && (
+                        {resolvedCenterUnit && !centerUnitPrefix && (
                             <span
                                 className={cx(pieChartClasses.centerUnit, generatedClasses.centerUnit)}
                                 style={{

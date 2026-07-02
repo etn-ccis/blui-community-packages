@@ -13,7 +13,7 @@
  *  9. formatLegendValue    — custom value / null hides value
  * 10. formatLegendPercentage — custom pct / null hides percentage
  * 11. sliceValueAccessor   — total re-computed from accessor
- * 12. Ring center overrides — centerValue / centerUnit / centerUnitPosition / hideCentralValue
+ * 12. Ring center overrides — centerValue / centerUnit / centerUnitPrefix / hideCentralValue
  * 13. Sizes               — small / medium / large don't crash
  * 14. Edge cases          — empty data, single item
  */
@@ -81,7 +81,7 @@ describe('PieChart — basic rendering', () => {
                 tooltip={false}
                 centerValue="Custom"
                 centerUnit="kWh"
-                centerUnitPosition="prefix"
+                centerUnitPrefix={true}
             />
         );
         expect(await screen.findByTestId('pie-chart')).toBeInTheDocument();
@@ -395,9 +395,9 @@ describe('PieChart — ring center overrides', () => {
         expect(screen.getByText('MW')).toBeInTheDocument();
     });
 
-    it('centerUnitPosition=prefix: renders unit above the center value', () => {
+    it('centerUnitPrefix=true: renders unit above the center value', () => {
         const { container } = wrap(
-            <PieChart data={data} variant="ring" legend="off" centerUnit="kWh" centerUnitPosition="prefix" />
+            <PieChart data={data} variant="ring" legend="off" centerUnit="kWh" centerUnitPrefix={true} />
         );
         // The prefix unit span should appear before the value span in DOM order
         const spans = container.querySelectorAll('span');
@@ -407,9 +407,9 @@ describe('PieChart — ring center overrides', () => {
         expect(unitIdx).toBeLessThan(valueIdx);
     });
 
-    it('centerUnitPosition=suffix (default): renders unit below the center value', () => {
+    it('centerUnitPrefix=false (default): renders unit below the center value', () => {
         const { container } = wrap(
-            <PieChart data={data} variant="ring" legend="off" centerUnit="kWh" centerUnitPosition="suffix" />
+            <PieChart data={data} variant="ring" legend="off" centerUnit="kWh" centerUnitPrefix={false} />
         );
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);

@@ -109,7 +109,7 @@ const inputConfig: InputConfig = [
   // Other Configurations
   {
     id: "maxLegendItems",
-    type: "number",
+    type: "string",
     typeLabel: "number",
     description: "Maximum number of legend items to display. Extra items are hidden.",
     required: false,
@@ -166,7 +166,7 @@ const inputConfig: InputConfig = [
   },
   {
     id: "maxSlices",
-    type: "number",
+    type: "string",
     typeLabel: "number",
     description: "Maximum number of slices to render. Slices beyond this index are hidden.",
     required: false,
@@ -197,18 +197,14 @@ const inputConfig: InputConfig = [
     category: "Other Configurations",
   },
   {
-    id: "centerUnitPosition",
-    type: "select",
-    typeLabel: `'prefix' | 'suffix'`,
+    id: "centerUnitPrefix",
+    type: "boolean",
+    typeLabel: "boolean",
     description:
-      "Render the unit before the center value ('prefix') or below it ('suffix'). Only applies when variant='ring'.",
+      "When true, render the unit before the center value instead of below it. Only applies when variant='ring'.",
     required: false,
-    initialValue: "suffix",
-    defaultValue: "suffix",
-    options: [
-      { label: "suffix", value: "suffix" },
-      { label: "prefix", value: "prefix" },
-    ],
+    initialValue: false,
+    defaultValue: false,
     category: "Other Configurations",
   },
 ];
@@ -246,7 +242,7 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
     maxSlices,
     centerValue,
     centerUnit,
-    centerUnitPosition,
+    centerUnitPrefix,
     formatLegendLabel,
     formatLegendValue,
     formatLegendPercentage,
@@ -278,7 +274,7 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
         maxSlices={maxSlices !== undefined && maxSlices !== "" ? Math.max(0, Number(maxSlices)) : undefined}
         centerValue={centerValue !== "" ? (centerValue as string) : undefined}
         centerUnit={centerUnit !== "" ? (centerUnit as string) : undefined}
-        centerUnitPosition={centerUnitPosition as "prefix" | "suffix"}
+        centerUnitPrefix={centerUnitPrefix as boolean}
         formatLegendLabel={formatLegendLabelFn}
         formatLegendValue={formatLegendValueFn}
         formatLegendPercentage={formatLegendPercentageFn}

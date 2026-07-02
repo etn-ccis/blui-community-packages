@@ -71,8 +71,8 @@ export type PieChartProps = {
      * Pass `null` to hide the center value entirely (same as `hideCentralValue`).
      */
     centerValue?: string | number | null;
-    /** Render the unit string before the center value (prefix) instead of below it (suffix). */
-    centerUnitPosition?: 'prefix' | 'suffix';
+    /** When `true`, render the unit string before the center value instead of below it. Defaults to `false`. Only applies when `variant='ring'`. */
+    centerUnitPrefix?: boolean;
     /** Override the unit string shown in the ring center. Defaults to `data[0].unit`. */
     centerUnit?: string;
 };
