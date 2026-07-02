@@ -1,3 +1,6 @@
+import { BoxProps } from '@mui/material/Box';
+import { PieChartClasses } from './PieChartClasses';
+
 export type PieChartData = {
     name: string;
     value: number;
@@ -5,7 +8,20 @@ export type PieChartData = {
     unit?: string;
 };
 
+/** Context passed to per-item legend render/format callbacks. */
+export type PieChartLegendItemContext = {
+    item: PieChartData & { fill: string };
+    index: number;
+    total: number;
+};
+
 export type PieChartProps = {
+    /** Custom classes for default style overrides */
+    classes?: PieChartClasses;
+    /** Override styles using the MUI `sx` prop on the root element. */
+    sx?: BoxProps['sx'];
+    /** CSS class name applied to the root element. */
+    className?: string;
     data: PieChartData[];
     size?: 'small' | 'medium' | 'large';
     legend?: 'off' | 'left' | 'right';
@@ -16,6 +32,49 @@ export type PieChartProps = {
     tooltip?: boolean;
     /** Hide the total value and unit shown in the center of the ring. Only applies when `variant='ring'`. */
     hideCentralValue?: boolean;
+
+    // ── Legend overrides ──────────────────────────────────────────────────────
+    /** Maximum number of legend items to display. Extra items are hidden. */
+    maxLegendItems?: number;
+    /**
+     * Custom renderer for a legend item's label. Receives the enriched item,
+     * its index, and the total. Return a ReactNode to replace the default
+     * `item.name` text. Return `undefined` to fall back to the default.
+     */
+    formatLegendLabel?: (ctx: PieChartLegendItemContext) => React.ReactNode;
+    /**
+     * Custom formatter for the actual value shown in the legend.
+     * Return a string to replace the default `item.value.toLocaleString()`.
+     * Return `null` to hide the value for that item.
+     */
+    formatLegendValue?: (ctx: PieChartLegendItemContext) => string | null;
+    /**
+     * Custom formatter for the percentage shown in the legend.
+     * Return a string (e.g. `'42%'`) to replace the default rounded percentage.
+     * Return `null` to hide the percentage for that item.
+     */
+    formatLegendPercentage?: (ctx: PieChartLegendItemContext) => string | null;
+
+    // ── Slice overrides ───────────────────────────────────────────────────────
+    /** Maximum number of slices to render. Slices beyond this index are hidden. */
+    maxSlices?: number;
+    /**
+     * Custom value accessor for slice arc size. Defaults to `item.value`.
+     * Useful when you want the arc driven by a derived or transformed value.
+     */
+    sliceValueAccessor?: (item: PieChartData, index: number) => number;
+
+    // ── Ring center overrides (only when variant='ring') ──────────────────────
+    /**
+     * Override the value displayed in the ring center.
+     * Pass a string or number to replace the auto-computed total.
+     * Pass `null` to hide the center value entirely (same as `hideCentralValue`).
+     */
+    centerValue?: string | number | null;
+    /** Render the unit string before the center value (prefix) instead of below it (suffix). */
+    centerUnitPosition?: 'prefix' | 'suffix';
+    /** Override the unit string shown in the ring center. Defaults to `data[0].unit`. */
+    centerUnit?: string;
 };
 
 export type HighlightPieChartSegmentProps = {
