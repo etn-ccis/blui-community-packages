@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import * as Colors from "@brightlayer-ui/colors";
 import {
   InputConfig,
   PreviewComponent,
@@ -35,11 +34,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "subtitle",
+    id: "belowValue",
     type: "string",
     initialValue: "",
     typeLabel: "React.ReactNode",
-    description: "Subtitle text displayed at the bottom center of the arc",
+    description: "Custom content rendered below the value",
     required: false,
     defaultValue: "",
     category: "Optional Props",
@@ -206,29 +205,13 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "label",
+    id: "aboveValue",
     type: "string",
     initialValue: "",
-    typeLabel: "string",
-    description: "Label text to display above the value",
+    typeLabel: "React.ReactNode",
+    description: "Custom content rendered above the value",
     required: false,
     defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "labelBackgroundColor",
-    type: "color",
-    typeLabel: "string",
-    description: "Background color of the label tag",
-    required: false,
-    category: "Optional Props",
-  },
-  {
-    id: "labelFontColor",
-    type: "color",
-    typeLabel: "string",
-    description: "Font color of the label tag",
-    required: false,
     category: "Optional Props",
   },
   {
@@ -241,97 +224,14 @@ const inputConfig: InputConfig = [
     defaultValue: "",
     category: "Optional Props",
   },
-  {
-    id: "isThreshold",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Enable threshold-based coloring",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdLabelVariant",
-    type: "select",
-    typeLabel: `'scale' | 'info'`,
-    description:
-      "Display mode for threshold gauges: scale labels or info icon with subtitle",
-    required: false,
-    initialValue: "scale",
-    options: [
-      { label: "scale", value: "scale" },
-      { label: "info", value: "info" },
-    ],
-    defaultValue: "scale",
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdWarningValue",
-    type: "number",
-    minValue: 0,
-    maxValue: 100,
-    valueStep: 1,
-    initialValue: 60,
-    typeLabel: "number",
-    description: "Upper bound of the first threshold zone",
-    required: false,
-    defaultValue: 60,
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdHealthyValue",
-    type: "number",
-    minValue: 0,
-    maxValue: 100,
-    valueStep: 1,
-    initialValue: 80,
-    typeLabel: "number",
-    description: "Upper bound of the second threshold zone",
-    required: false,
-    defaultValue: 80,
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdGreenColor",
-    type: "color",
-    initialValue: Colors.green[700],
-    typeLabel: "string",
-    description: "Color for values above thresholdHealthyValue",
-    required: false,
-    defaultValue: Colors.green[700],
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdYellowColor",
-    type: "color",
-    initialValue: Colors.yellow[500],
-    typeLabel: "string",
-    description:
-      "Color for values between thresholdWarningValue and thresholdHealthyValue",
-    required: false,
-    defaultValue: Colors.yellow[500],
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdRedColor",
-    type: "color",
-    initialValue: Colors.red[500],
-    typeLabel: "string",
-    description: "Color for values at or below thresholdWarningValue",
-    required: false,
-    defaultValue: Colors.red[500],
-    category: "Optional Props",
-  },
 ];
 
 const GaugePreview: PreviewComponent = ({ data }) => {
   const {
     value,
     min = 0,
-    max = 111270,
+    max = 100,
     unit,
-    subtitle,
     width,
     height,
     color,
@@ -355,7 +255,6 @@ const GaugePreview: PreviewComponent = ({ data }) => {
         min={min as number | undefined}
         max={max as number | undefined}
         unit={unit as string | undefined}
-        subtitle={subtitle as React.ReactNode}
         width={width as number | undefined}
         height={height as number | undefined}
         color={color as string | undefined}

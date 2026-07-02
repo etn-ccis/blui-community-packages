@@ -18,12 +18,12 @@ Use `startAngle` and `endAngle` props to create gauge arcs larger than a semicir
 
 ## Threshold Gauge (Scale Variant)
 
-Use `isThreshold` (default `thresholdLabelVariant="scale"`) to automatically color the arc based on the value and display threshold labels around the arc.
+Provide a `thresholds` array (default `thresholdLabelVariant="scale"`) to color the arc based on the value and display the boundary labels around the arc. The order of the array determines which value ranges get which colors.
 
 <GaugeChartWithThreshold />
 
 ## Threshold Gauge (Info Variant)
 
-Use `thresholdLabelVariant="info"` with `isThreshold` to show an info icon and subtitle while keeping threshold-based coloring.
+Use `thresholdLabelVariant="info"` with a `thresholds` array (and `tooltipText`) to show an info icon while keeping threshold-based coloring.
 
 <GaugeChartWithInfoThreshold />
