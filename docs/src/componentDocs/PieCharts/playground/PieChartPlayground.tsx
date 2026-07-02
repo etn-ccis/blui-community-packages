@@ -13,6 +13,37 @@ import { data as chartData } from "../../data/PieChartData";
 import { PieChart, PieChartLegendItemContext } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
+  // Optional Props
+  {
+    id: "size",
+    type: "select",
+    typeLabel: `'small', 'medium', 'large'`,
+    description: "Size of pie chart",
+    required: false,
+    initialValue: "large",
+    options: [
+      { label: "small", value: "small" },
+      { label: "medium", value: "medium" },
+      { label: "large", value: "large" },
+    ],
+    defaultValue: "large",
+    category: "Optional Props",
+  },
+  {
+    id: "legend",
+    type: "select",
+    typeLabel: `'left', 'right', 'off'`,
+    description: "Position of the legend",
+    required: false,
+    initialValue: "right",
+    options: [
+      { label: "left", value: "left" },
+      { label: "right", value: "right" },
+      { label: "off", value: "off" },
+    ],
+    defaultValue: "left",
+    category: "Optional Props",
+  },
   {
     id: "tooltip",
     type: "boolean",
@@ -54,36 +85,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "size",
-    type: "select",
-    typeLabel: `'small', 'medium', 'large'`,
-    description: "Size of pie chart",
-    required: true,
-    initialValue: "large",
-    options: [
-      { label: "small", value: "small" },
-      { label: "medium", value: "medium" },
-      { label: "large", value: "large" },
-    ],
-    defaultValue: "large",
-    category: "Optional Props",
-  },
-  {
-    id: "legend",
-    type: "select",
-    typeLabel: `'left', 'right', 'off'`,
-    description: "Position of the legend",
-    required: true,
-    initialValue: "right",
-    options: [
-      { label: "left", value: "left" },
-      { label: "right", value: "right" },
-      { label: "off", value: "off" },
-    ],
-    defaultValue: "left",
-    category: "Optional Props",
-  },
-  {
     id: "showVerticalLegendPercentage",
     type: "boolean",
     initialValue: false,
@@ -105,7 +106,7 @@ const inputConfig: InputConfig = [
     defaultValue: false,
     category: "Optional Props",
   },
-  // Legend overrides
+  // Other Configurations
   {
     id: "maxLegendItems",
     type: "number",
@@ -114,7 +115,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "",
     defaultValue: "",
-    category: "Legend Overrides",
+    category: "Other Configurations",
   },
   {
     id: "formatLegendLabel",
@@ -129,7 +130,7 @@ const inputConfig: InputConfig = [
       { label: "UPPERCASE name", value: "uppercase" },
       { label: "#index Name", value: "with-index" },
     ],
-    category: "Legend Overrides",
+    category: "Other Configurations",
   },
   {
     id: "formatLegendValue",
@@ -145,7 +146,7 @@ const inputConfig: InputConfig = [
       { label: "Abbreviated (1.2k)", value: "abbreviated" },
       { label: "Value + unit", value: "with-unit" },
     ],
-    category: "Legend Overrides",
+    category: "Other Configurations",
   },
   {
     id: "formatLegendPercentage",
@@ -161,9 +162,8 @@ const inputConfig: InputConfig = [
       { label: "1 decimal place", value: "one-decimal" },
       { label: "Hidden (null)", value: "hidden" },
     ],
-    category: "Legend Overrides",
+    category: "Other Configurations",
   },
-  // Slice overrides
   {
     id: "maxSlices",
     type: "number",
@@ -172,9 +172,8 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "",
     defaultValue: "",
-    category: "Slice Overrides",
+    category: "Other Configurations",
   },
-  // Ring center overrides
   {
     id: "centerValue",
     type: "string",
@@ -184,7 +183,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "",
     defaultValue: "",
-    category: "Ring Center Overrides",
+    category: "Other Configurations",
   },
   {
     id: "centerUnit",
@@ -195,7 +194,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "",
     defaultValue: "",
-    category: "Ring Center Overrides",
+    category: "Other Configurations",
   },
   {
     id: "centerUnitPosition",
@@ -210,7 +209,7 @@ const inputConfig: InputConfig = [
       { label: "suffix", value: "suffix" },
       { label: "prefix", value: "prefix" },
     ],
-    category: "Ring Center Overrides",
+    category: "Other Configurations",
   },
 ];
 
