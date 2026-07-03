@@ -31,7 +31,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     labelFontColor,
     tooltipText,
     isThreshold = false,
-    thresholdVariant = 'scale',
+    thresholdLabelVariant = 'scale',
     thresholdWarningValue = 60,
     thresholdHealthyValue = 80,
     thresholdGreenColor = Colors.green[700],
@@ -93,7 +93,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         if (normalizedValue > clampedHealthyValue) return healthyTagColor;
         return undefined;
     };
-    const shouldShowInfoIcon = isThreshold && thresholdVariant === 'info';
+    const shouldShowInfoIcon = isThreshold && thresholdLabelVariant === 'info';
     const resolvedValueFontSize = valueFontSize ?? (isThreshold ? '64px' : '34px');
     const resolvedValueLineHeight = isThreshold ? 'normal' : '40px';
     const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
@@ -198,7 +198,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     ]);
 
     // Calculate threshold label positions
-    const shouldShowThresholdLabels = isThreshold && thresholdVariant === 'scale';
+    const shouldShowThresholdLabels = isThreshold && thresholdLabelVariant === 'scale';
     const containerWidth = 240;
     const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number } => {
         const totalAngle = startAngle - endAngle;

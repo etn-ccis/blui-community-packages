@@ -73,26 +73,24 @@ const inputConfig: InputConfig = [
     id: "linkOpacity",
     type: "number",
     typeLabel: "number",
-    description: "Fill opacity of the flow band paths (0–1)",
+    description: "Fill opacity of the flow band paths (0.10–0.30)",
     required: false,
     minValue: 0.1,
-    maxValue: 1,
-    valueStep: 0.1,
+    maxValue: 0.3,
+    valueStep: 0.05,
     initialValue: 0.15,
     defaultValue: 0.15,
     category: "Optional Props",
   },
   {
     id: "nodeWidth",
-    type: "number",
-    typeLabel: "number",
+    type: "select",
+    typeLabel: "16 | 20 | 24 | 28 | 32 | 36 | 40",
     description: "Width of each node rectangle in pixels",
     required: false,
-    minValue: 8,
-    maxValue: 40,
-    valueStep: 4,
-    initialValue: 24,
-    defaultValue: 24,
+    initialValue: "24",
+    defaultValue: "24",
+    options: ["16", "20", "24", "28", "32", "36", "40"],
     category: "Optional Props",
   },
   {
@@ -129,6 +127,17 @@ const inputConfig: InputConfig = [
     category: "Tooltip Props",
   },
   {
+    id: "primaryValueUnitType",
+    type: "select",
+    typeLabel: "'prefix' | 'suffix'",
+    description: "Whether the primary unit appears before or after the value",
+    required: false,
+    initialValue: "suffix",
+    defaultValue: "suffix",
+    options: ["prefix", "suffix"],
+    category: "Tooltip Props",
+  },
+  {
     id: "secondaryValueLabel",
     type: "string",
     typeLabel: "string",
@@ -148,6 +157,17 @@ const inputConfig: InputConfig = [
     defaultValue: "",
     category: "Tooltip Props",
   },
+  {
+    id: "secondaryValueUnitType",
+    type: "select",
+    typeLabel: "'prefix' | 'suffix'",
+    description: "Whether the secondary unit appears before or after the value",
+    required: false,
+    initialValue: "suffix",
+    defaultValue: "suffix",
+    options: ["prefix", "suffix"],
+    category: "Tooltip Props",
+  },
 ];
 
 const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
@@ -162,8 +182,10 @@ const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
     nodePadding,
     primaryValueLabel,
     primaryValueUnit,
+    primaryValueUnitType,
     secondaryValueLabel,
     secondaryValueUnit,
+    secondaryValueUnitType,
     ...rest
   } = data;
   return (
@@ -177,12 +199,14 @@ const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
         height={height}
         width={width}
         linkOpacity={linkOpacity}
-        nodeWidth={nodeWidth}
+        nodeWidth={Number(nodeWidth) as 16 | 20 | 24 | 28 | 32 | 36 | 40}
         nodePadding={nodePadding}
         primaryValueLabel={primaryValueLabel}
         primaryValueUnit={primaryValueUnit}
+        primaryValueUnitType={primaryValueUnitType}
         secondaryValueLabel={secondaryValueLabel}
         secondaryValueUnit={secondaryValueUnit}
+        secondaryValueUnitType={secondaryValueUnitType}
         {...removeEmptyProps(rest)}
       />
     </Box>

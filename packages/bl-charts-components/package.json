@@ -6,13 +6,15 @@
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "jest --config jest.config.cjs --coverage",
         "build": "tsc --p tsconfig.lib.json",
         "lint": "eslint \"src/**/**.{tsx,ts}\"",
         "lint:fix": "eslint \"src/**/**.{tsx,ts}\" --fix",
         "prettier": "prettier \"src/**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --write",
         "prettier:check": "prettier \"src/**/**.{ts,tsx,js,jsx,json,css,scss,html}\" --check",
-        "publish:package": "set npm_config_yes=true && ../../.github/publish.sh"
+        "publish:package": "set npm_config_yes=true && ../../.github/publish.sh",
+        "figma:publish": "yarn figma connect publish",
+        "figma:unpublish": "yarn figma connect unpublish"
     },
     "prettier": "@brightlayer-ui/prettier-config",
     "dependencies": {
@@ -33,17 +35,25 @@
         "@brightlayer-ui/react-components": "^6.3.0",
         "@emotion/react": "^11.13.3",
         "@emotion/styled": "^11.13.0",
+        "@figma/code-connect": "^1.4.8",
         "@mui/icons-material": "^9.1.0",
         "@mui/material": "^5.16.7",
+        "@testing-library/jest-dom": "^6.9.1",
+        "@testing-library/react": "^16.3.2",
+        "@testing-library/user-event": "^14.6.1",
+        "@types/jest": "^30.0.0",
         "@types/react": "18.3.5",
         "@typescript-eslint/eslint-plugin": "^8.4.0",
         "@typescript-eslint/parser": "^8.26.1",
         "eslint": "^8.15.0",
         "eslint-plugin-jest-dom": "^5.4.0",
         "eslint-plugin-testing-library": "^6.3.0",
+        "jest": "^30.4.2",
+        "jest-environment-jsdom": "^30.4.1",
         "prettier": "^3.3.3",
         "react": "18.3.1",
         "recharts": "^2.12.7",
+        "ts-jest": "^29.4.11",
         "typescript": "^5.5.4"
     },
     "files": [
