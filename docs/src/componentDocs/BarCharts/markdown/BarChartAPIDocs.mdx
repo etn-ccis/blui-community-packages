@@ -35,7 +35,13 @@
 | `thresholdZones`| An array of threshold zone objects defining colored regions on the chart.   | `Array`  | No      |             |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
 | `barWidth`      | Width of each bar in pixels (8-40, should be a multiple of 4).              | `number` | No      | `24`        |
+| `showCursor`    | Show a vertical dashed cursor line when hovering over the chart.            | `boolean`| No      | `false`     |
 | `referenceLines`| Array of reference line configurations for multiple custom reference lines. | `Array`  | No      | `[]`        |
+| `sx`            | MUI sx prop for custom styling of the root element.                         | `SxProps<Theme>` | No |          |
+| `className`     | CSS class name for the root element.                                        | `string` | No      |             |
+| `style`         | Inline styles for the root element.                                         | `React.CSSProperties` | No |     |
+| `ariaLabel`     | Accessible label for screen readers (used with `role="img"`).               | `string` | No      | `'Bar chart'` |
+| `emptyStateContent` | Content to display when data array is empty. If not provided, returns null. | `ReactNode` | No |           |
 
 ## Bar Series Configuration
 

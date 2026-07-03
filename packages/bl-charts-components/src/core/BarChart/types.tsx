@@ -1,7 +1,9 @@
+import { SxProps, Theme } from '@mui/material';
+
 export type CustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
-    viewBox?: any;
+    viewBox?: { x: number; y: number; width: number; height: number };
     yRefLabelText?: string;
     xRefLabelText?: string;
     width?: string;
@@ -168,6 +170,16 @@ export type BarChartProps = {
     showCursor?: boolean;
     /** Array of reference line configurations for multiple reference lines */
     referenceLines?: ReferenceLineConfig[];
+    /** MUI sx prop for custom styling of the root element */
+    sx?: SxProps<Theme>;
+    /** CSS class name for the root element */
+    className?: string;
+    /** Inline styles for the root element */
+    style?: React.CSSProperties;
+    /** Accessible label for screen readers (used with role="img") */
+    ariaLabel?: string;
+    /** Content to display when data array is empty. If not provided, returns null. */
+    emptyStateContent?: React.ReactNode;
 };
 
 export type ThresholdBarShapeProps = {

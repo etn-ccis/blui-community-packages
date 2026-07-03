@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, forwardRef } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Box, Typography, Checkbox, useTheme } from '@mui/material';
 import {
@@ -14,7 +14,6 @@ import {
     ReferenceArea,
     ResponsiveContainer,
 } from 'recharts';
-import _ from 'lodash';
 import {
     BarChartProps,
     CheckboxLegendProps,
@@ -203,7 +202,7 @@ const CustomRefLabel = ({
     const calculatedChipWidth = Math.max(50, textLength * 6 + 22);
 
     const defaultTextStyle: React.CSSProperties = {
-        fontFamily: 'Open Sans',
+        fontFamily: theme.typography.fontFamily as string,
         fontStyle: 'normal',
         fontWeight: '600',
         fontSize: '12px',
@@ -242,7 +241,7 @@ const CustomRefLabel = ({
                 paintOrder="stroke fill"
                 transform={pos === 'x' ? `rotate(90, ${viewBox.x}, ${viewBox.y + 20})` : undefined}
                 style={{
-                    fontFamily: 'Open Sans',
+                    fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
                     fontStyle: 'normal',
                     fontWeight: 700,
@@ -288,14 +287,13 @@ const CustomRefLabel = ({
 };
 
 const handleLegendClick = (
-    dataKey: string | boolean,
+    dataKey: string,
     disable: string[],
     setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
-    if (_.includes(disable, dataKey)) {
+    if (disable.indexOf(dataKey) !== -1) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
-        // @ts-ignore
         setDisable([...disable, dataKey]);
     }
 };
@@ -537,7 +535,7 @@ const MultiPointTooltipWithHeading = ({
                         ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
                         : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
                     borderRadius: '4px',
-                    fontFamily: 'Open Sans',
+                    fontFamily: theme.typography.fontFamily,
                     fontStyle: 'normal',
                     fontWeight: 400,
                     fontSize: '16px',
@@ -620,7 +618,7 @@ const MultiPointTooltipWithHeading = ({
     return null;
 };
 
-export const BarChart: React.FC<BarChartProps> = (props) => {
+export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) => {
     const {
         bars,
         xAxisKey,
@@ -650,6 +648,11 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
         xAxisValueFormatter,
         gridLineCount,
         referenceLines = [],
+        sx,
+        className,
+        style,
+        ariaLabel,
+        emptyStateContent,
     } = props;
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -667,10 +670,27 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
           ? [2, 2, 0, 0]
           : [3, 3, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
-    const [checked, setChecked] = useState([true, true, true, true]);
+    const [checked, setChecked] = useState<boolean[]>(() => Array(bars.length).fill(true));
     const [focusBar, setFocusBar] = useState<number | null>(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
+
+    // Early return for empty data (after hooks to satisfy rules of hooks)
+    if (!data || data.length === 0) {
+        return emptyStateContent ? (
+            <Box
+                data-testid="blui-bar-chart-root"
+                ref={ref}
+                sx={sx}
+                className={className}
+                style={style}
+                role="img"
+                aria-label={ariaLabel || 'Bar chart - no data'}
+            >
+                {emptyStateContent}
+            </Box>
+        ) : null;
+    }
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -719,7 +739,15 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
     const showLegend = legend && bars.length > 1;
 
     return (
-        <Box data-testid="bar">
+        <Box
+            data-testid="blui-bar-chart-root"
+            ref={ref}
+            sx={sx}
+            className={className}
+            style={style}
+            role="img"
+            aria-label={ariaLabel || 'Bar chart'}
+        >
             <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 960 : size === 'medium' ? 420 : 320 }}>
                 {showLegend &&
                     (legendType === 'circle' ? (
@@ -894,7 +922,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         {tooltipon}
                         {bars &&
                             bars
-                                .filter((bar) => !disable.includes(bar.dataKey))
+                                .filter((bar) => disable.indexOf(bar.dataKey) === -1)
                                 .map((bar, index, filteredBars) => {
                                     // Get original index for consistent color assignment
                                     const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
@@ -943,22 +971,24 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                         </Bar>
                                     );
                                 })}
-                        <ReferenceLine
-                            x={String(xRefLineValue).length === 0 ? 'Fri' : xRefLineValue}
-                            stroke={theme.palette.text.primary}
-                            ifOverflow="visible"
-                            label={
-                                <CustomRefLabel
-                                    refLineStyle={xRefLineStyle || 'text'}
-                                    pos="x"
-                                    yRefLabelText={yRefLabelText}
-                                    xRefLabelText={xRefLabelText}
-                                    width="100%"
-                                    isOutside={false}
-                                    size={size}
-                                />
-                            }
-                        />
+                        {xRefLineValue !== undefined && (
+                            <ReferenceLine
+                                x={xRefLineValue}
+                                stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
+                                label={
+                                    <CustomRefLabel
+                                        refLineStyle={xRefLineStyle || 'text'}
+                                        pos="x"
+                                        yRefLabelText={yRefLabelText}
+                                        xRefLabelText={xRefLabelText}
+                                        width="100%"
+                                        isOutside={false}
+                                        size={size}
+                                    />
+                                }
+                            />
+                        )}
                         {yRefLineValue !== undefined && (
                             <ReferenceLine
                                 y={yRefLineValue}
@@ -1032,4 +1062,6 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
             </Box>
         </Box>
     );
-};
+});
+
+BarChart.displayName = 'BarChart';
