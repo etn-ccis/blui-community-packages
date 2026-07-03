@@ -921,21 +921,23 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                                 />
                             }
                         />
-                        <ReferenceLine
-                            y={yRefLineValue}
-                            stroke={theme.palette.text.primary}
-                            ifOverflow="visible"
-                            label={
-                                <CustomRefLabel
-                                    pos="y"
-                                    isOutside={false}
-                                    refLineStyle={yRefLineStyle || 'text'}
-                                    size={size}
-                                    yRefLabelText={yRefLabelText}
-                                    width="100%"
-                                />
-                            }
-                        />
+                        {yRefLineValue !== undefined && (
+                            <ReferenceLine
+                                y={yRefLineValue}
+                                stroke={theme.palette.text.primary}
+                                ifOverflow="visible"
+                                label={
+                                    <CustomRefLabel
+                                        pos="y"
+                                        isOutside={false}
+                                        refLineStyle={yRefLineStyle || 'text'}
+                                        size={size}
+                                        yRefLabelText={yRefLabelText}
+                                        width="100%"
+                                    />
+                                }
+                            />
+                        )}
                         {/* Custom reference lines from referenceLines prop */}
                         {referenceLines.map((refLine: ReferenceLineConfig, index: number) => (
                             <ReferenceLine
