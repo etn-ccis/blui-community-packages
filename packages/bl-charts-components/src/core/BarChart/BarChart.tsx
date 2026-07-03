@@ -858,7 +858,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     type="number"
                                     axisLine={false}
                                     tickLine={false}
-                                    tickCount={gridLineCount}
+                                    {...(gridLineCount !== undefined && { tickCount: gridLineCount })}
                                     tick={(tickProps) => (
                                         <HorizontalXValueLabel
                                             {...tickProps}
@@ -903,7 +903,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 />
                                 <YAxis
                                     tickLine={false}
-                                    tickCount={gridLineCount}
+                                    {...(gridLineCount !== undefined && { tickCount: gridLineCount })}
                                     tick={(tickProps) => (
                                         <YChannelValueLabel
                                             {...tickProps}

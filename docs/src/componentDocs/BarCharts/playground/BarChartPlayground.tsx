@@ -246,7 +246,7 @@ const inputConfig: InputConfig = [
     minValue: 2,
     maxValue: 10,
     valueStep: 1,
-    initialValue: undefined,
+    initialValue: 7,
     category: "Optional Props",
   },
   {
