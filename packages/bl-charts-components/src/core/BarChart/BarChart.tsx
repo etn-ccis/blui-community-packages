@@ -196,6 +196,12 @@ const CustomRefLabel = ({
     // Position for Y reference line label - at the right edge inside the chart area
     const yLabelX = viewBox.x + viewBox.width - 8;
 
+    // Calculate dynamic chip width based on text length
+    const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
+    const textLength = labelText?.length || 0;
+    // Approximate width: ~6px per character + 22px padding for chip style
+    const calculatedChipWidth = Math.max(50, textLength * 6 + 22);
+
     const defaultTextStyle: React.CSSProperties = {
         fontFamily: 'Open Sans',
         fontStyle: 'normal',
@@ -251,9 +257,9 @@ const CustomRefLabel = ({
     ) : (
         <g transform={pos === 'x' ? `rotate(90, ${viewBox.x}, ${viewBox.y + 20})` : undefined}>
             <rect
-                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? 70) : viewBox.x - 35}
+                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? calculatedChipWidth) : viewBox.x - 12}
                 y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 5}
-                width={backgroundStyle?.width ?? 70}
+                width={backgroundStyle?.width ?? calculatedChipWidth}
                 height={backgroundStyle?.height ?? 30}
                 rx={backgroundStyle?.rx ?? 15}
                 fill={backgroundStyle?.fill ?? '#424e54'}
@@ -263,9 +269,9 @@ const CustomRefLabel = ({
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX : viewBox.x}
+                x={pos === 'y' ? yLabelX - 12 : viewBox.x}
                 y={pos === 'y' ? viewBox.y + 4 : viewBox.y + 25}
-                textAnchor={pos === 'y' ? 'end' : undefined}
+                textAnchor={pos === 'y' ? 'end' : 'start'}
                 fill="#111"
                 dy={pos === 'y' ? 0 : 0}
                 dx={pos === 'y' ? 0 : 0}
