@@ -109,12 +109,15 @@ const inputConfig: InputConfig = [
   // Other Configurations
   {
     id: "maxLegendItems",
-    type: "string",
+    type: "number",
     typeLabel: "number",
     description: "Maximum number of legend items to display. Extra items are hidden.",
     required: false,
-    initialValue: "",
-    defaultValue: "",
+    minValue: 0,
+    maxValue: 10,
+    valueStep: 1,
+    initialValue: 3,
+    defaultValue: 3,
     category: "Other Configurations",
   },
   {
@@ -166,12 +169,15 @@ const inputConfig: InputConfig = [
   },
   {
     id: "maxSlices",
-    type: "string",
+    type: "number",
     typeLabel: "number",
     description: "Maximum number of slices to render. Slices beyond this index are hidden.",
     required: false,
-    initialValue: "",
-    defaultValue: "",
+    minValue: 0,
+    maxValue: 10,
+    valueStep: 1,
+    initialValue: 3,
+    defaultValue: 3,
     category: "Other Configurations",
   },
   {
@@ -270,8 +276,8 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
         showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
         hideCentralValue={hideCentralValue as boolean}
         tooltip={tooltip as boolean}
-        maxLegendItems={maxLegendItems !== undefined && maxLegendItems !== "" ? Math.max(0, Number(maxLegendItems)) : undefined}
-        maxSlices={maxSlices !== undefined && maxSlices !== "" ? Math.max(0, Number(maxSlices)) : undefined}
+        maxLegendItems={Math.max(0, Number(maxLegendItems))}
+        maxSlices={Math.max(0, Number(maxSlices))}
         centerValue={centerValue !== "" ? (centerValue as string) : undefined}
         centerUnit={centerUnit !== "" ? (centerUnit as string) : undefined}
         centerUnitPrefix={centerUnitPrefix as boolean}
