@@ -700,7 +700,7 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={barWidth}
+                        barSize={Math.min(40, Math.max(8, Math.round(barWidth / 4) * 4))}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
