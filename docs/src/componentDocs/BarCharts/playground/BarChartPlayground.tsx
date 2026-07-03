@@ -130,7 +130,8 @@ const inputConfig: InputConfig = [
     label: "yAxisUnitPrefix",
     type: "string",
     typeLabel: "string",
-    description: "Unit prefix displayed before the Y-axis value (e.g., '$' for '$100')",
+    description:
+      "Unit prefix displayed before the Y-axis value (e.g., '$' for '$100')",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
@@ -140,7 +141,8 @@ const inputConfig: InputConfig = [
     label: "yAxisUnitSuffix",
     type: "string",
     typeLabel: "string",
-    description: "Unit suffix displayed after the Y-axis value (e.g., '%' for '100%')",
+    description:
+      "Unit suffix displayed after the Y-axis value (e.g., '%' for '100%')",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",

@@ -189,7 +189,6 @@ const CustomRefLabel = ({
     viewBox,
     yRefLabelText,
     xRefLabelText,
-    isOutside,
     labelStyle,
     backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
@@ -224,7 +223,7 @@ const CustomRefLabel = ({
                 />
             )}
             <text
-                x={pos === 'y' ? yLabelX : viewBox.x + 8}
+                x={pos === 'y' ? yLabelX : viewBox.x}
                 y={pos === 'y' ? viewBox.y : viewBox.y + 20}
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : 0}
@@ -235,7 +234,7 @@ const CustomRefLabel = ({
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
-                transform={pos === 'x' ? `rotate(90, ${viewBox.x + 8}, ${viewBox.y + 20})` : undefined}
+                transform={pos === 'x' ? `rotate(90, ${viewBox.x}, ${viewBox.y + 20})` : undefined}
                 style={{
                     fontFamily: 'Open Sans',
                     fontSize: '14px',
@@ -250,9 +249,9 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g transform={pos === 'x' ? `rotate(90, ${viewBox.x + 8}, ${viewBox.y + 20})` : undefined}>
+        <g transform={pos === 'x' ? `rotate(90, ${viewBox.x}, ${viewBox.y + 20})` : undefined}>
             <rect
-                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? 70) : viewBox.x - 27}
+                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? 70) : viewBox.x - 35}
                 y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 5}
                 width={backgroundStyle?.width ?? 70}
                 height={backgroundStyle?.height ?? 30}
@@ -264,7 +263,7 @@ const CustomRefLabel = ({
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX : viewBox.x + 8}
+                x={pos === 'y' ? yLabelX : viewBox.x}
                 y={pos === 'y' ? viewBox.y + 4 : viewBox.y + 25}
                 textAnchor={pos === 'y' ? 'end' : undefined}
                 fill="#111"
@@ -373,7 +372,13 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     </Box>
 );
 
-const XChannelValueLabel = ({ x, y, payload, xAxisValueFormatter, channelFont }: XChannelValueLabelProps): JSX.Element => {
+const XChannelValueLabel = ({
+    x,
+    y,
+    payload,
+    xAxisValueFormatter,
+    channelFont,
+}: XChannelValueLabelProps): JSX.Element => {
     const displayValue = xAxisValueFormatter ? xAxisValueFormatter(payload.value) : payload.value;
     return (
         <foreignObject x={x - 12} y={y} width="100px" height="417px">
@@ -391,14 +396,22 @@ const XChannelValueLabel = ({ x, y, payload, xAxisValueFormatter, channelFont }:
     );
 };
 
-const YChannelValueLabel = ({ y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, yAxisValueFormatter, channelFont }: YChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    yAxisValueFormatter,
+    channelFont,
+}: YChannelValueLabelProps): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
     const prefix = yAxisUnitPrefix || '';
     const suffix = yAxisUnitSuffix || '';
     return (
-        <foreignObject x="0" y={ypos} width="80px" height={`${labelHeight}px`}>
+        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
@@ -409,7 +422,12 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitS
                 }}
             >
                 {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                    <Typography sx={{ fontSize: channelFont }}>{prefix}{displayValue}{suffix}{yAxisUnit ? ` ${yAxisUnit}` : ''}</Typography>
+                    <Typography sx={{ fontSize: channelFont }}>
+                        {prefix}
+                        {displayValue}
+                        {suffix}
+                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                    </Typography>
                 ) : (
                     <ChannelValue
                         value={payload.value}
@@ -426,14 +444,28 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitS
     );
 };
 
-const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, yAxisValueFormatter, channelFont }: HorizontalXValueLabelProps): JSX.Element => {
+const HorizontalXValueLabel = ({
+    x,
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    yAxisValueFormatter,
+    channelFont,
+}: HorizontalXValueLabelProps): JSX.Element => {
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
     const prefix = yAxisUnitPrefix || '';
     const suffix = yAxisUnitSuffix || '';
     return (
         <foreignObject x={x - 30} y={y} width="80px" height="30px">
             {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                <Typography sx={{ fontSize: channelFont }}>{prefix}{displayValue}{suffix}{yAxisUnit ? ` ${yAxisUnit}` : ''}</Typography>
+                <Typography sx={{ fontSize: channelFont }}>
+                    {prefix}
+                    {displayValue}
+                    {suffix}
+                    {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                </Typography>
             ) : (
                 <ChannelValue
                     value={payload.value}
