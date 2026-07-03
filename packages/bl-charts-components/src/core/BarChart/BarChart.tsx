@@ -426,7 +426,14 @@ const YChannelValueLabel = ({
                 }}
             >
                 {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                    <Typography sx={{ fontSize: channelFont }}>
+                    <Typography
+                        sx={{
+                            fontSize: channelFont,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }}
+                    >
                         {prefix}
                         {displayValue}
                         {suffix}
@@ -464,7 +471,14 @@ const HorizontalXValueLabel = ({
     return (
         <foreignObject x={x - 30} y={y} width="80px" height="30px">
             {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                <Typography sx={{ fontSize: channelFont }}>
+                <Typography
+                    sx={{
+                        fontSize: channelFont,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                    }}
+                >
                     {prefix}
                     {displayValue}
                     {suffix}
