@@ -239,17 +239,52 @@ const SankeyTooltip = ({
     const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
     const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
-    const unitSpanSx = { fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
-    const renderRow = (label: string, value: number, unit: string, unitType: 'prefix' | 'suffix' = 'suffix'): JSX.Element => {
-        const unitEl = unit ? <Box component="span" sx={unitSpanSx}>{unit}</Box> : null;
+    const unitSpanSx = {
+        fontFamily,
+        fontWeight: 300,
+        fontSize: '16px',
+        lineHeight: '100%',
+        letterSpacing: 0,
+        color: theme.palette.text.primary,
+    };
+    const renderRow = (
+        label: string,
+        value: number,
+        unit: string,
+        unitType: 'prefix' | 'suffix' = 'suffix'
+    ): JSX.Element => {
+        const unitEl = unit ? (
+            <Box component="span" sx={unitSpanSx}>
+                {unit}
+            </Box>
+        ) : null;
         return (
             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Box sx={{ fontFamily, fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                <Box
+                    sx={{
+                        fontFamily,
+                        fontWeight: 400,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: 0,
+                        color: theme.palette.text.primary,
+                    }}
+                >
                     {label}
                 </Box>
                 <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
                     {unitType === 'prefix' && unitEl}
-                    <Box component="span" sx={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                    <Box
+                        component="span"
+                        sx={{
+                            fontFamily,
+                            fontWeight: 600,
+                            fontSize: '16px',
+                            lineHeight: '100%',
+                            letterSpacing: 0,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
                         {value.toLocaleString()}
                     </Box>
                     {unitType === 'suffix' && unitEl}
@@ -369,15 +404,39 @@ const SankeyNodeShape = ({
                         }}
                     >
                         {primaryValueUnitType === 'prefix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan
+                                style={{
+                                    fontFamily,
+                                    fontWeight: 300,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                }}
+                            >
                                 {`${primaryValueUnit} `}
                             </tspan>
                         )}
-                        <tspan style={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                        <tspan
+                            style={{
+                                fontFamily,
+                                fontWeight: 600,
+                                fontSize: '16px',
+                                lineHeight: '100%',
+                                letterSpacing: 0,
+                            }}
+                        >
                             {node.value.toLocaleString()}
                         </tspan>
                         {primaryValueUnitType === 'suffix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan
+                                style={{
+                                    fontFamily,
+                                    fontWeight: 300,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                }}
+                            >
                                 {` ${primaryValueUnit}`}
                             </tspan>
                         )}
@@ -551,7 +610,15 @@ const SankeyDiagramInner = ({
                             const x0 = link.source.x + link.source.width;
                             const x1 = link.target.x;
                             return (
-                                <linearGradient key={gId} id={gId} x1={x0} y1={0} x2={x1} y2={0} gradientUnits="userSpaceOnUse">
+                                <linearGradient
+                                    key={gId}
+                                    id={gId}
+                                    x1={x0}
+                                    y1={0}
+                                    x2={x1}
+                                    y2={0}
+                                    gradientUnits="userSpaceOnUse"
+                                >
                                     <stop offset="0%" stopColor={link.source.color} stopOpacity={linkOpacity} />
                                     <stop offset="100%" stopColor={link.target.color} stopOpacity={linkOpacity} />
                                 </linearGradient>
@@ -638,7 +705,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     const isDarkMode = theme.palette.mode === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
-    const clampedLinkOpacity = Math.min(0.30, Math.max(0.10, linkOpacity));
+    const clampedLinkOpacity = Math.min(0.3, Math.max(0.1, linkOpacity));
     const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
     const VALID_NODE_WIDTHS = [16, 20, 24, 28, 32, 36, 40] as const;
     const clampedNodeWidth = VALID_NODE_WIDTHS.reduce((prev, curr) =>

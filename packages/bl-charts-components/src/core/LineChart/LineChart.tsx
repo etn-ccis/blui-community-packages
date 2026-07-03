@@ -12,6 +12,7 @@ import {
     ReferenceLine,
     ReferenceArea,
     ResponsiveContainer,
+    Dot,
 } from 'recharts';
 import _ from 'lodash';
 import {
@@ -707,8 +708,8 @@ const XChannelValueLabel = ({
                     value={payload.value}
                     fontSize={channelFont}
                     unitSpace="show"
-                    justify-content={isLast ? 'flex-end' : 'flex-start'}
-                    flex-wrap="wrap"
+                    justifyContent={isLast ? 'flex-end' : 'flex-start'}
+                    flexWrap="wrap"
                     placeholder={undefined}
                     onPointerEnterCapture={undefined}
                     onPointerLeaveCapture={undefined}
@@ -885,42 +886,42 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const StartOfRange = startOfRange ?? calculatedStartOfRange;
     const EndOfRange = endOfRange ?? calculatedEndOfRange;
 
-    let tickArraySmall: number[] = [];
-    let tickArrayMedium: number[] = [];
-    let tickArrayLarge: number[] = [];
+    // let tickArraySmall: number[] = [];
+    // let tickArrayMedium: number[] = [];
+    // let tickArrayLarge: number[] = [];
 
-    if (type === 'predictive') {
-        tickArraySmall = [
-            data[0][lines[0].dataKey1][0][xAxisKey],
-            data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 23 * 3600,
-        ];
-        tickArrayMedium = [
-            data[0][lines[0].dataKey1][0][xAxisKey],
-            data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
-        ];
-        tickArrayLarge = [
-            data[0][lines[0].dataKey1][0][xAxisKey],
-            data[0][lines[0].dataKey1][0][xAxisKey] + 2 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 6 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 10 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 14 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 18 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 22 * 3600,
-            data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
-        ];
-    }
+    // if (type === 'predictive') {
+    //     tickArraySmall = [
+    //         data[0][lines[0].dataKey1][0][xAxisKey],
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 23 * 3600,
+    //     ];
+    //     tickArrayMedium = [
+    //         data[0][lines[0].dataKey1][0][xAxisKey],
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
+    //     ];
+    //     tickArrayLarge = [
+    //         data[0][lines[0].dataKey1][0][xAxisKey],
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 2 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 6 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 10 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 14 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 18 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 22 * 3600,
+    //         data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
+    //     ];
+    // }
 
     // const [dotsChanged, setDotsChanged] = useState(0);
     // useEffect(() => {
@@ -965,28 +966,29 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 ))}
             <ResponsiveContainer height={maxHeight}>
                 <RechartsLineChart
-                    data={isPredictiveData ? undefined : data}
+                    data={data}
                     margin={{
                         left: size === 'large' ? 16 : 8,
                         right: size === 'large' ? 24 : 16,
                         top: 18,
                     }}
+                    style={{ cursor: 'pointer' }}
                 >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.divider} />
                     <XAxis
                         tickLine={false}
                         dataKey={xAxisKey}
-                        ticks={size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall}
+                        // ticks={size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall}
                         allowDuplicatedCategory={false}
-                        tickFormatter={
-                            isPredictiveData
-                                ? (num: number): string =>
-                                      `${new Date(num * 1000).toLocaleString('en-GB', {
-                                          hour: '2-digit',
-                                          minute: '2-digit',
-                                      })}`
-                                : undefined
-                        }
+                        // tickFormatter={
+                        //     isPredictiveData
+                        //         ? (num: number): string =>
+                        //               `${new Date(num * 1000).toLocaleString('en-GB', {
+                        //                   hour: '2-digit',
+                        //                   minute: '2-digit',
+                        //               })}`
+                        //         : undefined
+                        // }
                         scale={isPredictiveData ? 'time' : undefined}
                         domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
                         interval={xAxisInterval}
@@ -1192,12 +1194,46 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {lines
                         .filter((line) => !_.includes(disable, line.dataKey))
                         .map((line) => {
-                            // When colorByThreshold is enabled, the line is painted with a vertical
-                            // linear gradient that has hard color stops at the threshold values:
-                            // below ThresholdOne -> line.stroke, between thresholds -> #F0CB2F,
-                            // above ThresholdTwo -> #CA3C3D. The gradient is mapped to the line's
-                            // own bounding box (objectBoundingBox), whose vertical extent matches the
-                            // line's data min/max, so threshold offsets are computed from those values.
+                            if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
+                                // Use the line's original index so the correct data element is read even
+                                // when earlier lines have been filtered out via the interactive legend.
+                                const originalIndex = lines.indexOf(line);
+                                const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[originalIndex];
+                                return (
+                                    <Fragment key={`${line.dataLabel1}-${line.dataLabel2}`}>
+                                        <Line
+                                            type="monotone"
+                                            key={`${line.dataLabel1}`}
+                                            name={line.dataLabel1}
+                                            data={actual}
+                                            dataKey={yAxisKey}
+                                            stroke={line.stroke}
+                                            dot={
+                                                dots && {
+                                                    fill: line.stroke,
+                                                }
+                                            }
+                                            strokeWidth={lineStroke}
+                                        />
+                                        <Line
+                                            name={line.dataLabel2}
+                                            key={`${line.dataLabel2}`}
+                                            type="monotone"
+                                            data={predict}
+                                            dataKey={yAxisKey}
+                                            stroke={line.stroke}
+                                            dot={
+                                                dots && {
+                                                    fill: line.stroke,
+                                                }
+                                            }
+                                            strokeDasharray="3 3"
+                                            strokeWidth={lineStroke}
+                                        />
+                                    </Fragment>
+                                );
+                            }
+
                             let strokeValue: string | undefined = line.stroke;
                             let gradientDef: JSX.Element | null = null;
 
@@ -1229,6 +1265,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 <Fragment key={`${line.dataKey}${disable.length}`}>
                                     {gradientDef}
                                     <Line
+                                        key={line.dataKey}
                                         type={lineType}
                                         dataKey={line.dataKey}
                                         stroke={strokeValue}
@@ -1238,17 +1275,51 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             }
                                         }
                                         strokeWidth={lineStroke}
-                                        activeDot={{
-                                            r: 5,
-                                            fill: line.stroke,
-                                            stroke: theme.palette.background.paper,
-                                            onMouseOver: () => {
-                                                setActiveLine([line]);
-                                            },
-                                            onMouseLeave: () => {
-                                                setActiveLine([]);
-                                            },
-                                        }}
+                                        activeDot={
+                                            colorByThreshold
+                                                ? (dotProps: any): JSX.Element => {
+                                                      // Resolve the active dot color from the
+                                                      // threshold the hovered value falls into so it
+                                                      // matches the line's gradient color at that point.
+                                                      const dotValue = dotProps?.payload?.[line.dataKey];
+                                                      const fillColor =
+                                                          typeof dotValue === 'number'
+                                                              ? dotValue >= ThresholdTwo
+                                                                  ? '#CA3C3D'
+                                                                  : dotValue >= ThresholdOne
+                                                                    ? '#F0CB2F'
+                                                                    : line.stroke
+                                                              : line.stroke;
+                                                      return (
+                                                          <Dot
+                                                              cx={dotProps.cx}
+                                                              cy={dotProps.cy}
+                                                              r={5}
+                                                              fill={fillColor}
+                                                              stroke={theme.palette.background.paper}
+                                                              onMouseOver={() => {
+                                                                  setActiveLine([
+                                                                      { dataKey: line.dataKey, stroke: fillColor },
+                                                                  ]);
+                                                              }}
+                                                              onMouseLeave={() => {
+                                                                  setActiveLine([]);
+                                                              }}
+                                                          />
+                                                      );
+                                                  }
+                                                : {
+                                                      r: 5,
+                                                      fill: line.stroke,
+                                                      stroke: theme.palette.background.paper,
+                                                      onMouseOver: (): void => {
+                                                          setActiveLine([line]);
+                                                      },
+                                                      onMouseLeave: (): void => {
+                                                          setActiveLine([]);
+                                                      },
+                                                  }
+                                        }
                                     />
                                 </Fragment>
                             );
