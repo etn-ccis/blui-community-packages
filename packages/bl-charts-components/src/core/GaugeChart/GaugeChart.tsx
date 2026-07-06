@@ -32,7 +32,9 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         min = 0,
         max = 100,
         unit = '',
-        width = 322,
+        unitPosition = 'suffix',
+        showUnitInScaleLabels = false,
+        width = 240,
         height = 177,
         color = dataVisLightPalette.primaryBlue,
         trackColor,
@@ -41,7 +43,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         unitFontSize = '20px',
         arcThickness = 18,
         startAngle = 180,
-        endAngle = 0,
         centerY = '100%',
         centerX = '50%',
         tooltipText,
@@ -71,8 +72,16 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const normalizedValue = Math.min(Math.max(value, min), max);
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
 
+    // Enforce a symmetric arc clamped between a semicircle (180 -> 0) and the widest supported
+    // arc (215 -> -35). The end angle always mirrors the start about the vertical axis, and the
+    // start angle is clamped so adopters cannot create asymmetric or out-of-range arcs.
+    const MIN_START_ANGLE = 180;
+    const MAX_START_ANGLE = 215;
+    const resolvedStartAngle = Math.min(Math.max(startAngle, MIN_START_ANGLE), MAX_START_ANGLE);
+    const resolvedEndAngle = 180 - resolvedStartAngle;
+
     // Calculate arc span to determine text positioning
-    const arcSpan = Math.abs(startAngle - endAngle);
+    const arcSpan = Math.abs(resolvedStartAngle - resolvedEndAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
     const hasThresholds = Array.isArray(thresholds) && thresholds.length > 0;
     const safeRange = max - min || 1;
@@ -106,6 +115,13 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const useLargeValueFont = !unit && valueDigitCount <= 3;
     const resolvedValueFontSize = valueFontSize ?? (useLargeValueFont ? '64px' : '34px');
     const resolvedValueLineHeight = useLargeValueFont ? 'normal' : '40px';
+
+    // Combine a piece of text with the unit, honoring `unitPosition`. Used for the scale labels so
+    // they stay consistent with how the center value places its unit.
+    const withUnit = (text: string): string => {
+        if (!unit) return text;
+        return unitPosition === 'prefix' ? `${unit} ${text}` : `${text} ${unit}`;
+    };
 
     // Data for the gauge. Each segment carries a `baseColor`/`baseOpacity` (the static, opaque
     // background/track layer) and a `fillColor` (the colored value layer). Only the value layer
@@ -160,12 +176,14 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
               ])
           )
         : [];
-    const containerWidth = 240;
-    const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number } => {
-        const totalAngle = startAngle - endAngle;
-        const angle = startAngle - (totalAngle * thresholdPercent) / 100;
+    const containerWidth = width;
+    const arcOuterRadius = width / 2;
+    const arcInnerRadius = width / 2 - arcThickness;
+    const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number; cos: number } => {
+        const totalAngle = resolvedStartAngle - resolvedEndAngle;
+        const angle = resolvedStartAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
-        const radius = 134;
+        const radius = arcOuterRadius + 14;
 
         // Parse centerX and centerY percentages to get actual pixel positions
         const cxPercent = parseFloat(centerX) / 100;
@@ -176,6 +194,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         return {
             x: cx + radius * Math.cos(angleRad),
             y: cy - radius * Math.sin(angleRad),
+            cos: Math.cos(angleRad),
         };
     };
 
@@ -200,17 +219,17 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             ]}
             {...otherProps}
         >
-            <ResponsiveContainer width={240} height="100%">
+            <ResponsiveContainer width={width} height="100%">
                 <PieChart>
                     {/* Opaque base layer (track/zones/gaps) - static, does not animate on load */}
                     <Pie
                         data={data}
                         cx={centerX}
                         cy={centerY}
-                        startAngle={startAngle}
-                        endAngle={endAngle}
-                        innerRadius={120 - arcThickness}
-                        outerRadius={120}
+                        startAngle={resolvedStartAngle}
+                        endAngle={resolvedEndAngle}
+                        innerRadius={arcInnerRadius}
+                        outerRadius={arcOuterRadius}
                         dataKey="value"
                         stroke="none"
                         paddingAngle={0}
@@ -226,10 +245,10 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                         data={data}
                         cx={centerX}
                         cy={centerY}
-                        startAngle={startAngle}
-                        endAngle={endAngle}
-                        innerRadius={120 - arcThickness}
-                        outerRadius={120}
+                        startAngle={resolvedStartAngle}
+                        endAngle={resolvedEndAngle}
+                        innerRadius={arcInnerRadius}
+                        outerRadius={arcOuterRadius}
                         dataKey="value"
                         stroke="none"
                         paddingAngle={0}
@@ -251,16 +270,22 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                 className={clsx(defaultClasses.scaleLabel, classes.scaleLabel)}
                                 sx={{
                                     position: 'absolute',
-                                    left: `calc(50% - 120px + ${position.x}px)`,
+                                    left: `calc(50% - ${arcOuterRadius}px + ${position.x}px)`,
                                     top: `${position.y}px`,
-                                    transform: 'translate(-50%, -50%)',
+                                    // Anchor labels radially so they grow away from the arc: right-side
+                                    // labels extend rightward, left-side leftward, top ones stay centered.
+                                    // This keeps wider labels (e.g. with a unit) from overlapping the arc.
+                                    transform: `translate(${-50 + 50 * position.cos}%, -50%)`,
                                     fontSize: '14px',
                                     fontFamily: 'Open Sans, sans-serif',
                                     fontWeight: 400,
                                     color: thresholdScaleLabelColor,
+                                    whiteSpace: 'nowrap',
                                 }}
                             >
-                                {boundaryValue}
+                                {showUnitInScaleLabels
+                                    ? withUnit(boundaryValue.toLocaleString())
+                                    : boundaryValue.toLocaleString()}
                             </Typography>
                         );
                     })}
@@ -368,24 +393,18 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                         </Box>
                     )}
                     {showValue && (
-                        <>
-                            <Typography
-                                className={clsx(defaultClasses.value, classes.value)}
-                                sx={{
-                                    fontFamily: '"Open Sans", sans-serif',
-                                    fontWeight: 600,
-                                    fontSize: resolvedValueFontSize,
-                                    lineHeight: resolvedValueLineHeight,
-                                    fontStyle: 'normal',
-                                    color: valueTextColor,
-                                    textAlign: 'center',
-                                    mt: hasThresholds ? 0 : 1,
-                                    ...(hasThresholds ? { transform: 'translateY(-6px)' } : {}),
-                                }}
-                            >
-                                {normalizedValue.toLocaleString()}
-                            </Typography>
-                            {unit && (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'baseline',
+                                justifyContent: 'center',
+                                columnGap: 0.5,
+                                mt: hasThresholds ? 0 : 1,
+                                ...(hasThresholds ? { transform: 'translateY(-6px)' } : {}),
+                            }}
+                        >
+                            {unit && unitPosition === 'prefix' && (
                                 <Typography
                                     className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
@@ -398,7 +417,34 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                     {unit}
                                 </Typography>
                             )}
-                        </>
+                            <Typography
+                                className={clsx(defaultClasses.value, classes.value)}
+                                sx={{
+                                    fontFamily: '"Open Sans", sans-serif',
+                                    fontWeight: 600,
+                                    fontSize: resolvedValueFontSize,
+                                    lineHeight: resolvedValueLineHeight,
+                                    fontStyle: 'normal',
+                                    color: valueTextColor,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {normalizedValue.toLocaleString()}
+                            </Typography>
+                            {unit && unitPosition === 'suffix' && (
+                                <Typography
+                                    className={clsx(defaultClasses.unit, classes.unit)}
+                                    sx={{
+                                        fontFamily: 'Open Sans, sans-serif',
+                                        fontWeight: 300,
+                                        fontSize: unitFontSize,
+                                        color: valueTextColor,
+                                    }}
+                                >
+                                    {unit}
+                                </Typography>
+                            )}
+                        </Box>
                     )}
                     {belowValue ? (
                         <Typography

@@ -25,6 +25,9 @@ const tooltipText = (
     thresholds={thresholds}
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     belowValue="Subtitle"
     aboveValue={
         <ListItemTag
@@ -41,6 +44,9 @@ const tooltipText = (
     thresholds={thresholds}
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     belowValue="Subtitle"
     aboveValue={
         <ListItemTag label="MEDIUM RISK" backgroundColor={Colors.yellow[500]} />
@@ -53,6 +59,9 @@ const tooltipText = (
     thresholds={thresholds}
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     belowValue="Subtitle"
     aboveValue={
         <ListItemTag label="HIGH RISK" backgroundColor={Colors.red[500]} />

@@ -7,8 +7,10 @@
 | `belowValue` | Custom content rendered below the value (for example a subtitle, icon, or text). | `ReactNode` | No | - |
 | `min` | The minimum value of the gauge. | `number` | No | `0` |
 | `max` | The maximum value of the gauge. | `number` | No | `100` |
-| `unit` | The unit to display after the value (for example `%`, `kW`). | `string` | No | `''` |
-| `width` | Width of the gauge chart in pixels. | `number` | No | `322` |
+| `unit` | The unit to display alongside the value (for example `%`, `kW`, `$`). | `string` | No | `''` |
+| `unitPosition` | Where the `unit` sits relative to the value: `'suffix'` renders it after the value (`3,452 kW`), `'prefix'` before it (`$ 8,452`). Long values wrap the unit to the next line automatically. | `'prefix' \| 'suffix'` | No | `'suffix'` |
+| `showUnitInScaleLabels` | When `true`, the `unit` is also applied to the scale boundary labels (`0 / 60 / 100`) in the `'scale'` threshold variant, using the same `unitPosition`. | `boolean` | No | `false` |
+| `width` | Width of the gauge chart in pixels. Drives the arc size. | `number` | No | `240` |
 | `height` | Height of the gauge chart in pixels. | `number` | No | `177` |
 | `color` | The color of the gauge fill. | `string` | No | `#005EB8` |
 | `trackColor` | The color of the gauge background track. | `string` | No | Varies for light/dark theme |
@@ -16,8 +18,7 @@
 | `valueFontSize` | Font size for the value text. | `string` | No | Sized automatically from the value length and whether a `unit` is shown |
 | `unitFontSize` | Font size for the unit text. | `string` | No | `'20px'` |
 | `arcThickness` | Thickness of the gauge arc in pixels. | `number` | No | `18` |
-| `startAngle` | Start angle of the arc in degrees. | `number` | No | `180` |
-| `endAngle` | End angle of the arc in degrees. | `number` | No | `0` |
+| `startAngle` | Start angle of the arc in degrees. The arc is always symmetric, so the end angle is derived automatically (`endAngle = 180 - startAngle`). Clamped between `180` (semicircle, the smallest arc) and `215` (the widest supported arc). | `number` | No | `180` |
 | `centerY` | Vertical position of the arc center as percentage. | `string` | No | `'100%'` |
 | `centerX` | Horizontal position of the arc center as percentage. | `string` | No | `'50%'` |
 | `tooltipText` | Tooltip content shown when hovering the info icon. | `ReactNode` | No | - |

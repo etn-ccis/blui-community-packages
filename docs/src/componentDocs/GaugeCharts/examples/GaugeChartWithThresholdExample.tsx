@@ -25,7 +25,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       aboveValue={
@@ -42,7 +41,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       aboveValue={
@@ -55,7 +53,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       aboveValue={

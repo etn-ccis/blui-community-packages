@@ -37,7 +37,6 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       belowValue="Subtitle"
@@ -57,7 +56,6 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       belowValue="Subtitle"
@@ -73,7 +71,6 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      endAngle={-35}
       height={280}
       centerY="55%"
       belowValue="Subtitle"

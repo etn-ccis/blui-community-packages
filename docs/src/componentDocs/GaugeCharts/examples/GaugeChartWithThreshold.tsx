@@ -13,6 +13,9 @@ const thresholds = [
     value={93}
     max={100}
     thresholds={thresholds}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     aboveValue={
         <ListItemTag
             label="HEALTHY"
@@ -26,6 +29,9 @@ const thresholds = [
     value={76}
     max={100}
     thresholds={thresholds}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     aboveValue={
         <ListItemTag label="MEDIUM RISK" backgroundColor={Colors.yellow[500]} />
     }
@@ -35,6 +41,9 @@ const thresholds = [
     value={55}
     max={100}
     thresholds={thresholds}
+    startAngle={215}
+    height={280}
+    centerY="55%"
     aboveValue={
         <ListItemTag label="HIGH RISK" backgroundColor={Colors.red[500]} />
     }
@@ -49,7 +58,7 @@ export const GaugeChartWithThreshold = (): JSX.Element => (
       the boundary labels appear around the arc. The order of the array decides
       which value ranges get which colors.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="5,11,24,33" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="5,11,27,39" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/GaugeCharts/examples/GaugeChartWithThresholdExample.tsx"

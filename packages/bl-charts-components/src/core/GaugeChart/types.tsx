@@ -12,8 +12,19 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     min?: number;
     /** The maximum value of the gauge (default: 100) */
     max?: number;
-    /** The unit to display after the value (e.g., '%', 'kW') */
+    /** The unit to display alongside the value (e.g., '%', 'kW', '$') */
     unit?: string;
+    /**
+     * Where the `unit` sits relative to the value: `'suffix'` renders it after the value (`3,452 kW`),
+     * `'prefix'` renders it before the value (`$ 8,452`). Long values wrap the unit to the next line
+     * automatically. Default: `'suffix'`.
+     */
+    unitPosition?: 'prefix' | 'suffix';
+    /**
+     * When `true`, the `unit` is also applied to the scale boundary labels (`0 / 60 / 100`) in the
+     * `'scale'` threshold variant, using the same `unitPosition`. Default: `false`.
+     */
+    showUnitInScaleLabels?: boolean;
     /** Width of the gauge chart in pixels */
     width?: number;
     /** Height of the gauge chart in pixels */
@@ -30,10 +41,12 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     unitFontSize?: string;
     /** Thickness of the gauge arc in pixels (default: 18) */
     arcThickness?: number;
-    /** Start angle of the arc in degrees (default: 180) */
+    /**
+     * Start angle of the arc in degrees. The arc is always symmetric: the end angle is derived
+     * automatically as `180 - startAngle` (mirrored about the vertical axis). The value is clamped
+     * between `180` (semicircle - the smallest arc) and `215` (the widest supported arc). Default: 180.
+     */
     startAngle?: number;
-    /** End angle of the arc in degrees (default: 0) */
-    endAngle?: number;
     /** Vertical position of the arc center as percentage (default: '100%' for semicircle, use '50%' for full circle) */
     centerY?: string;
     /** Horizontal position of the arc center as percentage (default: '50%') */

@@ -11,7 +11,7 @@ The `<GaugeChart>` component provides a simple semi-circular gauge for displayin
 
 ## Extended Arc Gauge
 
-Use `startAngle` and `endAngle` props to create gauge arcs larger than a semicircle. Adjust `centerY` to properly position the gauge when the arc exceeds 180°.
+Use the `startAngle` prop to create gauge arcs larger than a semicircle. The arc is always symmetric (the end angle is derived automatically), and `startAngle` is clamped between `180` (semicircle) and `215` (the widest supported arc). Adjust `centerY` to properly position the gauge when the arc exceeds 180°.
 
 <ExtendedGaugeChart />
 
