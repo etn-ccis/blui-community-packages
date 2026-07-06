@@ -1,5 +1,10 @@
 import { AxisInterval } from 'recharts/types/util/types';
 
+type threshold = {
+    ifAbove: number;
+    color?: string;
+}
+
 type CommonLineChartProps = {
     // Dataset for the chart
     data: Array<Record<string, any>>;
@@ -85,6 +90,8 @@ type CommonLineChartProps = {
 
     // Width of the chart
     chartWidth?: string | number;
+
+    thresholds?: threshold[];
 };
 
 type StandardLine = {
@@ -114,8 +121,8 @@ type StandardLineChartProps = CommonLineChartProps & {
 type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
     lines: PredictiveLine[];
-    tooltipType?: 'single' | 'none';
-    xRefLineValue?: number;
+    tooltipType?: 'single' | 'multi' | 'none';
+    xRefLineValue?: string | number;
     yAxisKey: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
@@ -181,9 +188,20 @@ export type UnderLayValuesProps = {
 export type MultiPointTooltipWithHeadingEpochProps = {
     active?: boolean;
     payload?: any[];
+    label?: string | number;
     xAxisKey: string;
+    yAxisKey: string;
     yAxisUnit: string;
-    lines?: Array<{ dataKey: string; stroke?: string }>;
+    data?: any[];
+    lines?: Array<{
+        dataKey: string;
+        dataKey1: string;
+        dataKey2: string;
+        dataLabel1: string;
+        dataLabel2: string;
+        stroke?: string;
+    }>;
+    disable?: string[];
 };
 
 export type SinglePointTooltipWithHeadingProps = {

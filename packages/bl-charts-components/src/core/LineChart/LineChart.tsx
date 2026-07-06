@@ -505,94 +505,142 @@ const UnderLayValuesForTimeDataPrediction = ({
 };
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
-// The heading is the x-axis value converted from epoch format.
+// For predictive data each series is split into a measured and a forecast <Line>, each with its own
+// data array, so recharts' merged tooltip payload is unreliable. Instead the value for every series
+// is looked up directly from the source data at the hovered x, which makes the tooltip render on
+// every dot with the correct heading and values.
 const MultiPointTooltipWithHeadingEpoch = ({
     active,
     payload,
+    label,
     xAxisKey,
+    yAxisKey,
     yAxisUnit,
+    data,
     lines,
+    disable,
 }: MultiPointTooltipWithHeadingEpochProps): JSX.Element | null => {
     const theme = useTheme();
     // Check for dark mode using multiple methods for compatibility
     const isDarkMode = theme.palette.mode === 'dark';
 
-    // When colorByThreshold is enabled the line stroke is a gradient url, so resolve the dot color
-    // from the matching line's solid stroke instead of the payload color.
-    const getDotColor = (dataKey: string | number, fallback?: string): string | undefined =>
-        lines?.find((line) => line.dataKey === dataKey)?.stroke ?? fallback;
+    // Active x-axis value: prefer recharts' label, fall back to any hovered point's x.
+    const activeX = label ?? (payload ?? []).find((p) => p?.payload?.[xAxisKey] != null)?.payload?.[xAxisKey];
 
-    if (active && (payload?.length ?? 0) > 0) {
-        const time = (): string =>
-            `${new Date((payload?.[0]?.payload?.[xAxisKey] ?? 0) * 1000).toLocaleString('en-GB', {
-                hour: '2-digit',
-                minute: '2-digit',
-            })}`;
-        const t = time();
-        return (
-            <Box
+    if (!active || activeX === undefined || activeX === null) return null;
+
+    // Build one row per measured/forecast segment that actually has a point at the hovered x.
+    const rows: Array<{ key: string; name: string; color?: string; value: number }> = [];
+    (lines ?? []).forEach((line, index) => {
+        if (_.includes(disable, line.dataKey)) return;
+        const seriesData = data?.[index];
+        if (!seriesData) return;
+
+        const measuredPoint = (seriesData[line.dataKey1] ?? []).find((point: any) => point?.[xAxisKey] === activeX);
+        if (measuredPoint) {
+            rows.push({
+                key: `${line.dataLabel1}-${index}`,
+                name: line.dataLabel1,
+                color: line.stroke,
+                value: measuredPoint[yAxisKey],
+            });
+        }
+
+        const forecastPoint = (seriesData[line.dataKey2] ?? []).find((point: any) => point?.[xAxisKey] === activeX);
+        if (forecastPoint) {
+            rows.push({
+                key: `${line.dataLabel2}-${index}`,
+                name: line.dataLabel2,
+                color: line.stroke,
+                value: forecastPoint[yAxisKey],
+            });
+        }
+    });
+
+    if (rows.length === 0) return null;
+
+    return (
+        <Box
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '16px 24px',
+                gap: '12px',
+                background: isDarkMode ? '#13181B' : '#FFFFFF',
+                border: `1px solid rgba(77, 92, 106, 0.12)`,
+                boxShadow: isDarkMode
+                    ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
+                    : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
+                borderRadius: '8px',
+                fontFamily: 'Open Sans',
+                fontStyle: 'normal',
+                fontSize: '16px',
+                lineHeight: 'normal',
+                color: theme.palette.text.primary,
+                minWidth: '180px',
+                width: 'fit-content',
+            }}
+        >
+            <Typography
                 sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
-                    background: theme.palette.background.paper,
-                    border: `1px solid rgba(77, 92, 106, 0.12)`,
-                    boxShadow: isDarkMode
-                        ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
-                        : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
                     fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: 400,
+                    fontWeight: 600,
                     fontSize: '16px',
-                    lineHeight: '20px',
+                    lineHeight: 'normal',
                     color: theme.palette.text.primary,
                 }}
             >
-                {t}
-                {(payload ?? []).map((line, index) => (
-                    <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                {activeX}
+            </Typography>
+            {rows.map((row) => (
+                <Box
+                    key={row.key}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        gap: '32px',
+                    }}
+                >
+                    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
                         <Box
                             sx={{
-                                display: 'flex',
-                                width: '14px',
-                                height: '14px',
-                                backgroundColor: getDotColor(line.dataKey, line.color),
+                                width: '12px',
+                                height: '12px',
+                                backgroundColor: row.color,
                                 borderRadius: '50%',
+                                flexShrink: 0,
                             }}
                         />
-                        <Typography sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                            {payload?.[index]?.name ?? ''}
-                        </Typography>
-                        <Box
+                        <Typography
                             sx={{
-                                paddingLeft: '50px',
-                                bottom: '3px',
-                                position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
+                                fontFamily: 'Open Sans',
+                                fontWeight: 400,
+                                fontSize: '16px',
+                                lineHeight: 'normal',
+                                maxWidth: '160px',
+                                color: theme.palette.text.primary,
                             }}
                         >
-                            <ChannelValue
-                                key={line.dataKey}
-                                value={payload?.[0]?.payload?.[line.dataKey]?.toFixed(2) ?? ''}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color="#424E54"
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
-                            />
-                        </Box>
-                        <br />
+                            {row.name}
+                        </Typography>
                     </Box>
-                ))}
-            </Box>
-        );
-    }
-    return null;
+                    <ChannelValue
+                        key={row.key}
+                        value={row.value}
+                        units={yAxisUnit}
+                        unitSpace="show"
+                        color={theme.palette.text.primary}
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                </Box>
+            ))}
+        </Box>
+    );
 };
 
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
@@ -755,7 +803,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         lines,
         lineType = 'linear',
         xAxisKey,
-        xAxisInterval = 0,
+        xAxisInterval,
         data,
         yAxisUnit,
         tooltipType = 'none',
@@ -800,16 +848,20 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
 
-        if (isPredictiveData && tooltipType === 'single') {
-            // For predictive data, use MultiPointTooltipWithHeadingEpoch
+        if (isPredictiveData) {
+            // For predictive data, look values up from the source data at the hovered x so the
+            // tooltip renders on every dot regardless of recharts' merged-payload alignment.
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
                     content={
                         <MultiPointTooltipWithHeadingEpoch
                             xAxisKey={xAxisKey}
+                            yAxisKey={yAxisKey}
                             yAxisUnit={yAxisUnit ?? ''}
+                            data={data}
                             lines={lines}
+                            disable={disable}
                         />
                     }
                     cursor={{
@@ -978,20 +1030,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     <XAxis
                         tickLine={false}
                         dataKey={xAxisKey}
-                        // ticks={size === 'large' ? tickArrayLarge : size === 'medium' ? tickArrayMedium : tickArraySmall}
                         allowDuplicatedCategory={false}
-                        // tickFormatter={
-                        //     isPredictiveData
-                        //         ? (num: number): string =>
-                        //               `${new Date(num * 1000).toLocaleString('en-GB', {
-                        //                   hour: '2-digit',
-                        //                   minute: '2-digit',
-                        //               })}`
-                        //         : undefined
-                        // }
-                        scale={isPredictiveData ? 'time' : undefined}
-                        domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
-                        interval={xAxisInterval}
+                        // For predictive (time/numeric) data the x-axis has many densely packed values, so treat it
+                        // as a numeric axis and let recharts auto-thin the ticks based on the available width to
+                        // avoid label overlap. Standard (categorical) charts keep their existing behaviour.
+                        // type={isPredictiveData ? 'number' : undefined}
+                        scale={isPredictiveData ? 'auto' : undefined}
+                        // domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
+                        interval={xAxisInterval ?? (isPredictiveData ? 'preserveStartEnd' : 0)}
+                        minTickGap={isPredictiveData ? 60 : undefined}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
                         strokeDasharray={
                             data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
@@ -1214,6 +1261,17 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 }
                                             }
                                             strokeWidth={lineStroke}
+                                            activeDot={{
+                                                r: 5,
+                                                fill: line.stroke,
+                                                stroke: theme.palette.background.paper,
+                                                onMouseOver: (): void => {
+                                                    setActiveLine([line]);
+                                                },
+                                                onMouseLeave: (): void => {
+                                                    setActiveLine([]);
+                                                },
+                                            }}
                                         />
                                         <Line
                                             name={line.dataLabel2}
@@ -1229,6 +1287,17 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             }
                                             strokeDasharray="3 3"
                                             strokeWidth={lineStroke}
+                                            activeDot={{
+                                                r: 5,
+                                                fill: line.stroke,
+                                                stroke: theme.palette.background.paper,
+                                                onMouseOver: (): void => {
+                                                    setActiveLine([line]);
+                                                },
+                                                onMouseLeave: (): void => {
+                                                    setActiveLine([]);
+                                                },
+                                            }}
                                         />
                                     </Fragment>
                                 );
