@@ -49,7 +49,6 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       yAxisUnit="kW"
       thresholdOne={110}
       thresholdTwo={185}
-      colorByThreshold={true}
       thresholds={[
         { ifAbove: 110, color: "#F0CB2F", yRefLineStyle: "text", yRefLabelText: "50%" },
         { ifAbove: 185, color: "#CA3C3D", yRefLineStyle: "text", yRefLabelText: "80%" },

@@ -256,7 +256,6 @@ const MultiPointTooltipWithHeading = ({
     // Check for dark mode using multiple methods for compatibility
     const isDarkMode = theme.palette.mode === 'dark';
 
-    // When colorByThreshold is enabled the line stroke is a gradient url, so resolve the dot color
     // from the matching line's solid stroke instead of the payload color.
     const getDotColor = (dataKey: string | number, fallback?: string): string | undefined =>
         lines?.find((line) => line.dataKey === dataKey)?.stroke ?? fallback;
@@ -365,8 +364,7 @@ const SinglePointTooltipWithHeading = ({
         if (!hoveredLine) return null;
         const hoveredPayload = (payload ?? []).find((p) => p.dataKey === hoveredLine.dataKey);
         if (!hoveredPayload) return null;
-        // When colorByThreshold is enabled the line stroke is a gradient url, so use the line's
-        // solid stroke for the dot color and fall back to the payload stroke otherwise.
+        // Use the line's solid stroke for the dot color and fall back to the payload stroke otherwise.
         const dotColor = hoveredLine.stroke ?? hoveredPayload.stroke;
         return (
             <Box
@@ -826,7 +824,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholdOneIcon,
         thresholdTwoIcon,
         criticalRangeIcon,
-        colorByThreshold = false,
         chartWidth,
         thresholds,
     } = props;
@@ -1303,7 +1300,26 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             let strokeValue: string | undefined = line.stroke;
                             let gradientDef: JSX.Element | null = null;
 
-                            if (colorByThreshold) {
+                            // Thresholds (with a numeric `ifAbove`) sorted ascending. The line stroke color is
+                            // driven by these: below the lowest threshold the line keeps its own `stroke` color,
+                            // and at/above each threshold's `ifAbove` value it takes that threshold's `color`.
+                            const sortedThresholds = [...(thresholds ?? [])]
+                                .filter((t) => !Number.isNaN(Number(t.ifAbove)))
+                                .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
+
+                            // Resolve the stroke color for a single value from the thresholds prop: the color of
+                            // the highest threshold whose `ifAbove` the value meets or exceeds, else the base stroke.
+                            const getThresholdColor = (value: number): string | undefined => {
+                                let color = line.stroke;
+                                sortedThresholds.forEach((t) => {
+                                    if (value >= Number(t.ifAbove)) {
+                                        color = t.color ?? color;
+                                    }
+                                });
+                                return color;
+                            };
+
+                            if (sortedThresholds.length > 0) {
                                 const lineValues = data
                                     .map((item) => item[line.dataKey])
                                     .filter((value): value is number => typeof value === 'number');
@@ -1311,18 +1327,39 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 const dataMax = Math.max(...lineValues);
                                 const range = dataMax - dataMin || 1;
                                 const clamp = (value: number): number => Math.max(0, Math.min(1, value));
-                                // Gradient runs top (offset 0 = dataMax) to bottom (offset 1 = dataMin).
-                                const offsetTwo = clamp((dataMax - ThresholdTwo) / range);
-                                const offsetOne = clamp((dataMax - ThresholdOne) / range);
-                                const gradientId = `lineThresholdGradient-${line.dataKey}`;
+                                // Sanitize the dataKey for use as an SVG element id. Keys like "Legend 1"
+                                // contain spaces/special characters which produce an invalid `url(#id)`
+                                // reference, causing the line stroke (the gradient) to not render at all.
+                                const safeDataKey = String(line.dataKey).replace(/[^a-zA-Z0-9_-]/g, '-');
+                                const gradientId = `lineThresholdGradient-${safeDataKey}`;
                                 strokeValue = `url(#${gradientId})`;
+
+                                // Build hard-edged gradient stops from the thresholds (top = dataMax, bottom = dataMin).
+                                // Colors run top-to-bottom from the highest threshold color down to the base stroke.
+                                const descThresholds = [...sortedThresholds].reverse();
+                                const stops: Array<{ offset: number; color?: string }> = [
+                                    { offset: 0, color: descThresholds[0].color ?? line.stroke },
+                                ];
+                                descThresholds.forEach((t, index) => {
+                                    const offset = clamp((dataMax - Number(t.ifAbove)) / range);
+                                    const nextColor =
+                                        index + 1 < descThresholds.length
+                                            ? (descThresholds[index + 1].color ?? line.stroke)
+                                            : line.stroke;
+                                    stops.push({ offset, color: t.color ?? line.stroke });
+                                    stops.push({ offset, color: nextColor });
+                                });
+
                                 gradientDef = (
                                     <defs key={`${gradientId}-defs`}>
                                         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset={offsetTwo} stopColor="#CA3C3D" />
-                                            <stop offset={offsetTwo} stopColor="#F0CB2F" />
-                                            <stop offset={offsetOne} stopColor="#F0CB2F" />
-                                            <stop offset={offsetOne} stopColor={line.stroke} />
+                                            {stops.map((stop, index) => (
+                                                <stop
+                                                    key={`${gradientId}-stop-${index}`}
+                                                    offset={stop.offset}
+                                                    stopColor={stop.color}
+                                                />
+                                            ))}
                                         </linearGradient>
                                     </defs>
                                 );
@@ -1342,7 +1379,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                         strokeWidth={lineStroke}
                                         activeDot={
-                                            colorByThreshold
+                                            sortedThresholds.length > 0
                                                 ? (dotProps: any): JSX.Element => {
                                                       // Resolve the active dot color from the
                                                       // threshold the hovered value falls into so it
@@ -1350,11 +1387,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                       const dotValue = dotProps?.payload?.[line.dataKey];
                                                       const fillColor =
                                                           typeof dotValue === 'number'
-                                                              ? dotValue >= ThresholdTwo
-                                                                  ? '#CA3C3D'
-                                                                  : dotValue >= ThresholdOne
-                                                                    ? '#F0CB2F'
-                                                                    : line.stroke
+                                                              ? getThresholdColor(dotValue)
                                                               : line.stroke;
                                                       return (
                                                           <Dot

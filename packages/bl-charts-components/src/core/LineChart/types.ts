@@ -66,9 +66,6 @@ type CommonLineChartProps = {
     // Second threshold value for horizontal underlays
     thresholdTwo?: number;
 
-    // Whether to color the line stroke based on thresholdOne/thresholdTwo values
-    colorByThreshold?: boolean;
-
     // Start value for vertical underlays
     startOfRange?: string | number;
 
