@@ -25,11 +25,10 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       legendType="standard"
       tooltipType="multi"
       yAxisUnit="kW"
-      horizontalUnderlayLine={true}
-      thresholdOne={100}
-      thresholdTwo={155}
-      underlayTextOne={"50%"}
-      underlayTextTwo={"80%"}
+      thresholds={[
+        {ifAbove: 100, yRefLabelText: '50%'},
+        {ifAbove: 155, yRefLabelText: '100%'}
+      ]}
     />
   </ExampleShowcase>
 );

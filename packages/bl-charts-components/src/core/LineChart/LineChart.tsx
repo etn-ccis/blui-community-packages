@@ -812,8 +812,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         size = 'medium',
         yAxisKey,
         underlays,
-        horizontalUnderlayLine = false,
-        verticalUnderlayLine = false,
         xRefLineValue,
         xRefLabelText,
         yRefLineValue,
@@ -824,14 +822,13 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholdTwo,
         startOfRange,
         endOfRange,
-        underlayTextOne,
-        underlayTextTwo,
         useMinMaxDomain = false,
         thresholdOneIcon,
         thresholdTwoIcon,
         criticalRangeIcon,
         colorByThreshold = false,
         chartWidth,
+        thresholds,
     } = props;
 
     const theme = useTheme();
@@ -1394,97 +1391,38 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             );
                         })}
                     {/* Reference lines */}
-                    {horizontalUnderlayLine && (
-                        <>
+                    {thresholds?.map((threshold) => (
+                        <Fragment key={threshold.ifAbove}>
                             <ReferenceLine
-                                y={ThresholdOne}
+                                key={threshold.ifAbove}
+                                y={threshold.ifAbove}
                                 stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="y"
                                         size={size}
-                                        refLineStyle="text"
-                                        yRefLabelText={underlayTextOne ?? 'Warning'}
+                                        refLineStyle={threshold.yRefLineStyle ?? 'text'}
+                                        yRefLabelText={threshold.yRefLabelText}
                                         width="100%"
                                     />
                                 }
                             />
                             <ReferenceLine
-                                y={ThresholdTwo}
-                                stroke="transparent"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle="text"
-                                        yRefLabelText={underlayTextTwo ?? 'Critical'}
-                                        width="100%"
-                                    />
-                                }
-                            />
-                        </>
-                    )}
-                    {verticalUnderlayLine && (
-                        <>
-                            <ReferenceLine
-                                x={StartOfRange}
+                                key={threshold.ifAbove}
+                                x={threshold.ifAbove}
                                 stroke="transparent"
                                 label={
                                     <CustomRefLabel
                                         pos="x"
                                         size={size}
-                                        refLineStyle="text"
-                                        xRefLabelText={underlayTextOne ?? 'Warning'}
+                                        refLineStyle={threshold.xRefLineStyle ?? 'text'}
+                                        xRefLabelText={threshold.xRefLabelText}
                                         width="100%"
                                     />
                                 }
                             />
-                            <ReferenceLine
-                                x={EndOfRange}
-                                stroke="transparent"
-                                label={
-                                    <CustomRefLabel
-                                        pos="x"
-                                        size={size}
-                                        refLineStyle="text"
-                                        xRefLabelText={underlayTextTwo ?? 'Critical'}
-                                        width="100%"
-                                    />
-                                }
-                            />
-                        </>
-                    )}
-                    {yRefLineValue && (
-                        <ReferenceLine
-                            y={yRefLineValue}
-                            stroke="transparent"
-                            label={
-                                <CustomRefLabel
-                                    pos="y"
-                                    size={size}
-                                    refLineStyle={yRefLineStyle}
-                                    yRefLabelText={yRefLabelText}
-                                    width="100%"
-                                />
-                            }
-                        />
-                    )}
-                    {xRefLineValue && (
-                        <ReferenceLine
-                            x={xRefLineValue}
-                            stroke="transparent"
-                            label={
-                                <CustomRefLabel
-                                    refLineStyle={xRefLineStyle}
-                                    pos="x"
-                                    xRefLabelText={xRefLabelText}
-                                    width="100%"
-                                    isOutside={false}
-                                    size={size}
-                                />
-                            }
-                        />
-                    )}
+                        </Fragment>
+                    ))}
                 </RechartsLineChart>
             </ResponsiveContainer>
         </Box>

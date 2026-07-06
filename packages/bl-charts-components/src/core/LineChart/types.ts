@@ -1,9 +1,24 @@
 import { AxisInterval } from 'recharts/types/util/types';
 
 type threshold = {
-    ifAbove: number;
+    // Threshold value for the reference line
+    ifAbove: number | string;
+
+    // Color for the line stroke when the value is above the threshold
     color?: string;
-}
+
+    // Label for y-axis reference line
+    yRefLabelText?: string;
+
+    // Style for y-axis reference line
+    yRefLineStyle?: 'text' | 'chip';
+
+    // Label for x-axis reference line
+    xRefLabelText?: string;
+
+    // Style for x-axis reference line
+    xRefLineStyle?: 'text' | 'chip';
+};
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -33,20 +48,17 @@ type CommonLineChartProps = {
     // Style for y-axis reference line
     yRefLineStyle?: 'text' | 'chip';
 
+    // X-axis reference line value
+    xRefLineValue?: string | number;
+
     // Y-axis reference line value
-    yRefLineValue?: number;
+    yRefLineValue?: string | number;
 
     // Type of underlay
     underlays?: 'horizontal' | 'vertical';
 
     // Size of the chart
     size?: 'small' | 'medium' | 'large';
-
-    // Whether to display horizontal underlay reference lines
-    horizontalUnderlayLine?: boolean;
-
-    // Whether to display vertical underlay reference lines
-    verticalUnderlayLine?: boolean;
 
     // First threshold value for horizontal underlays
     thresholdOne?: number;
@@ -55,7 +67,6 @@ type CommonLineChartProps = {
     thresholdTwo?: number;
 
     // Whether to color the line stroke based on thresholdOne/thresholdTwo values
-    // (default below thresholdOne, #F0CB2F between thresholds, #CA3C3D above thresholdTwo)
     colorByThreshold?: boolean;
 
     // Start value for vertical underlays
@@ -114,7 +125,6 @@ type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: StandardLine[];
     tooltipType?: 'single' | 'multi' | 'none';
-    xRefLineValue?: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
@@ -122,7 +132,6 @@ type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
     lines: PredictiveLine[];
     tooltipType?: 'single' | 'multi' | 'none';
-    xRefLineValue?: string | number;
     yAxisKey: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
