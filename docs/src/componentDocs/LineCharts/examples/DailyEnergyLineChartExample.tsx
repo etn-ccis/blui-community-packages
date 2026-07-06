@@ -67,6 +67,9 @@ export const DailyEnergyLineChartExample = (): JSX.Element => (
       thresholdTwoIcon={<WbSunnyIcon />}
       criticalRangeIcon={<NightlightRoundIcon />}
       chartWidth={800}
+      thresholds={[
+        {ifAbove: '18:00', xRefLabelText: 'Current Time', xRefLineStyle: 'chip'},
+      ]}
     />
   </ExampleShowcase>
 );
