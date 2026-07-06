@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from 'react';
+import React, { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
 import { Box, FormControlLabel, Typography, useTheme } from '@mui/material';
@@ -47,6 +47,7 @@ const CustomRefLabel = ({
     yRefLabelText,
     xRefLabelText,
     isOutside,
+    surfaceColor,
 }: LineChartCustomRefLabelProps): JSX.Element => {
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -61,7 +62,11 @@ const CustomRefLabel = ({
     const lineEndX = viewBox.x + viewBox.width;
     const lineTopY = viewBox.y;
     const lineBottomY = viewBox.y + (viewBox.height ?? 0);
-    const gapPad = 2;
+    // Color used to mask (paint over) the reference line and the data line directly behind the label
+    // so the label always has clear breathing space. It matches the chart's actual surface color
+    // (detected from the container, falling back to the theme surface), so the label reads as a real
+    // gap in the lines on any background — matching the Figma design.
+    const maskColor = surfaceColor ?? theme.palette.background.paper;
 
     useEffect(() => {
         const node = textRef.current as unknown as {
@@ -96,35 +101,28 @@ const CustomRefLabel = ({
     };
 
     if (refLineStyle === 'text') {
-        // Reference line label sits on the line, and the line has a real transparent gap behind it.
-        // Horizontal: label at the right with a horizontal gap. Vertical: label near the top with a vertical gap.
+        // Reference line label sits on the line. The line is drawn fully across and then a mask
+        // rectangle (chart surface color) is painted over the label's bounding box so both the
+        // reference line and the underlying data line are hidden behind the label, leaving a clean
+        // gap around the text. This matches the Figma design where nothing crosses the label.
         const textX = isHorizontal ? (isOutside ? lineEndX + 60 : lineEndX - 24) : viewBox.x;
         const textAnchor = isHorizontal ? (isOutside ? 'start' : 'end') : 'middle';
         const verticalTextY = lineTopY + 40;
-        const gapStartX = textBox ? textBox.x - gapPad : 0;
-        const gapEndX = textBox ? textBox.x + textBox.width + gapPad : 0;
-        const gapStartY = textBox ? textBox.y - gapPad : 0;
-        const gapEndY = textBox ? textBox.y + textBox.height + gapPad : 0;
+        const maskPadX = 4;
+        const maskPadY = 2;
+        const maskX = textBox ? textBox.x - maskPadX : 0;
+        const maskY = textBox ? textBox.y - maskPadY : 0;
+        const maskW = textBox ? textBox.width + maskPadX * 2 : 0;
+        const maskH = textBox ? textBox.height + maskPadY * 2 : 0;
 
         return (
             <g>
                 {isHorizontal ? (
-                    textBox ? (
-                        <>
-                            <line x1={lineStart} y1={lineTopY} x2={gapStartX} y2={lineTopY} stroke={lineColor} />
-                            <line x1={gapEndX} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
-                        </>
-                    ) : (
-                        <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
-                    )
-                ) : textBox ? (
-                    <>
-                        <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={gapStartY} stroke={lineColor} />
-                        <line x1={lineStart} y1={gapEndY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
-                    </>
+                    <line x1={lineStart} y1={lineTopY} x2={lineEndX} y2={lineTopY} stroke={lineColor} />
                 ) : (
                     <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
                 )}
+                {textBox && <rect x={maskX} y={maskY} width={maskW} height={maskH} rx={8} fill={maskColor} />}
                 <text
                     ref={textRef}
                     x={textX}
@@ -839,6 +837,26 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
+    // Detect the chart's actual surface color by walking up from the container to the first ancestor
+    // with an opaque background. Reference line labels paint this color behind themselves so they read
+    // as a clean gap in the reference/data lines on any background (per the Figma design).
+    const [surfaceColor, setSurfaceColor] = useState<string | undefined>(undefined);
+    useLayoutEffect(() => {
+        const findSurfaceColor = (element: any): string | undefined => {
+            let node: any = element;
+            while (node && node.ownerDocument) {
+                const view = node.ownerDocument.defaultView;
+                const bg: string = view ? view.getComputedStyle(node).backgroundColor : '';
+                if (bg && bg !== 'transparent' && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg)) {
+                    return bg;
+                }
+                node = node.parentElement;
+            }
+            return undefined;
+        };
+        setSurfaceColor(findSurfaceColor(wrapperRef.current));
+    }, [theme.palette.mode]);
+
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
 
@@ -1437,6 +1455,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         refLineStyle={threshold.yRefLineStyle ?? 'text'}
                                         yRefLabelText={threshold.yRefLabelText}
                                         width="100%"
+                                        surfaceColor={surfaceColor}
                                     />
                                 }
                             />
@@ -1451,6 +1470,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         refLineStyle={threshold.xRefLineStyle ?? 'text'}
                                         xRefLabelText={threshold.xRefLabelText}
                                         width="100%"
+                                        surfaceColor={surfaceColor}
                                     />
                                 }
                             />

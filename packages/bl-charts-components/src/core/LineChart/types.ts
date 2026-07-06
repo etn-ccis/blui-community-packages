@@ -160,6 +160,7 @@ export type LineChartCustomRefLabelProps = {
     width?: string;
     isOutside?: boolean;
     size?: string;
+    surfaceColor?: string;
 };
 
 export type LineChartMultiPointTooltipWithHeadingProps = {
