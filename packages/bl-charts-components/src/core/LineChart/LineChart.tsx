@@ -686,7 +686,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             );
         }
 
-        if (tooltipType === 'multi') {
+        if (tooltipType === 'multiple') {
             return (
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}

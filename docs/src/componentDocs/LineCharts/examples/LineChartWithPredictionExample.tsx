@@ -10,7 +10,7 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
       xAxisKey="x"
       yAxisKey="y"
       legendType="interactive"
-      tooltipType="multi"
+      tooltipType="multiple"
       yAxisUnit="kW"
       chartWidth={800}
       lines={[

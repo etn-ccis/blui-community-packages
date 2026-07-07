@@ -76,14 +76,14 @@ type PredictiveLine = {
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: StandardLine[];
-    tooltipType?: 'single' | 'multi' | 'none';
+    tooltipType?: 'single' | 'multiple' | 'none';
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
     lines: PredictiveLine[];
-    tooltipType?: 'single' | 'multi' | 'none';
+    tooltipType?: 'single' | 'multiple' | 'none';
     yAxisKey: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };

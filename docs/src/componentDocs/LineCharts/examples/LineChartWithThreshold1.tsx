@@ -5,10 +5,10 @@ import { LineChartWithThreshold1Example } from "./LineChartWithThreshold1Example
 
 const codeSnippet = `<LineChart
   type="standard"
-  data={data}
+  data={monthlyData}
   xAxisKey="name"
   legendType="standard"
-  tooltipType="multi"
+  tooltipType="multiple"
   yAxisUnit="kW"
   lines={[
     { dataKey: "Legend 1", stroke: "#005EB8" },

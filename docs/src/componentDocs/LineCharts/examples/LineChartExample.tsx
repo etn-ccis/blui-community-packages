@@ -18,7 +18,7 @@ export const LineChartExample = (): JSX.Element => (
       data={monthlyData}
       xAxisKey="name"
       legendType="standard"
-      tooltipType="multi"
+      tooltipType="multiple"
       yAxisUnit="kW"
       gridLineCount={7}
       lineWidth={2}

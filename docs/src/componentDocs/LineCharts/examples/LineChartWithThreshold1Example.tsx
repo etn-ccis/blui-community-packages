@@ -18,7 +18,7 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       data={monthlyData}
       xAxisKey="name"
       legendType="standard"
-      tooltipType="multi"
+      tooltipType="multiple"
       yAxisUnit="kW"
       lines={[
         { dataKey: "Legend 1", stroke: "#005EB8" },

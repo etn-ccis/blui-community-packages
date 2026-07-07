@@ -84,14 +84,14 @@ const inputConfig: InputConfig = [
   {
     id: "tooltipType",
     type: "select",
-    typeLabel: `'single', 'multi', 'none'`,
+    typeLabel: `'single', 'multiple', 'none'`,
     description: "Select the type of tooltip to display",
     required: false,
-    initialValue: "multi",
+    initialValue: "multiple",
     options: [
       { label: "None", value: "none" },
       { label: "Single Item Tooltip", value: "single" },
-      { label: "Multi Item Tooltip", value: "multi" },
+      { label: "Multiple Item Tooltip", value: "multiple" },
     ],
     category: "Optional Props",
   },
@@ -367,7 +367,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
   const sharedProps = {
     yAxisUnit: "kW",
     legendType: legendType as "none" | "standard" | "interactive",
-    tooltipType: tooltipType as "none" | "single" | "multi",
+    tooltipType: tooltipType as "none" | "single" | "multiple",
     size: size as "small" | "medium" | "large",
     lineType: lineType as
       | "linear"

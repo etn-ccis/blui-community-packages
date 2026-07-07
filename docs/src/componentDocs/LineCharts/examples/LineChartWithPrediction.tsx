@@ -9,7 +9,7 @@ const codeSnippet = `<LineChart
   xAxisKey="x"
   yAxisKey="y"
   legendType="interactive"
-  tooltipType="multi"
+  tooltipType="multiple"
   yAxisUnit="kW"
   chartWidth={800}
   lines={[
@@ -58,7 +58,7 @@ const codeSnippet = `<LineChart
     <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
   }
   xReferenceLines={[
-    {value: "18:00", label: "current time", style: "chip"}
+    { value: "18:00", label: "current time", style: "chip" },
   ]}
 />`;
 

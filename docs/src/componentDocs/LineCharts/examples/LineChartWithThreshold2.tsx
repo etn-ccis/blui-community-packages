@@ -5,7 +5,7 @@ import { LineChartWithThreshold2Example } from "./LineChartWithThreshold2Example
 
 const codeSnippet = `<LineChart
   type="standard"
-  data={data}
+  data={powerData}
   xAxisKey="name"
   xAxisInterval={5}
   legendType="none"

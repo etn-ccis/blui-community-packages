@@ -5,11 +5,15 @@ import { LineChartExample } from "./LineChartExample";
 
 const codeSnippet = `<LineChart
   type="standard"
-  data={data}
+  data={monthlyData}
   xAxisKey="name"
   legendType="standard"
-  tooltipType="multi"
+  tooltipType="multiple"
   yAxisUnit="kW"
+  gridLineCount={7}
+  lineWidth={2}
+  yAxisUnitPrefix={false}
+  yAxisDomain={[0, 180]}
   lines={[
     { dataKey: "Legend 1", stroke: "#005EB8" },
     { dataKey: "Legend 2", stroke: "#A5B51C" },
