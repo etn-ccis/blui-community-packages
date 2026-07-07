@@ -14,6 +14,9 @@ type CommonLineChartProps = {
     // Unit for y-axis
     yAxisUnit?: string;
 
+    // Render the y-axis unit before the value (e.g., currency like `$100`) instead of after
+    yAxisUnitPrefix?: boolean;
+
     // Whether to display dots
     dots?: boolean;
 
@@ -22,6 +25,15 @@ type CommonLineChartProps = {
 
     // Whether to use min/max domain for y-axis
     useMinMaxDomain?: boolean;
+
+    // Explicit y-axis domain as [min, max]. Takes precedence over useMinMaxDomain when provided.
+    yAxisDomain?: [number, number];
+
+    // Number of horizontal grid lines (y-axis ticks) to render
+    gridLineCount?: number;
+
+    // Line stroke width in px. Overrides the size-derived default (large 3 / medium 2 / small 2)
+    lineWidth?: number;
 
     // Legend type
     legendType?: 'standard' | 'interactive' | 'none';
@@ -91,6 +103,7 @@ export type LineChartYChannelValueLabelProps = {
     y: number;
     payload?: any;
     yAxisUnit: string;
+    yAxisUnitPrefix?: boolean;
     channelFont: number;
 };
 
@@ -111,6 +124,7 @@ export type LineChartMultiPointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    yAxisUnitPrefix?: boolean;
     lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
@@ -155,5 +169,6 @@ export type SinglePointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    yAxisUnitPrefix?: boolean;
     lines: Array<{ dataKey?: string; name?: string; stroke?: string }>;
 };

@@ -20,6 +20,10 @@ export const LineChartExample = (): JSX.Element => (
       legendType="standard"
       tooltipType="multi"
       yAxisUnit="kW"
+      gridLineCount={7}
+      lineWidth={2}
+      yAxisUnitPrefix={false}
+      yAxisDomain={[0, 180]}
       lines={[
         { dataKey: "Legend 1", stroke: "#005EB8" },
         { dataKey: "Legend 2", stroke: "#A5B51C" },
