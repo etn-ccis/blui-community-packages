@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import CountUp from "react-countup";
+import CountUpImport from "react-countup";
 import Typewriter from "typewriter-effect";
 import { Github } from "@brightlayer-ui/icons-mui";
 import Mail from "@mui/icons-material/Mail";
@@ -13,6 +13,14 @@ import { PADDING } from "../../utils";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { listOfAllBluiReactPackages } from "../../__configuration__/listOfAllBluiReactPackages";
 import CirclesImage from "../../assets/circles.svg";
+
+// Vite 8 / oxc resolves react-countup's CJS default import to the module
+// namespace object (whose `.default` is the actual component), so `<CountUp />`
+// would receive an object. Normalize to the real component (works under either
+// interop behavior).
+const CountUp =
+  (CountUpImport as unknown as { default?: typeof CountUpImport }).default ??
+  CountUpImport;
 
 const CONTENT_WIDTH = 800;
 

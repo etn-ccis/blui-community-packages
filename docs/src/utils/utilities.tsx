@@ -380,9 +380,9 @@ export const getBodyFiller = (): JSX.Element => (
 );
 
 export const removeEmptyProps = (props: {
-  [key: string];
-}): { [key: string] } => {
-  const newProps: { [key: string] } = {};
+  [key: string]: any;
+}): { [key: string]: any } => {
+  const newProps: { [key: string]: any } = {};
   Object.keys(props)
     .filter(
       (p: string) => !["", "undefined", undefined, null].includes(props[p]),

@@ -37,8 +37,13 @@ import "prismjs/plugins/line-numbers/prism-line-numbers.js";
 import "prismjs/plugins/line-highlight/prism-line-highlight.js";
 
 // google analytics
-import ReactGA from "react-ga4";
+import ReactGAImport from "react-ga4";
 import { ScrollToTop } from "./components/navigation/ScrollToTop";
+// Vite 8 / oxc resolves react-ga4's CJS default import to the module namespace,
+// so `ReactGA.initialize` would be undefined. Normalize to the GA instance.
+const ReactGA =
+  (ReactGAImport as unknown as { default?: typeof ReactGAImport }).default ??
+  ReactGAImport;
 if (import.meta.env.REACT_APP_GAID) {
   ReactGA.initialize(import.meta.env.REACT_APP_GAID);
 }
@@ -80,7 +85,7 @@ const ThemedApp = (): JSX.Element => {
   );
 
   return (
-    <ThemeProvider theme={theme} defaultMode={siteTheme}>
+    <ThemeProvider theme={theme}>
       <ColorSchemeSync mode={siteTheme} />
       <CssBaseline />
       <MDXProvider components={componentsMap}>
