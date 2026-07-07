@@ -815,7 +815,9 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex == null ? null : Number(state.activeTooltipIndex));
+                                setFocusBar(
+                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
+                                );
                                 setMouseLeave(false);
                             } else {
                                 setFocusBar(null);

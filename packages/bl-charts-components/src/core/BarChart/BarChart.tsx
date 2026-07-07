@@ -41,7 +41,7 @@ const getRoundedRectPath = (
     width: number,
     height: number,
     radius: number,
-    isHorizontal: boolean = false
+    isHorizontal = false
 ): string => {
     const r = Math.min(radius, width / 2, height / 2);
     if (isHorizontal) {
@@ -691,7 +691,9 @@ export const BarChart: React.FC<BarChartProps> = (props) => {
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex == null ? null : Number(state.activeTooltipIndex));
+                                setFocusBar(
+                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
+                                );
                                 setMouseLeave(false);
                             } else {
                                 setFocusBar(null);

@@ -22,7 +22,7 @@ export type DataManipulationProps = {
 };
 
 export type CustomLegendProps = {
-    payload: readonly { value?: string | number; color?: string }[];
+    payload: ReadonlyArray<{ value?: string | number; color?: string }>;
 };
 
 export type TooltipDataGranularityProps = TooltipProps<number, string> & {

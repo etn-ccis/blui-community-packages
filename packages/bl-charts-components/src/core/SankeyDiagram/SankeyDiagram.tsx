@@ -733,16 +733,16 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
 
     useEffect(() => {
         const el = containerRef.current;
-        if (!el || typeof ResizeObserver === 'undefined') return undefined;
         const measure = (): void => {
-            const observedWidth = el.getBoundingClientRect().width;
-            if (observedWidth > 0) setMeasuredWidth(observedWidth);
+            const observedWidth = el?.getBoundingClientRect().width ?? 0;
+            setMeasuredWidth(observedWidth > 0 ? Math.min(width, observedWidth) : width);
         };
         measure();
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
         const observer = new ResizeObserver(measure);
         observer.observe(el);
         return (): void => observer.disconnect();
-    }, []);
+    }, [width]);
 
     return (
         <Box data-testid="sankey-diagram">
