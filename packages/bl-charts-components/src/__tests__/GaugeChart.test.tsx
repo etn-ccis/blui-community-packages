@@ -20,10 +20,8 @@ import { createTheme, ThemeProvider } from '@mui/material';
 jest.mock('@mui/icons-material/InfoOutlined', () => ({
     __esModule: true,
     default: ((): React.ForwardRefExoticComponent<Record<string, unknown>> => {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const react = require('react');
-        return react.forwardRef((props: Record<string, unknown>, ref: unknown) =>
-            react.createElement('svg', { 'data-testid': 'InfoOutlinedIcon', ref, ...props })
+        return React.forwardRef((props: Record<string, unknown>, ref: unknown) =>
+            React.createElement('svg', { 'data-testid': 'InfoOutlinedIcon', ref, ...props })
         );
     })(),
 }));
