@@ -32,15 +32,30 @@ This monorepo follows the [GitHub Flow](https://githubflow.github.io/) branching
 
 ### Branch Naming Convention
 
-We follow a strict branch naming policy. Branches must start with `feature`, `bugfix`, `improvement`, or `library` followed by a parenthetical including the name of the affected package, and a brief but descriptive label describing the work. Branch names must be in lowercase / kebab case (use hyphens/dashes between words). Bugfix/improvement branches should begin their descriptive label with the issue number, if applicable (bugfix branches should ALWAYS have an accompanying issue logged in the issues tab).
+We follow a strict branch naming policy enforced by Git hooks. Branches must follow this pattern:
+
+```
+<type>(<package-name>)/blui-<JIRA-ID>[-optional-description]
+```
+
+Where:
+-   `<type>` is one of: `feature`, `bugfix`, `improvement`, or `package`
+-   `<package-name>` is the lowercase package name with hyphens
+-   `<JIRA-ID>` is the numeric JIRA ticket ID
+-   `[-optional-description]` is an optional lowercase description with hyphens
+
+Branch names must be in lowercase / kebab case (use hyphens/dashes between words). Bugfix branches should ALWAYS have an accompanying issue logged in the issues tab.
 
 Example valid branch names:
--   feature(package-one)/new-component
--   bugfix(package-two)/123-missing-property
--   improvement(package-three)/add-new-property
--   package(new-package)/development
+-   `feature(package-one)/blui-1234`
+-   `feature(package-one)/blui-1234-add-new-component`
+-   `bugfix(package-two)/blui-5678-fix-layout-issue`
+-   `improvement(package-three)/blui-9999`
+-   `package(new-package)/blui-2000`
 
-Failure to follow these conventions will result in your submission being rejected.
+Protected branches (`main`, `master`, `dev`) are exempt from this naming convention.
+
+Failure to follow these conventions will result in your commit being rejected by the pre-commit hook.
 
 ## Commit Message Convention
 
