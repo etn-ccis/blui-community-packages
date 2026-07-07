@@ -3,27 +3,64 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithPredictionExample } from "./LineChartWithPredictionExample";
 
-const codeSnippet = `<LineChart
-    data={data}
-    lines={[
-        { dataKey: "Electric Grid", stroke: "#005EB8" },
-        { dataKey: "EV Chargers", stroke: "#A5B51C" },
-        { dataKey: "Solar Panels", stroke: "#E2721A" },
-        { dataKey: "xStorage", stroke: "#00998F" },
-        { dataKey: "Other Loads", stroke: "#F0A920" },
-    ]}
-    xAxisKey="name"
-    underlays="vertical"
-    startOfRange="06:00"
-    endOfRange="18:00"
-    underlayLine={true}
-    xRefLineValue="18:00"
-    xRefLabelText="Current Time"
-    xRefLineStyle="chip"
-    legendType="interactive"
-    tooltipType="multi"
-    yAxisUnit="kW"
-    dots={true}
+const codeSnippet = 
+`<LineChart
+  type="predictive"
+  data={predictiveData}
+  xAxisKey="x"
+  yAxisKey="y"
+  legendType="interactive"
+  tooltipType="multi"
+  yAxisUnit="kW"
+  chartWidth={800}
+  lines={[
+    {
+      dataKey: "Electric Grid",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "ElectricGridMeasured",
+      dataLabel2: "ElectricGridPredicted",
+      stroke: "#0088f2",
+    },
+    {
+      dataKey: "EV Chargers",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "EVChargersMeasured",
+      dataLabel2: "EVChargersPredicted",
+      stroke: "#E2721A",
+    },
+    {
+      dataKey: "Solar Panels",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "SolarPanelsMeasured",
+      dataLabel2: "SolarPanelsPredicted",
+      stroke: "#F0C808",
+    },
+    {
+      dataKey: "xStorage",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "StorageMeasured",
+      dataLabel2: "StoragePredicted",
+      stroke: "#39A0AB",
+    },
+    {
+      dataKey: "Other Loads",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "OtherLoadsMeasured",
+      dataLabel2: "OtherLoadsPredicted",
+      stroke: "#9B59B6",
+    },
+  ]}
+  underlay={
+    <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
+  }
+  xReferenceLines={[
+    {value: "18:00", label: "current time", style: "chip"}
+  ]}
 />`;
 
 export const LineChartWithPrediction = (): JSX.Element => (

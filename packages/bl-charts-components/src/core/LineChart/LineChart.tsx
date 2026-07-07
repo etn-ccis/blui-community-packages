@@ -20,12 +20,11 @@ import {
     LineChartYChannelValueLabelProps,
     LineChartCustomRefLabelProps,
     LineChartCheckboxLegendProps,
-    UnderLayValuesProps,
+    // UnderLayValuesProps,
     FindMinAndMaxYAxisValuesProps,
     LineChartMultiPointTooltipWithHeadingProps,
-    MultiPointTooltipWithHeadingEpochProps,
-    FindMinAndMaxXAxisValuesPredictionProps,
-    UnderLayValuesForTimeDataPredictionProps,
+    // FindMinAndMaxXAxisValuesPredictionProps,
+    // UnderLayValuesForTimeDataPredictionProps,
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
@@ -216,29 +215,29 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
 };
 
 // UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-const UnderLayValues = ({ data }: UnderLayValuesProps): [number, number, string, string] => {
-    const dataValues: number[] = [];
-    const length = Object.keys(data).length;
-    const maxTick = Math.floor(length / 2);
-    let verTickOne;
-    let verTickTwo;
+// const UnderLayValues = ({ data }: UnderLayValuesProps): [number, number, string, string] => {
+//     const dataValues: number[] = [];
+//     const length = Object.keys(data).length;
+//     const maxTick = Math.floor(length / 2);
+//     let verTickOne;
+//     let verTickTwo;
 
-    for (let i = 0; i < length; i += 1) {
-        const currentObject = data[i];
-        verTickOne = data[maxTick - 2];
-        verTickTwo = data[maxTick + 2];
-        Object.keys(currentObject).forEach((key) => {
-            if (Object.prototype.hasOwnProperty.call(currentObject, key)) {
-                if (typeof currentObject[key] === 'number') {
-                    dataValues.push(currentObject[key]);
-                }
-            }
-        });
-    }
+//     for (let i = 0; i < length; i += 1) {
+//         const currentObject = data[i];
+//         verTickOne = data[maxTick - 2];
+//         verTickTwo = data[maxTick + 2];
+//         Object.keys(currentObject).forEach((key) => {
+//             if (Object.prototype.hasOwnProperty.call(currentObject, key)) {
+//                 if (typeof currentObject[key] === 'number') {
+//                     dataValues.push(currentObject[key]);
+//                 }
+//             }
+//         });
+//     }
 
-    const MaxValue = Math.max(...dataValues);
-    return [0.75 * MaxValue, 0.93 * MaxValue, verTickOne?.name ?? '', verTickTwo?.name ?? ''];
-};
+//     const MaxValue = Math.max(...dataValues);
+//     return [0.75 * MaxValue, 0.93 * MaxValue, verTickOne?.name ?? '', verTickTwo?.name ?? ''];
+// };
 
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value.
@@ -328,7 +327,7 @@ const MultiPointTooltipWithHeading = ({
                         </Box>
                         <ChannelValue
                             key={line.dataKey}
-                            value={payload?.[0]?.payload[line.dataKey]}
+                            value={payload?.[index]?.value}
                             units={yAxisUnit}
                             unitSpace="show"
                             color={theme.palette.text.primary}
@@ -441,63 +440,63 @@ const SinglePointTooltipWithHeading = ({
 //----------------------------------------------------------------------------------------------------
 
 // function to iterate through json array and return max
-const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
-    let max;
-    for (let i = 0; i < arr.length; i += 1) {
-        if (max === null || max === undefined || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
-            max = arr[i];
-        }
-    }
-    return max;
-};
+// const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
+//     let max;
+//     for (let i = 0; i < arr.length; i += 1) {
+//         if (max === null || max === undefined || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
+//             max = arr[i];
+//         }
+//     }
+//     return max;
+// };
 
 // function to return the highest and lowest value for the XAxis. This is specific to the predictive data format
-const FindMinAndMaxXAxisValuesPrediction = ({
-    data,
-    lines,
-    xAxisKey,
-}: FindMinAndMaxXAxisValuesPredictionProps): { min: number; max: number } => {
-    let min = 0;
-    let max = 0;
+// const FindMinAndMaxXAxisValuesPrediction = ({
+//     data,
+//     lines,
+//     xAxisKey,
+// }: FindMinAndMaxXAxisValuesPredictionProps): { min: number; max: number } => {
+//     let min = 0;
+//     let max = 0;
 
-    if (data) {
-        min = data[0][lines[0].dataKey1][0][xAxisKey];
-        max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
+//     if (data) {
+//         min = data[0][lines[0].dataKey1][0][xAxisKey];
+//         max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
 
-        data.forEach((lineData, i) => {
-            if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
-                min = lineData[lines[i].dataKey1][0][xAxisKey];
-            }
-            if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
-                max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
-            }
-        });
-    }
-    return { min, max };
-};
+//         data.forEach((lineData, i) => {
+//             if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
+//                 min = lineData[lines[i].dataKey1][0][xAxisKey];
+//             }
+//             if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
+//                 max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
+//             }
+//         });
+//     }
+//     return { min, max };
+// };
 
-// function to return dummy values for underlay with epoch type x axis
-const UnderLayValuesForTimeDataPrediction = ({
-    data,
-    dataKey1,
-    dataKey2,
-    yAxisKey,
-    xAxisKey,
-}: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
-    let globalMax = 0;
-    let startOfRange;
-    let endOfRange;
-    for (let i = 0; i < data.length; i += 1) {
-        const { [dataKey1]: actual } = data[i];
-        const { [dataKey2]: predict } = data[i];
-        const maxActual = getMaxPrediction(actual, yAxisKey);
-        const maxForecast = getMaxPrediction(predict, yAxisKey);
-        globalMax = Math.max(globalMax, maxActual?.[yAxisKey] ?? 0, maxForecast?.[yAxisKey] ?? 0);
-        startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
-        endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
-    }
-    return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
-};
+// // function to return dummy values for underlay with epoch type x axis
+// const UnderLayValuesForTimeDataPrediction = ({
+//     data,
+//     dataKey1,
+//     dataKey2,
+//     yAxisKey,
+//     xAxisKey,
+// }: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
+//     let globalMax = 0;
+//     let startOfRange;
+//     let endOfRange;
+//     for (let i = 0; i < data.length; i += 1) {
+//         const { [dataKey1]: actual } = data[i];
+//         const { [dataKey2]: predict } = data[i];
+//         const maxActual = getMaxPrediction(actual, yAxisKey);
+//         const maxForecast = getMaxPrediction(predict, yAxisKey);
+//         globalMax = Math.max(globalMax, maxActual?.[yAxisKey] ?? 0, maxForecast?.[yAxisKey] ?? 0);
+//         startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
+//         endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
+//     }
+//     return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
+// };
 
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
@@ -748,24 +747,24 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return null;
     })();
 
-    const lowestValue = isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
-        : FindMinAndMaxYAxisValues({ array: data, lines }).min;
+    // const lowestValue = isPredictiveData
+    //     ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
+    //     : FindMinAndMaxYAxisValues({ array: data, lines }).min;
 
-    const highestValue = isPredictiveData
-        ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
-        : FindMinAndMaxYAxisValues({ array: data, lines }).max;
+    // const highestValue = isPredictiveData
+    //     ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
+    //     : FindMinAndMaxYAxisValues({ array: data, lines }).max;
 
-    const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
-        isPredictiveData
-            ? UnderLayValuesForTimeDataPrediction({
-                  data,
-                  dataKey1: lines[0]?.dataKey1,
-                  dataKey2: lines[0]?.dataKey2,
-                  yAxisKey,
-                  xAxisKey,
-              })
-            : UnderLayValues({ data });
+    // const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
+    //     isPredictiveData
+    //         ? UnderLayValuesForTimeDataPrediction({
+    //               data,
+    //               dataKey1: lines[0]?.dataKey1,
+    //               dataKey2: lines[0]?.dataKey2,
+    //               yAxisKey,
+    //               xAxisKey,
+    //           })
+    //         : UnderLayValues({ data });
 
     // Use props if provided, otherwise use calculated values
     // const ThresholdOne = thresholdOne ?? calculatedThresholdOne;

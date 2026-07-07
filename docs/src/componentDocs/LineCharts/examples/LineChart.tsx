@@ -3,18 +3,19 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartExample } from "./LineChartExample";
 
-const codeSnippet = `<LineChart
-    type="standard"
-    data={data}
-    xAxisKey="name"
-    lines={[
-      { dataKey: "Legend 1", stroke: "#005EB8" },
-      { dataKey: "Legend 2", stroke: "#A5B51C" },
-      { dataKey: "Legend 3", stroke: "#E2721A" },
-    ]}
-    legendType="standard"
-    tooltipType="multi"
-    yAxisUnit="kW"
+const codeSnippet = 
+`<LineChart
+  type="standard"
+  data={data}
+  xAxisKey="name"
+  legendType="standard"
+  tooltipType="multi"
+  yAxisUnit="kW"
+  lines={[
+    { dataKey: "Legend 1", stroke: "#005EB8" },
+    { dataKey: "Legend 2", stroke: "#A5B51C" },
+    { dataKey: "Legend 3", stroke: "#E2721A" },
+  ]}
 />`;
 
 export const LineChart = (): JSX.Element => (

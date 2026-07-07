@@ -3,19 +3,24 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithThreshold2Example } from "./LineChartWithThreshold2Example";
 
-const codeSnippet = `<LineChart
-    type="standard"
-    data={data}
-    xAxisKey="name"
-    lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
-    legendType="none"
-    tooltipType="single"
-    yAxisUnit="kW"
-    horizontalUnderlayLine={true}
-    thresholdOne={120}
-    thresholdTwo={200}
-    underlayTextOne={'50%'}
-    underlayTextTwo={'80%'}
+const codeSnippet = 
+`<LineChart
+  type="standard"
+  data={data}
+  xAxisKey="name"
+  xAxisInterval={5}
+  legendType="none"
+  tooltipType="single"
+  yAxisUnit="kW"
+  lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+  thresholds={[
+    { ifAbove: 110, color: "#F0CB2F" },
+    { ifAbove: 215, color: "#CA3C3D" },
+  ]}
+  yReferenceLines={[
+    { value: 110, label: "50%", style: "text" },
+    { value: 215, label: "80%", style: "text" },
+  ]}
 />`;
 
 export const LineChartWithThreshold2 = (): JSX.Element => (

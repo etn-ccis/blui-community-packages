@@ -17,14 +17,14 @@ export const LineChartExample = (): JSX.Element => (
       type="standard"
       data={monthlyData}
       xAxisKey="name"
+      legendType="standard"
+      tooltipType="multi"
+      yAxisUnit="kW"
       lines={[
         { dataKey: "Legend 1", stroke: "#005EB8" },
         { dataKey: "Legend 2", stroke: "#A5B51C" },
         { dataKey: "Legend 3", stroke: "#E2721A" },
       ]}
-      legendType="standard"
-      tooltipType="multi"
-      yAxisUnit="kW"
     />
   </ExampleShowcase>
 );

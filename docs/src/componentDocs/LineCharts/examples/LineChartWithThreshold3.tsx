@@ -3,19 +3,19 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithThreshold3Example } from "./LineChartWithThreshold3Example";
 
-const codeSnippet = `<LineChart
-    type="standard"
-    data={data}
-    xAxisKey="name"
-    lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
-    legendType="none"
-    tooltipType="single"
-    yAxisUnit="kW"
-    horizontalUnderlayLine={true}
-    thresholdOne={120}
-    thresholdTwo={200}
-    underlayTextOne={'50%'}
-    underlayTextTwo={'80%'}
+const codeSnippet = 
+`<LineChart
+  type="standard"
+  data={data}
+  xAxisKey="name"
+  xAxisInterval={5}
+  legendType="none"
+  tooltipType="single"
+  yAxisUnit="kW"
+  lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+  underlay={
+    <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} />
+  }
 />`;
 
 export const LineChartWithThreshold3 = (): JSX.Element => (

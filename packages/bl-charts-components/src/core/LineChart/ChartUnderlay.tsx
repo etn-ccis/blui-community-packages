@@ -4,10 +4,10 @@ import { Box } from '@mui/material';
 import { CheckCircle, Warning, NotificationImportant, NightlightRound, WbSunny } from '@mui/icons-material';
 
 export type ChartUnderlayProps = {
-    // Direction of the threshold bands 
+    // Direction of the threshold bands
     orientation: 'horizontal' | 'vertical';
 
-    // The two boundary values that define the three zones 
+    // The two boundary values that define the three zones
     thresholds: Array<number | string>;
 
     // Icon for the lowest/first (safe) zone. Defaults to a check-circle
