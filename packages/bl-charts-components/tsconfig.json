@@ -5,8 +5,9 @@
         "esModuleInterop": true,
         "jsx": "react",
         "lib": ["es6"],
-        "module": "commonjs",
-        "moduleResolution": "node",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "resolvePackageJsonExports": false,
         // "noEmit": true,
         "skipLibCheck": true,
         "target": "esnext"

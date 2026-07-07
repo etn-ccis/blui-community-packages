@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Tooltip, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { useTheme, useColorScheme } from '@mui/material/styles';
 import { ListItemTag, ListItemTagProps } from '@brightlayer-ui/react-components';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
@@ -38,8 +38,12 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     thresholdYellowColor = Colors.yellow[500],
     thresholdRedColor = Colors.red[500],
 }) => {
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    // `theme.vars.palette` resolves colors to the active scheme via `var(--mui-palette-*)`;
+    // `theme.palette` is always the default (light) scheme on a CSS-variables theme.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];
     const thresholdScaleLabelColor = isDarkMode ? Colors.black[50] : '#353C44';
     const thresholdIntervalColor = isDarkMode ? '#11171D' : theme.palette.background.paper;
@@ -58,8 +62,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
     const arcSpan = Math.abs(startAngle - endAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
     const isSemiCircleOrLarger = arcSpan >= 180;
-    const nonThresholdTrackColor =
-        theme.palette.mode === 'dark' && !isThreshold && isSemiCircleOrLarger ? '#30363F' : trackColor;
+    const nonThresholdTrackColor = isDarkMode && !isThreshold && isSemiCircleOrLarger ? '#30363F' : trackColor;
     const safeRange = max - min || 1;
     const clampedWarningValue = Math.min(Math.max(thresholdWarningValue, min), max);
     const clampedHealthyValue = Math.min(Math.max(thresholdHealthyValue, clampedWarningValue), max);
