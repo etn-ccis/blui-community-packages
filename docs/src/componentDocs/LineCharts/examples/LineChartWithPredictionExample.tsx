@@ -1,10 +1,9 @@
 import { ExampleShowcase } from "../../../shared";
-import { LineChart } from "@blui-community/bl-charts-components";
-import NightlightRoundIcon from "@mui/icons-material/NightlightRound";
-import WbSunnyIcon from "@mui/icons-material/WbSunny"; 
+import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
 import { predictiveData } from "../../data/Linedata";
 
-export const DailyEnergyLineChartExample = (): JSX.Element => (
+
+export const LineChartWithPredictionExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
       type="predictive"
@@ -53,23 +52,16 @@ export const DailyEnergyLineChartExample = (): JSX.Element => (
           stroke: "#9B59B6",
         },
       ]}
-      lineType="monotone"
-      startOfRange={"06:00"}
-      endOfRange={"18:00"}
-      xRefLineValue={"18:00"}
-      xRefLabelText="Current Time"
-      xRefLineStyle="chip"
       legendType="interactive"
-      tooltipType="single"
+      tooltipType="multi"
       yAxisUnit="kW"
-      underlays="vertical"
-      thresholdOneIcon={<NightlightRoundIcon />}
-      thresholdTwoIcon={<WbSunnyIcon />}
-      criticalRangeIcon={<NightlightRoundIcon />}
-      chartWidth={800}
-      thresholds={[
-        {ifAbove: '18:00', xRefLabelText: 'Current Time', xRefLineStyle: 'chip'},
+      underlay={
+        <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
+      }
+      xReferenceLines={[
+        {value: "18:00", label: "current time", style: "chip"}
       ]}
+      chartWidth={800}
     />
   </ExampleShowcase>
 );

@@ -47,11 +47,13 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       legendType="none"
       tooltipType="single"
       yAxisUnit="kW"
-      thresholdOne={110}
-      thresholdTwo={185}
       thresholds={[
-        { ifAbove: 110, color: "#F0CB2F", yRefLineStyle: "text", yRefLabelText: "50%" },
-        { ifAbove: 215, color: "#CA3C3D", yRefLineStyle: "text", yRefLabelText: "80%" },
+        { ifAbove: 110, color: "#F0CB2F" },
+        { ifAbove: 215, color: "#CA3C3D" },
+      ]}
+      yReferenceLines={[
+       { value: 110, label: "50%", style: "text" },
+        { value: 215, label: "80%", style: "text" },
       ]}
     />
   </ExampleShowcase>

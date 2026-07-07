@@ -1,24 +1,5 @@
 import { AxisInterval } from 'recharts/types/util/types';
-
-type threshold = {
-    // Threshold value for the reference line
-    ifAbove: number | string;
-
-    // Color for the line stroke when the value is above the threshold
-    color?: string;
-
-    // Label for y-axis reference line
-    yRefLabelText?: string;
-
-    // Style for y-axis reference line
-    yRefLineStyle?: 'text' | 'chip';
-
-    // Label for x-axis reference line
-    xRefLabelText?: string;
-
-    // Style for x-axis reference line
-    xRefLineStyle?: 'text' | 'chip';
-};
+import { ChartUnderlayProps } from './ChartUnderlay';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -27,8 +8,8 @@ type CommonLineChartProps = {
     // Key for x-axis values
     xAxisKey: string;
 
-    // interval for x-axis values
-    xAxisInterval?: AxisInterval;
+    // Optional for standard charts, required for predictive charts
+    yAxisKey?: string;
 
     // Unit for y-axis
     yAxisUnit?: string;
@@ -36,70 +17,32 @@ type CommonLineChartProps = {
     // Whether to display dots
     dots?: boolean;
 
-    // Label for x-axis reference line
-    xRefLabelText?: string;
-
-    // Label for y-axis reference line
-    yRefLabelText?: string;
-
-    // Style for x-axis reference line
-    xRefLineStyle?: 'text' | 'chip';
-
-    // Style for y-axis reference line
-    yRefLineStyle?: 'text' | 'chip';
-
-    // X-axis reference line value
-    xRefLineValue?: string | number;
-
-    // Y-axis reference line value
-    yRefLineValue?: string | number;
-
-    // Type of underlay
-    underlays?: 'horizontal' | 'vertical';
-
     // Size of the chart
     size?: 'small' | 'medium' | 'large';
-
-    // First threshold value for horizontal underlays
-    thresholdOne?: number;
-
-    // Second threshold value for horizontal underlays
-    thresholdTwo?: number;
-
-    // Start value for vertical underlays
-    startOfRange?: string | number;
-
-    // End value for vertical underlays
-    endOfRange?: string | number;
-
-    // Label for first underlay boundary
-    underlayTextOne?: string;
-
-    // Label for second underlay boundary
-    underlayTextTwo?: string;
 
     // Whether to use min/max domain for y-axis
     useMinMaxDomain?: boolean;
 
-    // Optional for standard charts, required for predictive charts
-    yAxisKey?: string;
-
     // Legend type
     legendType?: 'standard' | 'interactive' | 'none';
-
-    // Icon of the threshold1
-    thresholdOneIcon?: JSX.Element;
-
-    // Icon of the threshold2
-    thresholdTwoIcon?: JSX.Element;
-
-    // Icon for the critical range
-    criticalRangeIcon?: JSX.Element;
 
     // Width of the chart
     chartWidth?: string | number;
 
-    thresholds?: threshold[];
+    // interval for x-axis values
+    xAxisInterval?: AxisInterval;
+
+    // Custom underlay element rendered behind the chart lines
+    underlay?: React.ReactElement<ChartUnderlayProps>;
+
+    // thresholds for lines, reference lines and labels
+    thresholds?: Array<{ ifAbove: number | string; color?: string }>;
+
+    // xReferenceLines for lines, reference lines and labels
+    xReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+
+    // yReferenceLines for lines, reference lines and labels
+    yReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
 };
 
 type StandardLine = {

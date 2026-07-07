@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { DailyEnergyLineChartExample } from "./DailyEnergyLineChartExample";
+import { LineChartWithPredictionExample } from "./LineChartWithPredictionExample";
 
 const codeSnippet = `<LineChart
     data={data}
@@ -26,9 +26,9 @@ const codeSnippet = `<LineChart
     dots={true}
 />`;
 
-export const DailyEnergyLineChart = (): JSX.Element => (
+export const LineChartWithPrediction = (): JSX.Element => (
   <Box>
-    <DailyEnergyLineChartExample />
+    <LineChartWithPredictionExample />
     <Box sx={{ pb: 2 }}>
       This variant combines several features into a single real-world energy
       dashboard view. It plots five series from the Brightlayer UI data
@@ -42,7 +42,7 @@ export const DailyEnergyLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5,6,7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/examples/DailyEnergyLineChartExample.tsx"
+      url="componentDocs/LineCharts/examples/LineChartWithPredictionExample.tsx"
     />
   </Box>
 );

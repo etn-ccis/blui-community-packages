@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { MultiSeriesLineChartExample } from "./MultiSeriesLineChartExample";
+import { LineChartExample } from "./LineChartExample";
 
 const codeSnippet = `<LineChart
     type="standard"
@@ -17,9 +17,9 @@ const codeSnippet = `<LineChart
     yAxisUnit="kW"
 />`;
 
-export const MultiSeriesLineChart = (): JSX.Element => (
+export const LineChart = (): JSX.Element => (
   <Box>
-    <MultiSeriesLineChartExample />
+    <LineChartExample />
     <Box sx={{ pb: 2 }}>
       In the Line Chart, it's essential to correctly specify the required props
       such as <b>xAxisKey</b> and <b>lines</b>. From our example dataset, the
@@ -29,7 +29,7 @@ export const MultiSeriesLineChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineCharts/examples/MultiSeriesLineChartExample.tsx"
+      url="componentDocs/LineCharts/examples/LineChartExample.tsx"
     />
   </Box>
 );

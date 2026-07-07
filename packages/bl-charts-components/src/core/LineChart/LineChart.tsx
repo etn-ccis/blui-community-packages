@@ -10,7 +10,6 @@ import {
     CartesianGrid,
     Tooltip,
     ReferenceLine,
-    ReferenceArea,
     ResponsiveContainer,
     Dot,
 } from 'recharts';
@@ -30,7 +29,7 @@ import {
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
-import { CheckCircle, Warning, NotificationImportant } from '@mui/icons-material';
+import { renderChartUnderlay } from './ChartUnderlay';
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -500,145 +499,6 @@ const UnderLayValuesForTimeDataPrediction = ({
     return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
 };
 
-// Tooltip with a colored dot for the color of the line or bar, the name and the value.
-// For predictive data each series is split into a measured and a forecast <Line>, each with its own
-// data array, so recharts' merged tooltip payload is unreliable. Instead the value for every series
-// is looked up directly from the source data at the hovered x, which makes the tooltip render on
-// every dot with the correct heading and values.
-const MultiPointTooltipWithHeadingEpoch = ({
-    active,
-    payload,
-    label,
-    xAxisKey,
-    yAxisKey,
-    yAxisUnit,
-    data,
-    lines,
-    disable,
-}: MultiPointTooltipWithHeadingEpochProps): JSX.Element | null => {
-    const theme = useTheme();
-    // Check for dark mode using multiple methods for compatibility
-    const isDarkMode = theme.palette.mode === 'dark';
-
-    // Active x-axis value: prefer recharts' label, fall back to any hovered point's x.
-    const activeX = label ?? (payload ?? []).find((p) => p?.payload?.[xAxisKey] != null)?.payload?.[xAxisKey];
-
-    if (!active || activeX === undefined || activeX === null) return null;
-
-    // Build one row per measured/forecast segment that actually has a point at the hovered x.
-    const rows: Array<{ key: string; name: string; color?: string; value: number }> = [];
-    (lines ?? []).forEach((line, index) => {
-        if (_.includes(disable, line.dataKey)) return;
-        const seriesData = data?.[index];
-        if (!seriesData) return;
-
-        const measuredPoint = (seriesData[line.dataKey1] ?? []).find((point: any) => point?.[xAxisKey] === activeX);
-        if (measuredPoint) {
-            rows.push({
-                key: `${line.dataLabel1}-${index}`,
-                name: line.dataLabel1,
-                color: line.stroke,
-                value: measuredPoint[yAxisKey],
-            });
-        }
-
-        const forecastPoint = (seriesData[line.dataKey2] ?? []).find((point: any) => point?.[xAxisKey] === activeX);
-        if (forecastPoint) {
-            rows.push({
-                key: `${line.dataLabel2}-${index}`,
-                name: line.dataLabel2,
-                color: line.stroke,
-                value: forecastPoint[yAxisKey],
-            });
-        }
-    });
-
-    if (rows.length === 0) return null;
-
-    return (
-        <Box
-            sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '16px 24px',
-                gap: '12px',
-                background: isDarkMode ? '#13181B' : '#FFFFFF',
-                border: `1px solid rgba(77, 92, 106, 0.12)`,
-                boxShadow: isDarkMode
-                    ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
-                    : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
-                borderRadius: '8px',
-                fontFamily: 'Open Sans',
-                fontStyle: 'normal',
-                fontSize: '16px',
-                lineHeight: 'normal',
-                color: theme.palette.text.primary,
-                minWidth: '180px',
-                width: 'fit-content',
-            }}
-        >
-            <Typography
-                sx={{
-                    fontFamily: 'Open Sans',
-                    fontWeight: 600,
-                    fontSize: '16px',
-                    lineHeight: 'normal',
-                    color: theme.palette.text.primary,
-                }}
-            >
-                {activeX}
-            </Typography>
-            {rows.map((row) => (
-                <Box
-                    key={row.key}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                        gap: '32px',
-                    }}
-                >
-                    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
-                        <Box
-                            sx={{
-                                width: '12px',
-                                height: '12px',
-                                backgroundColor: row.color,
-                                borderRadius: '50%',
-                                flexShrink: 0,
-                            }}
-                        />
-                        <Typography
-                            sx={{
-                                fontFamily: 'Open Sans',
-                                fontWeight: 400,
-                                fontSize: '16px',
-                                lineHeight: 'normal',
-                                maxWidth: '160px',
-                                color: theme.palette.text.primary,
-                            }}
-                        >
-                            {row.name}
-                        </Typography>
-                    </Box>
-                    <ChannelValue
-                        key={row.key}
-                        value={row.value}
-                        units={yAxisUnit}
-                        unitSpace="show"
-                        color={theme.palette.text.primary}
-                        placeholder={undefined}
-                        onPointerEnterCapture={undefined}
-                        onPointerLeaveCapture={undefined}
-                    />
-                </Box>
-            ))}
-        </Box>
-    );
-};
-
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry) => {
@@ -807,28 +667,16 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         legendType = 'none',
         size = 'medium',
         yAxisKey,
-        underlays,
-        xRefLineValue,
-        xRefLabelText,
-        yRefLineValue,
-        yRefLineStyle = 'text',
-        xRefLineStyle = 'text',
-        yRefLabelText,
-        thresholdOne,
-        thresholdTwo,
-        startOfRange,
-        endOfRange,
+        underlay,
         useMinMaxDomain = false,
-        thresholdOneIcon,
-        thresholdTwoIcon,
-        criticalRangeIcon,
         chartWidth,
         thresholds,
+        xReferenceLines,
+        yReferenceLines,
     } = props;
 
     const theme = useTheme();
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
-
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey: string; stroke?: string }>>([]);
@@ -859,31 +707,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
         if (tooltipType === 'none') return null;
-
-        if (isPredictiveData) {
-            // For predictive data, look values up from the source data at the hovered x so the
-            // tooltip renders on every dot regardless of recharts' merged-payload alignment.
-            return (
-                <Tooltip
-                    wrapperStyle={{ outline: 'none' }}
-                    content={
-                        <MultiPointTooltipWithHeadingEpoch
-                            xAxisKey={xAxisKey}
-                            yAxisKey={yAxisKey}
-                            yAxisUnit={yAxisUnit ?? ''}
-                            data={data}
-                            lines={lines}
-                            disable={disable}
-                        />
-                    }
-                    cursor={{
-                        stroke: theme.palette.text.primary,
-                        strokeWidth: 1,
-                        strokeDasharray: '6 6',
-                    }}
-                />
-            );
-        }
 
         // For non-predictive data, use the appropriate tooltip based on tooltipType
         if (tooltipType === 'single') {
@@ -945,10 +768,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             : UnderLayValues({ data });
 
     // Use props if provided, otherwise use calculated values
-    const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
-    const ThresholdTwo = thresholdTwo ?? calculatedThresholdTwo;
-    const StartOfRange = startOfRange ?? calculatedStartOfRange;
-    const EndOfRange = endOfRange ?? calculatedEndOfRange;
+    // const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
+    // const ThresholdTwo = thresholdTwo ?? calculatedThresholdTwo;
+    // const StartOfRange = startOfRange ?? calculatedStartOfRange;
+    // const EndOfRange = endOfRange ?? calculatedEndOfRange;
 
     // let tickArraySmall: number[] = [];
     // let tickArrayMedium: number[] = [];
@@ -1043,9 +866,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         tickLine={false}
                         dataKey={xAxisKey}
                         allowDuplicatedCategory={false}
-                        // For predictive (time/numeric) data the x-axis has many densely packed values, so treat it
-                        // as a numeric axis and let recharts auto-thin the ticks based on the available width to
-                        // avoid label overlap. Standard (categorical) charts keep their existing behaviour.
                         // type={isPredictiveData ? 'number' : undefined}
                         scale={isPredictiveData ? 'auto' : undefined}
                         // domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
@@ -1073,183 +893,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         axisLine={false}
                     />
                     {tooltipon}
-                    {underlays === 'horizontal' ? (
-                        <>
-                            <ReferenceArea
-                                fill="#CA3C3D1A"
-                                fillOpacity="1"
-                                y1={ThresholdTwo}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#CA3C3D',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                            <ReferenceArea
-                                fill="#F0CB2F1A"
-                                fillOpacity="1"
-                                y1={ThresholdOne}
-                                y2={ThresholdTwo}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#F0CB2F',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                            <ReferenceArea
-                                fill="#39B6201A"
-                                fillOpacity="1"
-                                y2={ThresholdOne}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#39B620',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                        </>
-                    ) : underlays === 'vertical' ? (
-                        <>
-                            <ReferenceArea
-                                fill="rgba(85, 144, 239, 0.10)"
-                                fillOpacity="1"
-                                x2={StartOfRange}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#005EB8',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {criticalRangeIcon ?? <NotificationImportant fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                            <ReferenceArea
-                                fill="rgba(242, 183, 65, 0.10)"
-                                fillOpacity="1"
-                                x1={StartOfRange}
-                                x2={EndOfRange}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#F0A920',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {thresholdTwoIcon ?? <Warning fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                            <ReferenceArea
-                                fill="rgba(85, 144, 239, 0.10)"
-                                fillOpacity="1"
-                                x1={EndOfRange}
-                                label={({ viewBox }) => (
-                                    <foreignObject
-                                        x={(viewBox.x || 0) + 4}
-                                        y={(viewBox.y || 0) + 4}
-                                        width={16}
-                                        height={16}
-                                    >
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                color: '#005EB8',
-                                                '& svg': {
-                                                    width: 14,
-                                                    height: 14,
-                                                },
-                                            }}
-                                        >
-                                            {thresholdOneIcon ?? <CheckCircle fontSize="small" />}
-                                        </Box>
-                                    </foreignObject>
-                                )}
-                            />
-                        </>
-                    ) : null}
+                    {underlay && renderChartUnderlay(underlay.props)}
                     {lines
                         .filter((line) => !_.includes(disable, line.dataKey))
                         .map((line) => {
@@ -1442,39 +1086,39 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             );
                         })}
                     {/* Reference lines */}
-                    {thresholds?.map((threshold) => (
-                        <Fragment key={threshold.ifAbove}>
-                            <ReferenceLine
-                                key={threshold.ifAbove}
-                                y={threshold.ifAbove}
-                                stroke="transparent"
-                                label={
-                                    <CustomRefLabel
-                                        pos="y"
-                                        size={size}
-                                        refLineStyle={threshold.yRefLineStyle ?? 'text'}
-                                        yRefLabelText={threshold.yRefLabelText}
-                                        width="100%"
-                                        surfaceColor={surfaceColor}
-                                    />
-                                }
-                            />
-                            <ReferenceLine
-                                key={threshold.ifAbove}
-                                x={threshold.ifAbove}
-                                stroke="transparent"
-                                label={
-                                    <CustomRefLabel
-                                        pos="x"
-                                        size={size}
-                                        refLineStyle={threshold.xRefLineStyle ?? 'text'}
-                                        xRefLabelText={threshold.xRefLabelText}
-                                        width="100%"
-                                        surfaceColor={surfaceColor}
-                                    />
-                                }
-                            />
-                        </Fragment>
+                    {xReferenceLines?.map((refLine) => (
+                        <ReferenceLine
+                            key={refLine.value}
+                            x={refLine.value}
+                            stroke="transparent"
+                            label={
+                                <CustomRefLabel
+                                    pos="x"
+                                    size={size}
+                                    refLineStyle={refLine.style ?? 'text'}
+                                    xRefLabelText={refLine.label}
+                                    width="100%"
+                                    surfaceColor={surfaceColor}
+                                />
+                            }
+                        />
+                    ))}
+                    {yReferenceLines?.map((refLine) => (
+                        <ReferenceLine
+                            key={refLine.value}
+                            y={refLine.value}
+                            stroke="transparent"
+                            label={
+                                <CustomRefLabel
+                                    pos="y"
+                                    size={size}
+                                    width="100%"
+                                    surfaceColor={surfaceColor}
+                                    refLineStyle={refLine.style ?? 'text'}
+                                    yRefLabelText={refLine.label}
+                                />
+                            }
+                        />
                     ))}
                 </RechartsLineChart>
             </ResponsiveContainer>

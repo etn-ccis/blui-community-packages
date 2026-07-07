@@ -1,6 +1,6 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { LineChart } from "@blui-community/bl-charts-components";
+import { LineChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const powerData = [
   { name: "00:00", Power: 55 },
@@ -47,9 +47,9 @@ export const LineChartWithThreshold3Example = (): JSX.Element => (
       legendType="none"
       tooltipType="single"
       yAxisUnit="kW"
-      underlays="horizontal"
-      thresholdOne={130}
-      thresholdTwo={195}
+      underlay={
+        <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} />
+      }
     />
   </ExampleShowcase>
 );

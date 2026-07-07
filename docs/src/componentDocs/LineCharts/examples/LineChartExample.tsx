@@ -11,7 +11,7 @@ const monthlyData = [
   { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
 ];
 
-export const MultiSeriesLineChartExample = (): JSX.Element => (
+export const LineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
       type="standard"
@@ -25,7 +25,6 @@ export const MultiSeriesLineChartExample = (): JSX.Element => (
       legendType="standard"
       tooltipType="multi"
       yAxisUnit="kW"
-      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );
