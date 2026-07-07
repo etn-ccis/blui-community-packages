@@ -19,7 +19,7 @@ const CONTENT_WIDTH = 800;
 const styles = {
   pageRoot: {
     background: (theme: Theme): string =>
-      `url("${CirclesImage}") no-repeat center/200%, ${theme.palette.primary.main}`,
+      `url("${CirclesImage}") no-repeat center/200%, ${(theme.vars ?? theme).palette.primary.main}`,
     minHeight: "100%",
     color: "primary.contrastText",
   },
@@ -33,7 +33,7 @@ const styles = {
     "& .MuiTypography-root": {
       fontFamily: `"Roboto Mono", monospace !important`,
     },
-    height: 200,
+    height: 240,
   },
   dollarSign: {
     position: "relative",
@@ -76,7 +76,7 @@ export const HomePage = (): JSX.Element => {
   return (
     <Box sx={styles.pageRoot}>
       <SharedAppBar title={""} />
-      <Stack sx={styles.content} gap={8}>
+      <Stack sx={styles.content} spacing={8}>
         <Box sx={styles.pageTitle}>
           <Typography variant={lgUp ? "h2" : "h3"}>
             {lgUp && (
@@ -87,9 +87,9 @@ export const HomePage = (): JSX.Element => {
             <Typewriter
               options={{
                 strings: [
-                  "Brightlayer UI",
+                  // "Brightlayer UI",
                   "React Native Developer Documentation",
-                  "Components, Themes, Workflows",
+                  // "Components, Themes, Workflows",
                 ],
                 autoStart: true,
                 loop: true,
@@ -100,9 +100,8 @@ export const HomePage = (): JSX.Element => {
         </Box>
         <Stack
           direction={"row"}
-          gap={lgUp ? 5 : 4}
-          flexWrap={"wrap"}
-          sx={{ marginTop: 5 }}
+          spacing={lgUp ? 5 : 4}
+          sx={{ flexWrap: "wrap", marginTop: 5 }}
         >
           <Stack sx={styles.packageStats}>
             <Typography variant={"body1"}>
@@ -119,7 +118,7 @@ export const HomePage = (): JSX.Element => {
             </Typography>
           </Stack>
         </Stack>
-        <Stack direction={"row"} gap={2} flexWrap={"wrap"}>
+        <Stack direction={"row"} spacing={2} sx={{ flexWrap: "wrap" }}>
           <Button
             href={`${import.meta.env.BASE_URL ? import.meta.env.BASE_URL : ""}/getting-started/environment`}
             variant={"contained"}

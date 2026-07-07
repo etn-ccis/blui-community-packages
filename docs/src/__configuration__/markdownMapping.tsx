@@ -19,7 +19,10 @@ export const ExternalLink = (tProps: TypographyProps<"a">): JSX.Element => {
       component={"a"}
       target={"_blank"}
       rel={"noopener noreferrer"}
-      sx={{ fontWeight: 400, color: theme.palette.primary.main }}
+      sx={{
+        fontWeight: 400,
+        color: (theme.vars ?? theme).palette.primary.main,
+      }}
       {...tProps}
     />
   );
@@ -30,7 +33,10 @@ export const InternalLink = (props: LinkProps): JSX.Element => {
   return (
     <Link
       rel={"noopener noreferrer"}
-      style={{ fontWeight: 400, color: theme.palette.primary.main }}
+      style={{
+        fontWeight: 400,
+        color: (theme.vars ?? theme).palette.primary.main,
+      }}
       {...props}
     />
   );
@@ -55,7 +61,6 @@ const Headline: React.FC<HeadlineType> = ({
   >
     <Box component="span" id={hash} sx={{ position: "relative", top: -90 }} />
     <Typography
-      paragraph
       color={"primary"}
       component={"span"}
       {...otherTypographyProps}
@@ -132,7 +137,7 @@ export const componentsMap = {
     <Typography
       sx={{ lineHeight: "1.6", m: "15px auto" }}
       color={"text.primary"}
-      paragraph
+      component={"p"}
       {...props}
     />
   ),
@@ -167,18 +172,18 @@ export const componentsMap = {
     <Typography
       component={"pre"}
       color={"textPrimary"}
-      sx={{
+      sx={(theme: Theme) => ({
         pr: 2,
         mb: 1,
         display: "flex",
-        backgroundColor: (theme: Theme) =>
-          theme.palette.mode === "light"
-            ? theme.palette.background.default
-            : Colors.darkBlack[300],
+        backgroundColor: (theme.vars ?? theme).palette.background.default,
+        ...theme.applyStyles("dark", {
+          backgroundColor: Colors.darkBlack[300],
+        }),
         "& code": {
           width: "100%",
         },
-      }}
+      })}
       {...props}
     />
   ),
@@ -186,19 +191,19 @@ export const componentsMap = {
     <Typography
       component={"code"}
       color={"inherit"}
-      sx={{
+      sx={(theme: Theme) => ({
         fontSize: "0.875rem",
         m: "0px 2px",
         p: "0px 5px",
-        border: (theme: Theme) => `1px solid ${theme.palette.divider}`,
-        backgroundColor: (theme: Theme) =>
-          theme.palette.mode === "light"
-            ? theme.palette.background.default
-            : Colors.darkBlack[300],
+        border: `1px solid ${(theme.vars ?? theme).palette.divider}`,
+        backgroundColor: theme.palette.background.default,
+        ...theme.applyStyles("dark", {
+          backgroundColor: Colors.darkBlack[300],
+        }),
         borderRadius: "2px",
         fontFamily: `'Roboto Mono', monospace`,
         lineHeight: "1.6",
-      }}
+      })}
       {...props}
     />
   ),
@@ -206,24 +211,21 @@ export const componentsMap = {
     <Typography
       component={"code"}
       color={"textPrimary"}
-      sx={{
-        backgroundColor: (theme: Theme) =>
-          theme.palette.mode === "light"
-            ? theme.palette.background.default
-            : Colors.darkBlack[300],
+      sx={(theme: Theme) => ({
+        backgroundColor: theme.palette.background.default,
         fontFamily: `'Roboto Mono', monospace`,
-        border: (theme: Theme) =>
-          theme.palette.mode === "light"
-            ? undefined
-            : `${theme.palette.divider} 1px solid`,
-      }}
+        ...theme.applyStyles("dark", {
+          backgroundColor: Colors.darkBlack[300],
+          border: `${(theme.vars ?? theme).palette.divider} 1px solid`,
+        }),
+      })}
       {...props}
     />
   ),
   table: (props: TableProps): JSX.Element => (
     <Box
       className="tableContainer"
-      sx={{
+      sx={(theme: Theme) => ({
         overflow: "auto",
         boxSizing: "border-box",
         mb: 2,
@@ -233,7 +235,7 @@ export const componentsMap = {
           textAlign: "left",
           borderCollapse: "collapse",
           minWidth: "100%",
-          border: (theme: Theme) => `1px solid ${theme.palette.divider}`,
+          border: `1px solid ${(theme.vars ?? theme).palette.divider}`,
           fontSize: "1rem",
         },
         a: {
@@ -243,7 +245,7 @@ export const componentsMap = {
           border: "unset",
           borderLeft: 0,
           borderRight: 0,
-          borderBottom: (theme: Theme) => `1px solid ${theme.palette.divider}`,
+          borderBottom: `1px solid ${(theme.vars ?? theme).palette.divider}`,
         },
         th: {
           border: "unset",
@@ -251,31 +253,31 @@ export const componentsMap = {
           borderRight: 0,
           p: "1rem",
           fontSize: "1rem",
-          borderBottom: (theme: Theme) => `1px solid ${theme.palette.divider}`,
+          borderBottom: `1px solid ${(theme.vars ?? theme).palette.divider}`,
         },
         "tr:last-of-type": {
           borderBottom: 0,
         },
         thead: {
-          backgroundColor: (theme: Theme): string =>
-            theme.palette.mode === "light"
-              ? Colors.white[100]
-              : Colors.black[800],
+          backgroundColor: Colors.white[100],
+          ...theme.applyStyles("dark", {
+            backgroundColor: Colors.black[800],
+          }),
         },
         "tbody tr:nth-of-type(odd)": {
           backgroundColor: "background.paper",
         },
         "tbody tr:nth-of-type(even)": {
-          backgroundColor: (theme: Theme): string =>
-            theme.palette.mode === "light"
-              ? Colors.white[100]
-              : Colors.black[800],
+          backgroundColor: Colors.white[100],
+          ...theme.applyStyles("dark", {
+            backgroundColor: Colors.black[800],
+          }),
         },
         td: {
           fontSize: "1rem",
           p: "1rem",
         },
-      }}
+      })}
     >
       <table {...props} />
     </Box>
