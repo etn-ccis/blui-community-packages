@@ -1,45 +1,63 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
-import { ListItemTag, ListItemTagProps } from '@brightlayer-ui/react-components';
+import generateUtilityClass from '@mui/material/generateUtilityClass';
+import composeClasses from '@mui/utils/composeClasses';
+import clsx from 'clsx';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette } from '../../tokens/colors';
-import { GaugeChartProps } from '../..';
+import { GaugeChartProps } from './types';
+import { GaugeChartClasses, GaugeChartClassKey } from './GaugeChartClasses';
 
-const GaugeChart: React.FC<GaugeChartProps> = ({
-    value,
-    subtitle,
-    min = 0,
-    max = 100,
-    unit = '',
-    width = 322,
-    height = 177,
-    color = dataVisLightPalette.primaryBlue,
-    trackColor = '#E0E0E0',
-    showValue = true,
-    valueFontSize,
-    unitFontSize = '20px',
-    arcThickness = 18,
-    startAngle = 180,
-    endAngle = 0,
-    centerY = '100%',
-    centerX = '50%',
-    label,
-    labelBackgroundColor,
-    labelFontColor,
-    tooltipText,
-    isThreshold = false,
-    thresholdLabelVariant = 'scale',
-    thresholdWarningValue = 60,
-    thresholdHealthyValue = 80,
-    thresholdGreenColor = Colors.green[700],
-    thresholdYellowColor = Colors.yellow[500],
-    thresholdRedColor = Colors.red[500],
-}) => {
+const useUtilityClasses = (ownerState: { classes?: GaugeChartClasses }): Record<GaugeChartClassKey, string> => {
+    const { classes } = ownerState;
+    const slots = {
+        root: ['root'],
+        value: ['value'],
+        unit: ['unit'],
+        aboveValue: ['aboveValue'],
+        belowValue: ['belowValue'],
+        scaleLabel: ['scaleLabel'],
+    };
+    return composeClasses(slots, (slot) => generateUtilityClass('BluiGaugeChart', slot), classes);
+};
+
+const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref) => {
+    const {
+        value,
+        aboveValue,
+        belowValue,
+        min = 0,
+        max = 100,
+        unit = '',
+        unitPosition = 'suffix',
+        showUnitInScaleLabels = false,
+        width = 240,
+        height = 177,
+        color = dataVisLightPalette.primaryBlue,
+        trackColor,
+        showValue = true,
+        valueFontSize,
+        unitFontSize = '20px',
+        arcThickness = 18,
+        startAngle = 180,
+        centerY = '100%',
+        centerX = '50%',
+        tooltipText,
+        thresholds,
+        thresholdLabelVariant = 'scale',
+        classes = {},
+        sx,
+        className,
+        ...otherProps
+    } = props;
+    const defaultClasses = useUtilityClasses({ classes });
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
+    // trackColor defaults to a theme-appropriate gray when not provided (light: #E0E0E0, dark: #30363F).
+    const resolvedTrackColor = trackColor ?? (isDarkMode ? '#30363F' : '#E0E0E0');
     const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];
     const thresholdScaleLabelColor = isDarkMode ? Colors.black[50] : '#353C44';
     const thresholdIntervalColor = isDarkMode ? '#11171D' : theme.palette.background.paper;
@@ -50,161 +68,125 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
         : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
 
-    // Normalize value between min and max
-    const normalizedValue = Math.min(Math.max(value, min), max);
+    // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
+    // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
+    // propagating NaN through every percentage calculation.
+    const safeValue = Number.isFinite(value) ? value : min;
+    const normalizedValue = Math.min(Math.max(safeValue, min), max);
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
 
+    // Enforce a symmetric arc clamped between a semicircle (180 -> 0) and the widest supported
+    // arc (215 -> -35). The end angle always mirrors the start about the vertical axis, and the
+    // start angle is clamped so adopters cannot create asymmetric or out-of-range arcs.
+    const MIN_START_ANGLE = 180;
+    const MAX_START_ANGLE = 215;
+    const resolvedStartAngle = Math.min(Math.max(startAngle, MIN_START_ANGLE), MAX_START_ANGLE);
+    const resolvedEndAngle = 180 - resolvedStartAngle;
+
     // Calculate arc span to determine text positioning
-    const arcSpan = Math.abs(startAngle - endAngle);
+    const arcSpan = Math.abs(resolvedStartAngle - resolvedEndAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
-    const isSemiCircleOrLarger = arcSpan >= 180;
-    const nonThresholdTrackColor =
-        theme.palette.mode === 'dark' && !isThreshold && isSemiCircleOrLarger ? '#30363F' : trackColor;
+    const hasThresholds = Array.isArray(thresholds) && thresholds.length > 0;
     const safeRange = max - min || 1;
-    const clampedWarningValue = Math.min(Math.max(thresholdWarningValue, min), max);
-    const clampedHealthyValue = Math.min(Math.max(thresholdHealthyValue, clampedWarningValue), max);
-    const warningPercentage = ((clampedWarningValue - min) / safeRange) * 100;
-    const healthyPercentage = ((clampedHealthyValue - min) / safeRange) * 100;
+    const toPercent = (v: number): number => ((Math.min(Math.max(v, min), max) - min) / safeRange) * 100;
 
-    // Determine arc color based on threshold mode
-    const getThresholdColor = (): string => {
-        if (normalizedValue > clampedHealthyValue) return thresholdGreenColor;
-        if (normalizedValue > clampedWarningValue) return thresholdYellowColor;
-        return thresholdRedColor;
-    };
-    const SafeListItemTag = ListItemTag as unknown as React.ComponentType<ListItemTagProps>;
+    // Build ordered zones from the thresholds list. Each zone spans [startPct, endPct] of the arc and
+    // carries its color. The final entry (typically without `ifBelow`) is the catch-all up to `max`.
+    const zones: Array<{ startPct: number; endPct: number; color: string }> = [];
+    if (hasThresholds) {
+        let lowerPct = 0;
+        thresholds.forEach((threshold, index) => {
+            const isLast = index === thresholds.length - 1;
+            const upperPct = isLast || threshold.ifBelow === undefined ? 100 : toPercent(threshold.ifBelow);
+            const endPct = Math.min(Math.max(upperPct, lowerPct), 100);
+            zones.push({ startPct: lowerPct, endPct, color: threshold.color });
+            lowerPct = endPct;
+        });
+        zones[zones.length - 1].endPct = 100;
+    }
 
-    const arcColor = isThreshold ? getThresholdColor() : color;
+    // The active color is the color of the zone the value falls into.
+    const activeZone = hasThresholds
+        ? (zones.find((zone) => percentage < zone.endPct) ?? zones[zones.length - 1])
+        : undefined;
+    const arcColor = activeZone ? activeZone.color : color;
 
-    // Determine default label for threshold mode
-    const getThresholdLabel = (): string => {
-        if (normalizedValue > clampedHealthyValue) return 'HEALTHY';
-        if (normalizedValue > clampedWarningValue) return 'MEDIUM RISK';
-        return 'HIGH RISK';
-    };
-    const healthyTagColor = isDarkMode ? Colors.green[200] : thresholdGreenColor;
-    const healthyTagBgColor = isDarkMode ? `${Colors.green[500]}33` : `${thresholdGreenColor}1A`;
-    const getThresholdLabelBgColor = (): string => {
-        if (normalizedValue > clampedHealthyValue) return healthyTagBgColor;
-        if (normalizedValue > clampedWarningValue) return thresholdYellowColor;
-        return thresholdRedColor;
-    };
-    const getThresholdLabelFontColor = (): string | undefined => {
-        if (normalizedValue > clampedHealthyValue) return healthyTagColor;
-        return undefined;
-    };
-    const shouldShowInfoIcon = isThreshold && thresholdLabelVariant === 'info';
-    const resolvedValueFontSize = valueFontSize ?? (isThreshold ? '64px' : '34px');
-    const resolvedValueLineHeight = isThreshold ? 'normal' : '40px';
-    const displayLabel = label ?? (isThreshold ? getThresholdLabel() : undefined);
-    const displayLabelBgColor = labelBackgroundColor ?? (isThreshold ? getThresholdLabelBgColor() : undefined);
-    const displayLabelFontColor = labelFontColor ?? (isThreshold ? getThresholdLabelFontColor() : undefined);
-    const displayTooltipText =
-        tooltipText ??
-        (shouldShowInfoIcon ? (
-            <>
-                {`High Risk: ${min}-${clampedWarningValue}`}
-                <br />
-                {`Medium Risk: ${clampedWarningValue + 1}-${clampedHealthyValue}`}
-                <br />
-                {`Healthy: ${clampedHealthyValue + 1}-${max}`}
-            </>
-        ) : undefined);
+    const shouldShowInfoIcon = hasThresholds && thresholdLabelVariant === 'info' && !!tooltipText;
+    // Size the value text by how much content it has to fit, not by threshold mode:
+    // a short value with no unit can be large, but many digits or a unit need a smaller font.
+    const valueDigitCount = (normalizedValue.toLocaleString().match(/\d/g) || []).length;
+    const useLargeValueFont = !unit && valueDigitCount <= 3;
+    const resolvedValueFontSize = valueFontSize ?? (useLargeValueFont ? '64px' : '34px');
+    const resolvedValueLineHeight = useLargeValueFont ? 'normal' : '40px';
 
-    // Helper function to convert hex color to rgba with opacity
-    const hexToRgba = (hex: string, alpha: number): string => {
-        const sanitizedHex = hex.replace('#', '');
-        const r = parseInt(sanitizedHex.substring(0, 2), 16);
-        const g = parseInt(sanitizedHex.substring(2, 4), 16);
-        const b = parseInt(sanitizedHex.substring(4, 6), 16);
-        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    // Combine a piece of text with the unit, honoring `unitPosition`. Used for the scale labels so
+    // they stay consistent with how the center value places its unit.
+    const withUnit = (text: string): string => {
+        if (!unit) return text;
+        return unitPosition === 'prefix' ? `${unit} ${text}` : `${text} ${unit}`;
     };
 
-    // Data for the filled arc and remaining track
-    const data = useMemo(() => {
-        if (isThreshold) {
-            const gapSize = 0.5; // 0.5% gap
-            const safeWarningPercentage = Math.max(warningPercentage, 0);
-            const safeHealthyPercentage = Math.max(healthyPercentage, warningPercentage);
-            const segments: Array<{ name: string; value: number; color: string }> = [];
-
-            const zone1Size = Math.max(safeWarningPercentage - gapSize, 0);
-            if (percentage <= zone1Size) {
-                segments.push({ name: 'filled-1', value: percentage, color: arcColor });
-                segments.push({
-                    name: 'track-1',
-                    value: zone1Size - percentage,
-                    color: hexToRgba(thresholdRedColor, 0.15),
+    // Data for the gauge. Each segment carries a `baseColor`/`baseOpacity` (the static, opaque
+    // background/track layer) and a `fillColor` (the colored value layer). Only the value layer
+    // animates on load; non-filled portions use a transparent fillColor so the base stays static.
+    const data: Array<{ value: number; baseColor: string; baseOpacity: number; fillColor: string }> = [];
+    if (hasThresholds) {
+        const gapSize = 0.5; // 0.5% divider between zones
+        zones.forEach((zone, index) => {
+            const isLast = index === zones.length - 1;
+            const drawGap = !isLast && zone.endPct > 0 && zone.endPct < 100;
+            const gapAfter = drawGap ? gapSize : 0;
+            const zoneEnd = Math.max(zone.endPct - gapAfter, zone.startPct);
+            const zoneWidth = zoneEnd - zone.startPct;
+            const filledInZone = Math.min(Math.max(percentage - zone.startPct, 0), zoneWidth);
+            const trackInZone = zoneWidth - filledInZone;
+            if (filledInZone > 0) {
+                data.push({ value: filledInZone, baseColor: zone.color, baseOpacity: 0.15, fillColor: arcColor });
+            }
+            if (trackInZone > 0) {
+                data.push({ value: trackInZone, baseColor: zone.color, baseOpacity: 0.15, fillColor: 'transparent' });
+            }
+            if (gapAfter > 0) {
+                data.push({
+                    value: gapAfter,
+                    baseColor: thresholdIntervalColor,
+                    baseOpacity: 1,
+                    fillColor: 'transparent',
                 });
-            } else {
-                segments.push({ name: 'filled-1', value: zone1Size, color: arcColor });
             }
+        });
+    } else {
+        data.push({ value: percentage, baseColor: resolvedTrackColor, baseOpacity: 1, fillColor: arcColor });
+        data.push({
+            value: 100 - percentage,
+            baseColor: resolvedTrackColor,
+            baseOpacity: 1,
+            fillColor: 'transparent',
+        });
+    }
 
-            if (safeWarningPercentage > 0 && safeWarningPercentage < 100) {
-                segments.push({ name: 'gap1', value: gapSize, color: thresholdIntervalColor });
-            }
-
-            const zone2Start = safeWarningPercentage;
-            const zone2Size = Math.max(safeHealthyPercentage - zone2Start - gapSize, 0);
-            if (percentage > zone2Start && percentage <= safeHealthyPercentage - gapSize) {
-                segments.push({ name: 'filled-2', value: percentage - zone2Start, color: arcColor });
-                segments.push({
-                    name: 'track-2',
-                    value: safeHealthyPercentage - gapSize - percentage,
-                    color: hexToRgba(thresholdYellowColor, 0.15),
-                });
-            } else if (percentage > safeHealthyPercentage - gapSize) {
-                segments.push({ name: 'filled-2', value: zone2Size, color: arcColor });
-            } else {
-                segments.push({ name: 'track-2', value: zone2Size, color: hexToRgba(thresholdYellowColor, 0.15) });
-            }
-
-            if (safeHealthyPercentage > 0 && safeHealthyPercentage < 100) {
-                segments.push({ name: 'gap2', value: gapSize, color: thresholdIntervalColor });
-            }
-
-            const zone3Start = safeHealthyPercentage;
-            const zone3Size = Math.max(100 - zone3Start, 0);
-            if (percentage > zone3Start) {
-                segments.push({ name: 'filled-3', value: percentage - zone3Start, color: arcColor });
-                segments.push({
-                    name: 'track-3',
-                    value: 100 - percentage,
-                    color: hexToRgba(thresholdGreenColor, 0.15),
-                });
-            } else {
-                segments.push({ name: 'track-3', value: zone3Size, color: hexToRgba(thresholdGreenColor, 0.15) });
-            }
-
-            return segments;
-        }
-
-        // Non-threshold mode: simple filled/track
-        return [
-            { name: 'filled', value: percentage, color: arcColor },
-            { name: 'track', value: 100 - percentage, color: nonThresholdTrackColor },
-        ];
-    }, [
-        arcColor,
-        healthyPercentage,
-        isThreshold,
-        nonThresholdTrackColor,
-        percentage,
-        thresholdGreenColor,
-        thresholdRedColor,
-        thresholdYellowColor,
-        thresholdIntervalColor,
-        warningPercentage,
-    ]);
-
-    // Calculate threshold label positions
-    const shouldShowThresholdLabels = isThreshold && thresholdLabelVariant === 'scale';
-    const containerWidth = 240;
-    const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number } => {
-        const totalAngle = startAngle - endAngle;
-        const angle = startAngle - (totalAngle * thresholdPercent) / 100;
+    // Boundary value labels (scale variant): min, each threshold boundary, then max.
+    const shouldShowThresholdLabels = hasThresholds && thresholdLabelVariant === 'scale';
+    const boundaryValues = hasThresholds
+        ? Array.from(
+              new Set([
+                  min,
+                  ...thresholds
+                      .map((threshold) => threshold.ifBelow)
+                      .filter((v): v is number => v !== undefined)
+                      .map((v) => Math.min(Math.max(v, min), max)),
+                  max,
+              ])
+          )
+        : [];
+    const containerWidth = width;
+    const arcOuterRadius = width / 2;
+    const arcInnerRadius = width / 2 - arcThickness;
+    const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number; cos: number } => {
+        const totalAngle = resolvedStartAngle - resolvedEndAngle;
+        const angle = resolvedStartAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
-        const radius = 134;
+        const radius = arcOuterRadius + 14;
 
         // Parse centerX and centerY percentages to get actual pixel positions
         const cxPercent = parseFloat(centerX) / 100;
@@ -215,115 +197,114 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
         return {
             x: cx + radius * Math.cos(angleRad),
             y: cy - radius * Math.sin(angleRad),
+            cos: Math.cos(angleRad),
         };
     };
-    const thresholdMinPosition = getThresholdLabelPosition(0);
-    const thresholdWarningPosition = getThresholdLabelPosition(warningPercentage);
-    const thresholdHealthyPosition = getThresholdLabelPosition(healthyPercentage);
-    const thresholdMaxPosition = getThresholdLabelPosition(100);
 
     return (
         <Box
-            sx={{
-                position: 'relative',
-                width,
-                height,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                '& .recharts-sector:focus, & .recharts-sector:focus-visible': {
-                    outline: 'none',
+            ref={ref}
+            className={clsx(defaultClasses.root, classes.root, className)}
+            data-testid="blui-gauge-chart-root"
+            role="meter"
+            aria-valuenow={normalizedValue}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuetext={unit ? withUnit(normalizedValue.toLocaleString()) : undefined}
+            sx={[
+                {
+                    position: 'relative',
+                    width,
+                    height,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    '& .recharts-sector:focus, & .recharts-sector:focus-visible': {
+                        outline: 'none',
+                    },
                 },
-            }}
+                ...(Array.isArray(sx) ? sx : [sx]),
+            ]}
+            {...otherProps}
         >
-            <ResponsiveContainer width={240} height="100%">
+            <ResponsiveContainer width={width} height="100%">
                 <PieChart>
+                    {/* Opaque base layer (track/zones/gaps) - static, does not animate on load */}
                     <Pie
                         data={data}
                         cx={centerX}
                         cy={centerY}
-                        startAngle={startAngle}
-                        endAngle={endAngle}
-                        innerRadius={120 - arcThickness}
-                        outerRadius={120}
+                        startAngle={resolvedStartAngle}
+                        endAngle={resolvedEndAngle}
+                        innerRadius={arcInnerRadius}
+                        outerRadius={arcOuterRadius}
+                        dataKey="value"
+                        stroke="none"
+                        paddingAngle={0}
+                        cornerRadius={1}
+                        isAnimationActive={false}
+                    >
+                        {data.map((entry, index) => (
+                            <Cell key={`base-${index}`} fill={entry.baseColor} fillOpacity={entry.baseOpacity} />
+                        ))}
+                    </Pie>
+                    {/* Colored value layer - the only part that animates on load */}
+                    <Pie
+                        data={data}
+                        cx={centerX}
+                        cy={centerY}
+                        startAngle={resolvedStartAngle}
+                        endAngle={resolvedEndAngle}
+                        innerRadius={arcInnerRadius}
+                        outerRadius={arcOuterRadius}
                         dataKey="value"
                         stroke="none"
                         paddingAngle={0}
                         cornerRadius={1}
                     >
                         {data.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
+                            <Cell key={`fill-${index}`} fill={entry.fillColor} />
                         ))}
                     </Pie>
                 </PieChart>
             </ResponsiveContainer>
             {shouldShowThresholdLabels && (
                 <>
-                    <Typography
-                        sx={{
-                            position: 'absolute',
-                            left: `calc(50% - 120px + ${thresholdMinPosition.x}px)`,
-                            top: `${thresholdMinPosition.y}px`,
-                            transform: 'translate(-50%, -50%)',
-                            fontSize: '14px',
-                            fontFamily: 'Open Sans, sans-serif',
-                            fontWeight: 400,
-                            color: thresholdScaleLabelColor,
-                        }}
-                    >
-                        {min}
-                    </Typography>
-                    <Typography
-                        sx={{
-                            position: 'absolute',
-                            left: `calc(50% - 120px + ${thresholdWarningPosition.x}px)`,
-                            top: `${thresholdWarningPosition.y}px`,
-                            transform: 'translate(-50%, -50%)',
-                            fontSize: '14px',
-                            fontFamily: 'Open Sans, sans-serif',
-                            fontWeight: 400,
-                            color: thresholdScaleLabelColor,
-                        }}
-                    >
-                        {clampedWarningValue}
-                    </Typography>
-                    <Typography
-                        sx={{
-                            position: 'absolute',
-                            left: `calc(50% - 120px + ${thresholdHealthyPosition.x}px)`,
-                            top: `${thresholdHealthyPosition.y}px`,
-                            transform: 'translate(-50%, -50%)',
-                            fontSize: '14px',
-                            fontFamily: 'Open Sans, sans-serif',
-                            fontWeight: 400,
-                            color: thresholdScaleLabelColor,
-                        }}
-                    >
-                        {clampedHealthyValue}
-                    </Typography>
-                    <Typography
-                        sx={{
-                            position: 'absolute',
-                            left: `calc(50% - 120px + ${thresholdMaxPosition.x}px)`,
-                            top: `${thresholdMaxPosition.y}px`,
-                            transform: 'translate(-50%, -50%)',
-                            fontSize: '14px',
-                            fontFamily: 'Open Sans, sans-serif',
-                            fontWeight: 400,
-                            color: thresholdScaleLabelColor,
-                        }}
-                    >
-                        {max}
-                    </Typography>
+                    {boundaryValues.map((boundaryValue) => {
+                        const position = getThresholdLabelPosition(toPercent(boundaryValue));
+                        return (
+                            <Typography
+                                key={boundaryValue}
+                                className={clsx(defaultClasses.scaleLabel, classes.scaleLabel)}
+                                sx={{
+                                    position: 'absolute',
+                                    left: `calc(50% - ${arcOuterRadius}px + ${position.x}px)`,
+                                    top: `${position.y}px`,
+                                    // Anchor labels radially so they grow away from the arc: right-side
+                                    // labels extend rightward, left-side leftward, top ones stay centered.
+                                    // This keeps wider labels (e.g. with a unit) from overlapping the arc.
+                                    transform: `translate(${-50 + 50 * position.cos}%, -50%)`,
+                                    fontSize: '14px',
+                                    fontWeight: 400,
+                                    color: thresholdScaleLabelColor,
+                                    whiteSpace: 'nowrap',
+                                }}
+                            >
+                                {showUnitInScaleLabels
+                                    ? withUnit(boundaryValue.toLocaleString())
+                                    : boundaryValue.toLocaleString()}
+                            </Typography>
+                        );
+                    })}
                 </>
             )}
-            {(showValue || displayLabel || subtitle) && (
+            {(showValue || aboveValue || shouldShowInfoIcon || belowValue) && (
                 <Box
                     sx={{
                         position: 'absolute',
                         ...(isLargerThanSemiCircle
                             ? {
-                                  top: isThreshold ? '55%' : '50%',
+                                  top: hasThresholds ? '55%' : '50%',
                                   left: '50%',
                                   transform: 'translate(-50%, -50%)',
                               }
@@ -338,13 +319,14 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                         textAlign: 'center',
                     }}
                 >
-                    {displayLabel && (
+                    {(aboveValue || shouldShowInfoIcon) && (
                         <Box
+                            className={clsx(defaultClasses.aboveValue, classes.aboveValue)}
                             sx={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                ...(isThreshold
+                                ...(hasThresholds
                                     ? {
                                           position: 'absolute',
                                           bottom: '100%',
@@ -358,24 +340,18 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                       }),
                             }}
                         >
-                            <SafeListItemTag
-                                label={displayLabel}
-                                backgroundColor={displayLabelBgColor}
-                                fontColor={displayLabelFontColor}
-                            />
-                            {displayTooltipText ? (
-                                <Box
-                                    sx={{
-                                        position: 'absolute',
-                                        left: '100%',
-                                        ml: 0.5,
-                                        top: '50%',
-                                        transform: 'translateY(-50%)',
-                                        display: 'inline-flex',
-                                    }}
-                                >
+                            <Box
+                                sx={{
+                                    position: 'relative',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                {aboveValue}
+                                {shouldShowInfoIcon ? (
                                     <Tooltip
-                                        title={displayTooltipText}
+                                        title={tooltipText}
                                         arrow
                                         slotProps={{
                                             tooltip: {
@@ -384,7 +360,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                                     color: tooltipTextColor,
                                                     border: `1px solid ${tooltipBorderColor}`,
                                                     boxShadow: tooltipBoxShadow,
-                                                    fontFamily: 'Open Sans, sans-serif',
+                                                    fontFamily: theme.typography.fontFamily,
                                                     fontSize: '16px',
                                                     fontWeight: 400,
                                                     lineHeight: '24px',
@@ -407,34 +383,38 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                                 fontSize: '16px',
                                                 color: Colors.gray[500],
                                                 cursor: 'pointer',
+                                                ...(aboveValue
+                                                    ? {
+                                                          position: 'absolute',
+                                                          left: '100%',
+                                                          top: '50%',
+                                                          transform: 'translateY(-50%)',
+                                                          ml: 0.5,
+                                                      }
+                                                    : {}),
                                             }}
                                         />
                                     </Tooltip>
-                                </Box>
-                            ) : null}
+                                ) : null}
+                            </Box>
                         </Box>
                     )}
                     {showValue && (
-                        <>
-                            <Typography
-                                sx={{
-                                    fontFamily: '"Open Sans", sans-serif',
-                                    fontWeight: 600,
-                                    fontSize: resolvedValueFontSize,
-                                    lineHeight: resolvedValueLineHeight,
-                                    fontStyle: 'normal',
-                                    color: valueTextColor,
-                                    textAlign: 'center',
-                                    mt: isThreshold ? 0 : 1,
-                                    ...(isThreshold ? { transform: 'translateY(-6px)' } : {}),
-                                }}
-                            >
-                                {normalizedValue.toLocaleString()}
-                            </Typography>
-                            {unit && (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'baseline',
+                                justifyContent: 'center',
+                                columnGap: 0.5,
+                                mt: hasThresholds ? 0 : 1,
+                                ...(hasThresholds ? { transform: 'translateY(-6px)' } : {}),
+                            }}
+                        >
+                            {unit && unitPosition === 'prefix' && (
                                 <Typography
+                                    className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
-                                        fontFamily: 'Open Sans, sans-serif',
                                         fontWeight: 300,
                                         fontSize: unitFontSize,
                                         color: valueTextColor,
@@ -443,19 +423,44 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                     {unit}
                                 </Typography>
                             )}
-                        </>
+                            <Typography
+                                className={clsx(defaultClasses.value, classes.value)}
+                                sx={{
+                                    fontWeight: 600,
+                                    fontSize: resolvedValueFontSize,
+                                    lineHeight: resolvedValueLineHeight,
+                                    fontStyle: 'normal',
+                                    color: valueTextColor,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {normalizedValue.toLocaleString()}
+                            </Typography>
+                            {unit && unitPosition === 'suffix' && (
+                                <Typography
+                                    className={clsx(defaultClasses.unit, classes.unit)}
+                                    sx={{
+                                        fontWeight: 300,
+                                        fontSize: unitFontSize,
+                                        color: valueTextColor,
+                                    }}
+                                >
+                                    {unit}
+                                </Typography>
+                            )}
+                        </Box>
                     )}
-                    {subtitle ? (
+                    {belowValue ? (
                         <Typography
+                            className={clsx(defaultClasses.belowValue, classes.belowValue)}
                             sx={{
-                                fontFamily: 'Open Sans, sans-serif',
                                 fontWeight: 400,
                                 fontSize: '16px',
                                 lineHeight: 'normal',
                                 color: valueTextColor,
                                 textAlign: 'center',
                                 whiteSpace: 'nowrap',
-                                ...(isThreshold
+                                ...(hasThresholds
                                     ? {
                                           position: 'absolute',
                                           top: '100%',
@@ -469,13 +474,15 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
                                       }),
                             }}
                         >
-                            {subtitle}
+                            {belowValue}
                         </Typography>
                     ) : null}
                 </Box>
             )}
         </Box>
     );
-};
+});
+
+GaugeChart.displayName = 'GaugeChart';
 
 export default GaugeChart;
