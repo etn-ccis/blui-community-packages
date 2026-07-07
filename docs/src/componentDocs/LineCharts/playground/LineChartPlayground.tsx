@@ -52,7 +52,7 @@ const inputConfig: InputConfig = [
   {
     id: "size",
     type: "select",
-    typeLabel: `'small', 'medium', 'large'`,
+    typeLabel: `'small' | 'medium' | 'large'`,
     description: "Size of the line chart",
     required: false,
     initialValue: "medium",

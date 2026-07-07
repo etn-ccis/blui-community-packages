@@ -852,7 +852,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 ))}
             <ResponsiveContainer height={maxHeight}>
                 <RechartsLineChart
-                    data={data}
+                    data={isPredictiveData ? undefined : data}
                     margin={{
                         left: size === 'large' ? 16 : 8,
                         right: size === 'large' ? 24 : 16,
