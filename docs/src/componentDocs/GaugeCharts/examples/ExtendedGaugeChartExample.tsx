@@ -17,7 +17,6 @@ export const ExtendedGaugeExample = (): JSX.Element => (
       unit="kW"
       color="#005EB8"
       startAngle={200}
-      endAngle={-20}
       height={280}
       centerY="55%"
     />
