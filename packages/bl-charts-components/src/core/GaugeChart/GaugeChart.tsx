@@ -8,7 +8,7 @@ import clsx from 'clsx';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette } from '../../tokens/colors';
-import { GaugeChartProps } from '../..';
+import { GaugeChartProps } from './types';
 import { GaugeChartClasses, GaugeChartClassKey } from './GaugeChartClasses';
 
 const useUtilityClasses = (ownerState: { classes?: GaugeChartClasses }): Record<GaugeChartClassKey, string> => {
@@ -68,8 +68,11 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
         : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
 
-    // Normalize value between min and max
-    const normalizedValue = Math.min(Math.max(value, min), max);
+    // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
+    // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
+    // propagating NaN through every percentage calculation.
+    const safeValue = Number.isFinite(value) ? value : min;
+    const normalizedValue = Math.min(Math.max(safeValue, min), max);
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
 
     // Enforce a symmetric arc clamped between a semicircle (180 -> 0) and the widest supported
@@ -203,6 +206,11 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             ref={ref}
             className={clsx(defaultClasses.root, classes.root, className)}
             data-testid="blui-gauge-chart-root"
+            role="meter"
+            aria-valuenow={normalizedValue}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuetext={unit ? withUnit(normalizedValue.toLocaleString()) : undefined}
             sx={[
                 {
                     position: 'relative',
@@ -277,7 +285,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                     // This keeps wider labels (e.g. with a unit) from overlapping the arc.
                                     transform: `translate(${-50 + 50 * position.cos}%, -50%)`,
                                     fontSize: '14px',
-                                    fontFamily: 'Open Sans, sans-serif',
                                     fontWeight: 400,
                                     color: thresholdScaleLabelColor,
                                     whiteSpace: 'nowrap',
@@ -353,7 +360,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                                     color: tooltipTextColor,
                                                     border: `1px solid ${tooltipBorderColor}`,
                                                     boxShadow: tooltipBoxShadow,
-                                                    fontFamily: 'Open Sans, sans-serif',
+                                                    fontFamily: theme.typography.fontFamily,
                                                     fontSize: '16px',
                                                     fontWeight: 400,
                                                     lineHeight: '24px',
@@ -408,7 +415,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                 <Typography
                                     className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
-                                        fontFamily: 'Open Sans, sans-serif',
                                         fontWeight: 300,
                                         fontSize: unitFontSize,
                                         color: valueTextColor,
@@ -420,7 +426,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                             <Typography
                                 className={clsx(defaultClasses.value, classes.value)}
                                 sx={{
-                                    fontFamily: '"Open Sans", sans-serif',
                                     fontWeight: 600,
                                     fontSize: resolvedValueFontSize,
                                     lineHeight: resolvedValueLineHeight,
@@ -435,7 +440,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                 <Typography
                                     className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
-                                        fontFamily: 'Open Sans, sans-serif',
                                         fontWeight: 300,
                                         fontSize: unitFontSize,
                                         color: valueTextColor,
@@ -450,7 +454,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                         <Typography
                             className={clsx(defaultClasses.belowValue, classes.belowValue)}
                             sx={{
-                                fontFamily: 'Open Sans, sans-serif',
                                 fontWeight: 400,
                                 fontSize: '16px',
                                 lineHeight: 'normal',
