@@ -1,52 +1,98 @@
-## data
+## Data
 
-| Key       | Description                                                                 | Type     | Example  |
-|-----------|-----------------------------------------------------------------------------|----------|----------|
-| `name`    | The name or label for the data point.                                       | `string` | `'Mon'`  |
-| `dataKey` | The value for a specific data series (e.g., `Battery`, `EV Charger`, `Battery1`, `EV Charger1`). The value can be positive or negative. | `number` | `4000`   |
+The `data` prop is an array of records. Each record holds the `xAxisKey` value plus one entry per line series.
 
-## dataPredictive
+| Key          | Description                                                                                              | Type                 | Example |
+|--------------|---------------------------------------------------------------------------------------------------------|----------------------|---------|
+| `[xAxisKey]` | The x-axis value for the data point (the key matches the `xAxisKey` prop, e.g. `name` or `x`).          | `string` or `number` | `'Jun'` |
+| `[dataKey]`  | The value for a specific line series (the key matches a line's `dataKey`). Can be positive or negative. | `number`             | `4000`  |
 
-| Key          | Description                                                                 | Type       | Example                                   |
-|--------------|-----------------------------------------------------------------------------|------------|-------------------------------------------|
-| `id`         | Unique identifier for the data field.                                       | `string`   | `'12345678-1234-1234-0000-123456789001'` |
-| `dataUnit`   | The unit of the data (e.g., `kW`).                                          | `string`   | `'kW'`                                   |
-| `name`       | The name or label for the data field.                                       | `string`   | `'Battery'`                              |
-| `dataType`   | The type of data (e.g., `storage`, `grid`).                                 | `string`   | `'storage'`                              |
-| `aggregate`  | Aggregate value of the data.                                               | `string`   | `'9.0'`                                  |
-| `step`       | The time step for the data.                                                | `string`   | `'5_min'`                                |
-| `measured`   | Array of measured data points with `x` (timestamp) and `y` (value).         | `Array`    | `[{ x: 1640995210, y: 0.72 }]`           |
-| `forecast`   | Array of forecasted data points with `x` (timestamp) and `y` (value).       | `Array`    | `[{ x: 1641037510, y: 3.03 }]`           |
+## Predictive Data
+
+For a predictive line chart (`type="predictive"`), `data` is an array of series records. Each record contains a measured segment and a forecast segment, where each point is an `{ x, y }` pair (the `x` key matches `xAxisKey` and the `y` key matches `yAxisKey`).
+
+| Key        | Description                                                                                  | Type    | Example                                    |
+|------------|----------------------------------------------------------------------------------------------|---------|--------------------------------------------|
+| `name`     | The identifier for the series (referenced by a predictive line's `dataKey`).                 | `string` | `'Electric Grid'`                          |
+| `measured` | Array of measured data points. Each point holds the `xAxisKey` (`x`) and `yAxisKey` (`y`) values. | `Array<Record<string, any>>` | `[{ x: '00:00', y: 100 }]` |
+| `forecast` | Array of forecasted data points. Each point holds the `xAxisKey` (`x`) and `yAxisKey` (`y`) values. | `Array<Record<string, any>>` | `[{ x: '18:00', y: 150 }]` |
 
 ## LineChart
 
-| Prop Name         | Description                                                                 | Type                                   | Required | Default     |
-|-------------------|-----------------------------------------------------------------------------|----------------------------------------|----------|-------------|
-| `data`            | The dataset to be displayed in the line chart. For standard charts, it is an array of objects with `name` and `dataKey` values. For predictive charts, it includes `fields` with properties like `id`, `dataUnit`, `name`, `measured`, and `forecast`. | `Array` or `Object` | Yes |    |
-| `lines`           | An array of objects defining the lines to display. For standard charts, each object includes `dataKey` and optional styling (`stroke`, `dot`). For predictive charts, it includes additional keys like `dataKey1`, `dataKey2`, `dataLabel1`, and `dataLabel2`. | `Array` | Yes |    |
-| `type`            | The type of line chart to display. (`'standard'` or `'predictive'`)         | `string`                               | Yes      |             |
-| `xAxisKey`        | The key in the dataset that represents the x-axis values.                   | `string`                               | Yes      |             |
-| `yAxisUnit`       | The unit to be displayed on the y-axis.                                     | `string`                               | No       |             |
-| `legendType`      | The type of legend to display. (`'standard'`, `'interactive'`, or `'none'`) | `string`                               | No       | `'none'`    |
-| `tooltipType`     | The type of tooltip to display. For standard (`'single'`, `'multi'`, or `'none'`) for predctive (`'multi'`, or `'none'`)       | `string`                               | No       | `'none'`    |
-| `dots`            | Whether to display dots on the line chart.                                  | `boolean`                              | No       | `false`     |
-| `xRefLineValue`   | The value for the x-axis reference line. (For standard string for predvtive number)                                   | `string` or `number`                   | No       |             |
-| `yRefLineValue`   | The value for the y-axis reference line.                                    | `number`                               | No       |             |
-| `xRefLabelText`   | The label text for the x-axis reference line.                               | `string`                               | No       |             |
-| `yRefLabelText`   | The label text for the y-axis reference line.                               | `string`                               | No       |             |
-| `xRefLineStyle`   | The style of the X reference line label. (`'text'`, `'chip'`)               | `string`                               | No       | `'text'`    |
-| `yRefLineStyle`   | The style of the Y reference line label. (`'text'`, `'chip'`)               | `string`                               | No       | `'text'`    |
-| `underlays`       | The type of underlay to display. (`'horizontal'`, `'vertical'`)             | `string`                               | No       |             |
-| `underlayLine`    | Whether to display reference lines at the underlay boundaries.              | `boolean`                              | No       | `false`     |
-| `thresholdOne`    | The first threshold value for horizontal underlays. If not provided, it is calculated as 75% of the maximum value in the dataset. | `number`                               | No       | calculated  |
-| `thresholdTwo`    | The second threshold value for horizontal underlays. If not provided, it is calculated as 93% of the maximum value in the dataset.| `number`                               | No       | calculated  |
-| `startOfRange`    | The start value for vertical underlays. If not provided, it is calculated as the value at 33% of the dataset's range.             | `string` or `number`                   | No       | calculated  |
-| `endOfRange`      | The end value for vertical underlays. If not provided, it is calculated as the value at 66% of the dataset's range.               | `string` or `number`                   | No       | calculated  |
-| `underlayTextOne` | The label text for the first underlay boundary.                             | `string`                               | No       |             |
-| `underlayTextTwo` | The label text for the second underlay boundary.                            | `string`                               | No       |             |
-| `useMinMaxDomain` | Whether to use the minimum and maximum values of the dataset for the Y-axis domain. | `boolean`                      | No       | `false`     |
-| `yAxisKey`        | The key in the dataset that represents the y-axis values. | `string`    | No (Standard) / Yes (Predictive) |   |
-| `size`            | The size of the chart. (`'small'`, `'medium'`, `'large'`)                    | `string`                               | No       |             |
-| `thresholdOneIcon`  | The icon to display for the first threshold.                              | `JSX.Element`                          | No       |             |
-| `thresholdTwoIcon`  | The icon to display for the second threshold.                             | `JSX.Element`                          | No       |             |
-| `criticalRangeIcon` | The icon to display for the critical range.                              | `JSX.Element`                          | No       |             |
+The `LineChart` props are a discriminated union based on the `type` prop. Props marked _(standard)_ or _(predictive)_ only apply to that chart type; all others are shared.
+
+| Prop Name         | Description                                                                                                                           | Type                                                                                                        | Required                         | Default   |
+|-------------------|-------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|----------------------------------|-----------|
+| `type`            | The type of line chart to display.                                                                                                  | `'standard'` \| `'predictive'`                                                                              | Yes                              |           |
+| `data`            | The dataset to be displayed in the line chart.                                                                                      | `Array<Record<string, any>>`                                                                                | Yes                              |           |
+| `lines`           | An array of objects defining the lines to display. Shape depends on `type` (see [line](#line) and [predictiveLine](#predictiveline)). | `Array`                                                                                                      | Yes                              |           |
+| `xAxisKey`        | The key in the dataset that represents the x-axis values.                                                                           | `string`                                                                                                    | Yes                              |           |
+| `yAxisKey`        | The key in the dataset that represents the y-axis values.                                                                           | `string`                                                                                                    | No (standard) / Yes (predictive) |           |
+| `yAxisUnit`       | The unit to be displayed on the y-axis.                                                                                             | `string`                                                                                                    | No                               |           |
+| `tooltipType`     | The type of tooltip to display.                                                                                                     | `'single'` \| `'multi'` \| `'none'`                                                                        | No                               |           |
+| `legendType`      | The type of legend to display.                                                                                                      | `'standard'` \| `'interactive'` \| `'none'`                                                                | No                               |           |
+| `lineType`        | The interpolation used to draw the lines.                                                                                           | `'linear'` \| `'monotone'` \| `'step'` \| `'stepBefore'` \| `'stepAfter'`                                  | No                               |           |
+| `dots`            | Whether to display dots on the line chart.                                                                                          | `boolean`                                                                                                   | No                               | `false`   |
+| `size`            | The size of the chart.                                                                                                             | `'small'` \| `'medium'` \| `'large'`                                                                       | No                               |           |
+| `chartWidth`      | The width of the chart.                                                                                                            | `string` \| `number`                                                                                        | No                               |           |
+| `xAxisInterval`   | The interval of x-axis ticks (Recharts `AxisInterval`).                                                                            | `number` \| `'preserveStart'` \| `'preserveEnd'` \| `'preserveStartEnd'` \| `'equidistantPreserveStart'` | No                               |           |
+| `useMinMaxDomain` | Whether to use the minimum and maximum values of the dataset for the y-axis domain.                                                | `boolean`                                                                                                   | No                               | `false`   |
+| `underlay`        | A custom underlay element rendered behind the chart lines. See [ChartUnderlay](#chartunderlay).                                     | `React.ReactElement<ChartUnderlayProps>`                                                                    | No                               |           |
+| `thresholds`      | An array of thresholds that recolor the line above a given value. See [threshold](#threshold).                                      | `Array`                                                                                                     | No                               |           |
+| `xReferenceLines` | An array of vertical reference lines with optional labels. See [referenceLine](#referenceline).                                     | `Array`                                                                                                     | No                               |           |
+| `yReferenceLines` | An array of horizontal reference lines with optional labels. See [referenceLine](#referenceline).                                   | `Array`                                                                                                     | No                               |           |
+
+## line
+
+Shape of each object in the `lines` array when `type` is `'standard'`.
+
+| Key         | Description                                            | Type      | Required | Example     |
+|-------------|-------------------------------------------------------|-----------|----------|-------------|
+| `dataKey`   | The key in the dataset for this line series.          | `string`  | Yes      | `'Power'`   |
+| `stroke`    | The color of the line.                                | `string`  | No       | `'#005EB8'` |
+| `dataLabel` | A custom label for the line (used in legend/tooltip). | `string`  | No       | `'Battery'` |
+| `dot`       | Whether to display dots on this line.                 | `boolean` | No       | `false`     |
+
+## predictiveLine
+
+Shape of each object in the `lines` array when `type` is `'predictive'`.
+
+| Key          | Description                                        | Type     | Required | Example                   |
+|--------------|---------------------------------------------------|----------|----------|---------------------------|
+| `dataKey`    | The key in the dataset for this line series.      | `string` | Yes      | `'Electric Grid'`         |
+| `dataKey1`   | The key for the measured portion of the series.   | `string` | Yes      | `'measured'`              |
+| `dataKey2`   | The key for the forecasted portion of the series. | `string` | Yes      | `'forecast'`              |
+| `dataLabel1` | The label for the measured portion.               | `string` | Yes      | `'ElectricGridMeasured'`  |
+| `dataLabel2` | The label for the forecasted portion.             | `string` | Yes      | `'ElectricGridPredicted'` |
+| `stroke`     | The color of the line.                            | `string` | No       | `'#0088f2'`               |
+
+## threshold
+
+Shape of each object in the `thresholds` array.
+
+| Key       | Description                                               | Type                 | Required | Example     |
+|-----------|----------------------------------------------------------|----------------------|----------|-------------|
+| `ifAbove` | The value above which the line is recolored.             | `number` \| `string` | Yes      | `110`       |
+| `color`   | The color applied to the line above the `ifAbove` value. | `string`             | No       | `'#F0CB2F'` |
+
+## referenceLine
+
+Shape of each object in the `xReferenceLines` and `yReferenceLines` arrays.
+
+| Key     | Description                                   | Type                 | Required | Example  |
+|---------|-----------------------------------------------|----------------------|----------|----------|
+| `value` | The axis value where the reference line sits. | `string` \| `number` | Yes      | `110`    |
+| `label` | The label text for the reference line.        | `string`             | No       | `'50%'`  |
+| `style` | The style of the reference line label.        | `'text'` \| `'chip'` | No       | `'text'` |
+
+## ChartUnderlay
+
+The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
+
+| Prop Name     | Description                                          | Type                           | Required | Default           |
+|---------------|-----------------------------------------------------|--------------------------------|----------|-------------------|
+| `orientation` | The direction of the threshold bands.               | `'horizontal'` \| `'vertical'` | Yes      |                   |
+| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
+| `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
+| `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
+| `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
