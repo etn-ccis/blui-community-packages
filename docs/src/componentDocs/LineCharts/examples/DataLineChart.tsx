@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock } from "../../../shared";
 
@@ -86,7 +85,7 @@ const codeSnippet2 = `export const dataPredictive = [
     ],
   },
   // ...
-`;
+]`;
 
 export const DataLineChart = (): JSX.Element => (
   <Box
