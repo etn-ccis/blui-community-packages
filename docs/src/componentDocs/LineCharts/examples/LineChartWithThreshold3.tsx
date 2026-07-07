@@ -3,8 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithThreshold3Example } from "./LineChartWithThreshold3Example";
 
-const codeSnippet = 
-`<LineChart
+const codeSnippet = `<LineChart
   type="standard"
   data={data}
   xAxisKey="name"

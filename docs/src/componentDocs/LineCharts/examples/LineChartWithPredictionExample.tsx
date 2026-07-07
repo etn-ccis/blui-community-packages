@@ -2,7 +2,6 @@ import { ExampleShowcase } from "../../../shared";
 import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
 import { predictiveData } from "../../data/Linedata";
 
-
 export const LineChartWithPredictionExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
@@ -60,7 +59,7 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
         <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
       }
       xReferenceLines={[
-        {value: "18:00", label: "current time", style: "chip"}
+        { value: "18:00", label: "current time", style: "chip" },
       ]}
     />
   </ExampleShowcase>

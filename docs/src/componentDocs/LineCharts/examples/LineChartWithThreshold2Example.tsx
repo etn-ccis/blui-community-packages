@@ -52,7 +52,7 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
         { ifAbove: 215, color: "#CA3C3D" },
       ]}
       yReferenceLines={[
-       { value: 110, label: "50%", style: "text" },
+        { value: 110, label: "50%", style: "text" },
         { value: 215, label: "80%", style: "text" },
       ]}
     />

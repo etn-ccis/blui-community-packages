@@ -131,10 +131,6 @@ export type FindMinAndMaxYAxisValuesProps = {
     lines: Array<StandardLine | PredictiveLine>;
 };
 
-export type UnderLayValuesProps = {
-    data: Array<Record<string, any>>;
-};
-
 export type MultiPointTooltipWithHeadingEpochProps = {
     active?: boolean;
     payload?: any[];
@@ -159,19 +155,5 @@ export type SinglePointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    lines: Array<{ dataKey: string; stroke?: string }>;
-};
-
-export type FindMinAndMaxXAxisValuesPredictionProps = {
-    data: any[];
-    lines: Array<{ dataKey1: string; dataKey2: string }>;
-    xAxisKey: string;
-};
-
-export type UnderLayValuesForTimeDataPredictionProps = {
-    data: any[];
-    dataKey1: string;
-    dataKey2: string;
-    yAxisKey: string;
-    xAxisKey: string;
+    lines: Array<{ dataKey?: string; name?: string; stroke?: string }>;
 };

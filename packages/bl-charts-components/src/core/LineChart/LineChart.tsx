@@ -20,11 +20,8 @@ import {
     LineChartYChannelValueLabelProps,
     LineChartCustomRefLabelProps,
     LineChartCheckboxLegendProps,
-    // UnderLayValuesProps,
     FindMinAndMaxYAxisValuesProps,
     LineChartMultiPointTooltipWithHeadingProps,
-    // FindMinAndMaxXAxisValuesPredictionProps,
-    // UnderLayValuesForTimeDataPredictionProps,
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
@@ -214,31 +211,6 @@ const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProp
     };
 };
 
-// UnderLayValues generates dummy values for the underlay. This is used to cut down on the complexity
-// const UnderLayValues = ({ data }: UnderLayValuesProps): [number, number, string, string] => {
-//     const dataValues: number[] = [];
-//     const length = Object.keys(data).length;
-//     const maxTick = Math.floor(length / 2);
-//     let verTickOne;
-//     let verTickTwo;
-
-//     for (let i = 0; i < length; i += 1) {
-//         const currentObject = data[i];
-//         verTickOne = data[maxTick - 2];
-//         verTickTwo = data[maxTick + 2];
-//         Object.keys(currentObject).forEach((key) => {
-//             if (Object.prototype.hasOwnProperty.call(currentObject, key)) {
-//                 if (typeof currentObject[key] === 'number') {
-//                     dataValues.push(currentObject[key]);
-//                 }
-//             }
-//         });
-//     }
-
-//     const MaxValue = Math.max(...dataValues);
-//     return [0.75 * MaxValue, 0.93 * MaxValue, verTickOne?.name ?? '', verTickTwo?.name ?? ''];
-// };
-
 // Tooltip with a colored dot for the color of the line or bar, the name and the value.
 // The heading is the x-axis value.
 const MultiPointTooltipWithHeading = ({
@@ -356,9 +328,14 @@ const SinglePointTooltipWithHeading = ({
     const isDarkMode = theme.palette.mode === 'dark';
 
     if (active && (payload?.length ?? 0) > 0 && lines?.length > 0) {
-        const hoveredLine = lines.find((line) => (payload ?? []).some((p) => p.dataKey === line.dataKey));
+        // Match the hovered series by its `name` first, falling back to `dataKey`. Predictive charts
+        // render every <Line> with the same dataKey (yAxisKey), so only the Line `name` (dataLabel)
+        // distinguishes the series; matching on dataKey alone would never resolve the hovered line.
+        const matchesLine = (p: any, line: { dataKey?: string; name?: string }): boolean =>
+            (line.name !== null && p.name === line.name) || (line.dataKey !== null && p.dataKey === line.dataKey);
+        const hoveredLine = lines.find((line) => (payload ?? []).some((p) => matchesLine(p, line)));
         if (!hoveredLine) return null;
-        const hoveredPayload = (payload ?? []).find((p) => p.dataKey === hoveredLine.dataKey);
+        const hoveredPayload = (payload ?? []).find((p) => matchesLine(p, hoveredLine));
         if (!hoveredPayload) return null;
         // Use the line's solid stroke for the dot color and fall back to the payload stroke otherwise.
         const dotColor = hoveredLine.stroke ?? hoveredPayload.stroke;
@@ -434,69 +411,6 @@ const SinglePointTooltipWithHeading = ({
     }
     return null;
 };
-
-//----------------------------------------------------------------------------------------------------
-//                                        Custom functions for Predictive Line Chart
-//----------------------------------------------------------------------------------------------------
-
-// function to iterate through json array and return max
-// const getMaxPrediction = (arr: Array<Record<string, any>>, prop: string): Record<string, any> | undefined => {
-//     let max;
-//     for (let i = 0; i < arr.length; i += 1) {
-//         if (max === null || max === undefined || parseInt(arr[i][prop], 10) > parseInt(max[prop], 10)) {
-//             max = arr[i];
-//         }
-//     }
-//     return max;
-// };
-
-// function to return the highest and lowest value for the XAxis. This is specific to the predictive data format
-// const FindMinAndMaxXAxisValuesPrediction = ({
-//     data,
-//     lines,
-//     xAxisKey,
-// }: FindMinAndMaxXAxisValuesPredictionProps): { min: number; max: number } => {
-//     let min = 0;
-//     let max = 0;
-
-//     if (data) {
-//         min = data[0][lines[0].dataKey1][0][xAxisKey];
-//         max = data[0][lines[0].dataKey2][data[0][lines[0].dataKey2].length - 1][xAxisKey];
-
-//         data.forEach((lineData, i) => {
-//             if (min > lineData[lines[i].dataKey1][0][xAxisKey]) {
-//                 min = lineData[lines[i].dataKey1][0][xAxisKey];
-//             }
-//             if (max < lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey]) {
-//                 max = lineData[lines[i].dataKey2][lineData[lines[0].dataKey2].length - 1][xAxisKey];
-//             }
-//         });
-//     }
-//     return { min, max };
-// };
-
-// // function to return dummy values for underlay with epoch type x axis
-// const UnderLayValuesForTimeDataPrediction = ({
-//     data,
-//     dataKey1,
-//     dataKey2,
-//     yAxisKey,
-//     xAxisKey,
-// }: UnderLayValuesForTimeDataPredictionProps): [number, number, string | number, string | number] => {
-//     let globalMax = 0;
-//     let startOfRange;
-//     let endOfRange;
-//     for (let i = 0; i < data.length; i += 1) {
-//         const { [dataKey1]: actual } = data[i];
-//         const { [dataKey2]: predict } = data[i];
-//         const maxActual = getMaxPrediction(actual, yAxisKey);
-//         const maxForecast = getMaxPrediction(predict, yAxisKey);
-//         globalMax = Math.max(globalMax, maxActual?.[yAxisKey] ?? 0, maxForecast?.[yAxisKey] ?? 0);
-//         startOfRange = actual[Math.floor(actual.length / 3)][xAxisKey];
-//         endOfRange = predict[Math.floor(predict.length * 0.66)][xAxisKey];
-//     }
-//     return [0.75 * globalMax, 0.96 * globalMax, startOfRange, endOfRange];
-// };
 
 const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
@@ -678,7 +592,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
-    const [activeLine, setActiveLine] = useState<Array<{ dataKey: string; stroke?: string }>>([]);
+    const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
     const wrapperRef = useRef();
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -747,73 +661,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return null;
     })();
 
-    // const lowestValue = isPredictiveData
-    //     ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).min
-    //     : FindMinAndMaxYAxisValues({ array: data, lines }).min;
-
-    // const highestValue = isPredictiveData
-    //     ? FindMinAndMaxXAxisValuesPrediction({ data, lines, xAxisKey }).max
-    //     : FindMinAndMaxYAxisValues({ array: data, lines }).max;
-
-    // const [calculatedThresholdOne, calculatedThresholdTwo, calculatedStartOfRange, calculatedEndOfRange] =
-    //     isPredictiveData
-    //         ? UnderLayValuesForTimeDataPrediction({
-    //               data,
-    //               dataKey1: lines[0]?.dataKey1,
-    //               dataKey2: lines[0]?.dataKey2,
-    //               yAxisKey,
-    //               xAxisKey,
-    //           })
-    //         : UnderLayValues({ data });
-
-    // Use props if provided, otherwise use calculated values
-    // const ThresholdOne = thresholdOne ?? calculatedThresholdOne;
-    // const ThresholdTwo = thresholdTwo ?? calculatedThresholdTwo;
-    // const StartOfRange = startOfRange ?? calculatedStartOfRange;
-    // const EndOfRange = endOfRange ?? calculatedEndOfRange;
-
-    // let tickArraySmall: number[] = [];
-    // let tickArrayMedium: number[] = [];
-    // let tickArrayLarge: number[] = [];
-
-    // if (type === 'predictive') {
-    //     tickArraySmall = [
-    //         data[0][lines[0].dataKey1][0][xAxisKey],
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 23 * 3600,
-    //     ];
-    //     tickArrayMedium = [
-    //         data[0][lines[0].dataKey1][0][xAxisKey],
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
-    //     ];
-    //     tickArrayLarge = [
-    //         data[0][lines[0].dataKey1][0][xAxisKey],
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 2 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 4 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 6 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 8 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 10 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 12 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 14 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 16 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 18 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 20 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 22 * 3600,
-    //         data[0][lines[0].dataKey1][0][xAxisKey] + 24 * 3600,
-    //     ];
-    // }
-
-    // const [dotsChanged, setDotsChanged] = useState(0);
-    // useEffect(() => {
-    //     setDotsChanged((prevDotsChanged) => prevDotsChanged + 1);
-    // }, [dots]);
-
     const legendPayload = lines?.map((line) => ({
         dataKey: line.dataKey,
         color: line.stroke ?? '',
@@ -865,9 +712,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         tickLine={false}
                         dataKey={xAxisKey}
                         allowDuplicatedCategory={false}
-                        // type={isPredictiveData ? 'number' : undefined}
                         scale={isPredictiveData ? 'auto' : undefined}
-                        // domain={isPredictiveData ? [lowestValue, highestValue] : undefined}
                         interval={xAxisInterval ?? (isPredictiveData ? 'preserveStartEnd' : 0)}
                         minTickGap={isPredictiveData ? 60 : undefined}
                         tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
@@ -921,7 +766,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 fill: line.stroke,
                                                 stroke: theme.palette.background.paper,
                                                 onMouseOver: (): void => {
-                                                    setActiveLine([line]);
+                                                    setActiveLine([{ name: line.dataLabel1, stroke: line.stroke }]);
                                                 },
                                                 onMouseLeave: (): void => {
                                                     setActiveLine([]);
@@ -947,7 +792,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                                 fill: line.stroke,
                                                 stroke: theme.palette.background.paper,
                                                 onMouseOver: (): void => {
-                                                    setActiveLine([line]);
+                                                    setActiveLine([{ name: line.dataLabel2, stroke: line.stroke }]);
                                                 },
                                                 onMouseLeave: (): void => {
                                                     setActiveLine([]);

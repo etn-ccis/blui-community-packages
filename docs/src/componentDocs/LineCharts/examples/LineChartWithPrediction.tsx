@@ -3,8 +3,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithPredictionExample } from "./LineChartWithPredictionExample";
 
-const codeSnippet = 
-`<LineChart
+const codeSnippet = `<LineChart
   type="predictive"
   data={predictiveData}
   xAxisKey="x"
@@ -71,10 +70,11 @@ export const LineChartWithPrediction = (): JSX.Element => (
       dashboard view. It plots five series from the Brightlayer UI data
       visualization palette with an interactive checkbox legend (
       <code>legendType="interactive"</code>) so users can toggle each series. A
-      vertical underlay highlights the daytime range between <b>startOfRange</b>{" "}
-      "06:00" and <b>endOfRange</b> "18:00", a chip-styled reference line marks
-      the <b>Current Time</b>, and a multi-item tooltip compares every series at
-      the hovered point along the 24-hour timeline.
+      vertical underlay highlights the daytime range between "06:00" and "18:00"
+      using the <code>underlay</code> prop, a chip-styled reference line marks
+      the
+      <b>Current Time</b>, and a multi-item tooltip compares every series at the
+      hovered point along the 24-hour timeline.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5,6,7" />
     <CodeBlockActionButtonRow

@@ -10,13 +10,16 @@ export type ChartUnderlayProps = {
     // The two boundary values that define the three zones
     thresholds: Array<number | string>;
 
-    // Icon for the lowest/first (safe) zone. Defaults to a check-circle
+    // Icon for the first zone (below the first threshold / before the first boundary).
+    // Defaults: horizontal -> check-circle, vertical -> night icon.
     lowerIcon?: JSX.Element;
 
-    // Icon for the middle (warning) zone. Defaults to a warning triangle
+    // Icon for the middle zone (between the two thresholds).
+    // Defaults: horizontal -> warning triangle, vertical -> sun icon.
     middleIcon?: JSX.Element;
 
-    // Icon for the highest/critical zone. Defaults to a notification bell
+    // Icon for the last zone (above the second threshold / after the second boundary).
+    // Defaults: horizontal -> notification bell, vertical -> night icon.
     upperIcon?: JSX.Element;
 };
 
@@ -48,6 +51,8 @@ export const renderChartUnderlay = ({
     upperIcon,
 }: ChartUnderlayProps): JSX.Element => {
     const [first, second] = thresholds;
+
+    if (first === undefined || second === undefined) return <></>;
 
     if (orientation === 'horizontal') {
         return (

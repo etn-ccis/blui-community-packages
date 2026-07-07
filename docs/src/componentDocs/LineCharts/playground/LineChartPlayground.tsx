@@ -119,7 +119,8 @@ const inputConfig: InputConfig = [
     id: "yRefLineValue",
     type: "number",
     typeLabel: "number",
-    description: "The value at which to draw a horizontal (y-axis) reference line",
+    description:
+      "The value at which to draw a horizontal (y-axis) reference line",
     required: false,
     minValue: 0,
     maxValue: 200,
@@ -153,7 +154,8 @@ const inputConfig: InputConfig = [
     id: "xRefLineValue",
     type: "string",
     typeLabel: "string or number",
-    description: "The value at which to draw a vertical (x-axis) reference line",
+    description:
+      "The value at which to draw a vertical (x-axis) reference line",
     required: false,
     initialValue: "",
     category: "Optional Props",
@@ -314,7 +316,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
           {
             value: Number(yRefLineValue),
             label: (yRefLabelText as string) || undefined,
-            style: ((yRefLineStyle as "text" | "chip") || "text"),
+            style: (yRefLineStyle as "text" | "chip") || "text",
           },
         ]
       : undefined;
@@ -326,7 +328,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
           {
             value: String(xRefLineValue),
             label: (xRefLabelText as string) || undefined,
-            style: ((xRefLineStyle as "text" | "chip") || "text"),
+            style: (xRefLineStyle as "text" | "chip") || "text",
           },
         ]
       : undefined;
@@ -434,7 +436,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     data.yRefLineValue !== undefined &&
     Number(data.yRefLineValue) !== 0
       ? `\n    yReferenceLines={[\n        { value: ${Number(
-          data.yRefLineValue
+          data.yRefLineValue,
         )}, label: "${data.yRefLabelText ?? ""}", style: "${
           data.yRefLineStyle ?? "text"
         }" },\n    ]}`
@@ -452,7 +454,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     data.thresholdValue !== undefined &&
     Number(data.thresholdValue) !== 0
       ? `\n    thresholds={[\n        { ifAbove: ${Number(
-          data.thresholdValue
+          data.thresholdValue,
         )}, color: "${data.thresholdColor ?? ""}" },\n    ]}`
       : "";
 
@@ -467,7 +469,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
         }" thresholds={${
           data.underlayOrientation === "horizontal"
             ? `[${Number(data.underlayThresholdOne)}, ${Number(
-                data.underlayThresholdTwo
+                data.underlayThresholdTwo,
               )}]`
             : `["${data.underlayThresholdOne}", "${data.underlayThresholdTwo}"]`
         }} />\n    }`

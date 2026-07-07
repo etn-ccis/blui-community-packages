@@ -3,14 +3,13 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineWithMultipleItemTooltipExample } from "./LineWithMultipleItemTooltipExample";
 
-const codeSnippet = 
-`<LineChart
+const codeSnippet = `<LineChart
   type="standard"
   data={data}
   xAxisKey="name"
   xAxisInterval={5}
   legendType="none"
-  tooltipType="single"
+  tooltipType="multi"
   yAxisUnit="kW"
   lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
   underlay={
