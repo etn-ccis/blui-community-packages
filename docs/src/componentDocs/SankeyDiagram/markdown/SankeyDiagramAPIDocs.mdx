@@ -2,11 +2,11 @@
 
 | Key      | Description                                                                           | Type     | Required | Example        |
 |----------|---------------------------------------------------------------------------------------|----------|----------|----------------|
-| `id`     | A unique identifier for the node. Used to reference the node in links.               | `string` | Yes      | `'solar'`      |
+| `id`     | A unique identifier for the node. Used to reference the node in flows.               | `string` | Yes      | `'solar'`      |
 | `label`  | The display text shown next to the node when `showLabels` is enabled. Defaults to `id` when omitted. | `string` | No | `'Solar Panel'` |
 | `color`  | Override the auto-assigned palette color for this node and its outgoing flow bands.   | `string` | No       | `'#F0A920'`    |
 
-## Link Data
+## Flow Data
 
 | Key              | Description                                                                           | Type     | Required | Example  |
 |------------------|---------------------------------------------------------------------------------------|----------|----------|----------|
@@ -20,19 +20,33 @@
 | Prop Name      | Description                                                                                  | Type                          | Required | Default     |
 |----------------|----------------------------------------------------------------------------------------------|-------------------------------|----------|-------------|
 | `nodes`        | Array of node objects to render. Each node must have a unique `id`.                          | `SankeyNode[]`                | Yes      |             |
-| `links`        | Array of link objects defining the directional flows between nodes.                          | `SankeyLink[]`                | Yes      |             |
+| `flow`         | Array of flow objects defining the directional flows between nodes.                          | `SankeyFlow[]`                | Yes      |             |
 | `height`       | Height of the diagram in pixels.                                                             | `number`                      | No       | `520`       |
 | `width`        | Maximum width of the diagram in pixels.                                                      | `number`                      | No       | `960`       |
 | `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle.         | `boolean`                     | No       | `true`      |
-| `showNodeValuesBelowLabel` | When `true` and `showLabels` is enabled, renders each node's primary value below its label. | `boolean` | No | `false` |
-| `linkOpacity`  | Fill opacity of the flow band paths, in the range `0.10`–`0.30`.                             | `number`                      | No       | `0.15`      |
+| `showNodeValues` | When `true` and `showLabels` is enabled, renders each node's primary value below its label. | `boolean` | No | `false` |
+| `flowOpacity`  | Fill opacity of the flow band paths, in the range `0.10`–`0.30`.                             | `number`                      | No       | `0.15`      |
 | `nodeWidth`    | Width of each node rectangle in pixels.                                                      | `16 \| 20 \| 24 \| 28 \| 32 \| 36 \| 40` | No       | `24`        |
 | `nodePadding`  | Vertical gap between nodes that share the same column, in pixels.                            | `number`                      | No       | `20`        |
 | `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. A per-node `color` prop takes precedence. | `string[]`     | No       |             |
 | `tooltip`      | Enable the hover tooltip.                                                                    | `boolean`                     | No       | `true`      |
 | `primaryValueLabel` | Label for the primary (flow) value shown in the tooltip.                              | `string`                      | No       | `''`        |
 | `primaryValueUnit`  | Unit appended to the primary value in the tooltip.                                    | `string`                      | No       | `''`        |
-| `primaryValueUnitType` | Whether the primary unit is shown before (`'prefix'`) or after (`'suffix'`) the value. | `'prefix' \| 'suffix'`     | No       | `'suffix'`  |
+| `primaryValuePrefix` | When `true`, the primary unit is shown before the value (prefix). When `false`, after (suffix). | `boolean` | No | `false` |
 | `secondaryValueLabel` | Label for the optional secondary value (e.g. CO₂ footprint). Hidden when empty.     | `string`                      | No       | `''`        |
 | `secondaryValueUnit`  | Unit appended to the secondary value in the tooltip.                                  | `string`                      | No       | `''`        |
-| `secondaryValueUnitType` | Whether the secondary unit is shown before (`'prefix'`) or after (`'suffix'`) the value. | `'prefix' \| 'suffix'` | No    | `'suffix'`  |
+| `secondaryValuePrefix` | When `true`, the secondary unit is shown before the value (prefix). When `false`, after (suffix). | `boolean` | No | `false` |
+| `ariaLabel`    | Accessible label read by screen readers.                                                     | `string`                      | No       | `'Sankey diagram'` |
+| `classes`      | Override or extend the styles applied to inner elements. Keys: `root`, `node`, `flow`, `tooltip`, `emptyState`. | `Partial<SankeyDiagramClasses>` | No | |
+
+## Style Override Classes
+
+Each key applies a CSS class name to the corresponding element, following the same pattern as all Brightlayer UI components.
+
+| Class key    | Target element                                     | Default CSS class                  |
+|--------------|----------------------------------------------------|------------------------------------|
+| `root`       | Outermost `<div>` wrapper                          | `BluiSankeyDiagram-root`           |
+| `node`       | Each node `<g>` group in the SVG                   | `BluiSankeyDiagram-node`           |
+| `flow`       | Each flow band `<g>` group in the SVG              | `BluiSankeyDiagram-flow`           |
+| `tooltip`    | Floating tooltip container                         | `BluiSankeyDiagram-tooltip`        |
+| `emptyState` | "No data to display" text when `nodes` is empty    | `BluiSankeyDiagram-emptyState`     |

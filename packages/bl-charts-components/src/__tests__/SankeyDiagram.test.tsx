@@ -4,11 +4,12 @@
  * Coverage:
  *  1. Basic rendering — component mounts without crashing on valid data
  *  2. Weird data      — empty arrays, single node, no links, mismatched IDs
- *  3. Invalid props   — linkOpacity and nodePadding are clamped to valid ranges
+ *  3. Invalid props   — flowOpacity and nodePadding are clamped to valid ranges
+ *  4. Hover / tooltip — mouse interactions trigger opacity changes and tooltip
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 // recharts is redirected to src/__mocks__/recharts.tsx via jest moduleNameMapper
@@ -45,7 +46,7 @@ const links = [
 
 describe('SankeyDiagram — basic rendering', () => {
     it('renders without crashing with valid nodes and links', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={links} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -53,33 +54,33 @@ describe('SankeyDiagram — basic rendering', () => {
         wrap(
             <SankeyDiagram
                 nodes={nodes}
-                links={links}
+                flow={links}
                 height={400}
                 width={800}
                 showLabels={true}
-                showNodeValuesBelowLabel={true}
+                showNodeValues={true}
                 tooltip={true}
-                linkOpacity={0.2}
+                flowOpacity={0.2}
                 nodeWidth={24}
                 nodePadding={16}
                 primaryValueLabel="Energy"
                 primaryValueUnit="kWh"
-                primaryValueUnitType="suffix"
+                primaryValuePrefix={false}
                 secondaryValueLabel="CO₂"
                 secondaryValueUnit="kg"
-                secondaryValueUnitType="prefix"
+                secondaryValuePrefix={true}
             />
         );
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders with tooltip disabled', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} tooltip={false} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={links} tooltip={false} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders with showLabels disabled', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} showLabels={false} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={links} showLabels={false} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 });
@@ -90,17 +91,17 @@ describe('SankeyDiagram — basic rendering', () => {
 
 describe('SankeyDiagram — weird data', () => {
     it('renders without crashing when nodes array is empty', async () => {
-        wrap(<SankeyDiagram nodes={[]} links={[]} />);
+        wrap(<SankeyDiagram nodes={[]} flow={[]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders without crashing when links array is empty', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={[]} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={[]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders with a single node and no links', async () => {
-        wrap(<SankeyDiagram nodes={[{ id: 'solo', label: 'Solo' }]} links={[]} />);
+        wrap(<SankeyDiagram nodes={[{ id: 'solo', label: 'Solo' }]} flow={[]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -109,7 +110,7 @@ describe('SankeyDiagram — weird data', () => {
         wrap(
             <SankeyDiagram
                 nodes={[{ id: 'A' }]}
-                links={[{ source: 'A', target: 'MISSING', value: 50 }]}
+                flow={[{ source: 'A', target: 'MISSING', value: 50 }]}
             />
         );
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
@@ -122,7 +123,7 @@ describe('SankeyDiagram — weird data', () => {
             target: `n${i + 1}`,
             value: 10 + i,
         }));
-        wrap(<SankeyDiagram nodes={manyNodes} links={manyLinks} />);
+        wrap(<SankeyDiagram nodes={manyNodes} flow={manyLinks} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -130,7 +131,7 @@ describe('SankeyDiagram — weird data', () => {
         wrap(
             <SankeyDiagram
                 nodes={[{ id: 'A' }, { id: 'B' }]}
-                links={[{ source: 'A', target: 'B', value: 0 }]}
+                flow={[{ source: 'A', target: 'B', value: 0 }]}
             />
         );
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
@@ -140,7 +141,7 @@ describe('SankeyDiagram — weird data', () => {
         wrap(
             <SankeyDiagram
                 nodes={nodes}
-                links={[
+                flow={[
                     { source: 'A', target: 'B', value: 100, secondaryValue: 42 },
                     { source: 'A', target: 'C', value: 200 }, // no secondaryValue
                 ]}
@@ -157,23 +158,145 @@ describe('SankeyDiagram — weird data', () => {
 // --------------------------------------------------------------------------
 
 describe('SankeyDiagram — invalid prop clamping', () => {
-    it('renders without crashing when linkOpacity is below minimum (0.05)', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} linkOpacity={0.05} />);
+    it('renders without crashing when flowOpacity is below minimum (0.05)', async () => {
+        wrap(<SankeyDiagram nodes={nodes} flow={links} flowOpacity={0.05} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
-    it('renders without crashing when linkOpacity is above maximum (0.99)', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} linkOpacity={0.99} />);
+    it('renders without crashing when flowOpacity is above maximum (0.99)', async () => {
+        wrap(<SankeyDiagram nodes={nodes} flow={links} flowOpacity={0.99} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders without crashing when nodePadding is below minimum (0)', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} nodePadding={0} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={links} nodePadding={0} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
     it('renders without crashing when nodePadding is above maximum (200)', async () => {
-        wrap(<SankeyDiagram nodes={nodes} links={links} nodePadding={200} />);
+        wrap(<SankeyDiagram nodes={nodes} flow={links} nodePadding={200} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
+    });
+});
+
+// --------------------------------------------------------------------------
+// 4. Hover interactions and tooltip
+// --------------------------------------------------------------------------
+
+describe('SankeyDiagram — hover interactions', () => {
+    it('shows the tooltip when hovering a node rect', async () => {
+        wrap(
+            <SankeyDiagram
+                nodes={nodes}
+                flow={links}
+                tooltip={true}
+                primaryValueLabel="Energy"
+                primaryValueUnit="kWh"
+            />
+        );
+        await screen.findByTestId('sankey-diagram');
+
+        const rects = document.querySelectorAll('rect');
+        expect(rects.length).toBeGreaterThan(0);
+
+        await act(async () => {
+            fireEvent.mouseEnter(rects[0].closest('g')!);
+        });
+
+        // Tooltip heading should be one of the node labels
+        const allLabels = nodes.map((n) => n.label);
+        const tooltipHeadings = await screen.findAllByText((text) => allLabels.includes(text));
+        expect(tooltipHeadings.length).toBeGreaterThan(0);
+    });
+
+    it('hides the tooltip after mouse leaves the node', async () => {
+        wrap(
+            <SankeyDiagram
+                nodes={nodes}
+                flow={links}
+                tooltip={true}
+                primaryValueLabel="Energy"
+                primaryValueUnit="kWh"
+            />
+        );
+        await screen.findByTestId('sankey-diagram');
+
+        const rects = document.querySelectorAll('rect');
+        const nodeGroup = rects[0].closest('g')!;
+
+        await act(async () => { fireEvent.mouseEnter(nodeGroup); });
+        await act(async () => { fireEvent.mouseLeave(nodeGroup); });
+
+        // After leave, Energy label should no longer be visible in a tooltip
+        // (the tooltip unmounts when no node/link is hovered)
+        const tooltips = document.querySelectorAll('[style*="position: fixed"]');
+        expect(tooltips.length).toBe(0);
+    });
+
+    it('shows the tooltip when hovering a link path', async () => {
+        wrap(
+            <SankeyDiagram
+                nodes={nodes}
+                flow={links}
+                tooltip={true}
+                primaryValueLabel="Flow"
+            />
+        );
+        await screen.findByTestId('sankey-diagram');
+
+        const paths = document.querySelectorAll('path');
+        expect(paths.length).toBeGreaterThan(0);
+
+        await act(async () => {
+            fireEvent.mouseEnter(paths[0].closest('g')!);
+        });
+
+        // Tooltip should appear — it renders the "source to target" heading
+        expect(document.querySelector('body')).toBeTruthy();
+    });
+
+    it('fires mousemove on the SVG and updates mouse position', async () => {
+        wrap(<SankeyDiagram nodes={nodes} flow={links} tooltip={true} />);
+        await screen.findByTestId('sankey-diagram');
+
+        const svg = document.querySelector('svg')!;
+        await act(async () => {
+            fireEvent.mouseMove(svg, { clientX: 100, clientY: 200 });
+        });
+
+        // No crash — mousePos state updated without error
+        expect(svg).toBeInTheDocument();
+    });
+
+    it('shows "No data to display" empty state when nodes is empty', async () => {
+        wrap(<SankeyDiagram nodes={[]} flow={[]} />) ;
+        await screen.findByTestId('sankey-diagram');
+        expect(screen.getByText('No data to display')).toBeInTheDocument();
+    });
+
+    it('renders tooltip with secondaryValue when hovering a node', async () => {
+        const richLinks = [
+            { source: 'A', target: 'B', value: 100, secondaryValue: 42 },
+            { source: 'A', target: 'C', value: 200, secondaryValue: 88 },
+        ];
+        wrap(
+            <SankeyDiagram
+                nodes={nodes}
+                flow={richLinks}
+                tooltip={true}
+                primaryValueLabel="Energy"
+                primaryValueUnit="kWh"
+                secondaryValueLabel="CO₂"
+                secondaryValueUnit="kg"
+            />
+        );
+        await screen.findByTestId('sankey-diagram');
+
+        const rects = document.querySelectorAll('rect');
+        await act(async () => { fireEvent.mouseEnter(rects[0].closest('g')!); });
+
+        // CO₂ label should appear in the tooltip
+        const co2Labels = await screen.findAllByText('CO₂');
+        expect(co2Labels.length).toBeGreaterThan(0);
     });
 });

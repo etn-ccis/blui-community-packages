@@ -14,8 +14,8 @@
  *                        vi_workshop_b→1, power_distribution→1  = 6 nodes
  *   L5  Sub-units                                                        15 nodes
  *
- * Links only exist between consecutive levels: L1→L2, L2→L3, L3→L4, L4→L5.
- * Every node has at least one outgoing link — nothing ends before L5.
+ * Flows only exist between consecutive levels: L1→L2, L2→L3, L3→L4, L4→L5.
+ * Every node has at least one outgoing flow — nothing ends before L5.
  * Values are in kWh.  Total flow = 9 000 kWh.
  */
 
@@ -62,7 +62,7 @@ export const sankeyNodes = [
   { id: "power_5b", label: "Power Dist. B" }, // ← power_4a
 ];
 
-export const sankeyLinks = [
+export const sankeyFlows = [
   // L1 → L2  (secondaryValue = kg CO₂e)
   { source: "grid", target: "plant_energy", value: 5000, secondaryValue: 2300 },
   {
@@ -153,12 +153,12 @@ export const sankeyLinks = [
 ];
 
 /**
- * Simple Sankey data — same structure as sankeyNodes/sankeyLinks but without secondaryValue.
+ * Simple Sankey data — same structure as sankeyNodes/sankeyFlows but without secondaryValue.
  * Use this when a secondary metric (e.g. CO₂) is not needed.
  */
 export const simpleSankeyNodes = sankeyNodes;
 
-export const simpleSankeyLinks = [
+export const simpleSankeyFlows = [
   // L1 → L2
   { source: "grid", target: "plant_energy", value: 6200 },
   { source: "generator", target: "plant_energy", value: 1400 },

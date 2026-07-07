@@ -10,7 +10,7 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { SankeyDiagram } from "@blui-community/bl-charts-components";
-import { sankeyNodes, sankeyLinks } from "../../data/SankeyDiagramData";
+import { sankeyNodes, sankeyFlows } from "../../data/SankeyDiagramData";
 
 const inputConfig: InputConfig = [
   {
@@ -24,7 +24,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showNodeValuesBelowLabel",
+    id: "showNodeValues",
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
@@ -70,7 +70,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "linkOpacity",
+    id: "flowOpacity",
     type: "number",
     typeLabel: "number",
     description: "Fill opacity of the flow band paths (0.10–0.30)",
@@ -114,7 +114,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "Energy",
     defaultValue: "Energy",
-    category: "Tooltip Props",
+    category: "Other Configuration",
   },
   {
     id: "primaryValueUnit",
@@ -124,18 +124,17 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "kWh",
     defaultValue: "kWh",
-    category: "Tooltip Props",
+    category: "Other Configuration",
   },
   {
-    id: "primaryValueUnitType",
-    type: "select",
-    typeLabel: "'prefix' | 'suffix'",
-    description: "Whether the primary unit appears before or after the value",
+    id: "primaryValuePrefix",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "Show the primary value unit before the value (prefix). Default: false (suffix)",
     required: false,
-    initialValue: "suffix",
-    defaultValue: "suffix",
-    options: ["prefix", "suffix"],
-    category: "Tooltip Props",
+    initialValue: false,
+    defaultValue: false,
+    category: "Other Configuration",
   },
   {
     id: "secondaryValueLabel",
@@ -145,7 +144,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "CO\u2082 Footprint",
     defaultValue: "",
-    category: "Tooltip Props",
+    category: "Other Configuration",
   },
   {
     id: "secondaryValueUnit",
@@ -155,58 +154,57 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: "kg CO\u2082e",
     defaultValue: "",
-    category: "Tooltip Props",
+    category: "Other Configuration",
   },
   {
-    id: "secondaryValueUnitType",
-    type: "select",
-    typeLabel: "'prefix' | 'suffix'",
-    description: "Whether the secondary unit appears before or after the value",
+    id: "secondaryValuePrefix",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "Show the secondary value unit before the value (prefix). Default: false (suffix)",
     required: false,
-    initialValue: "suffix",
-    defaultValue: "suffix",
-    options: ["prefix", "suffix"],
-    category: "Tooltip Props",
+    initialValue: false,
+    defaultValue: false,
+    category: "Other Configuration",
   },
 ];
 
 const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
   const {
     showLabels,
-    showNodeValuesBelowLabel,
+    showNodeValues,
     tooltip,
     height,
     width,
-    linkOpacity,
+    flowOpacity,
     nodeWidth,
     nodePadding,
     primaryValueLabel,
     primaryValueUnit,
-    primaryValueUnitType,
+    primaryValuePrefix,
     secondaryValueLabel,
     secondaryValueUnit,
-    secondaryValueUnitType,
+    secondaryValuePrefix,
     ...rest
   } = data;
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <SankeyDiagram
         nodes={sankeyNodes}
-        links={sankeyLinks}
+        flow={sankeyFlows}
         showLabels={showLabels}
-        showNodeValuesBelowLabel={showNodeValuesBelowLabel}
+        showNodeValues={showNodeValues}
         tooltip={tooltip}
         height={height}
         width={width}
-        linkOpacity={linkOpacity}
+        flowOpacity={flowOpacity}
         nodeWidth={Number(nodeWidth) as 16 | 20 | 24 | 28 | 32 | 36 | 40}
         nodePadding={nodePadding}
         primaryValueLabel={primaryValueLabel}
         primaryValueUnit={primaryValueUnit}
-        primaryValueUnitType={primaryValueUnitType}
+        primaryValuePrefix={primaryValuePrefix}
         secondaryValueLabel={secondaryValueLabel}
         secondaryValueUnit={secondaryValueUnit}
-        secondaryValueUnitType={secondaryValueUnitType}
+        secondaryValuePrefix={secondaryValuePrefix}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -214,11 +212,11 @@ const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-  `import { sankeyNodes, sankeyLinks } from './data/SankeyDiagramData';
+  `import { sankeyNodes, sankeyFlows } from './data/SankeyDiagramData';
 
 <SankeyDiagram
     nodes={sankeyNodes}
-    links={sankeyLinks}
+    flow={sankeyFlows}
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
