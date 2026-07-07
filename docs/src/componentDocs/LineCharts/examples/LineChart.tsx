@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartExample } from "./LineChartExample";
@@ -25,10 +24,13 @@ export const LineChart = (): JSX.Element => (
   <Box>
     <LineChartExample />
     <Box sx={{ pb: 2 }}>
-      In the Line Chart, it's essential to correctly specify the required props
-      such as <b>xAxisKey</b> and <b>lines</b>. From our example dataset, the
-      xAxisKey is set as 'name', and the lines prop (an array of objects) is
-      defined accordingly.
+      This example plots three data series against a shared category axis. The
+      required props <b>xAxisKey</b> and <b>lines</b> map the data to the chart,
+      while additional props customize its appearance and behavior: a{" "}
+      <b>standard</b> legend and a <b>multiple</b>-item tooltip aid readability,{" "}
+      <b>yAxisUnit</b> labels the y-axis in <b>kW</b>, and <b>yAxisDomain</b>{" "}
+      fixes its range. The <b>gridLineCount</b> and <b>lineWidth</b> props tune
+      the grid density and stroke weight for a cleaner presentation.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5" />
     <CodeBlockActionButtonRow

@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineChartWithPredictionExample } from "./LineChartWithPredictionExample";
@@ -66,15 +65,18 @@ export const LineChartWithPrediction = (): JSX.Element => (
   <Box>
     <LineChartWithPredictionExample />
     <Box sx={{ pb: 2 }}>
-      This variant combines several features into a single real-world energy
-      dashboard view. It plots five series from the Brightlayer UI data
-      visualization palette with an interactive checkbox legend (
-      <code>legendType="interactive"</code>) so users can toggle each series. A
-      vertical underlay highlights the daytime range between "06:00" and "18:00"
-      using the <code>underlay</code> prop, a chip-styled reference line marks
-      the
-      <b>Current Time</b>, and a multi-item tooltip compares every series at the
-      hovered point along the 24-hour timeline.
+      This <b>predictive</b> variant combines several features into a single
+      real-world energy dashboard view. Setting <b>type</b> to <b>predictive</b>{" "}
+      renders each series as a solid <b>measured</b> segment that transitions
+      into a dashed <b>forecast</b> segment, with every line mapping its{" "}
+      <b>dataKey1</b> and <b>dataKey2</b> to the measured and predicted values.
+      It plots five series from the Brightlayer UI data visualization palette
+      with an interactive checkbox legend (<b>legendType</b> set to{" "}
+      <b>interactive</b>) so users can toggle each series. A vertical{" "}
+      <b>underlay</b> highlights the daytime range between <b>06:00</b> and{" "}
+      <b>18:00</b>, a chip-styled <b>xReferenceLine</b> marks the{" "}
+      <b>current time</b>, and a <b>multiple</b>-item tooltip compares every
+      series at the hovered point along the 24-hour timeline.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="3,4,5,6,7" />
     <CodeBlockActionButtonRow

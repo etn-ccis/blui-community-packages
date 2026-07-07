@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 

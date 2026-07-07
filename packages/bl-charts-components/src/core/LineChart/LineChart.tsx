@@ -165,14 +165,7 @@ const CustomRefLabel = ({
                 <line x1={lineStart} y1={lineTopY} x2={lineStart} y2={lineBottomY} stroke={lineColor} />
             )}
             {textBox && (
-                <rect
-                    x={rectX}
-                    y={rectY}
-                    width={rectW}
-                    height={rectH}
-                    rx={2}
-                    fill={theme.palette.text.primary}
-                />
+                <rect x={rectX} y={rectY} width={rectW} height={rectH} rx={2} fill={theme.palette.text.primary} />
             )}
             <text
                 ref={textRef}
@@ -581,7 +574,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const {
         type,
         lines,
-        lineType = 'linear',
+        lineType,
         xAxisKey,
         xAxisInterval,
         data,
@@ -605,8 +598,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     const theme = useTheme();
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
-    const isPredictiveData =
-        type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
+    const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
@@ -691,7 +683,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 <Tooltip
                     wrapperStyle={{ outline: 'none' }}
                     content={
-                        <MultiPointTooltipWithHeading xAxisKey={xAxisKey} yAxisUnit={yAxisUnit ?? ''} yAxisUnitPrefix={yAxisUnitPrefix} lines={lines} />
+                        <MultiPointTooltipWithHeading
+                            xAxisKey={xAxisKey}
+                            yAxisUnit={yAxisUnit ?? ''}
+                            yAxisUnitPrefix={yAxisUnitPrefix}
+                            lines={lines}
+                        />
                     }
                     cursor={{
                         stroke: theme.palette.text.primary,
@@ -771,7 +768,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         interval={0}
                         {...(gridLineCount !== undefined && { tickCount: gridLineCount })}
                         tick={(tickProps) => (
-                            <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit ?? ''} yAxisUnitPrefix={yAxisUnitPrefix} channelFont={channelFont} />
+                            <YChannelValueLabel
+                                {...tickProps}
+                                yAxisUnit={yAxisUnit ?? ''}
+                                yAxisUnitPrefix={yAxisUnitPrefix}
+                                channelFont={channelFont}
+                            />
                         )}
                         {...(yAxisDomain
                             ? { domain: yAxisDomain }
@@ -793,7 +795,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 return (
                                     <Fragment key={`${line.dataLabel1}-${line.dataLabel2}`}>
                                         <Line
-                                            type="monotone"
+                                            type={lineType ?? 'monotone'}
                                             key={`${line.dataLabel1}`}
                                             name={line.dataLabel1}
                                             data={actual}
@@ -820,7 +822,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         <Line
                                             name={line.dataLabel2}
                                             key={`${line.dataLabel2}`}
-                                            type="monotone"
+                                            type={lineType ?? 'monotone'}
                                             data={predict}
                                             dataKey={yAxisKey}
                                             stroke={line.stroke}
@@ -919,7 +921,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     {gradientDef}
                                     <Line
                                         key={line.dataKey}
-                                        type={lineType}
+                                        type={lineType ?? 'linear'}
                                         dataKey={line.dataKey}
                                         stroke={strokeValue}
                                         dot={
