@@ -107,12 +107,7 @@ describe('SankeyDiagram — weird data', () => {
 
     it('renders when a link references a node id that does not exist', async () => {
         // Should not crash — invalid links are simply skipped in layout
-        wrap(
-            <SankeyDiagram
-                nodes={[{ id: 'A' }]}
-                flow={[{ source: 'A', target: 'MISSING', value: 50 }]}
-            />
-        );
+        wrap(<SankeyDiagram nodes={[{ id: 'A' }]} flow={[{ source: 'A', target: 'MISSING', value: 50 }]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -128,12 +123,7 @@ describe('SankeyDiagram — weird data', () => {
     });
 
     it('renders when link value is zero', async () => {
-        wrap(
-            <SankeyDiagram
-                nodes={[{ id: 'A' }, { id: 'B' }]}
-                flow={[{ source: 'A', target: 'B', value: 0 }]}
-            />
-        );
+        wrap(<SankeyDiagram nodes={[{ id: 'A' }, { id: 'B' }]} flow={[{ source: 'A', target: 'B', value: 0 }]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -224,8 +214,12 @@ describe('SankeyDiagram — hover interactions', () => {
         const rects = document.querySelectorAll('rect');
         const nodeGroup = rects[0].closest('g')!;
 
-        await act(async () => { fireEvent.mouseEnter(nodeGroup); });
-        await act(async () => { fireEvent.mouseLeave(nodeGroup); });
+        await act(async () => {
+            fireEvent.mouseEnter(nodeGroup);
+        });
+        await act(async () => {
+            fireEvent.mouseLeave(nodeGroup);
+        });
 
         // After leave, Energy label should no longer be visible in a tooltip
         // (the tooltip unmounts when no node/link is hovered)
@@ -234,14 +228,7 @@ describe('SankeyDiagram — hover interactions', () => {
     });
 
     it('shows the tooltip when hovering a link path', async () => {
-        wrap(
-            <SankeyDiagram
-                nodes={nodes}
-                flow={links}
-                tooltip={true}
-                primaryValueLabel="Flow"
-            />
-        );
+        wrap(<SankeyDiagram nodes={nodes} flow={links} tooltip={true} primaryValueLabel="Flow" />);
         await screen.findByTestId('sankey-diagram');
 
         const paths = document.querySelectorAll('path');
@@ -269,7 +256,7 @@ describe('SankeyDiagram — hover interactions', () => {
     });
 
     it('shows "No data to display" empty state when nodes is empty', async () => {
-        wrap(<SankeyDiagram nodes={[]} flow={[]} />) ;
+        wrap(<SankeyDiagram nodes={[]} flow={[]} />);
         await screen.findByTestId('sankey-diagram');
         expect(screen.getByText('No data to display')).toBeInTheDocument();
     });
@@ -293,7 +280,9 @@ describe('SankeyDiagram — hover interactions', () => {
         await screen.findByTestId('sankey-diagram');
 
         const rects = document.querySelectorAll('rect');
-        await act(async () => { fireEvent.mouseEnter(rects[0].closest('g')!); });
+        await act(async () => {
+            fireEvent.mouseEnter(rects[0].closest('g')!);
+        });
 
         // CO₂ label should appear in the tooltip
         const co2Labels = await screen.findAllByText('CO₂');

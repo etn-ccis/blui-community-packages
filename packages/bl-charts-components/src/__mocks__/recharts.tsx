@@ -9,6 +9,4 @@ export const ResponsiveContainer = ({
 }: {
     children: React.ReactNode;
     height?: number;
-}): JSX.Element => (
-    <div style={{ width: 800, height: height ?? 400 }}>{children}</div>
-);
+}): JSX.Element => <div style={{ width: 800, height: height ?? 400 }}>{children}</div>;

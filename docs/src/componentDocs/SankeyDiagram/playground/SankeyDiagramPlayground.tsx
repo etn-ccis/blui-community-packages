@@ -130,7 +130,8 @@ const inputConfig: InputConfig = [
     id: "primaryValuePrefix",
     type: "boolean",
     typeLabel: "boolean",
-    description: "Show the primary value unit before the value (prefix). Default: false (suffix)",
+    description:
+      "Show the primary value unit before the value (prefix). Default: false (suffix)",
     required: false,
     initialValue: false,
     defaultValue: false,
@@ -160,7 +161,8 @@ const inputConfig: InputConfig = [
     id: "secondaryValuePrefix",
     type: "boolean",
     typeLabel: "boolean",
-    description: "Show the secondary value unit before the value (prefix). Default: false (suffix)",
+    description:
+      "Show the secondary value unit before the value (prefix). Default: false (suffix)",
     required: false,
     initialValue: false,
     defaultValue: false,
