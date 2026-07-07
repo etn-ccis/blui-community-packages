@@ -189,8 +189,8 @@ describe('SankeyDiagram — hover interactions', () => {
         const rects = document.querySelectorAll('rect');
         expect(rects.length).toBeGreaterThan(0);
 
-        await act(async () => {
-            fireEvent.mouseEnter(rects[0].closest('g')!);
+        act(() => {
+            fireEvent.mouseEnter(rects[0].closest('g'));
         });
 
         // Tooltip heading should be one of the node labels
@@ -212,12 +212,12 @@ describe('SankeyDiagram — hover interactions', () => {
         await screen.findByTestId('sankey-diagram');
 
         const rects = document.querySelectorAll('rect');
-        const nodeGroup = rects[0].closest('g')!;
+        const nodeGroup = rects[0].closest('g');
 
-        await act(async () => {
+        act(() => {
             fireEvent.mouseEnter(nodeGroup);
         });
-        await act(async () => {
+        act(() => {
             fireEvent.mouseLeave(nodeGroup);
         });
 
@@ -234,8 +234,8 @@ describe('SankeyDiagram — hover interactions', () => {
         const paths = document.querySelectorAll('path');
         expect(paths.length).toBeGreaterThan(0);
 
-        await act(async () => {
-            fireEvent.mouseEnter(paths[0].closest('g')!);
+        act(() => {
+            fireEvent.mouseEnter(paths[0].closest('g'));
         });
 
         // Tooltip should appear — it renders the "source to target" heading
@@ -246,8 +246,8 @@ describe('SankeyDiagram — hover interactions', () => {
         wrap(<SankeyDiagram nodes={nodes} flow={links} tooltip={true} />);
         await screen.findByTestId('sankey-diagram');
 
-        const svg = document.querySelector('svg')!;
-        await act(async () => {
+        const svg = document.querySelector('svg');
+        act(() => {
             fireEvent.mouseMove(svg, { clientX: 100, clientY: 200 });
         });
 
@@ -280,8 +280,8 @@ describe('SankeyDiagram — hover interactions', () => {
         await screen.findByTestId('sankey-diagram');
 
         const rects = document.querySelectorAll('rect');
-        await act(async () => {
-            fireEvent.mouseEnter(rects[0].closest('g')!);
+        act(() => {
+            fireEvent.mouseEnter(rects[0].closest('g'));
         });
 
         // CO₂ label should appear in the tooltip
