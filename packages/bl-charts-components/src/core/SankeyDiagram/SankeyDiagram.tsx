@@ -796,7 +796,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
     // Floor to the nearest lower multiple of 4, then clamp to [16, 40].
     // e.g. 23 → 20, 17 → 16, 41 → 40, 15 → 16
-    const clampedNodeWidth = Math.max(16, Math.min(40, Math.floor(nodeWidth / 4) * 4)) as 16 | 20 | 24 | 28 | 32 | 36 | 40;
+    const clampedNodeWidth = Math.max(16, Math.min(40, Math.floor(nodeWidth / 4) * 4)) as
+        16 | 20 | 24 | 28 | 32 | 36 | 40;
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];

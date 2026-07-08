@@ -212,7 +212,7 @@ describe('SankeyDiagram — hover interactions', () => {
         await screen.findByTestId('sankey-diagram');
 
         const rects = document.querySelectorAll('rect');
-        const nodeGroup = rects[0].closest('g');
+        const nodeGroup = rects[0].closest('g')!;
 
         act(() => {
             fireEvent.mouseEnter(nodeGroup);
@@ -246,7 +246,7 @@ describe('SankeyDiagram — hover interactions', () => {
         wrap(<SankeyDiagram nodes={nodes} flow={links} tooltip={true} />);
         await screen.findByTestId('sankey-diagram');
 
-        const svg = document.querySelector('svg');
+        const svg = document.querySelector('svg')!;
         act(() => {
             fireEvent.mouseMove(svg, { clientX: 100, clientY: 200 });
         });
