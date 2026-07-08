@@ -220,9 +220,7 @@ describe('LineChart — reference lines', () => {
 
 describe('LineChart — thresholds', () => {
     it('emits a threshold gradient definition for the line', () => {
-        const { container } = wrap(
-            <LineChart {...singleLine} thresholds={[{ ifAbove: 50, color: '#ca3c3d' }]} />
-        );
+        const { container } = wrap(<LineChart {...singleLine} thresholds={[{ ifAbove: 50, color: '#ca3c3d' }]} />);
         expect(container.querySelector('linearGradient#lineThresholdGradient-usage')).toBeInTheDocument();
     });
 
