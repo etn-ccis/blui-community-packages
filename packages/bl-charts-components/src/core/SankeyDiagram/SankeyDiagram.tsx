@@ -247,7 +247,7 @@ const SankeyTooltip = ({
         fontSize: '16px',
         lineHeight: '100%',
         letterSpacing: 0,
-        color: theme.palette.text.primary,
+        color: (theme.vars ?? theme).palette.text.primary,
     };
     const renderRow = (
         label: string,
@@ -269,7 +269,7 @@ const SankeyTooltip = ({
                         fontSize: '16px',
                         lineHeight: '100%',
                         letterSpacing: 0,
-                        color: theme.palette.text.primary,
+                        color: (theme.vars ?? theme).palette.text.primary,
                     }}
                 >
                     {label}
@@ -284,7 +284,7 @@ const SankeyTooltip = ({
                             fontSize: '16px',
                             lineHeight: '100%',
                             letterSpacing: 0,
-                            color: theme.palette.text.primary,
+                            color: (theme.vars ?? theme).palette.text.primary,
                         }}
                     >
                         {value.toLocaleString()}
@@ -321,7 +321,7 @@ const SankeyTooltip = ({
                 flexDirection: 'column',
                 padding: '16px 24px',
                 gap: '12px',
-                background: theme.palette.background.paper,
+                background: (theme.vars ?? theme).palette.background.paper,
                 border: `1px solid rgba(77, 92, 106, 0.12)`,
                 boxShadow,
                 borderRadius: '8px',
@@ -337,7 +337,7 @@ const SankeyTooltip = ({
                     fontSize: '16px',
                     lineHeight: '100%',
                     letterSpacing: 0,
-                    color: theme.palette.text.primary,
+                    color: (theme.vars ?? theme).palette.text.primary,
                 }}
             >
                 {heading}
@@ -718,7 +718,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];
-    const labelColor = theme.palette.text.primary;
+    const labelColor = (theme.vars ?? theme).palette.text.primary;
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     // Extra right margin gives labels on the last column room to breathe
