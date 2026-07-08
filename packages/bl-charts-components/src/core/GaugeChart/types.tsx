@@ -15,14 +15,13 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     /** The unit to display alongside the value (e.g., '%', 'kW', '$') */
     unit?: string;
     /**
-     * Where the `unit` sits relative to the value: `'suffix'` renders it after the value (`3,452 kW`),
-     * `'prefix'` renders it before the value (`$ 8,452`). Long values wrap the unit to the next line
-     * automatically. Default: `'suffix'`.
+     * When `true`, the `unit` is rendered before the value (`$ 8,452`) instead of after it (`3,452 kW`).
+     * Long values wrap the unit to the next line automatically. Default: `false`.
      */
-    unitPosition?: 'prefix' | 'suffix';
+    unitPrefix?: boolean;
     /**
      * When `true`, the `unit` is also applied to the scale boundary labels (`0 / 60 / 100`) in the
-     * `'scale'` threshold variant, using the same `unitPosition`. Default: `false`.
+     * `'scale'` threshold variant, honoring `unitPrefix`. Default: `false`.
      */
     showUnitInScaleLabels?: boolean;
     /** Width of the gauge chart in pixels */
@@ -32,13 +31,13 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     /** The color of the gauge fill */
     color?: string;
     /** The color of the gauge background track */
-    trackColor?: string;
+    arcBackgroundColor?: string;
     /** Whether to show the value text in the center */
     showValue?: boolean;
-    /** Font size for the value. Sized automatically from the value length and whether a `unit` is shown. */
-    valueFontSize?: string;
-    /** Font size for the unit */
-    unitFontSize?: string;
+    /** Font size for the value. A number is treated as pixels. Sized automatically from the value length and whether a `unit` is shown. */
+    valueFontSize?: string | number;
+    /** Font size for the unit. A number is treated as pixels. */
+    unitFontSize?: string | number;
     /** Thickness of the gauge arc in pixels (default: 18) */
     arcThickness?: number;
     /**
