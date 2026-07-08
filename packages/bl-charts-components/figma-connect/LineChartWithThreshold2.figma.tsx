@@ -57,13 +57,14 @@ figma.connect(
         legendType="none"
         tooltipType="single"
         yAxisUnit="kW"
-        horizontalUnderlayLine={true}
-        underlays="horizontal"
-        thresholdOne={125}
-        thresholdTwo={200}
-        underlayTextOne="50%"
-        underlayTextTwo="80%"
-        colorByThreshold={true}
+        thresholds={[
+        { ifAbove: 110, color: "#F0CB2F" },
+        { ifAbove: 215, color: "#CA3C3D" },
+        ]}
+        yReferenceLines={[
+        { value: 110, label: "50%", style: "text" },
+          { value: 215, label: "80%", style: "text" },
+        ]}
       />
     ),
   },

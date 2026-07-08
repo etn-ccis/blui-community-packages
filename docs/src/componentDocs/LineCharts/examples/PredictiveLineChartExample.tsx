@@ -26,7 +26,7 @@ export const PredictiveLineChartExample = (): JSX.Element => (
           stroke: "#f0cb2f",
         },
       ]}
-      legendType="standard"
+      legendType="interactive"
       tooltipType="single"
       xAxisKey="x"
       yAxisKey="y"

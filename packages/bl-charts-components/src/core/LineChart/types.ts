@@ -1,4 +1,5 @@
 import { AxisInterval } from 'recharts/types/util/types';
+import { ChartUnderlayProps } from './ChartUnderlay';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -7,84 +8,53 @@ type CommonLineChartProps = {
     // Key for x-axis values
     xAxisKey: string;
 
-    // interval for x-axis values
-    xAxisInterval?: AxisInterval;
+    // Optional for standard charts, required for predictive charts
+    yAxisKey?: string;
 
     // Unit for y-axis
     yAxisUnit?: string;
 
+    // Render the y-axis unit before the value (e.g., currency like `$100`) instead of after
+    yAxisUnitPrefix?: boolean;
+
     // Whether to display dots
     dots?: boolean;
-
-    // Label for x-axis reference line
-    xRefLabelText?: string;
-
-    // Label for y-axis reference line
-    yRefLabelText?: string;
-
-    // Style for x-axis reference line
-    xRefLineStyle?: 'text' | 'chip';
-
-    // Style for y-axis reference line
-    yRefLineStyle?: 'text' | 'chip';
-
-    // Y-axis reference line value
-    yRefLineValue?: number;
-
-    // Type of underlay
-    underlays?: 'horizontal' | 'vertical';
 
     // Size of the chart
     size?: 'small' | 'medium' | 'large';
 
-    // Whether to display horizontal underlay reference lines
-    horizontalUnderlayLine?: boolean;
-
-    // Whether to display vertical underlay reference lines
-    verticalUnderlayLine?: boolean;
-
-    // First threshold value for horizontal underlays
-    thresholdOne?: number;
-
-    // Second threshold value for horizontal underlays
-    thresholdTwo?: number;
-
-    // Whether to color the line stroke based on thresholdOne/thresholdTwo values
-    // (default below thresholdOne, #F0CB2F between thresholds, #CA3C3D above thresholdTwo)
-    colorByThreshold?: boolean;
-
-    // Start value for vertical underlays
-    startOfRange?: string | number;
-
-    // End value for vertical underlays
-    endOfRange?: string | number;
-
-    // Label for first underlay boundary
-    underlayTextOne?: string;
-
-    // Label for second underlay boundary
-    underlayTextTwo?: string;
-
     // Whether to use min/max domain for y-axis
     useMinMaxDomain?: boolean;
 
-    // Optional for standard charts, required for predictive charts
-    yAxisKey?: string;
+    // Explicit y-axis domain as [min, max]. Takes precedence over useMinMaxDomain when provided.
+    yAxisDomain?: [number, number];
+
+    // Number of horizontal grid lines (y-axis ticks) to render
+    gridLineCount?: number;
+
+    // Line stroke width in px. Overrides the size-derived default (large 3 / medium 2 / small 2)
+    lineWidth?: number;
 
     // Legend type
     legendType?: 'standard' | 'interactive' | 'none';
 
-    // Icon of the threshold1
-    thresholdOneIcon?: JSX.Element;
-
-    // Icon of the threshold2
-    thresholdTwoIcon?: JSX.Element;
-
-    // Icon for the critical range
-    criticalRangeIcon?: JSX.Element;
-
     // Width of the chart
     chartWidth?: string | number;
+
+    // interval for x-axis values
+    xAxisInterval?: AxisInterval;
+
+    // Custom underlay element rendered behind the chart lines
+    underlay?: React.ReactElement<ChartUnderlayProps>;
+
+    // thresholds for lines, reference lines and labels
+    thresholds?: Array<{ ifAbove: number | string; color?: string }>;
+
+    // xReferenceLines for lines, reference lines and labels
+    xReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+
+    // yReferenceLines for lines, reference lines and labels
+    yReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
 };
 
 type StandardLine = {
@@ -106,16 +76,14 @@ type PredictiveLine = {
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: StandardLine[];
-    tooltipType?: 'single' | 'multi' | 'none';
-    xRefLineValue?: string;
+    tooltipType?: 'single' | 'multiple' | 'none';
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
     lines: PredictiveLine[];
-    tooltipType?: 'single' | 'none';
-    xRefLineValue?: number;
+    tooltipType?: 'single' | 'multiple' | 'none';
     yAxisKey: string;
     lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
@@ -135,6 +103,7 @@ export type LineChartYChannelValueLabelProps = {
     y: number;
     payload?: any;
     yAxisUnit: string;
+    yAxisUnitPrefix?: boolean;
     channelFont: number;
 };
 
@@ -147,6 +116,7 @@ export type LineChartCustomRefLabelProps = {
     width?: string;
     isOutside?: boolean;
     size?: string;
+    surfaceColor?: string;
 };
 
 export type LineChartMultiPointTooltipWithHeadingProps = {
@@ -154,6 +124,7 @@ export type LineChartMultiPointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    yAxisUnitPrefix?: boolean;
     lines?: Array<{ dataKey: string; stroke?: string }>;
 };
 
@@ -172,18 +143,27 @@ export type LineChartCustomLegendProps = {
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];
     lines: Array<StandardLine | PredictiveLine>;
-};
-
-export type UnderLayValuesProps = {
-    data: Array<Record<string, any>>;
+    isPredictive?: boolean;
+    yAxisKey?: string;
 };
 
 export type MultiPointTooltipWithHeadingEpochProps = {
     active?: boolean;
     payload?: any[];
+    label?: string | number;
     xAxisKey: string;
+    yAxisKey: string;
     yAxisUnit: string;
-    lines?: Array<{ dataKey: string; stroke?: string }>;
+    data?: any[];
+    lines?: Array<{
+        dataKey: string;
+        dataKey1: string;
+        dataKey2: string;
+        dataLabel1: string;
+        dataLabel2: string;
+        stroke?: string;
+    }>;
+    disable?: string[];
 };
 
 export type SinglePointTooltipWithHeadingProps = {
@@ -191,19 +171,6 @@ export type SinglePointTooltipWithHeadingProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    lines: Array<{ dataKey: string; stroke?: string }>;
-};
-
-export type FindMinAndMaxXAxisValuesPredictionProps = {
-    data: any[];
-    lines: Array<{ dataKey1: string; dataKey2: string }>;
-    xAxisKey: string;
-};
-
-export type UnderLayValuesForTimeDataPredictionProps = {
-    data: any[];
-    dataKey1: string;
-    dataKey2: string;
-    yAxisKey: string;
-    xAxisKey: string;
+    yAxisUnitPrefix?: boolean;
+    lines: Array<{ dataKey?: string; name?: string; stroke?: string }>;
 };
