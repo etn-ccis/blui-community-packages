@@ -143,6 +143,8 @@ export type LineChartCustomLegendProps = {
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];
     lines: Array<StandardLine | PredictiveLine>;
+    isPredictive?: boolean;
+    yAxisKey?: string;
 };
 
 export type MultiPointTooltipWithHeadingEpochProps = {

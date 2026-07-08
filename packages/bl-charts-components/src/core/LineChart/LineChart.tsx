@@ -49,8 +49,6 @@ const CustomRefLabel = ({
     // resolve to the active color scheme in CSS/SVG; `theme.palette` is always the
     // default (light) scheme on a CSS-variables theme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
-    const { mode, systemMode } = useColorScheme();
-    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const textRef = useRef<SVGTextElement | null>(null);
     const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
@@ -192,17 +190,51 @@ const CustomRefLabel = ({
 //----------------------------------------------------------------------------------------------------
 
 // function to return the highest and lowest value for the YAxis
-const FindMinAndMaxYAxisValues = ({ array, lines }: FindMinAndMaxYAxisValuesProps): { min: number; max: number } => {
+const FindMinAndMaxYAxisValues = ({
+    array,
+    lines,
+    isPredictive,
+    yAxisKey,
+}: FindMinAndMaxYAxisValuesProps): { min: number; max: number } => {
     const allValues: number[] = [];
-    const linesDataKeyArray = lines.map((item) => item.dataKey);
 
-    array.forEach((item) => {
-        linesDataKeyArray.forEach((key) => {
-            if (key in item) {
-                allValues.push(item[key]);
-            }
+    if (isPredictive && yAxisKey) {
+        // Predictive data is nested: each line maps (by index) to a `data` element whose `dataKey1`
+        // (actual) and `dataKey2` (predicted) properties are arrays of points, with the numeric value
+        // stored under `yAxisKey`. Walk both series to collect every value.
+        lines.forEach((line, index) => {
+            const item = array[index];
+            if (!item) return;
+            const dataKey1 = 'dataKey1' in line ? line.dataKey1 : undefined;
+            const dataKey2 = 'dataKey2' in line ? line.dataKey2 : undefined;
+            [dataKey1, dataKey2].forEach((seriesKey) => {
+                const series = seriesKey ? item[seriesKey] : undefined;
+                if (Array.isArray(series)) {
+                    series.forEach((point) => {
+                        const value = point?.[yAxisKey];
+                        if (typeof value === 'number') {
+                            allValues.push(value);
+                        }
+                    });
+                }
+            });
         });
-    });
+    } else {
+        const linesDataKeyArray = lines.map((item) => item.dataKey);
+        array.forEach((item) => {
+            linesDataKeyArray.forEach((key) => {
+                if (key in item) {
+                    allValues.push(item[key]);
+                }
+            });
+        });
+    }
+
+    // Guard against an empty collection (Math.min/max would otherwise return ±Infinity and break the
+    // y-axis domain). Fall back to a neutral 0..0 range so the chart still renders.
+    if (allValues.length === 0) {
+        return { min: 0, max: 0 };
+    }
 
     return {
         min: Math.min.apply(null, allValues),
@@ -453,7 +485,7 @@ const handleLegendClick = (
     disable: string[],
     setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
-    if (disable.indexOf(dataKey) !== -1) {
+    if (disable.includes(dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
         setDisable([...disable, dataKey]);
@@ -468,43 +500,39 @@ const CheckboxLegend = ({
     handleLegendChange,
 }: LineChartCheckboxLegendProps & {
     checked: boolean[];
-}): JSX.Element => {
-    const theme = useTheme();
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
-            {payload.map((entry, index) => {
-                const { dataKey, color, value } = entry;
-                return (
-                    <FormControlLabel
-                        key={dataKey}
-                        control={
-                            <Checkbox
-                                checked={checked[index]}
-                                name={dataKey}
-                                sx={{
+}): JSX.Element => (
+    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
+        {payload.map((entry, index) => {
+            const { dataKey, color, value } = entry;
+            return (
+                <FormControlLabel
+                    key={dataKey}
+                    control={
+                        <Checkbox
+                            checked={checked[index]}
+                            name={dataKey}
+                            sx={{
+                                color,
+                                '&.Mui-checked': {
                                     color,
-                                    '&.Mui-checked': {
-                                        color,
-                                    },
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                    },
-                                }}
-                                onClick={() => {
-                                    handleLegendClick(dataKey, disable, setDisable);
-                                    handleLegendChange?.(index);
-                                }}
-                                value={dataKey}
-                            />
-                        }
-                        label={value}
-                        sx={{ color: theme?.palette.text.primary }}
-                    />
-                );
-            })}
-        </Box>
-    );
-};
+                                },
+                                '&:hover': {
+                                    backgroundColor: 'transparent',
+                                },
+                            }}
+                            onClick={() => {
+                                handleLegendClick(dataKey, disable, setDisable);
+                                handleLegendChange?.(index);
+                            }}
+                            value={dataKey}
+                        />
+                    }
+                    label={value}
+                />
+            );
+        })}
+    </Box>
+);
 
 // Create custom x axis tick with units.  Uses the BLUI channel value style
 const XChannelValueLabel = ({
@@ -530,8 +558,7 @@ const XChannelValueLabel = ({
                     value={payload.value}
                     fontSize={channelFont}
                     unitSpace="show"
-                    justifyContent={isLast ? 'flex-end' : 'flex-start'}
-                    flexWrap="wrap"
+                    sx={{ justifyContent: isLast ? 'flex-end' : 'flex-start', flexWrap: 'wrap' }}
                     placeholder={undefined}
                     onPointerEnterCapture={undefined}
                     onPointerLeaveCapture={undefined}
@@ -606,20 +633,28 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    // Resolve the active color scheme (accounting for `system`). Used to re-detect the chart's
+    // surface color whenever the theme mode flips, since a CSS-variables theme keeps the same
+    // `theme` object reference across light/dark and would otherwise never trigger re-detection.
+    const resolvedMode = (mode === 'system' ? systemMode : mode) ?? base.palette.mode;
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
     const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
-    const wrapperRef = useRef();
+    const wrapperRef = useRef<HTMLDivElement>(null);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
     // Compute the y-axis min/max once (only when needed) instead of calling FindMinAndMaxYAxisValues
     // twice per render. Returns null when auto min/max isn't requested or there's no data.
     const yAxisMinMaxDomain = useMemo(
-        () => (useMinMaxDomain && data && data.length > 0 ? FindMinAndMaxYAxisValues({ array: data, lines }) : null),
-        [useMinMaxDomain, data, lines]
+        () =>
+            useMinMaxDomain && data && data.length > 0
+                ? FindMinAndMaxYAxisValues({ array: data, lines, isPredictive: isPredictiveData, yAxisKey })
+                : null,
+        [useMinMaxDomain, data, lines, isPredictiveData, yAxisKey]
     );
 
     // Detect the chart's actual surface color by walking up from the container to the first ancestor
@@ -627,20 +662,61 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // as a clean gap in the reference/data lines on any background (per the Figma design).
     const [surfaceColor, setSurfaceColor] = useState<string | undefined>(undefined);
     useLayoutEffect(() => {
-        const findSurfaceColor = (element: any): string | undefined => {
+        const findSurfaceNode = (element: any): any => {
             let node: any = element;
             while (node && node.ownerDocument) {
                 const view = node.ownerDocument.defaultView;
                 const bg: string = view ? view.getComputedStyle(node).backgroundColor : '';
                 if (bg && bg !== 'transparent' && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(bg)) {
-                    return bg;
+                    return node;
                 }
                 node = node.parentElement;
             }
             return undefined;
         };
-        setSurfaceColor(findSurfaceColor(wrapperRef.current));
-    }, [theme.palette.mode]);
+
+        const surfaceNode = findSurfaceNode(wrapperRef.current);
+        const view: any = (surfaceNode ?? wrapperRef.current)?.ownerDocument?.defaultView;
+        const readColor = (): string | undefined => {
+            if (!surfaceNode || !view) return undefined;
+            return view.getComputedStyle(surfaceNode).backgroundColor;
+        };
+
+        // The surface `background-color` usually animates via a CSS transition when the theme mode
+        // flips, so a single read can capture a stale mid-transition color and the mask would only
+        // settle seconds later on an unrelated re-render. Poll on each animation frame and update the
+        // mask color as it changes, stopping once the color has stayed stable for a few frames (or a
+        // safety timeout elapses) — this makes the mask follow the transition and land immediately.
+        if (!view) {
+            setSurfaceColor(readColor());
+            return undefined;
+        }
+
+        let rafId = 0;
+        let lastColor: string | undefined;
+        let stableFrames = 0;
+        const now = (): number => (view.performance?.now ? view.performance.now() : Date.now());
+        const start = now();
+
+        const tick = (): void => {
+            const color = readColor();
+            if (color !== lastColor) {
+                lastColor = color;
+                setSurfaceColor(color);
+                stableFrames = 0;
+            } else {
+                stableFrames += 1;
+            }
+            if (stableFrames < 3 && now() - start < 1000) {
+                rafId = view.requestAnimationFrame(tick);
+            }
+        };
+
+        // Update synchronously first so the very next paint is correct, then keep polling.
+        setSurfaceColor(readColor());
+        rafId = view.requestAnimationFrame(tick);
+        return (): void => view.cancelAnimationFrame(rafId);
+    }, [resolvedMode]);
 
     // Guard against empty/undefined data: the predictive path and the XAxis `data.some(...)` check
     // both dereference `data`, so render a simple empty state instead of crashing.
@@ -765,7 +841,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         scale={isPredictiveData ? 'auto' : undefined}
                         interval={xAxisInterval ?? (isPredictiveData ? 'preserveStartEnd' : 0)}
                         minTickGap={isPredictiveData ? 60 : undefined}
-                        tick={<XChannelValueLabel channelFont={channelFont} x={0} y={0} payload={undefined} />}
+                        tick={(tickProps) => (
+                            <XChannelValueLabel
+                                {...tickProps}
+                                x={typeof tickProps.x === 'string' ? parseFloat(tickProps.x) : tickProps.x}
+                                y={typeof tickProps.y === 'string' ? parseFloat(tickProps.y) : tickProps.y}
+                                channelFont={channelFont}
+                            />
+                        )}
                         strokeDasharray={
                             data.some((item) => lines.some((line) => item[line.dataKey] < 0)) ? '3 3' : undefined
                         }
@@ -779,6 +862,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         tick={(tickProps) => (
                             <YChannelValueLabel
                                 {...tickProps}
+                                y={typeof tickProps.y === 'string' ? parseFloat(tickProps.y) : tickProps.y}
                                 yAxisUnit={yAxisUnit ?? ''}
                                 yAxisUnitPrefix={yAxisUnitPrefix}
                                 channelFont={channelFont}
@@ -794,7 +878,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {tooltipon}
                     {underlay && renderChartUnderlay(underlay.props)}
                     {lines
-                        .filter((line) => disable.indexOf(line.dataKey) === -1)
+                        .filter((line) => !disable.includes(line.dataKey))
                         .map((line) => {
                             if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
                                 // Use the line's original index so the correct data element is read even

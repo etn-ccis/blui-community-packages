@@ -60,7 +60,7 @@ export const renderChartUnderlay = ({
                 <ReferenceArea
                     fill="#CA3C3D1A"
                     fillOpacity="1"
-                    y1={second}
+                    y2={second}
                     label={iconLabel('#CA3C3D', upperIcon ?? <NotificationImportant fontSize="small" />)}
                 />
                 <ReferenceArea
@@ -73,7 +73,7 @@ export const renderChartUnderlay = ({
                 <ReferenceArea
                     fill="#39B6201A"
                     fillOpacity="1"
-                    y2={first}
+                    y1={first}
                     label={iconLabel('#39B620', lowerIcon ?? <CheckCircle fontSize="small" />)}
                 />
             </>
