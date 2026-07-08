@@ -1,5 +1,4 @@
 import { TooltipProps } from 'recharts';
-import { Payload } from 'recharts/types/component/DefaultLegendContent';
 
 export type LineConfig = {
     dataKey: string;
@@ -23,10 +22,12 @@ export type DataManipulationProps = {
 };
 
 export type CustomLegendProps = {
-    payload: Payload[];
+    payload: ReadonlyArray<{ value?: string | number; color?: string }>;
 };
 
 export type TooltipDataGranularityProps = TooltipProps<number, string> & {
+    active?: boolean;
+    payload?: any[];
     xAxisKey: string;
     lines: LineConfig[];
     granularity: string;

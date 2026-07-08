@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Box, unstable_composeClasses as composeClasses } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { useTheme, useColorScheme } from '@mui/material/styles';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, SinglePointTooltipNoHeadingProps } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
@@ -26,8 +26,10 @@ const useUtilityClasses = (ownerState: PieChartProps): Record<PieChartClassKey, 
     return composeClasses(slots, getPieChartUtilityClass, classes);
 };
 const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHeadingProps): JSX.Element | null => {
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     if (active && payload && payload.length) {
         const item = payload[0];
         const tooltipLabelStyle: React.CSSProperties = {
@@ -96,7 +98,9 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
 
 const HighlightPieChartSegment = (shapeProps: any): JSX.Element => {
     const { cx: cxProp, cy: cyProp, innerRadius, outerRadius, startAngle, endAngle, fill, color } = shapeProps;
-    const theme = useTheme();
+    const base = useTheme();
+    // `theme.vars.palette` resolves colors to the active scheme via `var(--mui-palette-*)`.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
 
     return (
         <Sector
@@ -146,8 +150,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     const isHorizontalValues = showLegendValues === 'horizontal';
     const isVerticalValues = showLegendValues === 'vertical';
     const fontSize = '16px';
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     const legendTextColor = theme.palette.text.primary;
 
@@ -585,7 +591,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 <ResponsiveContainer width="100%" height="100%">
                     <RechartsPieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
-                            activeIndex={activeIndex ?? undefined}
+                            {...({ activeIndex: activeIndex ?? undefined } as any)}
                             data={enrichedData}
                             startAngle={90}
                             endAngle={-270}
@@ -611,7 +617,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         </Pie>
                         {tooltip && (
                             <Tooltip
-                                content={(tooltipProps) => <SinglePointTooltipNoHeading {...tooltipProps} />}
+                                content={(tooltipProps: any) => <SinglePointTooltipNoHeading {...tooltipProps} />}
                                 wrapperStyle={{ outline: 'none', zIndex: 10 }}
                             />
                         )}

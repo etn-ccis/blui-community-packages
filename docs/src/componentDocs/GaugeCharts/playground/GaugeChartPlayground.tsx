@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import * as Colors from "@brightlayer-ui/colors";
 import {
   InputConfig,
   PreviewComponent,
@@ -10,245 +9,294 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { GaugeChart } from "@blui-community/bl-charts-components";
+import { ListItemTag } from "@brightlayer-ui/react-components";
+
+// Default threshold configuration for the playground demo (red < 60, yellow < 80, green otherwise).
+const defaultThresholdConfig = {
+  threshold1Value: 60,
+  threshold1Color: "#CA3C3D",
+  threshold2Value: 80,
+  threshold2Color: "#F0AC1B",
+  threshold3Color: "#39B620",
+};
+
+// Returns the color only if it is a complete, valid hex/CSS color; otherwise the fallback.
+// Guards against empty or partial values while typing (e.g. "" or "#CA3C3") that would
+// crash MUI's color parser (getContrastText -> "Unsupported color").
+const safeColor = (c: string | undefined, fallback: string): string => {
+  const trimmed = (c ?? "").trim();
+  const isHex = /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
+    trimmed,
+  );
+  const isFunc = /^(rgb|rgba|hsl|hsla|color)\(/.test(trimmed);
+  return isHex || isFunc ? trimmed : fallback;
+};
+
+// Derive a status tag (label + colors) from the value's threshold zone, mirroring the
+// HEALTHY / MEDIUM RISK / HIGH RISK tags used in the threshold examples.
+const getStatusTag = (
+  v: number,
+  t1: number,
+  c1: string,
+  t2: number,
+  c2: string,
+  c3: string,
+): { label: string; backgroundColor: string; fontColor?: string } => {
+  if (v < t1) return { label: "HIGH RISK", backgroundColor: c1 };
+  if (v < t2) return { label: "MEDIUM RISK", backgroundColor: c2 };
+  return {
+    label: "HEALTHY",
+    backgroundColor: `${c3}1A`,
+    fontColor: c3,
+  };
+};
+
+// Tooltip content for the info variant, built from the configured zone boundaries.
+const buildTooltip = (t1: number, t2: number, max: number): JSX.Element => (
+  <>
+    High Risk: 0-{t1}
+    <br />
+    Medium Risk: {t1 + 1}-{t2}
+    <br />
+    Healthy: {t2 + 1}-{max}
+  </>
+);
 
 const inputConfig: InputConfig = [
+  // Required Props
   {
     id: "value",
     type: "number",
-    minValue: 0,
-    maxValue: 100,
-    valueStep: 1,
-    initialValue: 93,
     typeLabel: "number",
     description: "The current value to display on the gauge",
     required: true,
+    initialValue: 75,
+    minValue: 0,
+    maxValue: 200,
+    valueStep: 1,
     category: "Required Props",
   },
-  {
-    id: "unit",
-    type: "string",
-    initialValue: "kW",
-    typeLabel: "string",
-    description: "The unit to display after the value",
-    required: false,
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "subtitle",
-    type: "string",
-    initialValue: "",
-    typeLabel: "React.ReactNode",
-    description: "Subtitle text displayed at the bottom center of the arc",
-    required: false,
-    defaultValue: "",
-    category: "Optional Props",
-  },
+
+  // Optional Props
   {
     id: "min",
     type: "number",
-    minValue: 0,
-    maxValue: 100,
-    valueStep: 1,
-    initialValue: 0,
     typeLabel: "number",
     description: "The minimum value of the gauge",
     required: false,
+    initialValue: 0,
+    minValue: 0,
+    maxValue: 100,
+    valueStep: 5,
     defaultValue: 0,
     category: "Optional Props",
   },
   {
     id: "max",
     type: "number",
-    minValue: 1,
-    maxValue: 100,
-    valueStep: 1,
-    initialValue: 100,
     typeLabel: "number",
     description: "The maximum value of the gauge",
     required: false,
+    initialValue: 100,
+    minValue: 10,
+    maxValue: 500,
+    valueStep: 10,
     defaultValue: 100,
     category: "Optional Props",
   },
   {
-    id: "width",
-    type: "number",
-    minValue: 120,
-    maxValue: 1200,
-    valueStep: 10,
-    initialValue: 322,
-    typeLabel: "number",
-    description: "Width of the gauge chart in pixels",
-    required: false,
-    defaultValue: 322,
-    category: "Optional Props",
-  },
-  {
-    id: "height",
-    type: "number",
-    minValue: 120,
-    maxValue: 1200,
-    valueStep: 10,
-    initialValue: 177,
-    typeLabel: "number",
-    description: "Height of the gauge chart in pixels",
-    required: false,
-    defaultValue: 177,
-    category: "Optional Props",
-  },
-  {
-    id: "color",
-    type: "color",
-    initialValue: "#005EB8",
+    id: "unit",
+    type: "string",
     typeLabel: "string",
-    description: "The color of the gauge fill",
+    description: "The unit to display alongside the value (e.g. %, kW, $)",
     required: false,
-    defaultValue: "#005EB8",
+    initialValue: "kW",
+    defaultValue: "",
     category: "Optional Props",
   },
   {
-    id: "trackColor",
-    type: "color",
-    initialValue: "#E0E0E0",
-    typeLabel: "string",
-    description: "The color of the gauge background track",
+    id: "unitPosition",
+    type: "select",
+    typeLabel: `'prefix' | 'suffix'`,
+    description:
+      "Where the unit sits relative to the value: 'suffix' after (3,452 kW), 'prefix' before ($ 8,452).",
     required: false,
-    defaultValue: "#E0E0E0",
+    initialValue: "suffix",
+    defaultValue: "suffix",
+    options: [
+      { label: "suffix", value: "suffix" },
+      { label: "prefix", value: "prefix" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "showUnitInScaleLabels",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "Also apply the unit to the scale boundary labels (0 / 60 / 100) in the 'scale' threshold variant.",
+    required: false,
+    initialValue: false,
+    defaultValue: false,
     category: "Optional Props",
   },
   {
     id: "showValue",
     type: "boolean",
-    initialValue: true,
     typeLabel: "boolean",
     description: "Whether to show the value text in the center",
     required: false,
+    initialValue: true,
     defaultValue: true,
+    category: "Optional Props",
+  },
+  {
+    id: "color",
+    type: "string",
+    typeLabel: "string",
+    description: "The color of the gauge fill (hex)",
+    required: false,
+    initialValue: "#005EB8",
+    defaultValue: "#005EB8",
+    category: "Optional Props",
+  },
+  {
+    id: "trackColor",
+    type: "string",
+    typeLabel: "string",
+    description:
+      "The color of the gauge background track (hex). Defaults to a theme gray.",
+    required: false,
+    initialValue: "",
+    defaultValue: "",
     category: "Optional Props",
   },
   {
     id: "valueFontSize",
     type: "string",
-    initialValue: "34px",
     typeLabel: "string",
-    description: "Font size for the value",
+    description:
+      "Font size for the value text. Sized automatically when empty.",
     required: false,
+    initialValue: "",
     defaultValue: "",
     category: "Optional Props",
   },
   {
     id: "unitFontSize",
     type: "string",
-    initialValue: "20px",
     typeLabel: "string",
-    description: "Font size for the unit",
+    description: "Font size for the unit text",
     required: false,
-    defaultValue: "",
+    initialValue: "20px",
+    defaultValue: "20px",
+    category: "Optional Props",
+  },
+  {
+    id: "width",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Width of the gauge chart in pixels. Drives the arc size; increase height to match when enlarging.",
+    required: false,
+    initialValue: 240,
+    minValue: 160,
+    maxValue: 600,
+    valueStep: 10,
+    defaultValue: 240,
+    category: "Optional Props",
+  },
+  {
+    id: "height",
+    type: "number",
+    typeLabel: "number",
+    description: "Height of the gauge chart in pixels",
+    required: false,
+    initialValue: 177,
+    minValue: 120,
+    maxValue: 400,
+    valueStep: 10,
+    defaultValue: 177,
     category: "Optional Props",
   },
   {
     id: "arcThickness",
     type: "number",
-    minValue: 1,
-    maxValue: 80,
-    valueStep: 1,
-    initialValue: 18,
     typeLabel: "number",
     description: "Thickness of the gauge arc in pixels",
     required: false,
+    initialValue: 18,
+    minValue: 2,
+    maxValue: 60,
+    valueStep: 2,
     defaultValue: 18,
     category: "Optional Props",
   },
   {
     id: "startAngle",
     type: "number",
-    minValue: -360,
-    maxValue: 360,
-    valueStep: 1,
+    typeLabel: "number",
+    description:
+      "Start angle of the arc in degrees. The arc is symmetric, so the end angle is derived automatically (180 - startAngle). Clamped between 180 (semicircle) and 215 (widest arc).",
+    required: false,
     initialValue: 180,
-    typeLabel: "number",
-    description: "Start angle of the arc in degrees",
-    required: false,
+    minValue: 180,
+    maxValue: 215,
+    valueStep: 5,
     defaultValue: 180,
-    category: "Optional Props",
-  },
-  {
-    id: "endAngle",
-    type: "number",
-    minValue: -360,
-    maxValue: 360,
-    valueStep: 1,
-    initialValue: 0,
-    typeLabel: "number",
-    description: "End angle of the arc in degrees",
-    required: false,
-    defaultValue: 0,
-    category: "Optional Props",
-  },
-  {
-    id: "centerY",
-    type: "string",
-    initialValue: "100%",
-    typeLabel: "string",
-    description: "Vertical position of the arc center as percentage",
-    required: false,
-    defaultValue: "100%",
     category: "Optional Props",
   },
   {
     id: "centerX",
     type: "string",
-    initialValue: "50%",
     typeLabel: "string",
-    description: "Horizontal position of the arc center as percentage",
+    description: "Horizontal position of the arc center as a percentage",
     required: false,
+    initialValue: "50%",
     defaultValue: "50%",
     category: "Optional Props",
   },
   {
-    id: "label",
+    id: "centerY",
     type: "string",
-    initialValue: "",
     typeLabel: "string",
-    description: "Label text to display above the value",
+    description: "Vertical position of the arc center as a percentage",
     required: false,
+    initialValue: "100%",
+    defaultValue: "100%",
+    category: "Optional Props",
+  },
+  {
+    id: "aboveValue",
+    type: "string",
+    typeLabel: "ReactNode",
+    description:
+      "Custom content rendered above the value (e.g. a status tag). Applies to threshold gauges.",
+    required: false,
+    initialValue: "",
     defaultValue: "",
     category: "Optional Props",
   },
   {
-    id: "labelBackgroundColor",
-    type: "color",
-    typeLabel: "string",
-    description: "Background color of the label tag",
+    id: "belowValue",
+    type: "string",
+    typeLabel: "ReactNode",
+    description:
+      "Custom content rendered below the value (e.g. a subtitle). Applies to threshold gauges.",
     required: false,
-    category: "Optional Props",
-  },
-  {
-    id: "labelFontColor",
-    type: "color",
-    typeLabel: "string",
-    description: "Font color of the label tag",
-    required: false,
+    initialValue: "",
+    defaultValue: "",
     category: "Optional Props",
   },
   {
     id: "tooltipText",
     type: "string",
+    typeLabel: "ReactNode",
+    description:
+      "Tooltip content shown when hovering the info icon. Applies to threshold gauges in the 'info' variant.",
+    required: false,
     initialValue: "",
-    typeLabel: "React.ReactNode",
-    description: "Tooltip content shown when hovering the info icon",
-    required: false,
     defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "isThreshold",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description: "Enable threshold-based coloring",
-    required: false,
-    defaultValue: false,
     category: "Optional Props",
   },
   {
@@ -256,125 +304,271 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: `'scale' | 'info'`,
     description:
-      "Display mode for threshold gauges: scale labels or info icon with subtitle",
+      "Display mode for threshold gauges: 'scale' shows boundary labels, 'info' shows an info icon with tooltip",
     required: false,
     initialValue: "scale",
+    defaultValue: "scale",
     options: [
       { label: "scale", value: "scale" },
       { label: "info", value: "info" },
     ],
-    defaultValue: "scale",
     category: "Optional Props",
   },
+
+  // Other Configuration
   {
-    id: "thresholdWarningValue",
+    id: "showThresholds",
+    label: "Show Thresholds",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "Demo the threshold gauge using the Threshold 1/2/3 values and colors configured below.",
+    required: false,
+    initialValue: false,
+    defaultValue: false,
+    category: "Other Configuration",
+  },
+  {
+    id: "threshold1Value",
+    label: "Threshold 1 Value (ifBelow)",
     type: "number",
-    minValue: 0,
-    maxValue: 100,
-    valueStep: 1,
+    typeLabel: "number",
+    description:
+      "Upper boundary for zone 1. Values below this use Threshold 1 Color.",
+    required: false,
     initialValue: 60,
-    typeLabel: "number",
-    description: "Upper bound of the first threshold zone",
-    required: false,
-    defaultValue: 60,
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdHealthyValue",
-    type: "number",
     minValue: 0,
-    maxValue: 100,
+    maxValue: 500,
     valueStep: 1,
-    initialValue: 80,
-    typeLabel: "number",
-    description: "Upper bound of the second threshold zone",
-    required: false,
-    defaultValue: 80,
-    category: "Optional Props",
+    defaultValue: 60,
+    category: "Other Configuration",
   },
   {
-    id: "thresholdGreenColor",
-    type: "color",
-    initialValue: Colors.green[700],
+    id: "threshold1Color",
+    label: "Threshold 1 Color",
+    type: "string",
     typeLabel: "string",
-    description: "Color for values above thresholdHealthyValue",
+    description: "Color (hex) for zone 1 (values below Threshold 1 Value).",
     required: false,
-    defaultValue: Colors.green[700],
-    category: "Optional Props",
+    initialValue: "#CA3C3D",
+    defaultValue: "#CA3C3D",
+    category: "Other Configuration",
   },
   {
-    id: "thresholdYellowColor",
-    type: "color",
-    initialValue: Colors.yellow[500],
+    id: "threshold2Value",
+    label: "Threshold 2 Value (ifBelow)",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Upper boundary for zone 2. Values below this (and at or above Threshold 1 Value) use Threshold 2 Color.",
+    required: false,
+    initialValue: 80,
+    minValue: 0,
+    maxValue: 500,
+    valueStep: 1,
+    defaultValue: 80,
+    category: "Other Configuration",
+  },
+  {
+    id: "threshold2Color",
+    label: "Threshold 2 Color",
+    type: "string",
+    typeLabel: "string",
+    description: "Color (hex) for zone 2 (values below Threshold 2 Value).",
+    required: false,
+    initialValue: "#F0AC1B",
+    defaultValue: "#F0AC1B",
+    category: "Other Configuration",
+  },
+  {
+    id: "threshold3Color",
+    label: "Threshold 3 Color (catch-all)",
+    type: "string",
     typeLabel: "string",
     description:
-      "Color for values between thresholdWarningValue and thresholdHealthyValue",
+      "Color (hex) for the final catch-all zone (values at or above Threshold 2 Value).",
     required: false,
-    defaultValue: Colors.yellow[500],
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdRedColor",
-    type: "color",
-    initialValue: Colors.red[500],
-    typeLabel: "string",
-    description: "Color for values at or below thresholdWarningValue",
-    required: false,
-    defaultValue: Colors.red[500],
-    category: "Optional Props",
+    initialValue: "#39B620",
+    defaultValue: "#39B620",
+    category: "Other Configuration",
   },
 ];
 
 const GaugePreview: PreviewComponent = ({ data }) => {
   const {
-    value,
+    value = 75,
     min = 0,
-    max = 111270,
+    max = 100,
     unit,
-    subtitle,
-    width,
-    height,
-    color,
-    trackColor,
-    showValue,
-    valueFontSize,
-    unitFontSize,
+    belowValue,
+    aboveValue,
+    tooltipText,
+    showThresholds,
+    thresholdLabelVariant,
+    threshold1Value = defaultThresholdConfig.threshold1Value,
+    threshold1Color = defaultThresholdConfig.threshold1Color,
+    threshold2Value = defaultThresholdConfig.threshold2Value,
+    threshold2Color = defaultThresholdConfig.threshold2Color,
+    threshold3Color = defaultThresholdConfig.threshold3Color,
     ...rest
   } = data;
+
+  const t1 =
+    (threshold1Value as number) || defaultThresholdConfig.threshold1Value;
+  const c1 = safeColor(
+    threshold1Color as string,
+    defaultThresholdConfig.threshold1Color,
+  );
+  const t2 =
+    (threshold2Value as number) || defaultThresholdConfig.threshold2Value;
+  const c2 = safeColor(
+    threshold2Color as string,
+    defaultThresholdConfig.threshold2Color,
+  );
+  const c3 = safeColor(
+    threshold3Color as string,
+    defaultThresholdConfig.threshold3Color,
+  );
+  const dynamicThresholds = [
+    { ifBelow: t1, color: c1 },
+    { ifBelow: t2, color: c2 },
+    { color: c3 },
+  ];
+
+  const isInfo = showThresholds && thresholdLabelVariant === "info";
+  const userAbove = (aboveValue as string) || undefined;
+  const userTooltip = (tooltipText as string) || undefined;
+  const tag = getStatusTag(value as number, t1, c1, t2, c2, c3);
+  // Threshold mode defaults aboveValue to a status tag; a user-typed value overrides it.
+  // Plain (non-threshold) gauges simply honor the typed aboveValue.
+  const resolvedAbove = showThresholds
+    ? (userAbove ?? (
+        <ListItemTag
+          label={tag.label}
+          backgroundColor={tag.backgroundColor}
+          {...(tag.fontColor ? { fontColor: tag.fontColor } : {})}
+        />
+      ))
+    : userAbove;
+  const resolvedTooltip = isInfo
+    ? (userTooltip ?? buildTooltip(t1, t2, max as number))
+    : undefined;
+
   return (
     <Box
       sx={{
-        alignItems: "center",
         display: "flex",
-        justifyContent: "center",
+        width: "100%",
         height: "100%",
+        overflow: "auto",
       }}
     >
-      <GaugeChart
-        value={value as number}
-        min={min as number | undefined}
-        max={max as number | undefined}
-        unit={unit as string | undefined}
-        subtitle={subtitle as React.ReactNode}
-        width={width as number | undefined}
-        height={height as number | undefined}
-        color={color as string | undefined}
-        trackColor={trackColor as string | undefined}
-        showValue={showValue as boolean | undefined}
-        valueFontSize={valueFontSize as string | undefined}
-        unitFontSize={unitFontSize as string | undefined}
-        {...removeEmptyProps(rest)}
-      />
+      <Box sx={{ m: "auto", p: 2 }}>
+        <GaugeChart
+          value={value as number}
+          min={min as number}
+          max={max as number}
+          unit={(unit as string) || undefined}
+          belowValue={(belowValue as string) || undefined}
+          aboveValue={resolvedAbove}
+          tooltipText={resolvedTooltip}
+          thresholds={showThresholds ? dynamicThresholds : undefined}
+          thresholdLabelVariant={
+            showThresholds
+              ? (thresholdLabelVariant as "scale" | "info")
+              : undefined
+          }
+          {...removeEmptyProps(rest)}
+        />
+      </Box>
     </Box>
   );
 };
 
-const generateSnippet: CodeSnippetFunction = (data) =>
-  `<GaugeChart
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+const generateSnippet: CodeSnippetFunction = (data) => {
+  const isInfo = data.showThresholds && data.thresholdLabelVariant === "info";
+  const t1 =
+    (data.threshold1Value as number) || defaultThresholdConfig.threshold1Value;
+  const c1 = safeColor(
+    data.threshold1Color as string,
+    defaultThresholdConfig.threshold1Color,
+  );
+  const t2 =
+    (data.threshold2Value as number) || defaultThresholdConfig.threshold2Value;
+  const c2 = safeColor(
+    data.threshold2Color as string,
+    defaultThresholdConfig.threshold2Color,
+  );
+  const c3 = safeColor(
+    data.threshold3Color as string,
+    defaultThresholdConfig.threshold3Color,
+  );
+  const max = (data.max as number) ?? 100;
+  const userAbove = (data.aboveValue as string) || undefined;
+  const tag = getStatusTag((data.value as number) ?? 75, t1, c1, t2, c2, c3);
+  const tagJsx = tag.fontColor
+    ? `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" fontColor="${tag.fontColor}" />`
+    : `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" />`;
+  const aboveLine = data.showThresholds
+    ? userAbove
+      ? `\n    aboveValue="${userAbove}"`
+      : `\n    aboveValue={${tagJsx}}`
+    : userAbove
+      ? `\n    aboveValue="${userAbove}"`
+      : "";
+  const tooltipLine = isInfo
+    ? `\n    tooltipText={
+        <>
+            High Risk: 0-${t1}
+            <br />
+            Medium Risk: ${t1 + 1}-${t2}
+            <br />
+            Healthy: ${t2 + 1}-${max}
+        </>
+    }`
+    : "";
+
+  return `<GaugeChart
+    ${getPropsToString(getPropsMapping(data, inputConfig), {
+      join: "\n\t",
+      skip: data.showThresholds
+        ? [
+            "showThresholds",
+            "thresholdLabelVariant",
+            "aboveValue",
+            "tooltipText",
+            "threshold1Value",
+            "threshold1Color",
+            "threshold2Value",
+            "threshold2Color",
+            "threshold3Color",
+          ]
+        : [
+            "showThresholds",
+            "thresholdLabelVariant",
+            "aboveValue",
+            "tooltipText",
+            "threshold1Value",
+            "threshold1Color",
+            "threshold2Value",
+            "threshold2Color",
+            "threshold3Color",
+          ],
+    })}${aboveLine}${
+      data.showThresholds
+        ? `
+    thresholds={[
+        { ifBelow: ${t1}, color: "${c1}" },
+        { ifBelow: ${t2}, color: "${c2}" },
+        { color: "${c3}" },
+    ]}
+    thresholdLabelVariant="${data.thresholdLabelVariant ?? "scale"}"${tooltipLine}`
+        : ""
+    }
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
+};
 
 export const GaugePlaygroundComponent = (): JSX.Element => (
   <Box
