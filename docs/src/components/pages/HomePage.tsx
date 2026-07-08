@@ -24,6 +24,17 @@ const CountUp =
 
 const CONTENT_WIDTH = 800;
 
+type ThemeWithVarsChannels = Theme & {
+  vars?: {
+    palette?: {
+      primary?: {
+        mainChannel?: string;
+        contrastTextChannel?: string;
+      };
+    };
+  };
+};
+
 const styles = {
   pageRoot: {
     background: (theme: Theme): string =>
@@ -57,8 +68,8 @@ const styles = {
       color: "primary.main",
       backgroundColor: "primary.contrastText",
       "&:hover": {
-        backgroundColor: (theme: any) =>
-          `color-mix(in srgb, rgb(${(theme.vars ?? theme).palette.primary.mainChannel}) 70%, rgb(${(theme.vars ?? theme).palette.primary.contrastTextChannel}) 30%)`,
+        backgroundColor: (theme: ThemeWithVarsChannels) =>
+          `color-mix(in srgb, rgb(${(theme.vars ?? theme).palette?.primary?.mainChannel}) 70%, rgb(${(theme.vars ?? theme).palette?.primary?.contrastTextChannel}) 30%)`,
       },
     },
     outlined: {

@@ -379,16 +379,16 @@ export const getBodyFiller = (): JSX.Element => (
   </Box>
 );
 
-export const removeEmptyProps = (props: {
-  [key: string]: any;
-}): { [key: string]: any } => {
-  const newProps: { [key: string]: any } = {};
+export const removeEmptyProps = <T extends Record<string, unknown>>(
+  props: T,
+): Partial<T> => {
+  const newProps: Partial<T> = {};
   Object.keys(props)
     .filter(
       (p: string) => !["", "undefined", undefined, null].includes(props[p]),
     )
     .forEach((p) => {
-      newProps[p] = props[p];
+      newProps[p as keyof T] = props[p as keyof T];
     });
   return newProps;
 };

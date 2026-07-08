@@ -85,7 +85,7 @@ const ThemedApp = (): JSX.Element => {
   );
 
   return (
-    <CssVarsProvider theme={theme} defaultMode={siteTheme}>
+    <CssVarsProvider theme={theme}>
       <ColorSchemeSync mode={siteTheme} />
       <CssBaseline />
       <MDXProvider components={componentsMap}>
