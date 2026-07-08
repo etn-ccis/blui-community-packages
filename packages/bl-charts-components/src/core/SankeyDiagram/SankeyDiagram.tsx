@@ -277,7 +277,6 @@ const SankeyTooltip = ({
     if (tooltipContent) {
         // Cast to any to bridge the dual @types/react version present in the monorepo
         // (package-local React 19 vs root workspace React).
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return <>{ReactDOM.createPortal(tooltipContent(context) as any, document.body)}</>;
     }
 

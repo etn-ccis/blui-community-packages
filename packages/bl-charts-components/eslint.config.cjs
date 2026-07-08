@@ -52,4 +52,13 @@ module.exports = [
             "@typescript-eslint/no-explicit-any": "off",
         },
     },
+    {
+        // Non-null assertions on closest()/querySelector() are required to satisfy the
+        // build tsconfig but the test tsconfig resolves them as non-null, triggering
+        // no-unnecessary-type-assertion. Suppress for the SankeyDiagram test file only.
+        files: ["src/__tests__/SankeyDiagram.test.tsx"],
+        rules: {
+            "@typescript-eslint/no-unnecessary-type-assertion": "off",
+        },
+    },
 ];
