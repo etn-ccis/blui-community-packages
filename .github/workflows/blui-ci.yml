@@ -37,6 +37,25 @@ jobs:
       - run: yarn lint
         working-directory: packages/bl-charts-components
 
+  security_audit:
+    name: Security Audit (High/Critical)
+    runs-on: ubuntu-latest
+    strategy:
+        matrix:
+            node-version: [20.x]
+    steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+        - name: Use Node.js ${{ matrix.node-version }}
+          uses: actions/setup-node@v4
+          with:
+              node-version: ${{ matrix.node-version }}
+              cache: "yarn"
+        - run: yarn --immutable
+        - name: Audit for high/critical vulnerabilities
+          run: yarn npm audit --severity high
+          working-directory: packages/bl-charts-components
+
   build_bl_charts:
     runs-on: ubuntu-latest
 
@@ -65,7 +84,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/package(bl-charts-components)/development') }}
-    needs: [prettier_lint, build_bl_charts]
+    needs: [prettier_lint, security_audit, build_bl_charts]
     strategy:
       matrix:
         node-version: [20.x]
