@@ -70,40 +70,62 @@ export type MultiPointTooltipWithHeadingProps = {
 };
 
 export type YChannelValueLabelProps = {
-    y: number;
-    payload: any;
-    yAxisUnit: string;
-    channelFont: number;
-    /** Use native SVG text instead of foreignObject for PDF export compatibility */
-    useSvgText?: boolean;
-};
-
-export type XChannelValueLabelProps = {
-    x: number;
-    y: number;
-    payload: any;
-    channelFont: number;
-    /** Use native SVG text instead of foreignObject for PDF export compatibility */
-    useSvgText?: boolean;
-};
-
-export type HorizontalXValueLabelProps = {
-    x: number;
-    y: number;
+    y: number | string;
     payload: any;
     yAxisUnit?: string;
     channelFont: number;
+    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
+    yAxisUnitPrefix?: string;
+    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
+    yAxisUnitSuffix?: string;
+    /** Custom formatter function for Y-axis values */
+    yAxisValueFormatter?: (value: number) => string;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
     useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
+};
+
+export type XChannelValueLabelProps = {
+    x: number | string;
+    y: number | string;
+    payload: any;
+    channelFont: number;
+    /** Custom formatter function for X-axis labels */
+    xAxisValueFormatter?: (value: string | number) => string;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
+};
+
+export type HorizontalXValueLabelProps = {
+    x: number | string;
+    y: number | string;
+    payload: any;
+    yAxisUnit?: string;
+    channelFont: number;
+    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
+    yAxisUnitPrefix?: string;
+    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
+    yAxisUnitSuffix?: string;
+    /** Custom formatter function for Y-axis values */
+    yAxisValueFormatter?: (value: number) => string;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
 };
 
 export type HorizontalYCategoryLabelProps = {
-    x: number;
-    y: number;
+    x: number | string;
+    y: number | string;
     payload: any;
     channelFont: number;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
     useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
 };
 
 export type CheckboxLegendProps = {
@@ -268,8 +290,23 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     barGap?: number;
     /** Show a vertical dashed cursor line when hovering over the chart (default: false) */
     showCursor?: boolean;
-    /** Array of reference line configurations for multiple reference lines */
-    referenceLines?: ReferenceLineConfig[];
+    /** Array of reference line configurations for multiple reference lines (reserved for future use) */
+    referenceLines?: Array<{
+        /** Value for X-axis reference line */
+        x?: string | number;
+        /** Value for Y-axis reference line */
+        y?: number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        labelStyle?: 'text' | 'chip';
+        /** Stroke color for the line */
+        stroke?: string;
+        /** Stroke width */
+        strokeWidth?: number;
+        /** Stroke dash array (e.g., '3 3' for dashed) */
+        strokeDasharray?: string;
+    }>;
     /** MUI sx prop for custom styling of the root element */
     sx?: SxProps<Theme>;
     /** CSS class name for the root element */

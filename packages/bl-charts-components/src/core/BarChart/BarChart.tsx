@@ -198,11 +198,18 @@ const CustomRefLabel = ({
     // default (light) scheme on a CSS-variables theme. Falls back to `theme.palette`
     // for consumers not using a CSS-variables theme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+
+    // Default viewBox values if not provided
+    const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    // Calculate yLabelX position based on viewBox width and isOutside flag
+    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+
     const positionRef = (): number => {
         if (isOutside) {
-            return viewBox.width + 60;
+            return vb.width + 60;
         }
-        return viewBox.width - 10;
+        return vb.width - 10;
     };
 
     // Calculate dynamic chip width based on text length
@@ -224,8 +231,8 @@ const CustomRefLabel = ({
         <g>
             {backgroundStyle && (
                 <rect
-                    x={pos === 'y' ? positionRef() : viewBox.x - 30}
-                    y={pos === 'y' ? viewBox.y - 8 : viewBox.y + 20}
+                    x={pos === 'y' ? positionRef() : vb.x - 30}
+                    y={pos === 'y' ? vb.y - 8 : vb.y + 20}
                     width={backgroundStyle.width ?? 60}
                     height={backgroundStyle.height ?? 20}
                     fill={backgroundStyle.fill ?? '#ffffff'}
@@ -238,8 +245,8 @@ const CustomRefLabel = ({
                 />
             )}
             <text
-                x={pos === 'y' ? yLabelX : viewBox.x - 4}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 20}
+                x={pos === 'y' ? yLabelX : vb.x - 4}
+                y={pos === 'y' ? vb.y : vb.y + 20}
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : 0}
                 textAnchor={pos === 'y' ? 'end' : undefined}
@@ -249,7 +256,7 @@ const CustomRefLabel = ({
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
-                transform={pos === 'x' ? `rotate(90, ${viewBox.x - 4}, ${viewBox.y + 20})` : undefined}
+                transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}
                 style={{
                     fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
@@ -264,10 +271,10 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g transform={pos === 'x' ? `rotate(90, ${viewBox.x - 4}, ${viewBox.y + 20})` : undefined}>
+        <g transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}>
             <rect
-                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? calculatedChipWidth) : viewBox.x - 16}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 5}
+                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? calculatedChipWidth) : vb.x - 16}
+                y={pos === 'y' ? vb.y - 15 : vb.y + 5}
                 width={backgroundStyle?.width ?? calculatedChipWidth}
                 height={backgroundStyle?.height ?? 30}
                 rx={backgroundStyle?.rx ?? 15}
@@ -278,8 +285,8 @@ const CustomRefLabel = ({
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX - 12 : viewBox.x - 4}
-                y={pos === 'y' ? viewBox.y + 4 : viewBox.y + 25}
+                x={pos === 'y' ? yLabelX - 12 : vb.x - 4}
+                y={pos === 'y' ? vb.y + 4 : vb.y + 25}
                 textAnchor={pos === 'y' ? 'end' : 'start'}
                 fill="#111"
                 dy={pos === 'y' ? 4 : 10}
@@ -301,7 +308,7 @@ const handleLegendClick = (
     disable: string[],
     setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
-    if (disable.indexOf(dataKey) !== -1) {
+    if (disable.includes(dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
         setDisable([...disable, dataKey]);
@@ -336,9 +343,7 @@ const CheckboxLegend = ({
                     <Checkbox
                         checked={checked ? checked[index] : false}
                         name={dataKey}
-                        inputProps={{
-                            'aria-label': `Toggle ${displayLabel} visibility`,
-                        }}
+                        aria-label={`Toggle ${dataKey} visibility`}
                         sx={{
                             color,
                             '&.Mui-checked': {
@@ -399,18 +404,20 @@ const XChannelValueLabel = ({
     channelFont,
     useSvgText,
 }: XChannelValueLabelProps): JSX.Element => {
+    const numX = typeof x === 'number' ? x : Number(x);
+    const numY = typeof y === 'number' ? y : Number(y);
     const displayValue = xAxisValueFormatter ? xAxisValueFormatter(payload.value) : payload.value;
 
     if (useSvgText) {
         return (
-            <text x={x} y={y + 12} textAnchor="middle" fontSize={channelFont} fill="currentColor">
+            <text x={numX} y={numY + 12} textAnchor="middle" fontSize={channelFont} fill="currentColor">
                 {displayValue}
             </text>
         );
     }
 
     return (
-        <foreignObject x={x - 12} y={y} width="100px" height="417px">
+        <foreignObject x={numX - 12} y={numY} width="100px" height="417px">
             <ChannelValue
                 value={displayValue}
                 fontSize={channelFont}
@@ -435,8 +442,9 @@ const YChannelValueLabel = ({
     channelFont,
     useSvgText,
 }: YChannelValueLabelProps): JSX.Element => {
+    const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
-    const ypos = y - labelHeight / 2;
+    const ypos = numY - labelHeight / 2;
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
     const prefix = yAxisUnitPrefix || '';
     const suffix = yAxisUnitSuffix || '';
@@ -447,7 +455,7 @@ const YChannelValueLabel = ({
                 ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
                 : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
         return (
-            <text x={55} y={y + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
+            <text x={55} y={numY + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
                 {formattedText}
             </text>
         );
@@ -505,6 +513,8 @@ const HorizontalXValueLabel = ({
     channelFont,
     useSvgText,
 }: HorizontalXValueLabelProps): JSX.Element => {
+    const numX = typeof x === 'number' ? x : Number(x);
+    const numY = typeof y === 'number' ? y : Number(y);
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
     const prefix = yAxisUnitPrefix || '';
     const suffix = yAxisUnitSuffix || '';
@@ -515,14 +525,14 @@ const HorizontalXValueLabel = ({
                 ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
                 : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
         return (
-            <text x={x} y={y + 15} textAnchor="middle" fontSize={channelFont} fill="currentColor">
+            <text x={numX} y={numY + 15} textAnchor="middle" fontSize={channelFont} fill="currentColor">
                 {formattedText}
             </text>
         );
     }
 
     return (
-        <foreignObject x={x - 30} y={y} width="80px" height="30px">
+        <foreignObject x={numX - 30} y={numY} width="80px" height="30px">
             {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
                 <Typography
                     sx={{
@@ -547,7 +557,7 @@ const HorizontalXValueLabel = ({
                     onPointerEnterCapture={undefined}
                     onPointerLeaveCapture={undefined}
                 />
-            </Box>
+            )}
         </foreignObject>
     );
 };
@@ -559,16 +569,19 @@ const HorizontalYCategoryLabel = ({
     channelFont,
     useSvgText,
 }: HorizontalYCategoryLabelProps): JSX.Element => {
+    const numX = typeof x === 'number' ? x : Number(x);
+    const numY = typeof y === 'number' ? y : Number(y);
+
     if (useSvgText) {
         return (
-            <text x={x - 16} y={y + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
+            <text x={numX - 16} y={numY + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
                 {payload.value}
             </text>
         );
     }
 
     return (
-        <foreignObject x={x - 140} y={y - 10} width="140px" height="30px">
+        <foreignObject x={numX - 140} y={numY - 10} width="140px" height="30px">
             <Box
                 sx={{
                     display: 'flex',
@@ -740,7 +753,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         xRefLabelText,
         yRefLineStyle,
         xRefLineStyle,
-        negative,
         orientation = 'vertical',
         legendType = 'circle',
         threshold,
@@ -754,7 +766,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         yAxisDomain,
         xAxisValueFormatter,
         gridLineCount,
-        referenceLines = [],
+        // referenceLines - reserved for future multi-reference-line support (currently unused)
         sx,
         className,
         style,
@@ -1016,11 +1028,15 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         <HorizontalXValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
+                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
                                         />
                                     )}
                                     interval="preserveStartEnd"
+                                    domain={yAxisDomain}
                                 />
                                 <YAxis
                                     type="category"
@@ -1063,18 +1079,22 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         <YChannelValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
+                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
                                         />
                                     )}
                                     axisLine={false}
+                                    domain={yAxisDomain}
                                 />
                             </>
                         )}
                         {tooltipon}
                         {bars &&
                             bars
-                                .filter((bar) => disable.indexOf(bar.dataKey) === -1)
+                                .filter((bar) => !disable.includes(bar.dataKey))
                                 .map((bar, index, filteredBars) => {
                                     // Get original index for consistent color assignment
                                     const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
