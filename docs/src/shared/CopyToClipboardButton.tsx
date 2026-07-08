@@ -63,7 +63,7 @@ export const CopyToClipboard: React.FC<CopyToClipboardProps> = (props) => {
           }}
           startIcon={<CopyAllIcon />}
           {...copyButtonProps}
-          sx={{ ...copyButtonProps?.sx }}
+          sx={{ borderColor: "primary.main", ...copyButtonProps?.sx }}
         >
           Copy All
         </Button>

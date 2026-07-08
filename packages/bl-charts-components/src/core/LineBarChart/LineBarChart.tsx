@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import {
     ComposedChart,
     Bar,
@@ -470,8 +471,10 @@ const MultiPointTooltip = ({
     lines = [],
     bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
 
     if (active && payload && payload.length > 0) {
         return (
@@ -586,7 +589,10 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
 }: CustomRefLabelProps): JSX.Element => {
-    const theme = useTheme();
+    const base = useTheme();
+    // `theme.vars.palette` resolves colors to the active color scheme via
+    // `var(--mui-palette-*)`; `theme.palette` is always the default (light) scheme.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const positionRef = (): number => {
         if (isOutside) {
             return viewBox.width + 60;
@@ -680,8 +686,10 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         yAxisRightUnit,
     } = props;
 
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     const isHorizontal = false;
     const channelFont = size === 'large' ? 16 : 12;
@@ -735,7 +743,6 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
     );
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
-
     // Build legend payload from both bars and lines
     const legendPayload = [
         ...bars.map((bar, index) => ({
@@ -808,7 +815,9 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex ?? null);
+                                setFocusBar(
+                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
+                                );
                                 setMouseLeave(false);
                             } else {
                                 setFocusBar(null);
@@ -874,6 +883,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         )}
 
                         <CartesianGrid
+                            yAxisId="left"
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}
                             vertical={isHorizontal}
@@ -886,7 +896,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     type="number"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={(tickProps) => (
+                                    tick={(tickProps: any) => (
                                         <HorizontalXValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
@@ -902,7 +912,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     axisLine={false}
                                     tickLine={false}
                                     interval={0}
-                                    tick={(tickProps) => (
+                                    tick={(tickProps: any) => (
                                         <HorizontalYCategoryLabel {...tickProps} channelFont={channelFont} />
                                     )}
                                     width={100}
@@ -917,7 +927,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     dataKey={xAxisKey}
                                     tickLine={false}
                                     padding={{ left: 12, right: 12 }}
-                                    tick={(tickProps) => (
+                                    tick={(tickProps: any) => (
                                         <XChannelValueLabel {...tickProps} channelFont={channelFont} />
                                     )}
                                 />
@@ -925,7 +935,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                     yAxisId="left"
                                     width={80}
                                     tickLine={false}
-                                    tick={(tickProps) => (
+                                    tick={(tickProps: any) => (
                                         <YChannelValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
@@ -948,7 +958,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                             yAxisId={axisId}
                                             orientation="right"
                                             tickLine={false}
-                                            tick={(tickProps) => (
+                                            tick={(tickProps: any) => (
                                                 <YChannelValueLabelRight
                                                     {...tickProps}
                                                     yAxisUnit={unitForAxis}

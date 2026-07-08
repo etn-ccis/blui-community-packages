@@ -20,7 +20,7 @@ export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
         }
     };
 
-    const renderToggleButton = (value: string | boolean, label: string, isLast: boolean = false): JSX.Element => (
+    const renderToggleButton = (value: string | boolean, label: string, isLast = false): JSX.Element => (
         <ToggleButton
             value={value}
             aria-label={label.toLowerCase()}
@@ -32,18 +32,24 @@ export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
                 fontWeight: 400,
                 fontSize: '14px',
                 lineHeight: '19px',
-                '&.Mui-selected': {
+                border: '1px solid #007BC1',
+                borderWidth: isLast ? '0 0 0 1px' : '0 1px 0 0',
+                borderRadius: '0',
+                // Use doubled `&&` specificity so the custom colors win over
+                // MUI's ToggleButton defaults — otherwise MUI overrides the
+                // unselected text color in dark mode (gray) instead of blue.
+                '&&': {
+                    borderColor: '#007BC1',
+                    color: '#007BC1',
+                },
+                '&&.Mui-selected': {
                     backgroundColor: '#007BC1',
                     color: '#FFFFFF',
                 },
-                '&.Mui-selected:hover': {
+                '&&.Mui-selected:hover': {
                     backgroundColor: '#005f91',
                     color: '#FFFFFF',
                 },
-                border: '1px solid #007BC1',
-                color: '#007BC1',
-                borderWidth: isLast ? '0 0 0 1px' : '0 1px 0 0',
-                borderRadius: '0',
             }}
         >
             {label}
@@ -51,7 +57,7 @@ export const TimeSelector: React.FC<TimeSelectorProps> = (props) => {
     );
 
     return (
-        <Box display="flex">
+        <Box sx={{ display: 'flex' }}>
             <Box>
                 <ToggleButtonGroup
                     value={searchCurrent}

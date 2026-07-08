@@ -1,7 +1,6 @@
-import React, { useMemo, useState, useCallback, useId } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import ReactDOM from 'react-dom';
 import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
-import { ResponsiveContainer } from 'recharts';
 import {
     SankeyDiagramProps,
     SankeyNode,
@@ -251,8 +250,9 @@ const SankeyTooltip = ({
     className,
     tooltipContent,
 }: SankeyTooltipProps): JSX.Element | null => {
-    const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = base;
+    const isDark = base.palette.mode === 'dark';
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     if (!hoveredNode && !hoveredFlow) return null;
@@ -275,7 +275,10 @@ const SankeyTooltip = ({
     // When the adopter supplies tooltipContent they own the full rendering —
     // no wrapper is applied, giving them complete control over dimensions and style.
     if (tooltipContent) {
-        return <>{ReactDOM.createPortal(tooltipContent(context), document.body)}</>;
+        // Cast to any to bridge the dual @types/react version present in the monorepo
+        // (package-local React 19 vs root workspace React).
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return <>{ReactDOM.createPortal(tooltipContent(context) as any, document.body)}</>;
     }
 
     const boxShadow = isDark
@@ -536,7 +539,7 @@ const SankeyFlowShape = ({
 
 /**
  * Inner SVG component.
- * Receives `width` and `height` automatically from the wrapping `ResponsiveContainer`.
+ * Receives the measured `width` and `height` from the parent `SankeyDiagram`.
  */
 const SankeyDiagramInner = ({
     width = 600,
@@ -779,8 +782,9 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     } = props;
 
     const composedClasses = useUtilityClasses({ classes });
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = base;
+    const isDarkMode = base.palette.mode === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
     const clampedFlowOpacity = Math.min(0.3, Math.max(0.1, flowOpacity));
@@ -805,36 +809,56 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     // Extra right margin gives labels on the last column room to breathe
     const margin = { top: 18, right: showLabels ? 100 : 18, bottom: 18, left: 18 };
 
+    // recharts 3's ResponsiveContainer no longer injects width/height into a custom
+    // (non-recharts) child, so we measure the container ourselves and pass the
+    // dimensions to the SVG directly. Starts at the `width` prop and clamps to the
+    // observed container width so the diagram stays responsive.
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [measuredWidth, setMeasuredWidth] = useState<number>(width);
+
+    useEffect(() => {
+        const el = containerRef.current;
+        const measure = (): void => {
+            const observedWidth = el?.getBoundingClientRect().width ?? 0;
+            setMeasuredWidth(observedWidth > 0 ? Math.min(width, observedWidth) : width);
+        };
+        measure();
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return (): void => observer.disconnect();
+    }, [width]);
+
     return (
         <Box className={composedClasses.root} data-testid="sankey-diagram">
-            <Box sx={{ maxWidth: width }}>
-                <ResponsiveContainer height={height}>
-                    <SankeyDiagramInner
-                        nodes={nodes}
-                        flow={flow}
-                        showLabels={showLabels}
-                        showNodeValues={showNodeValues}
-                        tooltip={tooltip}
-                        flowOpacity={clampedFlowOpacity}
-                        nodeWidth={clampedNodeWidth}
-                        nodePadding={clampedNodePadding}
-                        colorPalette={colorPalette}
-                        levelColors={resolvedLevelColors}
-                        primaryValueLabel={primaryValueLabel}
-                        primaryValueUnit={primaryValueUnit}
-                        secondaryValueLabel={secondaryValueLabel}
-                        secondaryValueUnit={secondaryValueUnit}
-                        primaryValueUnitType={primaryValueUnitType}
-                        secondaryValueUnitType={secondaryValueUnitType}
-                        margin={margin}
-                        labelColor={labelColor}
-                        fontFamily={fontFamily}
-                        ariaLabel={ariaLabel}
-                        classes={classes}
-                        tooltipContent={tooltipContent}
-                        emptyStateContent={emptyStateContent}
-                    />
-                </ResponsiveContainer>
+            <Box ref={containerRef} sx={{ maxWidth: width }}>
+                <SankeyDiagramInner
+                    width={measuredWidth}
+                    height={height}
+                    nodes={nodes}
+                    flow={flow}
+                    showLabels={showLabels}
+                    showNodeValues={showNodeValues}
+                    tooltip={tooltip}
+                    flowOpacity={clampedFlowOpacity}
+                    nodeWidth={clampedNodeWidth}
+                    nodePadding={clampedNodePadding}
+                    colorPalette={colorPalette}
+                    levelColors={resolvedLevelColors}
+                    primaryValueLabel={primaryValueLabel}
+                    primaryValueUnit={primaryValueUnit}
+                    secondaryValueLabel={secondaryValueLabel}
+                    secondaryValueUnit={secondaryValueUnit}
+                    primaryValueUnitType={primaryValueUnitType}
+                    secondaryValueUnitType={secondaryValueUnitType}
+                    margin={margin}
+                    labelColor={labelColor}
+                    fontFamily={fontFamily}
+                    ariaLabel={ariaLabel}
+                    classes={classes}
+                    tooltipContent={tooltipContent}
+                    emptyStateContent={emptyStateContent}
+                />
             </Box>
         </Box>
     );
