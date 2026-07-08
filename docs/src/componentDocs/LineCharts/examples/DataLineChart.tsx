@@ -3,37 +3,37 @@ import { CodeBlock } from "../../../shared";
 
 const codeSnippet = `export const data = [
   { 
-    "name": "Jan", 
+    name: "Jan", 
     "Legend 1": 115, 
     "Legend 2": 150, 
     "Legend 3": 30 
   },
   { 
-    "name": "Feb", 
+    name: "Feb", 
     "Legend 1": 160, 
     "Legend 2": 65, 
     "Legend 3": 80 
   },
   { 
-    "name": "Mar", 
+    name: "Mar", 
     "Legend 1": 150, 
     "Legend 2": 70, 
     "Legend 3": 25 
   },
   { 
-    "name": "Apr", 
+    name: "Apr", 
     "Legend 1": 170, 
     "Legend 2": 90, 
     "Legend 3": 45 
   },
   { 
-    "name": "May", 
+    name: "May", 
     "Legend 1": 135, 
     "Legend 2": 105, 
     "Legend 3": 50 
   },
   { 
-    "name": "Jun", 
+    name: "Jun", 
     "Legend 1": 155, 
     "Legend 2": 80, 
     "Legend 3": 76 
@@ -98,7 +98,7 @@ export const DataLineChart = (): JSX.Element => (
       maxHeight: "450px",
     }}
   >
-    <CodeBlock code={codeSnippet} language="jsx" width="35%" />
-    <CodeBlock code={codeSnippet2} language="jsx" width="55%" />
+    <CodeBlock code={codeSnippet} language="jsx" sx={{ width: "35%" }} />
+    <CodeBlock code={codeSnippet2} language="jsx" sx={{ width: "55%" }} />
   </Box>
 );
