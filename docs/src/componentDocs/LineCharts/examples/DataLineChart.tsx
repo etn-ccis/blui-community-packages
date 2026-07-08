@@ -89,11 +89,14 @@ const codeSnippet2 = `export const dataPredictive = [
 
 export const DataLineChart = (): JSX.Element => (
   <Box
-    display="flex"
-    justifyContent="center"
-    alignContent="center"
-    gap="12%"
-    style={{ overflowY: "auto", maxHeight: "450px" }}
+    sx={{
+      display: "flex",
+      justifyContent: "center",
+      alignContent: "center",
+      gap: "12%",
+      overflowY: "auto",
+      maxHeight: "450px",
+    }}
   >
     <CodeBlock code={codeSnippet} language="jsx" width="35%" />
     <CodeBlock code={codeSnippet2} language="jsx" width="55%" />

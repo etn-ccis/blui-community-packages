@@ -21,6 +21,26 @@ a:not(.MuiTab-root):visited {
   font-weight: 400;
 }
 
+/* react-doc-components InfoListItem renders a hard-coded light background;
+   force it to follow the active color scheme in dark mode. */
+.dark .BluiInfoListItem-root:not(.MuiListItem-dense) {
+  background-color: var(--mui-palette-background-paper) !important;
+}
+
+/* recharts 3 makes the chart <svg class="recharts-surface"> and several inner
+   layers (e.g. <g class="recharts-zIndex-layer">) focusable (tabIndex 0/-1),
+   so clicking a chart or a bar shows the browser's default focus outline — a
+   border that did not exist in the recharts 2 (deployed) build. Remove the
+   outline on the chart surface, wrapper, and any focusable descendant. */
+.recharts-wrapper:focus,
+.recharts-wrapper:focus-visible,
+.recharts-wrapper :focus,
+.recharts-wrapper :focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible {
+  outline: none;
+}
+
 code[class*="language-"],
 pre[class*="language-"],
 code[class*="language-"] *,

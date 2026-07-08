@@ -37,16 +37,29 @@ const convertNavItems = (
   depth: number,
   handleNavigate: (u: string) => void,
   dispatch: unknown,
+  activeItem: string,
 ): NavItem[] => {
   const convertedItems: NavItem[] = [];
   for (let i = 0; i < navData.length; i++) {
     const item = navData[i];
     const fullURL = `${parentUrl}${item.path || ""}`;
+    const itemID = fullURL.replace(/\/$/, "");
+    // react-components v8 only marks a parent as `isInActiveTree` on an active
+    // item *transition*, so parents of the active item are not bolded on direct
+    // navigation. Compute the active hierarchy ourselves and restore the
+    // pre-upgrade semibold-parent treatment (bold title, default text color).
+    const isActiveParent =
+      !!item.pages &&
+      activeItem !== itemID &&
+      activeItem.startsWith(`${itemID}/`);
     convertedItems.push({
       title: item.title,
       icon: depth === 0 ? item.icon : undefined,
-      itemID: fullURL.replace(/\/$/, ""),
+      itemID,
       // hidePadding: depth > 0 ? false : true,
+      InfoListItemProps: isActiveParent
+        ? { sx: { "& .MuiListItemText-primary": { fontWeight: 600 } } }
+        : undefined,
       onClick: item.element
         ? (): void => {
             handleNavigate(fullURL);
@@ -60,6 +73,7 @@ const convertNavItems = (
             depth + 1,
             handleNavigate,
             dispatch,
+            activeItem,
           )
         : undefined,
     });
@@ -73,10 +87,46 @@ const styles = {
       {
         height: (theme: Theme): string => theme.spacing(6),
       },
+    // react-components v8 renders nav item titles as `body2` (14px); restore the
+    // pre-upgrade 16px title size.
+    "& .BluiInfoListItem-title .MuiListItemText-primary, & .BluiInfoListItem-listItemText .MuiListItemText-primary":
+      {
+        fontSize: "1rem",
+      },
+    // react-components v8 no longer bolds/colors the active nav item title;
+    // restore the pre-upgrade active treatment (semibold + primary color). The
+    // active item is the nav item that contains the `.Mui-active` status stripe.
+    // The CSS-variables theme resolves `primary.main` per color scheme.
+    "& .BluiDrawerNavItem-root:has(.Mui-active) .MuiListItemText-primary": {
+      fontWeight: 600,
+      color: "primary.main",
+    },
+    // @brightlayer-ui/react-components' DrawerNavItem indents nested items via
+    // `calcNestedPadding`, which computes `parseInt(theme.spacing(n))`. Under
+    // the MUI v9 CSS-variables theme, `theme.spacing(n)` returns
+    // `calc(n * var(--mui-spacing))`, so `parseInt` yields `NaN` and the
+    // resulting `padding-left: NaNpx` is invalid and dropped — collapsing every
+    // nested nav item back to the base 16px. Overriding `theme.spacing` can't
+    // fix it because MUI's CSS-variables ThemeProvider reconstructs spacing from
+    // the `--mui-spacing` variable. Restore the library's own indentation values
+    // (16 + (depth - 1) * 32 px per nesting level) keyed to its
+    // `.BluiDrawerNavItem-nestedListGroup` nesting structure.
+    "& .BluiDrawerNavItem-nestedListGroup .BluiDrawerNavItem-nestedListGroup .MuiListItemButton-root":
+      {
+        paddingLeft: "48px",
+      },
+    "& .BluiDrawerNavItem-nestedListGroup .BluiDrawerNavItem-nestedListGroup .BluiDrawerNavItem-nestedListGroup .MuiListItemButton-root":
+      {
+        paddingLeft: "80px",
+      },
     paddingBottom: (theme: Theme): string => theme.spacing(2),
   },
   navGroupTopDivider: {
-    borderTop: (theme: Theme): string => `1px solid ${theme.palette.divider}`,
+    // Use the CSS variable so the divider color resolves per color scheme;
+    // reading `theme.palette.divider` as a JS value always returns the light
+    // scheme on the CSS-variables theme.
+    borderTop: (theme: Theme): string =>
+      `1px solid ${(theme.vars ?? theme).palette.divider}`,
     mt: 1,
   },
 };
@@ -135,8 +185,8 @@ export const NavigationDrawer: React.FC = () => {
         }}
         titleContent={
           <Stack
-            justifyContent={"center"}
             sx={{
+              justifyContent: "center",
               zIndex: 1,
               px: 2,
             }}
@@ -144,17 +194,19 @@ export const NavigationDrawer: React.FC = () => {
             <Typography variant="subtitle1">
               Brightlayer User Interface
             </Typography>
-            <Stack direction={"row"} alignItems={"center"} gap={1}>
-              <Typography variant={"body2"} paragraph={false}>
-                Dev Docs
-              </Typography>
+            <Stack direction={"row"} sx={{ alignItems: "center", gap: 1 }}>
+              <Typography variant={"body2"}>Dev Docs</Typography>
               <Chip
                 sx={{
-                  color:
-                    theme.palette.mode === "light"
-                      ? "primary.main"
-                      : "primary.dark",
                   backgroundColor: "white",
+                  ...theme.applyStyles("light", {
+                    "& .MuiChip-label": {
+                      color: theme.vars?.palette.primary.main,
+                    },
+                    "& .MuiChip-icon": {
+                      color: theme.vars?.palette.primary.main,
+                    },
+                  }),
                 }}
                 icon={<ReactIcon color={"primary"} />}
                 label={
@@ -178,7 +230,7 @@ export const NavigationDrawer: React.FC = () => {
           (navGroup, navGroupIndex) =>
             !navGroup.hidden && (
               <DrawerNavGroup
-                titleColor={theme.palette.primary.main}
+                titleColor={(theme.vars ?? theme).palette.primary.main}
                 key={navGroup.title}
                 title={navGroup.title}
                 items={convertNavItems(
@@ -187,6 +239,7 @@ export const NavigationDrawer: React.FC = () => {
                   0,
                   handleNavigate,
                   dispatch,
+                  activeItem,
                 )}
                 titleDivider={false}
                 // navGroupIndex 0 is a hidden group used by the landing page
