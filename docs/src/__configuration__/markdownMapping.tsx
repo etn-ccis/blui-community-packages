@@ -160,7 +160,7 @@ export const componentsMap = {
         pr: 2,
         mb: 1,
         borderLeft: (theme: Theme) =>
-          `4px solid ${theme.palette.text.disabled}`,
+          `4px solid ${(theme.vars ?? theme).palette.text.disabled}`,
         p: "0 15px",
         m: "15px 0",
         color: "text.secondary",
