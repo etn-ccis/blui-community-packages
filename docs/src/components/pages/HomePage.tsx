@@ -56,6 +56,10 @@ const styles = {
     contained: {
       color: "primary.main",
       backgroundColor: "primary.contrastText",
+      "&:hover": {
+        backgroundColor: (theme: any) =>
+          `color-mix(in srgb, rgb(${(theme.vars ?? theme).palette.primary.mainChannel}) 70%, rgb(${(theme.vars ?? theme).palette.primary.contrastTextChannel}) 30%)`,
+      },
     },
     outlined: {
       color: "primary.contrastText",
@@ -67,6 +71,13 @@ const styles = {
 export const HomePage = (): JSX.Element => {
   const lgUp = useMediaQuery((theme: Theme) => theme.breakpoints.up("lg"));
   const [totalDownloadCount, setTotalDownloadCount] = React.useState(0);
+  const aboutBluiCommunityUrl =
+    typeof window === "undefined"
+      ? "/overview/about-blui-community"
+      : new URL(
+          "/overview/about-blui-community",
+          window.location.origin,
+        ).toString();
 
   React.useEffect(() => {
     setTotalDownloadCount(0);
@@ -128,7 +139,7 @@ export const HomePage = (): JSX.Element => {
         </Stack>
         <Stack direction={"row"} spacing={2} sx={{ flexWrap: "wrap" }}>
           <Button
-            href={`${import.meta.env.BASE_URL ? import.meta.env.BASE_URL : ""}/getting-started/environment`}
+            href={aboutBluiCommunityUrl}
             variant={"contained"}
             disableElevation
             sx={styles.buttons.contained}
