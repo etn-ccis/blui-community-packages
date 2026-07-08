@@ -141,11 +141,22 @@ export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
 };
 
+/**
+ * Threshold zone configuration using the ifBelow pattern.
+ * Zones color the background based on value ranges. Each entry colors values below its
+ * `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range.
+ * The order you provide determines which value ranges get which colors.
+ * @example
+ * // Values 0-30 red, 30-70 yellow, 70+ green
+ * thresholdZones={[
+ *   { ifBelow: 30, color: 'red' },
+ *   { ifBelow: 70, color: 'yellow' },
+ *   { color: 'green' },  // catch-all for 70+
+ * ]}
+ */
 export type ThresholdZone = {
-    /** Starting value of the zone */
-    min: number;
-    /** Ending value of the zone */
-    max: number;
+    /** Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. */
+    ifBelow?: number;
     /** Background color for this zone */
     color: string;
     /** Icon element to display for this zone */
