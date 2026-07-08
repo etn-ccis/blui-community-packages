@@ -32,12 +32,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         min = 0,
         max = 100,
         unit = '',
-        unitPosition = 'suffix',
+        unitPrefix = false,
         showUnitInScaleLabels = false,
         width = 240,
         height = 177,
         color = dataVisLightPalette.primaryBlue,
-        trackColor,
+        arcBackgroundColor,
         showValue = true,
         valueFontSize,
         unitFontSize = '20px',
@@ -60,8 +60,8 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
     const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
-    // trackColor defaults to a theme-appropriate gray when not provided (light: #E0E0E0, dark: #30363F).
-    const resolvedTrackColor = trackColor ?? (isDarkMode ? '#30363F' : '#E0E0E0');
+    // arcBackgroundColor defaults to a theme-appropriate gray when not provided (light: #E0E0E0, dark: #30363F).
+    const resolvedArcBackgroundColor = arcBackgroundColor ?? (isDarkMode ? '#30363F' : '#E0E0E0');
     const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];
     const thresholdScaleLabelColor = isDarkMode ? Colors.black[50] : '#353C44';
     const thresholdIntervalColor = isDarkMode ? '#11171D' : theme.palette.background.paper;
@@ -120,14 +120,18 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     // a short value with no unit can be large, but many digits or a unit need a smaller font.
     const valueDigitCount = (normalizedValue.toLocaleString().match(/\d/g) || []).length;
     const useLargeValueFont = !unit && valueDigitCount <= 3;
-    const resolvedValueFontSize = valueFontSize ?? (useLargeValueFont ? '64px' : '34px');
+    // A bare number for a font size is treated as pixels, so adopters don't have to type `'px'`.
+    const toCssSize = (size: string | number | undefined): string | undefined =>
+        typeof size === 'number' ? `${size}px` : size;
+    const resolvedValueFontSize = toCssSize(valueFontSize) ?? (useLargeValueFont ? '64px' : '34px');
+    const resolvedUnitFontSize = toCssSize(unitFontSize);
     const resolvedValueLineHeight = useLargeValueFont ? 'normal' : '40px';
 
-    // Combine a piece of text with the unit, honoring `unitPosition`. Used for the scale labels so
+    // Combine a piece of text with the unit, honoring `unitPrefix`. Used for the scale labels so
     // they stay consistent with how the center value places its unit.
     const withUnit = (text: string): string => {
         if (!unit) return text;
-        return unitPosition === 'prefix' ? `${unit} ${text}` : `${text} ${unit}`;
+        return unitPrefix ? `${unit} ${text}` : `${text} ${unit}`;
     };
 
     // Data for the gauge. Each segment carries a `baseColor`/`baseOpacity` (the static, opaque
@@ -160,10 +164,10 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             }
         });
     } else {
-        data.push({ value: percentage, baseColor: resolvedTrackColor, baseOpacity: 1, fillColor: arcColor });
+        data.push({ value: percentage, baseColor: resolvedArcBackgroundColor, baseOpacity: 1, fillColor: arcColor });
         data.push({
             value: 100 - percentage,
-            baseColor: resolvedTrackColor,
+            baseColor: resolvedArcBackgroundColor,
             baseOpacity: 1,
             fillColor: 'transparent',
         });
@@ -415,12 +419,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                 ...(hasThresholds ? { transform: 'translateY(-6px)' } : {}),
                             }}
                         >
-                            {unit && unitPosition === 'prefix' && (
+                            {unit && unitPrefix && (
                                 <Typography
                                     className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
                                         fontWeight: 300,
-                                        fontSize: unitFontSize,
+                                        fontSize: resolvedUnitFontSize,
                                         color: valueTextColor,
                                     }}
                                 >
@@ -440,12 +444,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                             >
                                 {normalizedValue.toLocaleString()}
                             </Typography>
-                            {unit && unitPosition === 'suffix' && (
+                            {unit && !unitPrefix && (
                                 <Typography
                                     className={clsx(defaultClasses.unit, classes.unit)}
                                     sx={{
                                         fontWeight: 300,
-                                        fontSize: unitFontSize,
+                                        fontSize: resolvedUnitFontSize,
                                         color: valueTextColor,
                                     }}
                                 >

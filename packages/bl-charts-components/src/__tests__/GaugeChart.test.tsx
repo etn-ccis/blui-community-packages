@@ -62,7 +62,7 @@ describe('GaugeChart — basic rendering', () => {
                 max={100}
                 unit="kW"
                 color="#007bc1"
-                trackColor="#e0e0e0"
+                arcBackgroundColor="#e0e0e0"
                 arcThickness={20}
                 startAngle={200}
             />
@@ -121,8 +121,8 @@ describe('GaugeChart — unit', () => {
         expect(screen.getByText('kW')).toBeInTheDocument();
     });
 
-    it('renders the unit as a prefix when unitPosition="prefix"', () => {
-        wrap(<GaugeChart value={45} unit="$" unitPosition="prefix" />);
+    it('renders the unit as a prefix when unitPrefix is true', () => {
+        wrap(<GaugeChart value={45} unit="$" unitPrefix />);
         expect(screen.getByText('45')).toBeInTheDocument();
         expect(screen.getByText('$')).toBeInTheDocument();
     });
