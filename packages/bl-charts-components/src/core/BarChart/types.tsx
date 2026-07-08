@@ -1,5 +1,34 @@
 import { SxProps, Theme } from '@mui/material';
 
+/**
+ * Base type for bar chart data items.
+ * Extend this type to get IntelliSense support for your data shape.
+ * @example
+ * interface MyDataItem extends BarChartDataItem {
+ *   name: string;
+ *   Battery: number;
+ *   'EV Charger': number;
+ * }
+ */
+export type BarChartDataItem = Record<string, string | number>;
+
+/**
+ * Configuration for a bar series.
+ * @template T - The data item type for type-safe dataKey inference
+ */
+export type BarConfig<T extends BarChartDataItem = BarChartDataItem> = {
+    /** The key to access data from the data array. Must match a key in your data items. */
+    dataKey: Extract<keyof T, string>;
+    /** Optional identifier for stacking bars together. Bars with the same stackId will be stacked. */
+    stackId?: string;
+    /** Stroke color for the bar */
+    stroke?: string;
+    /** Fill color for the bar */
+    fill?: string;
+    /** Custom label text for the legend. If not provided, dataKey is used. */
+    label?: string;
+};
+
 export type CustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
@@ -36,6 +65,8 @@ export type MultiPointTooltipWithHeadingProps = {
     thresholdColor?: string;
     /** Threshold zones to display in tooltip */
     thresholdZones?: ThresholdZone[];
+    /** Custom formatter for tooltip values */
+    tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
 };
 
 export type YChannelValueLabelProps = {
@@ -46,6 +77,8 @@ export type YChannelValueLabelProps = {
     yAxisUnitSuffix?: string;
     yAxisValueFormatter?: (value: number) => string;
     channelFont: number;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
 };
 
 export type XChannelValueLabelProps = {
@@ -54,6 +87,8 @@ export type XChannelValueLabelProps = {
     payload: any;
     xAxisValueFormatter?: (value: string | number) => string;
     channelFont: number;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
 };
 
 export type HorizontalXValueLabelProps = {
@@ -65,6 +100,8 @@ export type HorizontalXValueLabelProps = {
     yAxisUnitSuffix?: string;
     yAxisValueFormatter?: (value: number) => string;
     channelFont: number;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
 };
 
 export type HorizontalYCategoryLabelProps = {
@@ -72,6 +109,8 @@ export type HorizontalYCategoryLabelProps = {
     y: number;
     payload: any;
     channelFont: number;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
 };
 
 export type CheckboxLegendProps = {
@@ -128,10 +167,67 @@ export type ReferenceLineConfig = {
     strokeDasharray?: string;
 };
 
-export type BarChartProps = {
-    bars: Array<{ dataKey: string; stackId?: string; stroke?: string; fill?: string; label?: string }>;
-    xAxisKey?: string;
-    data: any[];
+/**
+ * Payload item passed to tooltip callbacks
+ */
+export type TooltipPayloadItem = {
+    /** The data key for this bar */
+    dataKey: string;
+    /** The display name (label or dataKey) */
+    name: string;
+    /** The value for this data point */
+    value: number;
+    /** The fill/stroke color for this bar */
+    color: string;
+    /** The full data object for this point */
+    payload: Record<string, unknown>;
+};
+
+/**
+ * Props passed to custom tooltip content component
+ */
+export type TooltipContentProps = {
+    /** Whether the tooltip is active/visible */
+    active: boolean;
+    /** Array of data items for the hovered point */
+    payload: TooltipPayloadItem[];
+    /** The X-axis category label (e.g., "Mon", "Tue") */
+    label: string;
+    /** The X-axis key used in the data */
+    xAxisKey: string;
+    /** The Y-axis unit */
+    yAxisUnit: string;
+    /** Threshold value if set */
+    threshold?: number;
+    /** Threshold color if set */
+    thresholdColor?: string;
+};
+
+/**
+ * Props for the BarChart component.
+ * @template T - The data item type. Defaults to BarChartDataItem for backward compatibility.
+ *              Provide your data type for IntelliSense on xAxisKey and bars.dataKey.
+ * @example
+ * // With type inference:
+ * interface MyData {
+ *   name: string;
+ *   Battery: number;
+ *   Solar: number;
+ * }
+ * const data: MyData[] = [...];
+ * <BarChart<MyData>
+ *   data={data}
+ *   xAxisKey="name"        // autocomplete: "name" | "Battery" | "Solar"
+ *   bars={[{ dataKey: "Battery" }]}  // autocomplete on dataKey
+ * />
+ */
+export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
+    /** Configuration for each bar series. Use dataKey to reference keys in your data. */
+    bars: Array<BarConfig<T>>;
+    /** The key in the data objects to use for X-axis labels (required). Must match a key in your data items. */
+    xAxisKey: Extract<keyof T, string>;
+    /** Array of data objects. Each object should have keys matching xAxisKey and bars[].dataKey. */
+    data: T[];
     yAxisUnit?: string;
     /** Unit prefix displayed before the value (e.g., "$" for "$100") */
     yAxisUnitPrefix?: string;
@@ -145,15 +241,57 @@ export type BarChartProps = {
     xAxisValueFormatter?: (value: string | number) => string;
     /** Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. */
     gridLineCount?: number;
+    /** Whether to show tooltips on hover. Note: Tooltip only appears when directly hovering over a bar, not in gaps between bars. */
     tooltip?: boolean;
+    /** Custom tooltip content component. Receives TooltipContentProps. */
+    tooltipContent?: React.ComponentType<TooltipContentProps>;
+    /** Custom formatter for tooltip values. Receives (value, dataKey, payload) and returns formatted string. */
+    tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
+    /** Show the chart legend. Note: Legend only appears when there are 2 or more bars. */
     legend?: boolean;
+    /** Type of legend to display. Only applies when legend is shown (2+ bars). */
     legendType?: 'checkbox' | 'circle';
     size?: 'small' | 'medium' | 'large';
+    /** Custom chart height in pixels. Overrides the default height based on size. */
+    chartHeight?: number;
+    /** Custom chart width in pixels. Overrides the default max width based on size. */
+    chartWidth?: number;
+    /**
+     * Use native SVG text elements instead of foreignObject for axis labels.
+     * Enable this when exporting charts to PDF or SVG, as foreignObject is not
+     * supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode).
+     * @default false
+     */
+    useSvgText?: boolean;
+    /**
+     * @deprecated Use `referenceLines` array instead for better flexibility.
+     * Value for a single X-axis reference line.
+     */
     xRefLineValue?: string;
+    /**
+     * @deprecated Use `referenceLines` array instead for better flexibility.
+     * Value for a single Y-axis reference line.
+     */
     yRefLineValue?: number;
+    /**
+     * @deprecated Use `referenceLines` array with `label` property instead.
+     * Label text for the Y-axis reference line.
+     */
     yRefLabelText?: string;
+    /**
+     * @deprecated Use `referenceLines` array with `label` property instead.
+     * Label text for the X-axis reference line.
+     */
     xRefLabelText?: string;
+    /**
+     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
+     * Style of the Y reference line label.
+     */
     yRefLineStyle?: 'text' | 'chip';
+    /**
+     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
+     * Style of the X reference line label.
+     */
     xRefLineStyle?: 'text' | 'chip';
     orientation?: 'vertical' | 'horizontal';
     /** Threshold value - bars exceeding this value will use the thresholdColor */
@@ -178,7 +316,11 @@ export type BarChartProps = {
     style?: React.CSSProperties;
     /** Accessible label for screen readers (used with role="img") */
     ariaLabel?: string;
-    /** Content to display when data array is empty. If not provided, returns null. */
+    /**
+     * Custom content to display when data array is empty.
+     * If not provided, renders a placeholder box with "No data available" text
+     * that preserves the chart dimensions based on size/chartHeight/chartWidth props.
+     */
     emptyStateContent?: React.ReactNode;
 };
 

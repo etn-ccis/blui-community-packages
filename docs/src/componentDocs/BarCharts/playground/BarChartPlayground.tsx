@@ -403,6 +403,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     ]}
     xAxisKey="name"
     yAxisUnit="W"
+    size="${data.size}"
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
