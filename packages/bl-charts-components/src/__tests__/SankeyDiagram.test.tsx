@@ -190,7 +190,7 @@ describe('SankeyDiagram — hover interactions', () => {
         expect(rects.length).toBeGreaterThan(0);
 
         act(() => {
-            fireEvent.mouseEnter(rects[0].closest('g'));
+            fireEvent.mouseEnter(rects[0].closest('g')!);
         });
 
         // Tooltip heading should be one of the node labels
@@ -235,7 +235,7 @@ describe('SankeyDiagram — hover interactions', () => {
         expect(paths.length).toBeGreaterThan(0);
 
         act(() => {
-            fireEvent.mouseEnter(paths[0].closest('g'));
+            fireEvent.mouseEnter(paths[0].closest('g')!);
         });
 
         // Tooltip should appear — it renders the "source to target" heading
@@ -281,7 +281,7 @@ describe('SankeyDiagram — hover interactions', () => {
 
         const rects = document.querySelectorAll('rect');
         act(() => {
-            fireEvent.mouseEnter(rects[0].closest('g'));
+            fireEvent.mouseEnter(rects[0].closest('g')!);
         });
 
         // CO₂ label should appear in the tooltip
@@ -309,7 +309,7 @@ describe('SankeyDiagram — hover interactions', () => {
 
         const rects = document.querySelectorAll('rect');
         act(() => {
-            fireEvent.mouseEnter(rects[0].closest('g'));
+            fireEvent.mouseEnter(rects[0].closest('g')!);
         });
 
         const customTooltip = await screen.findByTestId('custom-tooltip');
