@@ -26,8 +26,8 @@ figma.connect(
         ]}
         size="large"
         variant="pie"
-        legend="right"
-        showLegendValues="vertical"
+        legendPosition="right"
+        legendValuesPosition="vertical"
       />
     ),
   },

@@ -13,10 +13,10 @@
 |---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|----------|-------------|
 | `data`                          | An array of objects representing the dataset. Each object requires `name` and `value`; `color` and `unit` are optional.                      | `Array`                                   | Yes      |             |
 | `size`                          | The size of the chart.                                                                                                                       | `'small' \| 'medium' \| 'large'`          | No       | `'large'`   |
-| `legend`                        | The position of the legend.                                                                                                                  | `'off' \| 'left' \| 'right'`              | No       | `'right'`   |
+| `legendPosition`                | The position of the legend.                                                                                                                  | `'none' \| 'left' \| 'right'`             | No       | `'right'`   |
 | `variant`                       | The chart shape: `'pie'` renders a solid circle; `'ring'` renders a hollow donut with a central value.                                       | `'pie' \| 'ring'`                         | No       | `'pie'`     |
-| `showLegendValues`              | Show value and unit next to each legend label.                                                                                               | `'off' \| 'horizontal' \| 'vertical'`     | No       | `'off'`     |
-| `showVerticalLegendPercentage`  | When `showLegendValues="vertical"`, also show the percentage for each segment and use a two-column grid layout.                              | `boolean`                                 | No       | `false`     |
+| `legendValuesPosition`          | Show value and unit next to each legend label. Omit the prop (or leave it `undefined`) to hide values.                                      | `'horizontal' \| 'vertical'`              | No       |             |
+| `showVerticalLegendPercentage`  | When `legendValuesPosition="vertical"`, also show the percentage for each segment and use a two-column grid layout.                          | `boolean`                                 | No       | `false`     |
 | `tooltip`                       | Whether to show the tooltip on segment hover.                                                                                                | `boolean`                                 | No       | `true`      |
 | `hideCentralValue`              | When `variant='ring'`, hide the total value and unit shown in the center of the ring.                                                        | `boolean`                                 | No       | `false`     |
 | `classes`                       | Style overrides — see [Style Overrides](#style-overrides) below.                                                                             | `PieChartClasses`                         | No       |             |
@@ -45,9 +45,9 @@ These props only apply when `variant='ring'`.
 
 | Prop Name              | Description                                                                                                                                                        | Type                          | Required | Default    |
 |------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|----------|------------|
-| `centerValue`          | Override the value displayed in the ring center. Pass a `string` or `number` to replace the auto-computed total. Pass `null` to hide the center value entirely.    | `string \| number \| null`    | No       |            |
-| `centerUnit`           | Override the unit string shown in the ring center.                                                                                                                 | `string`                      | No       | `data[0].unit` |
-| `centerUnitPrefix`     | When `true`, render the unit before the center value instead of below it. Only applies when `variant='ring'`.                                                       | `boolean`                     | No       | `false`    |
+| `centralValue`         | Override the value displayed in the ring center. Pass a `string` or `number` to replace the auto-computed total. Pass `null` to hide the center value entirely.    | `string \| number \| null`    | No       |            |
+| `centralUnit`          | Override the unit string shown in the ring center.                                                                                                                 | `string`                      | No       | `data[0].unit` |
+| `centralUnitPrefix`    | When `true`, render the unit before the center value instead of below it. Only applies when `variant='ring'`.                                                       | `boolean`                     | No       | `false`    |
 
 ### `PieChartLegendItemContext`
 
@@ -71,13 +71,13 @@ For more details on styling options check out our [Styling Guide](https://github
 
 | Name               | Global CSS Class                    | Description                                                      |
 |--------------------|-------------------------------------|------------------------------------------------------------------|
-| `root`             | `.BluiPieChart-root`                | Styles applied to the root container element.                    |
-| `chart`            | `.BluiPieChart-chart`               | Styles applied to the Recharts SVG chart container.              |
-| `legend`           | `.BluiPieChart-legend`              | Styles applied to the legend wrapper (left or right).            |
-| `legendItem`       | `.BluiPieChart-legendItem`          | Styles applied to each individual legend item row.               |
-| `legendIcon`       | `.BluiPieChart-legendIcon`          | Styles applied to the legend color-dot indicator.                |
-| `legendLabel`      | `.BluiPieChart-legendLabel`         | Styles applied to the legend item label text.                    |
-| `legendValue`      | `.BluiPieChart-legendValue`         | Styles applied to the legend value span.                         |
-| `legendUnits`      | `.BluiPieChart-legendUnits`         | Styles applied to the legend unit span.                          |
-| `centerLabel`      | `.BluiPieChart-centerLabel`         | Styles applied to the ring center value label.                   |
-| `centerUnit`       | `.BluiPieChart-centerUnit`          | Styles applied to the ring center unit label.                    |
+| `root`             | .BluiPieChart-root               | Styles applied to the root container element.                    |
+| `chart`          | .BluiPieChart-chart             | Styles applied to the Recharts SVG chart container.              |
+| `legend`           | .BluiPieChart-legend             | Styles applied to the legend wrapper (left or right).            |
+| `legendItem`      | .BluiPieChart-legendItem          | Styles applied to each individual legend item row.               |
+| `legendIcon`      | .BluiPieChart-legendIcon         | Styles applied to the legend color-dot indicator.                |
+| `legendLabel`      | .BluiPieChart-legendLabel         | Styles applied to the legend item label text.                    |
+| `legendValue`      | .BluiPieChart-legendValue         | Styles applied to the legend value span.                         |
+| `legendUnits`     | .BluiPieChart-legendUnits        | Styles applied to the legend unit span.                          |
+| `centralLabel`      | .BluiPieChart-centralLabel        | Styles applied to the ring center value label.                   |
+| `centralUnit`      | .BluiPieChart-centralUnit         | Styles applied to the ring center unit label.                    |

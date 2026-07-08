@@ -19,8 +19,8 @@ const useUtilityClasses = (ownerState: PieChartProps): Record<PieChartClassKey, 
         legendLabel: ['legendLabel'],
         legendValue: ['legendValue'],
         legendUnits: ['legendUnits'],
-        centerLabel: ['centerLabel'],
-        centerUnit: ['centerUnit'],
+        centralLabel: ['centralLabel'],
+        centralUnit: ['centralUnit'],
     };
 
     return composeClasses(slots, getPieChartUtilityClass, classes);
@@ -79,7 +79,9 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
                     </Box>
                     {/* Right: value + unit */}
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <span style={{ ...tooltipLabelStyle, fontWeight: 600 }}>{item.value}</span>
+                        <span style={{ ...tooltipLabelStyle, fontWeight: 600 }}>
+                            {typeof item.value === 'number' ? item.value.toLocaleString() : item.value}
+                        </span>
                         {item.payload?.unit && (
                             <>
                                 <Box sx={{ width: '4px', height: '4px', flexShrink: 0 }} />
@@ -118,9 +120,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     const {
         data,
         size = 'large',
-        legend = 'right',
+        legendPosition = 'right',
         variant = 'pie',
-        showLegendValues = 'off',
+        legendValuesPosition,
         showVerticalLegendPercentage = false,
         tooltip = true,
         hideCentralValue = false,
@@ -133,9 +135,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         maxSlices,
         sliceValueAccessor,
         // Ring center overrides
-        centerValue,
-        centerUnitPrefix = false,
-        centerUnit,
+        centralValue,
+        centralUnitPrefix = false,
+        centralUnit,
         classes,
         className,
         sx,
@@ -143,8 +145,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     } = props;
     const generatedClasses = useUtilityClasses(props);
     const isRing = variant === 'ring';
-    const isHorizontalValues = showLegendValues === 'horizontal';
-    const isVerticalValues = showLegendValues === 'vertical';
+    const isHorizontalValues = legendValuesPosition === 'horizontal';
+    const isVerticalValues = legendValuesPosition === 'vertical';
     const fontSize = '16px';
     const theme = useTheme();
     const isDarkMode = theme.palette.mode === 'dark';
@@ -170,19 +172,19 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     };
     const { pieDiameter, containerW, containerH, padding, gap } = sizeConfig[size];
     const pieRadius = pieDiameter / 2;
-    const showLegend = legend !== 'off';
+    const showLegend = legendPosition !== 'none';
     const total = enrichedData.reduce((sum, item) => sum + item.value, 0);
 
     // ── Ring center label resolution ──────────────────────────────────────────
-    const isCenterHidden = hideCentralValue || centerValue === null;
+    const isCenterHidden = hideCentralValue || centralValue === null;
     const resolvedCenterLabel =
         isRing && !isCenterHidden
-            ? centerValue !== undefined && centerValue !== null
-                ? String(centerValue)
+            ? centralValue !== undefined && centralValue !== null
+                ? String(centralValue)
                 : total.toLocaleString()
             : undefined;
     const resolvedCenterUnit =
-        isRing && !isCenterHidden ? (centerUnit ?? enrichedData[0]?.unit ?? undefined) : undefined;
+        isRing && !isCenterHidden ? (centralUnit ?? enrichedData[0]?.unit ?? undefined) : undefined;
 
     // ── Legend helper: resolve label / value / percentage for one item ────────
     const getLegendLabel = (item: (typeof enrichedData)[number], index: number): React.ReactNode => {
@@ -275,7 +277,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
             sx={sx}
             {...OtherProps}
         >
-            {showLegend && legend === 'left' && (
+            {showLegend && legendPosition === 'left' && (
                 <Box
                     className={cx(pieChartClasses.legend, generatedClasses.legend)}
                     style={{
@@ -676,9 +678,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             zIndex: 1,
                         }}
                     >
-                        {resolvedCenterUnit && centerUnitPrefix && (
+                        {resolvedCenterUnit && centralUnitPrefix && (
                             <span
-                                className={cx(pieChartClasses.centerUnit, generatedClasses.centerUnit)}
+                                className={cx(pieChartClasses.centralUnit, generatedClasses.centralUnit)}
                                 style={{
                                     color: theme.palette.text.primary,
                                     fontFamily: 'Open Sans',
@@ -693,7 +695,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             </span>
                         )}
                         <span
-                            className={cx(pieChartClasses.centerLabel, generatedClasses.centerLabel)}
+                            className={cx(pieChartClasses.centralLabel, generatedClasses.centralLabel)}
                             style={{
                                 color: theme.palette.text.primary,
                                 fontFamily: 'Open Sans',
@@ -706,9 +708,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         >
                             {resolvedCenterLabel}
                         </span>
-                        {resolvedCenterUnit && !centerUnitPrefix && (
+                        {resolvedCenterUnit && !centralUnitPrefix && (
                             <span
-                                className={cx(pieChartClasses.centerUnit, generatedClasses.centerUnit)}
+                                className={cx(pieChartClasses.centralUnit, generatedClasses.centralUnit)}
                                 style={{
                                     color: theme.palette.text.primary,
                                     fontFamily: 'Open Sans',
@@ -725,7 +727,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     </Box>
                 )}
             </Box>
-            {showLegend && legend === 'right' && (
+            {showLegend && legendPosition === 'right' && (
                 <Box
                     className={cx(pieChartClasses.legend, generatedClasses.legend)}
                     style={{
