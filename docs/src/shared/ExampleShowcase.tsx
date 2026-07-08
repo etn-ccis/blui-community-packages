@@ -11,17 +11,19 @@ export const ExampleShowcase = React.forwardRef(
   (props: ExampleShowcaseProps, ref): JSX.Element => (
     <Box
       ref={ref}
-      sx={{
-        my: 2,
-        backgroundColor: (theme: Theme) =>
-          theme.palette.mode === "light"
-            ? colors.white[600]
-            : colors.darkBlack[300],
-        p: 4,
-        color: "text.primary",
-        borderRadius: "4px",
-        ...props.sx,
-      }}
+      sx={[
+        (theme: Theme) => ({
+          my: 2,
+          backgroundColor: colors.white[600],
+          ...theme.applyStyles("dark", {
+            backgroundColor: colors.darkBlack[300],
+          }),
+          p: 4,
+          color: "text.primary",
+          borderRadius: "4px",
+        }),
+        ...(Array.isArray(props.sx) ? props.sx : [props.sx]),
+      ]}
     >
       {props.children}
     </Box>

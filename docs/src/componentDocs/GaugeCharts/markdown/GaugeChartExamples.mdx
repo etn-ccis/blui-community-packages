@@ -11,19 +11,19 @@ The `<GaugeChart>` component provides a simple semi-circular gauge for displayin
 
 ## Extended Arc Gauge
 
-Use `startAngle` and `endAngle` props to create gauge arcs larger than a semicircle. Adjust `centerY` to properly position the gauge when the arc exceeds 180°.
+Use the `startAngle` prop to create gauge arcs larger than a semicircle. The arc is always symmetric (the end angle is derived automatically), and `startAngle` is clamped between `180` (semicircle) and `215` (the widest supported arc). Adjust `centerY` to properly position the gauge when the arc exceeds 180°.
 
 <ExtendedGaugeChart />
 
 
 ## Threshold Gauge (Scale Variant)
 
-Use `isThreshold` (default `thresholdLabelVariant="scale"`) to automatically color the arc based on the value and display threshold labels around the arc.
+Provide a `thresholds` array (default `thresholdLabelVariant="scale"`) to color the arc based on the value and display the boundary labels around the arc. The order of the array determines which value ranges get which colors.
 
 <GaugeChartWithThreshold />
 
 ## Threshold Gauge (Info Variant)
 
-Use `thresholdLabelVariant="info"` with `isThreshold` to show an info icon and subtitle while keeping threshold-based coloring.
+Use `thresholdLabelVariant="info"` with a `thresholds` array (and `tooltipText`) to show an info icon while keeping threshold-based coloring.
 
 <GaugeChartWithInfoThreshold />

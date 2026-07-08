@@ -270,7 +270,6 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
 
     useEffect(() => {
         modifyData();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data, searchCurrent, granularity]);
 
     return (

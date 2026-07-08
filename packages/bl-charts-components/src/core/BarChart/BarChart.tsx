@@ -1,6 +1,7 @@
 import React, { useState, forwardRef } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import {
     BarChart as RechartsBarChart,
     Bar,
@@ -25,7 +26,6 @@ import {
     XChannelValueLabelProps,
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
-    ReferenceLineConfig,
 } from './types';
 import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
@@ -40,7 +40,7 @@ const getRoundedRectPath = (
     width: number,
     height: number,
     radius: number,
-    isHorizontal: boolean
+    isHorizontal = false
 ): string => {
     const r = Math.min(radius, width / 2, height / 2);
     if (isHorizontal) {
@@ -188,12 +188,22 @@ const CustomRefLabel = ({
     viewBox,
     yRefLabelText,
     xRefLabelText,
+    isOutside,
     labelStyle,
     backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
-    const theme = useTheme();
-    // Position for Y reference line label - at the right edge inside the chart area
-    const yLabelX = viewBox.x + viewBox.width - 8;
+    const base = useTheme();
+    // `theme.vars.palette` exposes colors as `var(--mui-palette-*)` references that
+    // resolve to the active color scheme in CSS/SVG; `theme.palette` is always the
+    // default (light) scheme on a CSS-variables theme. Falls back to `theme.palette`
+    // for consumers not using a CSS-variables theme.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const positionRef = (): number => {
+        if (isOutside) {
+            return viewBox.width + 60;
+        }
+        return viewBox.width - 10;
+    };
 
     // Calculate dynamic chip width based on text length
     const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
@@ -214,7 +224,7 @@ const CustomRefLabel = ({
         <g>
             {backgroundStyle && (
                 <rect
-                    x={pos === 'y' ? yLabelX - (backgroundStyle.width ?? 60) : viewBox.x - 30}
+                    x={pos === 'y' ? positionRef() : viewBox.x - 30}
                     y={pos === 'y' ? viewBox.y - 8 : viewBox.y + 20}
                     width={backgroundStyle.width ?? 60}
                     height={backgroundStyle.height ?? 20}
@@ -272,8 +282,8 @@ const CustomRefLabel = ({
                 y={pos === 'y' ? viewBox.y + 4 : viewBox.y + 25}
                 textAnchor={pos === 'y' ? 'end' : 'start'}
                 fill="#111"
-                dy={pos === 'y' ? 0 : 0}
-                dx={pos === 'y' ? 0 : 0}
+                dy={pos === 'y' ? 4 : 10}
+                dx={pos === 'y' ? 11 : -23}
                 style={{
                     ...defaultTextStyle,
                     fill: '#ffffff',
@@ -311,8 +321,7 @@ const CheckboxLegend = ({
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}
     >
         {payload.map((entry, index) => {
-            const { dataKey, color, label } = entry;
-            const displayLabel = label || dataKey;
+            const { dataKey, color } = entry;
             return (
                 <Box
                     key={dataKey}
@@ -346,7 +355,7 @@ const CheckboxLegend = ({
                             }
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{displayLabel}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
         })}
@@ -356,8 +365,7 @@ const CheckboxLegend = ({
 const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
         {payload.map((entry) => {
-            const { dataKey, color, label } = entry;
-            const displayLabel = label || dataKey;
+            const { dataKey, color } = entry;
             return (
                 <Box
                     key={dataKey}
@@ -376,7 +384,7 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{displayLabel}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
                 </Box>
             );
         })}
@@ -539,7 +547,7 @@ const HorizontalXValueLabel = ({
                     onPointerEnterCapture={undefined}
                     onPointerLeaveCapture={undefined}
                 />
-            )}
+            </Box>
         </foreignObject>
     );
 };
@@ -593,9 +601,10 @@ const MultiPointTooltipWithHeading = ({
     thresholdZones,
     tooltipFormatter,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
-    const theme = useTheme();
-    // Check for dark mode using multiple methods for compatibility
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
 
     if (active && payload?.length > 0) {
         return (
@@ -731,13 +740,13 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         xRefLabelText,
         yRefLineStyle,
         xRefLineStyle,
+        negative,
         orientation = 'vertical',
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
-        barWidth = 24,
         showCursor = false,
         yAxisUnitPrefix,
         yAxisUnitSuffix,
@@ -752,8 +761,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         ariaLabel,
         emptyStateContent,
     } = props;
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     const isHorizontal = orientation === 'horizontal';
     const channelFont = size === 'large' ? 16 : 12;
@@ -884,7 +895,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         dataKey: bar.dataKey,
         color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
         value: bar.dataKey,
-        label: bar.label,
     }));
 
     // Only show legend when there are 2 or more bars
@@ -918,7 +928,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={Math.min(40, Math.max(8, Math.round(barWidth / 4) * 4))}
+                        barSize={24}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
@@ -929,7 +939,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(state.activeTooltipIndex ?? null);
+                                setFocusBar(
+                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
+                                );
                                 setMouseLeave(false);
                             } else {
                                 setFocusBar(null);
@@ -947,19 +959,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 x1={isHorizontal ? zone.min : undefined}
                                 x2={isHorizontal ? zone.max : undefined}
                                 fill={zone.color}
-                                fillOpacity={zone.fillOpacity ?? 0.15}
-                                stroke={zone.stroke || 'none'}
-                                strokeWidth={zone.strokeWidth}
-                                label={
-                                    zone.label
-                                        ? {
-                                              value: zone.label,
-                                              position: zone.labelPosition || 'top',
-                                              fill: theme.palette.text.primary,
-                                              fontSize: 12,
-                                          }
-                                        : undefined
-                                }
+                                fillOpacity={0.15}
+                                stroke="none"
                             />
                         ))}
                         {/* Threshold zone icons - positioned at top-left of each zone */}
@@ -1015,15 +1016,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         <HorizontalXValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
-                                            yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
-                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
                                         />
                                     )}
                                     interval="preserveStartEnd"
-                                    domain={yAxisDomain}
                                 />
                                 <YAxis
                                     type="category"
@@ -1066,15 +1063,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         <YChannelValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
-                                            yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
-                                            yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
                                         />
                                     )}
                                     axisLine={false}
-                                    domain={yAxisDomain}
                                 />
                             </>
                         )}
@@ -1165,31 +1158,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 }
                             />
                         )}
-                        {/* Custom reference lines from referenceLines prop */}
-                        {referenceLines.map((refLine: ReferenceLineConfig, index: number) => (
-                            <ReferenceLine
-                                key={`ref-line-${index}`}
-                                x={refLine.axis === 'x' ? refLine.value : undefined}
-                                y={refLine.axis === 'y' ? refLine.value : undefined}
-                                stroke={refLine.stroke || theme.palette.text.primary}
-                                strokeWidth={refLine.strokeWidth || 1}
-                                strokeDasharray={refLine.strokeDasharray}
-                                ifOverflow="visible"
-                                label={
-                                    refLine.label ? (
-                                        <CustomRefLabel
-                                            refLineStyle={refLine.labelStyle || 'text'}
-                                            pos={refLine.axis}
-                                            yRefLabelText={refLine.axis === 'y' ? refLine.label : undefined}
-                                            xRefLabelText={refLine.axis === 'x' ? refLine.label : undefined}
-                                            width="100%"
-                                            isOutside={false}
-                                            size={size}
-                                        />
-                                    ) : undefined
-                                }
-                            />
-                        ))}
                         {/* Threshold reference line */}
                         {threshold !== undefined && (
                             <ReferenceLine
