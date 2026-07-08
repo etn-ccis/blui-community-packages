@@ -115,18 +115,14 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "unitPosition",
-    type: "select",
-    typeLabel: `'prefix' | 'suffix'`,
+    id: "unitPrefix",
+    type: "boolean",
+    typeLabel: "boolean",
     description:
-      "Where the unit sits relative to the value: 'suffix' after (3,452 kW), 'prefix' before ($ 8,452).",
+      "When true, render the unit before the value ($ 8,452) instead of after it (3,452 kW).",
     required: false,
-    initialValue: "suffix",
-    defaultValue: "suffix",
-    options: [
-      { label: "suffix", value: "suffix" },
-      { label: "prefix", value: "prefix" },
-    ],
+    initialValue: false,
+    defaultValue: false,
     category: "Optional Props",
   },
   {
@@ -161,7 +157,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "trackColor",
+    id: "arcBackgroundColor",
     type: "string",
     typeLabel: "string",
     description:
@@ -173,23 +169,29 @@ const inputConfig: InputConfig = [
   },
   {
     id: "valueFontSize",
-    type: "string",
-    typeLabel: "string",
+    type: "number",
+    typeLabel: "number",
     description:
-      "Font size for the value text. Sized automatically when empty.",
+      "Font size for the value text in pixels. Sized automatically when empty.",
     required: false,
     initialValue: "",
+    minValue: 20,
+    maxValue: 64,
+    valueStep: 1,
     defaultValue: "",
     category: "Optional Props",
   },
   {
     id: "unitFontSize",
-    type: "string",
-    typeLabel: "string",
-    description: "Font size for the unit text",
+    type: "number",
+    typeLabel: "number",
+    description: "Font size for the unit text in pixels",
     required: false,
-    initialValue: "20px",
-    defaultValue: "20px",
+    initialValue: 20,
+    minValue: 10,
+    maxValue: 40,
+    valueStep: 1,
+    defaultValue: 20,
     category: "Optional Props",
   },
   {
@@ -288,32 +290,6 @@ const inputConfig: InputConfig = [
     defaultValue: "",
     category: "Optional Props",
   },
-  {
-    id: "tooltipText",
-    type: "string",
-    typeLabel: "ReactNode",
-    description:
-      "Tooltip content shown when hovering the info icon. Applies to threshold gauges in the 'info' variant.",
-    required: false,
-    initialValue: "",
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdLabelVariant",
-    type: "select",
-    typeLabel: `'scale' | 'info'`,
-    description:
-      "Display mode for threshold gauges: 'scale' shows boundary labels, 'info' shows an info icon with tooltip",
-    required: false,
-    initialValue: "scale",
-    defaultValue: "scale",
-    options: [
-      { label: "scale", value: "scale" },
-      { label: "info", value: "info" },
-    ],
-    category: "Optional Props",
-  },
 
   // Other Configuration
   {
@@ -326,6 +302,32 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: false,
     defaultValue: false,
+    category: "Other Configuration",
+  },
+  {
+    id: "thresholdLabelVariant",
+    type: "select",
+    typeLabel: `'scale' | 'info'`,
+    description:
+      "Display mode for threshold gauges: 'scale' shows boundary labels, 'info' shows an info icon with tooltip. Only applies when Show Thresholds is on.",
+    required: false,
+    initialValue: "scale",
+    defaultValue: "scale",
+    options: [
+      { label: "scale", value: "scale" },
+      { label: "info", value: "info" },
+    ],
+    category: "Other Configuration",
+  },
+  {
+    id: "tooltipText",
+    type: "string",
+    typeLabel: "ReactNode",
+    description:
+      "Tooltip content shown when hovering the info icon. Only applies to the 'info' threshold variant.",
+    required: false,
+    initialValue: "",
+    defaultValue: "",
     category: "Other Configuration",
   },
   {
