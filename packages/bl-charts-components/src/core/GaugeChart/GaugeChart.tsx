@@ -1,7 +1,7 @@
 import React from 'react';
 import { Cell, PieChart, Pie, ResponsiveContainer } from 'recharts';
 import { Box, Tooltip, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { useTheme, useColorScheme } from '@mui/material/styles';
 import generateUtilityClass from '@mui/material/generateUtilityClass';
 import composeClasses from '@mui/utils/composeClasses';
 import clsx from 'clsx';
@@ -54,8 +54,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         ...otherProps
     } = props;
     const defaultClasses = useUtilityClasses({ classes });
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    // `theme.vars.palette` resolves colors to the active scheme via `var(--mui-palette-*)`;
+    // `theme.palette` is always the default (light) scheme on a CSS-variables theme.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     // trackColor defaults to a theme-appropriate gray when not provided (light: #E0E0E0, dark: #30363F).
     const resolvedTrackColor = trackColor ?? (isDarkMode ? '#30363F' : '#E0E0E0');
     const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];

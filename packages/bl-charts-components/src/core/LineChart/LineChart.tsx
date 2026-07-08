@@ -2,6 +2,7 @@ import React, { Fragment, useEffect, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
 import { Box, FormControlLabel, Typography, useTheme } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import {
     LineChart as RechartsLineChart,
     Line,
@@ -47,8 +48,13 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
 }: LineChartCustomRefLabelProps): JSX.Element => {
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    // `theme.vars.palette` exposes colors as `var(--mui-palette-*)` references that
+    // resolve to the active color scheme in CSS/SVG; `theme.palette` is always the
+    // default (light) scheme on a CSS-variables theme.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const textRef = useRef<SVGTextElement | null>(null);
     const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
 
@@ -70,7 +76,6 @@ const CustomRefLabel = ({
             const box = node.getBBox();
             setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height]);
 
     // Text style label: Open Sans SemiBold 14px (Figma "Subtitle 2"), uses the theme text color.
@@ -251,9 +256,10 @@ const MultiPointTooltipWithHeading = ({
     yAxisUnit,
     lines,
 }: LineChartMultiPointTooltipWithHeadingProps): JSX.Element | null => {
-    const theme = useTheme();
-    // Check for dark mode using multiple methods for compatibility
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
 
     // When colorByThreshold is enabled the line stroke is a gradient url, so resolve the dot color
     // from the matching line's solid stroke instead of the payload color.
@@ -355,9 +361,10 @@ const SinglePointTooltipWithHeading = ({
     yAxisUnit,
     lines,
 }: SinglePointTooltipWithHeadingProps): JSX.Element | null => {
-    const theme = useTheme();
-    // Check for dark mode using multiple methods for compatibility
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
 
     if (active && (payload?.length ?? 0) > 0 && lines?.length > 0) {
         const hoveredLine = lines.find((line) => (payload ?? []).some((p) => p.dataKey === line.dataKey));
@@ -512,9 +519,10 @@ const MultiPointTooltipWithHeadingEpoch = ({
     yAxisUnit,
     lines,
 }: MultiPointTooltipWithHeadingEpochProps): JSX.Element | null => {
-    const theme = useTheme();
-    // Check for dark mode using multiple methods for compatibility
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
 
     // When colorByThreshold is enabled the line stroke is a gradient url, so resolve the dot color
     // from the matching line's solid stroke instead of the payload color.
@@ -785,14 +793,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         chartWidth,
     } = props;
 
-    const theme = useTheme();
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
 
     const isPredictiveData = type === 'predictive' && data[0]?.[lines[0].dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey: string; stroke?: string }>>([]);
     const lineStroke = Number(size === 'large' ? 3 : size === 'medium' ? 2 : 1);
-    const wrapperRef = useRef();
+    const wrapperRef = useRef<HTMLDivElement>(null);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
@@ -1000,7 +1009,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         tickLine={false}
                         tickMargin={10}
                         interval={0}
-                        tick={(tickProps) => (
+                        tick={(tickProps: any) => (
                             <YChannelValueLabel {...tickProps} yAxisUnit={yAxisUnit ?? ''} channelFont={channelFont} />
                         )}
                         {...(useMinMaxDomain && {

@@ -1,6 +1,6 @@
-import React, { useMemo, useState, useCallback, useId } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import { Box, useTheme } from '@mui/material';
-import { ResponsiveContainer } from 'recharts';
+import { useColorScheme } from '@mui/material/styles';
 import {
     SankeyDiagramProps,
     SankeyNode,
@@ -219,8 +219,10 @@ const SankeyTooltip = ({
     primaryValueUnitType = 'suffix',
     secondaryValueUnitType = 'suffix',
 }: SankeyTooltipProps): JSX.Element | null => {
-    const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDark = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     if (!hoveredNode && !hoveredLink) return null;
@@ -239,17 +241,52 @@ const SankeyTooltip = ({
     const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
     const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
 
-    const unitSpanSx = { fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary };
-    const renderRow = (label: string, value: number, unit: string, unitType: 'prefix' | 'suffix' = 'suffix'): JSX.Element => {
-        const unitEl = unit ? <Box component="span" sx={unitSpanSx}>{unit}</Box> : null;
+    const unitSpanSx = {
+        fontFamily,
+        fontWeight: 300,
+        fontSize: '16px',
+        lineHeight: '100%',
+        letterSpacing: 0,
+        color: (theme.vars ?? theme).palette.text.primary,
+    };
+    const renderRow = (
+        label: string,
+        value: number,
+        unit: string,
+        unitType: 'prefix' | 'suffix' = 'suffix'
+    ): JSX.Element => {
+        const unitEl = unit ? (
+            <Box component="span" sx={unitSpanSx}>
+                {unit}
+            </Box>
+        ) : null;
         return (
             <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Box sx={{ fontFamily, fontWeight: 400, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                <Box
+                    sx={{
+                        fontFamily,
+                        fontWeight: 400,
+                        fontSize: '16px',
+                        lineHeight: '100%',
+                        letterSpacing: 0,
+                        color: (theme.vars ?? theme).palette.text.primary,
+                    }}
+                >
                     {label}
                 </Box>
                 <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
                     {unitType === 'prefix' && unitEl}
-                    <Box component="span" sx={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0, color: theme.palette.text.primary }}>
+                    <Box
+                        component="span"
+                        sx={{
+                            fontFamily,
+                            fontWeight: 600,
+                            fontSize: '16px',
+                            lineHeight: '100%',
+                            letterSpacing: 0,
+                            color: (theme.vars ?? theme).palette.text.primary,
+                        }}
+                    >
                         {value.toLocaleString()}
                     </Box>
                     {unitType === 'suffix' && unitEl}
@@ -284,7 +321,7 @@ const SankeyTooltip = ({
                 flexDirection: 'column',
                 padding: '16px 24px',
                 gap: '12px',
-                background: theme.palette.background.paper,
+                background: (theme.vars ?? theme).palette.background.paper,
                 border: `1px solid rgba(77, 92, 106, 0.12)`,
                 boxShadow,
                 borderRadius: '8px',
@@ -300,7 +337,7 @@ const SankeyTooltip = ({
                     fontSize: '16px',
                     lineHeight: '100%',
                     letterSpacing: 0,
-                    color: theme.palette.text.primary,
+                    color: (theme.vars ?? theme).palette.text.primary,
                 }}
             >
                 {heading}
@@ -369,15 +406,39 @@ const SankeyNodeShape = ({
                         }}
                     >
                         {primaryValueUnitType === 'prefix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan
+                                style={{
+                                    fontFamily,
+                                    fontWeight: 300,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                }}
+                            >
                                 {`${primaryValueUnit} `}
                             </tspan>
                         )}
-                        <tspan style={{ fontFamily, fontWeight: 600, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                        <tspan
+                            style={{
+                                fontFamily,
+                                fontWeight: 600,
+                                fontSize: '16px',
+                                lineHeight: '100%',
+                                letterSpacing: 0,
+                            }}
+                        >
                             {node.value.toLocaleString()}
                         </tspan>
                         {primaryValueUnitType === 'suffix' && primaryValueUnit && (
-                            <tspan style={{ fontFamily, fontWeight: 300, fontSize: '16px', lineHeight: '100%', letterSpacing: 0 }}>
+                            <tspan
+                                style={{
+                                    fontFamily,
+                                    fontWeight: 300,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                }}
+                            >
                                 {` ${primaryValueUnit}`}
                             </tspan>
                         )}
@@ -422,7 +483,7 @@ const SankeyLinkShape = ({
 
 /**
  * Inner SVG component.
- * Receives `width` and `height` automatically from the wrapping `ResponsiveContainer`.
+ * Receives the measured `width` and `height` from the parent `SankeyDiagram`.
  */
 const SankeyDiagramInner = ({
     width = 600,
@@ -551,7 +612,15 @@ const SankeyDiagramInner = ({
                             const x0 = link.source.x + link.source.width;
                             const x1 = link.target.x;
                             return (
-                                <linearGradient key={gId} id={gId} x1={x0} y1={0} x2={x1} y2={0} gradientUnits="userSpaceOnUse">
+                                <linearGradient
+                                    key={gId}
+                                    id={gId}
+                                    x1={x0}
+                                    y1={0}
+                                    x2={x1}
+                                    y2={0}
+                                    gradientUnits="userSpaceOnUse"
+                                >
                                     <stop offset="0%" stopColor={link.source.color} stopOpacity={linkOpacity} />
                                     <stop offset="100%" stopColor={link.target.color} stopOpacity={linkOpacity} />
                                 </linearGradient>
@@ -634,11 +703,13 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         secondaryValueUnitType = 'suffix' as const,
     } = props;
 
-    const theme = useTheme();
-    const isDarkMode = theme.palette.mode === 'dark';
+    const base = useTheme();
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
-    const clampedLinkOpacity = Math.min(0.30, Math.max(0.10, linkOpacity));
+    const clampedLinkOpacity = Math.min(0.3, Math.max(0.1, linkOpacity));
     const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
     const VALID_NODE_WIDTHS = [16, 20, 24, 28, 32, 36, 40] as const;
     const clampedNodeWidth = VALID_NODE_WIDTHS.reduce((prev, curr) =>
@@ -647,39 +718,59 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];
-    const labelColor = theme.palette.text.primary;
+    const labelColor = (theme.vars ?? theme).palette.text.primary;
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     // Extra right margin gives labels on the last column room to breathe
     const margin = { top: 18, right: showLabels ? 100 : 18, bottom: 18, left: 18 };
 
+    // recharts 3's ResponsiveContainer no longer injects width/height into a custom
+    // (non-recharts) child, so we measure the container ourselves and pass the
+    // dimensions to the SVG directly. Starts at the `width` prop and clamps to the
+    // observed container width so the diagram stays responsive.
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [measuredWidth, setMeasuredWidth] = useState<number>(width);
+
+    useEffect(() => {
+        const el = containerRef.current;
+        const measure = (): void => {
+            const observedWidth = el?.getBoundingClientRect().width ?? 0;
+            setMeasuredWidth(observedWidth > 0 ? Math.min(width, observedWidth) : width);
+        };
+        measure();
+        if (!el || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return (): void => observer.disconnect();
+    }, [width]);
+
     return (
         <Box data-testid="sankey-diagram">
-            <Box sx={{ maxWidth: width }}>
-                <ResponsiveContainer height={height}>
-                    <SankeyDiagramInner
-                        nodes={nodes}
-                        links={links}
-                        showLabels={showLabels}
-                        showNodeValuesBelowLabel={showNodeValuesBelowLabel}
-                        tooltip={tooltip}
-                        linkOpacity={clampedLinkOpacity}
-                        nodeWidth={clampedNodeWidth}
-                        nodePadding={clampedNodePadding}
-                        colorPalette={colorPalette}
-                        levelColors={resolvedLevelColors}
-                        primaryValueLabel={primaryValueLabel}
-                        primaryValueUnit={primaryValueUnit}
-                        secondaryValueLabel={secondaryValueLabel}
-                        secondaryValueUnit={secondaryValueUnit}
-                        primaryValueUnitType={primaryValueUnitType}
-                        secondaryValueUnitType={secondaryValueUnitType}
-                        margin={margin}
-                        labelColor={labelColor}
-                        fontFamily={fontFamily}
-                        ariaLabel={ariaLabel}
-                    />
-                </ResponsiveContainer>
+            <Box ref={containerRef} sx={{ maxWidth: width }}>
+                <SankeyDiagramInner
+                    width={measuredWidth}
+                    height={height}
+                    nodes={nodes}
+                    links={links}
+                    showLabels={showLabels}
+                    showNodeValuesBelowLabel={showNodeValuesBelowLabel}
+                    tooltip={tooltip}
+                    linkOpacity={clampedLinkOpacity}
+                    nodeWidth={clampedNodeWidth}
+                    nodePadding={clampedNodePadding}
+                    colorPalette={colorPalette}
+                    levelColors={resolvedLevelColors}
+                    primaryValueLabel={primaryValueLabel}
+                    primaryValueUnit={primaryValueUnit}
+                    secondaryValueLabel={secondaryValueLabel}
+                    secondaryValueUnit={secondaryValueUnit}
+                    primaryValueUnitType={primaryValueUnitType}
+                    secondaryValueUnitType={secondaryValueUnitType}
+                    margin={margin}
+                    labelColor={labelColor}
+                    fontFamily={fontFamily}
+                    ariaLabel={ariaLabel}
+                />
             </Box>
         </Box>
     );
