@@ -1,0 +1,126 @@
+name: "🧩 Component Request"
+description: "Request a new UI component for Brightlayer UI community package(s)"
+title: "[Component Request]: "
+type: "enhancement"
+labels: ['status: needs-review', 'components🧩', 'brightlayer-ui', 'type: enhancement 🚀']
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🧩 Component Request
+        Thanks for helping improve Brightlayer UI community packages.
+        Please share as much detail as you can so maintainers can evaluate scope and design impact.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which package(s) should this new component target? You can select more than one.
+      multiple: true
+      options:
+        - '@blui-community/bl-charts-components'
+        - '@blui-community/react-data-visualizations'
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: "### Component Details"
+
+  - type: input
+    id: component-name
+    attributes:
+      label: Component Name
+      description: 'What should this component be called?'
+    validations:
+      required: true
+
+  - type: textarea
+    id: detailed-description
+    attributes:
+      label: Detailed Description
+      description: "Describe the user need or product requirement this component solves"
+      placeholder: What is the need of this component?
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem-description
+    attributes:
+      label: Problem / Need
+      description: |
+        Explain expected behavior, including:
+        - Variants
+        - States (hover, active, disabled, etc.)
+        - Interactions (click, swipe, keyboard)
+        - Responsiveness
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-cases
+    attributes:
+      label: Primary Use Cases
+      description: Which screens, workflows, or chart scenarios need this component?
+      placeholder: Describe concrete usage examples.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: needs-design-spec
+    attributes:
+      label: Design impact
+      description: Will this new component require visual design or interaction guidance?
+      options:
+        - 'Yes, visual design'
+        - 'Yes, user interaction'
+        - 'Yes, both visual and interaction'
+        - 'No'
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: needs-documentation-updates
+    attributes:
+      label: Documentation impact
+      description: Does documentation need updates for this component?
+      options:
+        - label: The website documentation
+        - label: Chart documentation
+
+  - type: textarea
+    id: look-and-feel
+    attributes:
+      label: Where Have You Seen This Before?
+      description: |
+        Provide references such as:
+        - URLs (Material UI, etc.)
+        - Product screenshots
+        - Figma samples
+    validations:
+      required: false
+
+  - type: textarea
+    id: visual-references
+    attributes:
+      label: Visual References
+      description: "Upload sketches, mockups, or screenshots"
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: "Describe existing components or workarounds and why they are insufficient."
+    validations:
+      required: false
+
+  - type: input
+    id: additional_context
+    attributes:
+      label: Additional Context
+      description: 'Anything else the reviewers should know?'
+    validations:
+      required: false
