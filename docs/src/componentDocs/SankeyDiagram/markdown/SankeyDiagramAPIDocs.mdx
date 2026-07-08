@@ -23,12 +23,12 @@
 | `flow`         | Array of flow objects defining the directional flows between nodes.                          | `SankeyFlow[]`                | Yes      |             |
 | `height`       | Height of the diagram in pixels.                                                             | `number`                      | No       | `520`       |
 | `width`        | Maximum width of the diagram in pixels.                                                      | `number`                      | No       | `960`       |
-| `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle.         | `boolean`                     | No       | `true`      |
+| `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle. SVG text labels have no built-in max-width; for best results keep labels to ≈ 20 characters at the default font size. | `boolean` | No | `true` |
 | `showNodeValues` | When `true` and `showLabels` is enabled, renders each node's primary value below its label. | `boolean` | No | `false` |
 | `flowOpacity`  | Fill opacity of the flow band paths, in the range `0.10`–`0.30`.                             | `number`                      | No       | `0.15`      |
-| `nodeWidth`    | Width of each node rectangle in pixels.                                                      | `16 \| 20 \| 24 \| 28 \| 32 \| 36 \| 40` | No       | `24`        |
+| `nodeWidth`    | Width of each node rectangle in pixels. Floored to the nearest lower multiple of 4 and clamped to `16`–`40` (e.g. `23` → `20`, `15` → `16`). | `number` | No | `24` |
 | `nodePadding`  | Vertical gap between nodes that share the same column, in pixels.                            | `number`                      | No       | `20`        |
-| `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. A per-node `color` prop takes precedence. | `string[]`     | No       |             |
+| `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. When fewer colors are supplied than there are columns, the array **wraps cyclically** — e.g. two colors for a 5-level diagram assigns color 0 to levels 1 and 3, color 1 to levels 2 and 4. A per-node `color` prop takes precedence. | `string[]` | No | |
 | `tooltip`      | Enable the hover tooltip.                                                                    | `boolean`                     | No       | `true`      |
 | `primaryValueLabel` | Label for the primary (flow) value shown in the tooltip.                              | `string`                      | No       | `''`        |
 | `primaryValueUnit`  | Unit appended to the primary value in the tooltip.                                    | `string`                      | No       | `''`        |
@@ -37,6 +37,8 @@
 | `secondaryValueUnit`  | Unit appended to the secondary value in the tooltip.                                  | `string`                      | No       | `''`        |
 | `secondaryValuePrefix` | When `true`, the secondary unit is shown before the value (prefix). When `false`, after (suffix). | `boolean` | No | `false` |
 | `ariaLabel`    | Accessible label read by screen readers.                                                     | `string`                      | No       | `'Sankey diagram'` |
+| `tooltipContent` | Render prop — when provided the component renders **only** what you return (no wrapper is applied), giving full control over dimensions, styling, and layout. Receives `SankeyTooltipContext` with `type`, data (`node` or `flow`), and a pre-computed viewport-safe `position: { left, top }` you can use to place your root element. When omitted the built-in label/value/unit layout is used. | `(ctx: SankeyTooltipContext) => React.ReactNode` | No | |
+| `emptyStateContent` | Custom content rendered inside a centred `<Box>` (sized to the chart) when `nodes` is empty. Pass any React node — e.g. a `<EmptyState>` with a domain-specific icon and message. When omitted the default "No data to display" UI is shown. | `React.ReactNode` | No | |
 | `classes`      | Override or extend the styles applied to inner elements. Keys: `root`, `node`, `flow`, `tooltip`, `emptyState`. | `Partial<SankeyDiagramClasses>` | No | |
 
 ## Style Override Classes
@@ -49,4 +51,4 @@ Each key applies a CSS class name to the corresponding element, following the sa
 | `node`       | Each node `<g>` group in the SVG                   | `BluiSankeyDiagram-node`           |
 | `flow`       | Each flow band `<g>` group in the SVG              | `BluiSankeyDiagram-flow`           |
 | `tooltip`    | Floating tooltip container                         | `BluiSankeyDiagram-tooltip`        |
-| `emptyState` | "No data to display" text when `nodes` is empty    | `BluiSankeyDiagram-emptyState`     |
+| `emptyState` | Centred container shown when `nodes` is empty                     | `BluiSankeyDiagram-emptyState`     |

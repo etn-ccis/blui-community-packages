@@ -84,13 +84,15 @@ const inputConfig: InputConfig = [
   },
   {
     id: "nodeWidth",
-    type: "select",
-    typeLabel: "16 | 20 | 24 | 28 | 32 | 36 | 40",
+    type: "number",
+    typeLabel: "number",
     description: "Width of each node rectangle in pixels",
     required: false,
-    initialValue: "24",
-    defaultValue: "24",
-    options: ["16", "20", "24", "28", "32", "36", "40"],
+    minValue: 16,
+    maxValue: 40,
+    valueStep: 4,
+    initialValue: 24,
+    defaultValue: 24,
     category: "Optional Props",
   },
   {
@@ -199,7 +201,7 @@ const SankeyDiagramPreview: PreviewComponent = ({ data }) => {
         height={height}
         width={width}
         flowOpacity={flowOpacity}
-        nodeWidth={Number(nodeWidth) as 16 | 20 | 24 | 28 | 32 | 36 | 40}
+        nodeWidth={nodeWidth}
         nodePadding={nodePadding}
         primaryValueLabel={primaryValueLabel}
         primaryValueUnit={primaryValueUnit}

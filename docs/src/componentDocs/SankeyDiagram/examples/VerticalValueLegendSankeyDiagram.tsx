@@ -4,12 +4,14 @@ import { VerticalValueLegendSankeyDiagramExample } from "./VerticalValueLegendSa
 
 const codeSnippet = `<SankeyDiagram
     nodes={nodes}
-    flow={flow}
+    flow={flows}
     showLabels
     showNodeValues
+    width={980}
+    height={520}
     primaryValueLabel="Energy"
     primaryValueUnit="kWh"
-`;
+/>`;
 
 export const VerticalValueLegendSankeyDiagram = (): JSX.Element => (
   <Box>

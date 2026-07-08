@@ -2,7 +2,7 @@ import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock } from "../../../shared";
 
-const codeSnippet = `// SankeyDiagramData.js
+const codeSnippet = `// SankeyDiagramData.ts
 
 export const sankeyNodes = [
   // Level 1 — Energy Sources

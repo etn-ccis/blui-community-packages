@@ -3,6 +3,7 @@ import { DataSankeyDiagram } from '../examples/DataSankeyDiagram';
 import { SankeyDiagramWithLabels } from '../examples/SankeyDiagramWithLabels';
 import { CustomColorSankeyDiagram } from '../examples/CustomColorSankeyDiagram';
 import { VerticalValueLegendSankeyDiagram } from '../examples/VerticalValueLegendSankeyDiagram';
+import { CustomTooltipSankeyDiagram } from '../examples/CustomTooltipSankeyDiagram';
 
 export const SankeyDiagramExamples = ({ section }) => {
 
@@ -39,6 +40,10 @@ export const SankeyDiagramExamples = ({ section }) => {
       <h2 id="Custom_Color_Sankey_Diagram">Custom Colors</h2>
       <p>The <code>levelColors</code> prop accepts an array of color strings where each index maps to a column (level) — index <code>0</code> colors Level 1, index <code>1</code> colors Level 2, and so on. All nodes in that column and the flow bands between them are painted with the corresponding color. When fewer colors than columns are provided, the array wraps around cyclically. A per-node <code>color</code> prop always takes precedence over <code>levelColors</code>. This example also uses the <code>height</code> and <code>width</code> props to set a custom canvas size — the defaults are <code>520</code> × <code>960</code>.</p>
       <CustomColorSankeyDiagram />
+
+      <h2 id="Custom_Tooltip">Custom Tooltip</h2>
+      <p>The <code>tooltipContent</code> render prop replaces the built-in tooltip entirely. The context passed to it is a discriminated union — <code>type: 'node'</code> or <code>type: 'flow'</code> — so you can render completely different content for each hover target. Both variants include a pre-computed viewport-safe <code>position</code> object you can apply directly to a <code>position: fixed</code> element. This example shows a node tooltip that uses the node's palette color as a border accent, and a flow tooltip that adds a derived <em>carbon intensity</em> metric computed from <code>secondaryValue / value</code>.</p>
+      <CustomTooltipSankeyDiagram />
 
     </>
   );

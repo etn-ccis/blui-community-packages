@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useCallback, useId } from 'react';
+import ReactDOM from 'react-dom';
 import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { ResponsiveContainer } from 'recharts';
 import {
@@ -53,6 +54,14 @@ const computeNodeColumns = (nodes: SankeyNode[], flows: SankeyFlow[]): Map<strin
                 changed = true;
             }
         });
+    }
+
+    if (changed) {
+        // The iteration guard fired — cyclic flow data detected. Column placement is approximate.
+        console.warn(
+            '[SankeyDiagram] Cyclic flow data detected. The diagram may not render correctly. ' +
+                'Sankey diagrams require a directed acyclic graph (DAG).'
+        );
     }
 
     return columnMap;
@@ -187,7 +196,13 @@ const computeSankeyLayout = (
     flows.forEach((link) => {
         const sourceNode = processedNodes.find((n) => n.id === link.source);
         const targetNode = processedNodes.find((n) => n.id === link.target);
-        if (!sourceNode || !targetNode) return;
+        if (!sourceNode || !targetNode) {
+            console.warn(
+                `[SankeyDiagram] Flow references unknown node id(s): ` +
+                    `source="${link.source}" target="${link.target}". This flow will be skipped.`
+            );
+            return;
+        }
 
         const thickness = Math.max(1, link.value * globalScale);
         const sy = sourceNode.outY + thickness / 2;
@@ -234,16 +249,13 @@ const SankeyTooltip = ({
     primaryValueUnitType = 'suffix',
     secondaryValueUnitType = 'suffix',
     className,
+    tooltipContent,
 }: SankeyTooltipProps): JSX.Element | null => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
 
     if (!hoveredNode && !hoveredFlow) return null;
-
-    const boxShadow = isDark
-        ? '0 0 2px 0 rgba(0,0,0,0.48), 0 8px 16px 0 rgba(0,0,0,0.48)'
-        : '0 0 2px 0 rgba(0,0,0,0.12), 0 8px 16px 0 rgba(0,0,0,0.12)';
 
     const OFFSET = 12;
     const TOOLTIP_WIDTH = 300;
@@ -254,6 +266,21 @@ const SankeyTooltip = ({
 
     const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
     const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
+
+    // Build the context for the render prop (includes computed safe position)
+    const context: import('./types').SankeyTooltipContext = hoveredNode
+        ? { type: 'node', node: hoveredNode, position: { left: safeLeft, top: safeTop } }
+        : { type: 'flow', flow: hoveredFlow!, position: { left: safeLeft, top: safeTop } };
+
+    // When the adopter supplies tooltipContent they own the full rendering —
+    // no wrapper is applied, giving them complete control over dimensions and style.
+    if (tooltipContent) {
+        return <>{ReactDOM.createPortal(tooltipContent(context), document.body)}</>;
+    }
+
+    const boxShadow = isDark
+        ? '0 0 2px 0 rgba(0,0,0,0.48), 0 8px 16px 0 rgba(0,0,0,0.48)'
+        : '0 0 2px 0 rgba(0,0,0,0.12), 0 8px 16px 0 rgba(0,0,0,0.12)';
 
     const unitSpanSx = {
         fontFamily,
@@ -324,44 +351,51 @@ const SankeyTooltip = ({
     }
 
     return (
-        <Box
-            className={className}
-            sx={{
-                position: 'fixed',
-                left: safeLeft,
-                top: safeTop,
-                pointerEvents: 'none',
-                zIndex: 9999,
-                display: 'flex',
-                flexDirection: 'column',
-                padding: '16px 24px',
-                gap: '12px',
-                background: theme.palette.background.paper,
-                border: `1px solid rgba(77, 92, 106, 0.12)`,
-                boxShadow,
-                borderRadius: '8px',
-                fontFamily,
-                minWidth: '180px',
-                width: '300px',
-            }}
-        >
-            <Box
-                sx={{
-                    fontFamily,
-                    fontWeight: 600,
-                    fontSize: '16px',
-                    lineHeight: '100%',
-                    letterSpacing: 0,
-                    color: theme.palette.text.primary,
-                }}
-            >
-                {heading}
-            </Box>
-            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
-            {secondaryValue !== undefined &&
-                secondaryValueLabel &&
-                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
-        </Box>
+        <>
+            {ReactDOM.createPortal(
+                <Box
+                    className={className}
+                    sx={{
+                        position: 'fixed',
+                        left: safeLeft,
+                        top: safeTop,
+                        pointerEvents: 'none',
+                        zIndex: 9999,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        padding: '16px 24px',
+                        gap: '12px',
+                        background: theme.palette.background.paper,
+                        border: `1px solid rgba(77, 92, 106, 0.12)`,
+                        boxShadow,
+                        borderRadius: '8px',
+                        fontFamily,
+                        minWidth: '180px',
+                        width: '300px',
+                    }}
+                >
+                    <>
+                        <Box
+                            sx={{
+                                fontFamily,
+                                fontWeight: 600,
+                                fontSize: '16px',
+                                lineHeight: '100%',
+                                letterSpacing: 0,
+                                color: theme.palette.text.primary,
+                            }}
+                        >
+                            {heading}
+                        </Box>
+                        {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
+                        {secondaryValue !== undefined &&
+                            secondaryValueLabel &&
+                            renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
+                    </>
+                </Box>,
+                document.body
+            )}
+        </>
     );
 };
 
@@ -528,6 +562,8 @@ const SankeyDiagramInner = ({
     fontFamily,
     ariaLabel = 'Sankey diagram',
     classes: classesProp,
+    tooltipContent,
+    emptyStateContent,
 }: SankeyDiagramInnerProps): JSX.Element => {
     const composedClasses = useUtilityClasses({ classes: classesProp });
     const innerWidth = Math.max(0, width - margin.left - margin.right);
@@ -599,6 +635,16 @@ const SankeyDiagramInner = ({
     const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
 
     if (nodes.length === 0) {
+        if (emptyStateContent) {
+            return (
+                <Box
+                    className={composedClasses.emptyState}
+                    sx={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                    {emptyStateContent}
+                </Box>
+            );
+        }
         return (
             <svg width={width} height={height} role="img" aria-label={ariaLabel}>
                 <text
@@ -696,6 +742,7 @@ const SankeyDiagramInner = ({
                     primaryValueUnitType={primaryValueUnitType}
                     secondaryValueUnitType={secondaryValueUnitType}
                     className={composedClasses.tooltip}
+                    tooltipContent={tooltipContent}
                 />
             )}
         </>
@@ -726,6 +773,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         secondaryValueUnit = '',
         primaryValuePrefix = false,
         secondaryValuePrefix = false,
+        tooltipContent,
+        emptyStateContent,
         classes,
     } = props;
 
@@ -735,11 +784,15 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
     const clampedFlowOpacity = Math.min(0.3, Math.max(0.1, flowOpacity));
+    if (flowOpacity < 0.1 || flowOpacity > 0.3) {
+        console.warn(
+            `[SankeyDiagram] flowOpacity=${flowOpacity} is outside the accepted range 0.10–0.30 and has been clamped to ${clampedFlowOpacity}.`
+        );
+    }
     const clampedNodePadding = Math.min(40, Math.max(4, nodePadding));
-    const VALID_NODE_WIDTHS = [16, 20, 24, 28, 32, 36, 40] as const;
-    const clampedNodeWidth = VALID_NODE_WIDTHS.reduce((prev, curr) =>
-        Math.abs(curr - nodeWidth) < Math.abs(prev - nodeWidth) ? curr : prev
-    );
+    // Floor to the nearest lower multiple of 4, then clamp to [16, 40].
+    // e.g. 23 → 20, 17 → 16, 41 → 40, 15 → 16
+    const clampedNodeWidth = Math.max(16, Math.min(40, Math.floor(nodeWidth / 4) * 4)) as 16 | 20 | 24 | 28 | 32 | 36 | 40;
     // If the user doesn't supply levelColors, default to the palette so the
     // color logic is always expressed through a single levelColors array.
     const resolvedLevelColors = levelColors ?? [...colorPalette];
@@ -778,6 +831,8 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                         fontFamily={fontFamily}
                         ariaLabel={ariaLabel}
                         classes={classes}
+                        tooltipContent={tooltipContent}
+                        emptyStateContent={emptyStateContent}
                     />
                 </ResponsiveContainer>
             </Box>

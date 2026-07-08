@@ -288,4 +288,34 @@ describe('SankeyDiagram — hover interactions', () => {
         const co2Labels = await screen.findAllByText('CO₂');
         expect(co2Labels.length).toBeGreaterThan(0);
     });
+
+    it('renders custom tooltipContent when hovering a node', async () => {
+        wrap(
+            <SankeyDiagram
+                nodes={nodes}
+                flow={links}
+                tooltip={true}
+                tooltipContent={(ctx) => (
+                    <div
+                        data-testid="custom-tooltip"
+                        style={{ position: 'fixed', left: ctx.position.left, top: ctx.position.top }}
+                    >
+                        {ctx.type === 'node' ? ctx.node.label : `${ctx.flow.source.label} → ${ctx.flow.target.label}`}
+                    </div>
+                )}
+            />
+        );
+        await screen.findByTestId('sankey-diagram');
+
+        const rects = document.querySelectorAll('rect');
+        act(() => {
+            fireEvent.mouseEnter(rects[0].closest('g'));
+        });
+
+        const customTooltip = await screen.findByTestId('custom-tooltip');
+        expect(customTooltip).toBeInTheDocument();
+        // Content should be one of the node labels
+        const allLabels = nodes.map((n) => n.label);
+        expect(allLabels.includes(customTooltip.textContent ?? '')).toBe(true);
+    });
 });

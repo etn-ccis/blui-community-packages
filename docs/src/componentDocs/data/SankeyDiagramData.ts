@@ -1,3 +1,5 @@
+import type { SankeyNode, SankeyFlow } from '@blui-community/bl-charts-components';
+
 /**
  * Sankey Diagram data — Plant Energy Consumption Flow
  *
@@ -19,7 +21,7 @@
  * Values are in kWh.  Total flow = 9 000 kWh.
  */
 
-export const sankeyNodes = [
+export const sankeyNodes: SankeyNode[] = [
   // Level 1 — Energy Sources
   { id: "grid", label: "Grid" },
   { id: "generator", label: "Generator" },
@@ -62,7 +64,7 @@ export const sankeyNodes = [
   { id: "power_5b", label: "Power Dist. B" }, // ← power_4a
 ];
 
-export const sankeyFlows = [
+export const sankeyFlows: SankeyFlow[] = [
   // L1 → L2  (secondaryValue = kg CO₂e)
   { source: "grid", target: "plant_energy", value: 5000, secondaryValue: 2300 },
   {
@@ -156,9 +158,9 @@ export const sankeyFlows = [
  * Simple Sankey data — same structure as sankeyNodes/sankeyFlows but without secondaryValue.
  * Use this when a secondary metric (e.g. CO₂) is not needed.
  */
-export const simpleSankeyNodes = sankeyNodes;
+export const simpleSankeyNodes: SankeyNode[] = sankeyNodes;
 
-export const simpleSankeyFlows = [
+export const simpleSankeyFlows: SankeyFlow[] = [
   // L1 → L2
   { source: "grid", target: "plant_energy", value: 6200 },
   { source: "generator", target: "plant_energy", value: 1400 },
