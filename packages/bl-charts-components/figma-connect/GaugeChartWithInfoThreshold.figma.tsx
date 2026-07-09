@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   GaugeChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-8002&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33583-22522&m=dev",
   {
     props: {},
     example: () => (
