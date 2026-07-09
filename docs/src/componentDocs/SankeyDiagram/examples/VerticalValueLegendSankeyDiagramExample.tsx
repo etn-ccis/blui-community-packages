@@ -17,7 +17,7 @@ const nodes = [
   { id: "off_peak_cons", label: "Off Peak Cons." },
 ];
 
-const links = [
+const flows = [
   { source: "grid", target: "total_energy", value: 7200 },
   { source: "other_source", target: "total_energy", value: 1800 },
 
@@ -56,9 +56,9 @@ export const VerticalValueLegendSankeyDiagramExample = (): JSX.Element => (
     <Box sx={{ width: "100%" }}>
       <SankeyDiagram
         nodes={nodes}
-        links={links}
+        flow={flows}
         showLabels
-        showNodeValuesBelowLabel
+        showNodeValues
         width={980}
         height={520}
         primaryValueLabel="Energy"

@@ -4,9 +4,11 @@ import { VerticalValueLegendSankeyDiagramExample } from "./VerticalValueLegendSa
 
 const codeSnippet = `<SankeyDiagram
     nodes={nodes}
-    links={links}
+    flow={flows}
     showLabels
-    showNodeValuesBelowLabel
+    showNodeValues
+    width={980}
+    height={520}
     primaryValueLabel="Energy"
     primaryValueUnit="kWh"
 />`;

@@ -2,7 +2,7 @@ import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock } from "../../../shared";
 
-const codeSnippet = `// SankeyDiagramData.js
+const codeSnippet = `// SankeyDiagramData.ts
 
 export const sankeyNodes = [
   // Level 1 — Energy Sources
@@ -47,7 +47,7 @@ export const sankeyNodes = [
   { id: "power_5b", label: "Power Dist. B"    },
 ];
 
-export const sankeyLinks = [
+export const sankeyFlows = [
   // L1 → L2
   { source: "grid",       target: "plant_energy", value: 5000, secondaryValue: 2300 },
   { source: "generator",  target: "plant_energy", value: 2000, secondaryValue: 1200 },
