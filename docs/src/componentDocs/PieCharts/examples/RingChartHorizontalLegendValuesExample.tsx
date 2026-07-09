@@ -9,7 +9,7 @@ export const RingChartHorizontalLegendValuesExample = (): JSX.Element => (
       data={data}
       size="large"
       variant="ring"
-      showLegendValues="horizontal"
+      legendValuesPosition="horizontal"
     />
   </ExampleShowcase>
 );

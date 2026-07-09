@@ -2211,7 +2211,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@brightlayer-ui/colors@npm:3.2.0-alpha.4":
+"@brightlayer-ui/colors@npm:3.2.0-alpha.4, @brightlayer-ui/colors@npm:^3.2.0-alpha.4":
   version: 3.2.0-alpha.4
   resolution: "@brightlayer-ui/colors@npm:3.2.0-alpha.4"
   dependencies:
@@ -2224,15 +2224,6 @@ __metadata:
   version: 4.0.0
   resolution: "@brightlayer-ui/colors@npm:4.0.0"
   checksum: 0d3e8094fd5b9d7170e4c8e3b1b303633ba5e95a9b041721079dcd39c7a3adbd4b67a3e6711a709fab0968a7791dae28267eec11d462a4d1baccaa461f1c54bb
-  languageName: node
-  linkType: hard
-
-"@brightlayer-ui/colors@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "@brightlayer-ui/colors@npm:3.1.1"
-  dependencies:
-    "@brightlayer-ui/types": ^2.0.0
-  checksum: 27d29a0ca9d272f2f6ac85aaa63df493859c6276e8ba66da56370ff0d6db73ab1d23f10d20097af33760fd66df7171acb2b3c0bc007e8bc394de9da0b720f2c4
   languageName: node
   linkType: hard
 
@@ -2390,17 +2381,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@brightlayer-ui/react-themes@npm:^9.0.1":
-  version: 9.0.1
-  resolution: "@brightlayer-ui/react-themes@npm:9.0.1"
+"@brightlayer-ui/react-themes@npm:^9.1.0-alpha.5":
+  version: 9.1.0-alpha.5
+  resolution: "@brightlayer-ui/react-themes@npm:9.1.0-alpha.5"
   dependencies:
-    "@brightlayer-ui/colors": ^3.1.1
+    "@brightlayer-ui/colors": ^3.2.0-alpha.4
     "@brightlayer-ui/types": ^2.0.0
     "@fontsource/open-sans": ^5.0.3
     color: ^4.2.3
   peerDependencies:
     "@mui/material": ^7.1.1
-  checksum: b42a25e90ef9272c6913e2b2c97cbc34deb512fa6de12046377588cda27d48211427469fa1c59d34d62625e8f4812506a500a385651ab105a92389c1195a2e18
+  checksum: 94fe169f28bc1bf35502f0862dbebef1c29b525e318aca301d889cfcfe871a837bdb8afb672d3e336b5b7ab3bed23a9bc3674e3cb6e57ed394449ed391428d20
   languageName: node
   linkType: hard
 
@@ -9431,7 +9422,7 @@ __metadata:
     "@brightlayer-ui/react-native-components": ^8.0.4
     "@brightlayer-ui/react-native-themes": ^7.0.1
     "@brightlayer-ui/react-native-vector-icons": ^2.2.0
-    "@brightlayer-ui/react-themes": ^9.0.1
+    "@brightlayer-ui/react-themes": ^9.1.0-alpha.5
     "@emotion/css": ^11.11.2
     "@emotion/react": ^11.11.4
     "@emotion/styled": ^11.11.5

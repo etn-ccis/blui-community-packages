@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 
@@ -43,16 +42,18 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       data={powerData}
       xAxisKey="name"
       xAxisInterval={5}
-      lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
       legendType="none"
       tooltipType="single"
       yAxisUnit="kW"
-      horizontalUnderlayLine={true}
-      thresholdOne={110}
-      thresholdTwo={185}
-      underlayTextOne={"50%"}
-      underlayTextTwo={"80%"}
-      colorByThreshold={true}
+      lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+      thresholds={[
+        { ifAbove: 110, color: "#F0CB2F" },
+        { ifAbove: 215, color: "#CA3C3D" },
+      ]}
+      yReferenceLines={[
+        { value: 110, label: "50%", style: "text" },
+        { value: 215, label: "80%", style: "text" },
+      ]}
     />
   </ExampleShowcase>
 );
