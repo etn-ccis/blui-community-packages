@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -270,24 +271,34 @@ const inputConfig: InputConfig = [
   },
   {
     id: "aboveValue",
-    type: "string",
+    type: "select",
     typeLabel: "ReactNode",
     description:
-      "Custom content rendered above the value (e.g. a status tag). Applies to threshold gauges.",
+      "Custom content rendered above the value. Choose a preset to preview; in code this prop accepts any JSX. In threshold mode, 'Auto' renders a status tag derived from the value.",
     required: false,
-    initialValue: "",
-    defaultValue: "",
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "Auto (default)", value: "none" },
+      { label: "Status Tag", value: "tag" },
+      { label: "Plain text", value: "text" },
+    ],
     category: "Optional Props",
   },
   {
     id: "belowValue",
-    type: "string",
+    type: "select",
     typeLabel: "ReactNode",
     description:
-      "Custom content rendered below the value (e.g. a subtitle). Applies to threshold gauges.",
+      "Custom content rendered below the value. Choose a preset to preview; in code this prop accepts any JSX.",
     required: false,
-    initialValue: "",
-    defaultValue: "",
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "none (default)", value: "none" },
+      { label: "Status Tag", value: "tag" },
+      { label: "Plain text (Subtitle)", value: "text" },
+    ],
     category: "Optional Props",
   },
 
@@ -396,6 +407,52 @@ const inputConfig: InputConfig = [
   },
 ];
 
+// ── Preset → ReactNode mappings ────────────────────────────────────────────
+// The aboveValue / belowValue props accept any ReactNode. A text control can only
+// produce a string, so instead we offer preset options that map to real JSX (the
+// same pattern the PieChart playground uses for its ReactNode props).
+const ABOVE_VALUE_MAP: Record<string, ReactNode> = {
+  tag: (
+    <ListItemTag
+      label="HEALTHY"
+      backgroundColor="#39B62022"
+      fontColor="#39B620"
+    />
+  ),
+  text: (
+    <span
+      style={{
+        fontFamily: "Open Sans, sans-serif",
+        fontWeight: 400,
+        fontSize: "16px",
+      }}
+    >
+      Custom label
+    </span>
+  ),
+};
+
+const BELOW_VALUE_MAP: Record<string, ReactNode> = {
+  tag: (
+    <ListItemTag
+      label="HEALTHY"
+      backgroundColor="#39B62022"
+      fontColor="#39B620"
+    />
+  ),
+  text: <span>Subtitle</span>,
+};
+
+const ABOVE_VALUE_SNIPPETS: Record<string, string> = {
+  tag: `aboveValue={<ListItemTag label="HEALTHY" backgroundColor="#39B62022" fontColor="#39B620" />}`,
+  text: `aboveValue={<span style={{ fontFamily: "Open Sans, sans-serif", fontWeight: 400, fontSize: "16px" }}>Custom label</span>}`,
+};
+
+const BELOW_VALUE_SNIPPETS: Record<string, string> = {
+  tag: `belowValue={<ListItemTag label="HEALTHY" backgroundColor="#39B62022" fontColor="#39B620" />}`,
+  text: `belowValue={<span>Subtitle</span>}`,
+};
+
 const GaugePreview: PreviewComponent = ({ data }) => {
   const {
     value = 75,
@@ -438,11 +495,12 @@ const GaugePreview: PreviewComponent = ({ data }) => {
   ];
 
   const isInfo = showThresholds && thresholdLabelVariant === "info";
-  const userAbove = (aboveValue as string) || undefined;
+  const userAbove = ABOVE_VALUE_MAP[aboveValue as string];
+  const belowNode = BELOW_VALUE_MAP[belowValue as string];
   const userTooltip = (tooltipText as string) || undefined;
   const tag = getStatusTag(value as number, t1, c1, t2, c2, c3);
-  // Threshold mode defaults aboveValue to a status tag; a user-typed value overrides it.
-  // Plain (non-threshold) gauges simply honor the typed aboveValue.
+  // Threshold mode defaults aboveValue to a status tag; a selected preset overrides it.
+  // Plain (non-threshold) gauges simply honor the selected aboveValue preset.
   const resolvedAbove = showThresholds
     ? (userAbove ?? (
         <ListItemTag
@@ -471,7 +529,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
           min={min as number}
           max={max as number}
           unit={(unit as string) || undefined}
-          belowValue={(belowValue as string) || undefined}
+          belowValue={belowNode}
           aboveValue={resolvedAbove}
           tooltipText={resolvedTooltip}
           thresholds={showThresholds ? dynamicThresholds : undefined}
@@ -506,18 +564,20 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     defaultThresholdConfig.threshold3Color,
   );
   const max = (data.max as number) ?? 100;
-  const userAbove = (data.aboveValue as string) || undefined;
+  const aboveSnippet = ABOVE_VALUE_SNIPPETS[data.aboveValue as string];
+  const belowSnippet = BELOW_VALUE_SNIPPETS[data.belowValue as string];
   const tag = getStatusTag((data.value as number) ?? 75, t1, c1, t2, c2, c3);
   const tagJsx = tag.fontColor
     ? `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" fontColor="${tag.fontColor}" />`
     : `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" />`;
   const aboveLine = data.showThresholds
-    ? userAbove
-      ? `\n    aboveValue="${userAbove}"`
+    ? aboveSnippet
+      ? `\n    ${aboveSnippet}`
       : `\n    aboveValue={${tagJsx}}`
-    : userAbove
-      ? `\n    aboveValue="${userAbove}"`
+    : aboveSnippet
+      ? `\n    ${aboveSnippet}`
       : "";
+  const belowLine = belowSnippet ? `\n    ${belowSnippet}` : "";
   const tooltipLine = isInfo
     ? `\n    tooltipText={
         <>
@@ -538,6 +598,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "showThresholds",
             "thresholdLabelVariant",
             "aboveValue",
+            "belowValue",
             "tooltipText",
             "threshold1Value",
             "threshold1Color",
@@ -549,6 +610,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "showThresholds",
             "thresholdLabelVariant",
             "aboveValue",
+            "belowValue",
             "tooltipText",
             "threshold1Value",
             "threshold1Color",
@@ -556,7 +618,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "threshold2Color",
             "threshold3Color",
           ],
-    })}${aboveLine}${
+    })}${aboveLine}${belowLine}${
       data.showThresholds
         ? `
     thresholds={[
