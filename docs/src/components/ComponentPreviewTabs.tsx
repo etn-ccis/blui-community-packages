@@ -38,7 +38,14 @@ function togglePlaygroundTab(location: string): boolean {
 
 const tabStyles = {
   flex: 1,
-  color: "text.primary",
+  // BLUI theme scopes `.MuiTab-root` text to white for colored app bars via a
+  // `:where(.light) .MuiTab-root` rule; bump specificity so docs tabs stay readable.
+  "&.MuiTab-root": {
+    color: "text.primary",
+    // MUI v6+ dropped the default uppercase transform on Tab labels; restore it
+    // to match the pre-upgrade docs styling.
+    textTransform: "uppercase",
+  },
   "&.Mui-selected": {
     color: "primary.main",
   },
@@ -96,7 +103,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
           width: "100%",
           display: "flex",
           justifyContent: "space-around",
-          bgcolor: theme.palette.background.paper,
+          bgcolor: "background.paper",
           borderBottom: 1,
           borderColor: "divider",
           position: "sticky",

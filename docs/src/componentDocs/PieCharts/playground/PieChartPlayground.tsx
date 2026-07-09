@@ -10,7 +10,10 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/PieChartData";
-import { PieChart, PieChartLegendItemContext } from "@blui-community/bl-charts-components";
+import {
+  PieChart,
+  PieChartLegendItemContext,
+} from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   // Optional Props
@@ -124,7 +127,8 @@ const inputConfig: InputConfig = [
     id: "formatLegendLabel",
     type: "select",
     typeLabel: "(ctx: PieChartLegendItemContext) => ReactNode",
-    description: "Custom render for each legend label. Choose a preset to preview.",
+    description:
+      "Custom render for each legend label. Choose a preset to preview.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -171,7 +175,8 @@ const inputConfig: InputConfig = [
     id: "maxSlices",
     type: "number",
     typeLabel: "number",
-    description: "Maximum number of slices to render. Slices beyond this index are hidden.",
+    description:
+      "Maximum number of slices to render. Slices beyond this index are hidden.",
     required: false,
     minValue: 0,
     maxValue: 10,
@@ -216,23 +221,39 @@ const inputConfig: InputConfig = [
 ];
 
 // ── Preset → function mappings ─────────────────────────────────────────────
-const RENDER_LEGEND_LABEL_MAP: Record<string, (ctx: PieChartLegendItemContext) => React.ReactNode> = {
+const RENDER_LEGEND_LABEL_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => React.ReactNode
+> = {
   uppercase: ({ item }) => item.name.toUpperCase(),
   "with-index": ({ item, index }) => `#${index + 1} ${item.name}`,
 };
 
-const FORMAT_LEGEND_VALUE_MAP: Record<string, (ctx: PieChartLegendItemContext) => string | null> = {
+const FORMAT_LEGEND_VALUE_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => string | null
+> = {
   abbreviated: ({ item }) =>
-    item.value >= 1000 ? `${(item.value / 1000).toFixed(1)}k` : String(item.value),
-  "with-unit": ({ item }) => `${item.value.toLocaleString()} ${item.unit ?? ""}`,
+    item.value >= 1000
+      ? `${(item.value / 1000).toFixed(1)}k`
+      : String(item.value),
+  "with-unit": ({ item }) =>
+    `${item.value.toLocaleString()} ${item.unit ?? ""}`,
 };
 
-const FORMAT_LEGEND_PERCENTAGE_MAP: Record<string, (ctx: PieChartLegendItemContext) => string | null> = {
+const FORMAT_LEGEND_PERCENTAGE_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => string | null
+> = {
   "one-decimal": ({ item, total }) => ((item.value / total) * 100).toFixed(1),
   hidden: () => null,
 };
 
-const FN_PROP_IDS = ["formatLegendLabel", "formatLegendValue", "formatLegendPercentage"];
+const FN_PROP_IDS = [
+  "formatLegendLabel",
+  "formatLegendValue",
+  "formatLegendPercentage",
+];
 const baseInputConfig = inputConfig.filter((c) => !FN_PROP_IDS.includes(c.id));
 
 const PieChartPreview: PreviewComponent = ({ data }) => {
@@ -254,9 +275,12 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
     formatLegendPercentage,
     ...rest
   } = data;
-  const formatLegendLabelFn = RENDER_LEGEND_LABEL_MAP[formatLegendLabel as string];
-  const formatLegendValueFn = FORMAT_LEGEND_VALUE_MAP[formatLegendValue as string];
-  const formatLegendPercentageFn = FORMAT_LEGEND_PERCENTAGE_MAP[formatLegendPercentage as string];
+  const formatLegendLabelFn =
+    RENDER_LEGEND_LABEL_MAP[formatLegendLabel as string];
+  const formatLegendValueFn =
+    FORMAT_LEGEND_VALUE_MAP[formatLegendValue as string];
+  const formatLegendPercentageFn =
+    FORMAT_LEGEND_PERCENTAGE_MAP[formatLegendPercentage as string];
 
   return (
     <Box
@@ -294,12 +318,15 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
 
 const LEGEND_LABEL_SNIPPETS: Record<string, string> = {
   uppercase: `formatLegendLabel={({ item }) => item.name.toUpperCase()}`,
-  "with-index": "formatLegendLabel={({ item, index }) => `#${index + 1} ${item.name}`}",
+  "with-index":
+    "formatLegendLabel={({ item, index }) => `#${index + 1} ${item.name}`}",
 };
 
 const FORMAT_VALUE_SNIPPETS: Record<string, string> = {
-  abbreviated: "formatLegendValue={({ item }) => item.value >= 1000 ? `${(item.value / 1000).toFixed(1)}k` : String(item.value)}",
-  "with-unit": "formatLegendValue={({ item }) => `${item.value.toLocaleString()} ${item.unit ?? ''}`}",
+  abbreviated:
+    "formatLegendValue={({ item }) => item.value >= 1000 ? `${(item.value / 1000).toFixed(1)}k` : String(item.value)}",
+  "with-unit":
+    "formatLegendValue={({ item }) => `${item.value.toLocaleString()} ${item.unit ?? ''}`}",
 };
 
 const FORMAT_PCT_SNIPPETS: Record<string, string> = {
@@ -309,7 +336,12 @@ const FORMAT_PCT_SNIPPETS: Record<string, string> = {
 
 const generateSnippet: CodeSnippetFunction = (data) => {
   // Destructure fn-preset keys so they're excluded from getPropsMapping serialization
-  const { formatLegendLabel, formatLegendValue, formatLegendPercentage, ...baseData } = data as Record<string, unknown>;
+  const {
+    formatLegendLabel,
+    formatLegendValue,
+    formatLegendPercentage,
+    ...baseData
+  } = data as Record<string, unknown>;
 
   const fnSnippets = [
     LEGEND_LABEL_SNIPPETS[formatLegendLabel as string] ?? "",
@@ -317,7 +349,13 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? "",
   ].filter(Boolean);
 
-  const autoProps = getPropsToString(getPropsMapping(baseData as Parameters<typeof getPropsMapping>[0], baseInputConfig), { join: "\n    " });
+  const autoProps = getPropsToString(
+    getPropsMapping(
+      baseData as Parameters<typeof getPropsMapping>[0],
+      baseInputConfig,
+    ),
+    { join: "\n    " },
+  );
   const allProps = [autoProps, ...fnSnippets].filter(Boolean).join("\n    ");
 
   return `<PieChart

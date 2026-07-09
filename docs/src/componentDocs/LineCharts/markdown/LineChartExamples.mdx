@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { DataLineChart } from '../examples/DataLineChart';
-import { MultiSeriesLineChart } from '../examples/MultiSeriesLineChart';
+import { LineChart } from '../examples/LineChart';
 import { LineChartWithThreshold1 } from '../examples/LineChartWithThreshold1';
 import { LineChartWithThreshold2 } from '../examples/LineChartWithThreshold2';
 import { LineChartWithThreshold3 } from '../examples/LineChartWithThreshold3';
-import { DailyEnergyLineChart } from '../examples/DailyEnergyLineChart';
+import { LineChartWithPrediction } from '../examples/LineChartWithPrediction';
+
 
 export const LineChartExamples = ({ section }) => {
 
@@ -27,14 +28,14 @@ export const LineChartExamples = ({ section }) => {
   return (
     <>
       <h2 id="Simple_Line_Chart">Data Setup and Structure</h2>
-      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in a certain format (the <code>dataPredictive</code> object will only be used for the Predictive Line Charts):</p>
+      <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in one of the two formats shown below (the <code>dataPredictive</code> object is only used for the Predictive Line Charts):</p>
       <DataLineChart />
-      <p>The former is an example of a dataset that contains an array of objects where each object represents a data point. Each object includes a <strong>name</strong> property for the category label (e.g., days of the week) and <strong>key-value pairs</strong> for the data values (e.g., <code>Battery</code>, <code>EV Charger</code>).</p>
-      <p>The latter is an example of a dataset containing an array of objects where each object represents a time series data point. Each object includes properties like <code>measured</code> and <code>forecast</code>, which hold arrays of key-value pairs representing the data values (e.g., power usage at specific timestamps).</p>
+      <p>The former is a standard dataset: an array of objects where each object represents a single data point along the category axis. Every object includes a <strong>name</strong> property for the category label (e.g., a month) and one <strong>key-value pair per series</strong> (e.g., <code>Legend 1</code>, <code>Legend 2</code>, <code>Legend 3</code>), whose values determine each line's height.</p>
+      <p>The latter is a predictive dataset: an array of objects where each object represents one series. Every object has a <strong>name</strong> identifier plus <code>measured</code> and <code>forecast</code> properties, each holding an array of <code>{`{ x, y }`}</code> points that map a timestamp (<code>x</code>) to a numeric value (<code>y</code>). Splitting the points this way lets the chart render the measured history and the projected forecast as distinct segments of the same line.</p>
 
       <h2 id="Simple_Line_Chart">Line Chart</h2>
       <p>The <code>&lt;Linechart&gt;</code> typically displays data points connected by straight lines and is often used to illustrate variations in data over equal time intervals. The base axis represents categorical or time-based variables, while the vertical axis displays numeric values that determine the line's height.</p>
-      <MultiSeriesLineChart />
+      <LineChart />
 
       <h2 id="Line_Chart_with_Threshold_1">Line Chart with Threshold-1</h2>
       <p>The <code>&lt;Linechart&gt;</code> typically displays data points connected by straight lines and is often used to illustrate variations in data over equal time intervals. The base axis represents categorical or time-based variables, while the vertical axis displays numeric values that determine the line's height.</p>
@@ -50,7 +51,7 @@ export const LineChartExamples = ({ section }) => {
 
       <h2 id="Checkbox_Line_Chart">Line Chart with Checkbox</h2>
       <p>This real-world dashboard variant brings several features together over a 24-hour timeline. It plots five energy series from the Brightlayer UI data visualization palette with an interactive checkbox legend, highlights the daytime hours with a vertical underlay, marks the current time with a chip-styled reference line, and uses a multi-item tooltip to compare every series at the hovered point.</p>
-      <DailyEnergyLineChart />
+      <LineChartWithPrediction />
     </>
   );
 };

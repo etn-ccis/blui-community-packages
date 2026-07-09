@@ -1,0 +1,46 @@
+const bluiTsxConfig = require("@brightlayer-ui/eslint-config/tsx");
+
+module.exports = [
+    ...bluiTsxConfig,
+    {
+        files: ["src/**/*.{ts,tsx}"],
+        linterOptions: {
+            noInlineConfig: true,
+        },
+        languageOptions: {
+            parserOptions: {
+                project: "./tsconfig.json",
+                tsconfigRootDir: __dirname,
+            },
+        },
+        rules: {
+            "no-undef": "off",
+            "@typescript-eslint/no-empty-function": "off",
+            "@typescript-eslint/no-unused-vars": [
+                "error",
+                { ignoreRestSiblings: true },
+            ],
+            "@typescript-eslint/prefer-nullish-coalescing": "off",
+            "@typescript-eslint/prefer-optional-chain": "off",
+            "@typescript-eslint/prefer-for-of": "off",
+            "no-empty-function": "off",
+            "@typescript-eslint/naming-convention": [
+                "error",
+                {
+                    selector: [
+                        "classProperty",
+                        "objectLiteralProperty",
+                        "typeProperty",
+                        "classMethod",
+                        "objectLiteralMethod",
+                        "typeMethod",
+                        "accessor",
+                        "enumMember",
+                    ],
+                    format: null,
+                    modifiers: ["requiresQuotes"],
+                },
+            ],
+        },
+    },
+];

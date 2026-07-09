@@ -3,30 +3,51 @@
 | Prop Name | Description | Type | Required | Default |
 |---|---|---|---|---|
 | `value` | The current value to display on the gauge. | `number` | Yes | - |
-| `subtitle` | Subtitle text displayed at the bottom center of the arc. | `ReactNode` | No | - |
+| `aboveValue` | Custom content rendered above the value (for example a status tag, icon, or text). | `ReactNode` | No | - |
+| `belowValue` | Custom content rendered below the value (for example a subtitle, icon, or text). | `ReactNode` | No | - |
 | `min` | The minimum value of the gauge. | `number` | No | `0` |
 | `max` | The maximum value of the gauge. | `number` | No | `100` |
-| `unit` | The unit to display after the value (for example `%`, `kW`). | `string` | No | `''` |
-| `width` | Width of the gauge chart in pixels. | `number` | No | `322` |
+| `unit` | The unit to display alongside the value (for example `%`, `kW`, `$`). | `string` | No | `''` |
+| `unitPrefix` | When `true`, the `unit` is rendered before the value (`$ 8,452`) instead of after it (`3,452 kW`). Long values wrap the unit to the next line automatically. | `boolean` | No | `false` |
+| `showUnitInScaleLabels` | When `true`, the `unit` is also applied to the scale boundary labels (`0 / 60 / 100`) in the `'scale'` threshold variant, honoring `unitPrefix`. | `boolean` | No | `false` |
+| `width` | Width of the gauge chart in pixels. Drives the arc size. | `number` | No | `240` |
 | `height` | Height of the gauge chart in pixels. | `number` | No | `177` |
 | `color` | The color of the gauge fill. | `string` | No | `#005EB8` |
-| `trackColor` | The color of the gauge background track. | `string` | No | `'#E0E0E0'` |
+| `arcBackgroundColor` | The color of the gauge background track. | `string` | No | Varies for light/dark theme |
 | `showValue` | Whether to show the value text in the center. | `boolean` | No | `true` |
-| `valueFontSize` | Font size for the value text. | `string` | No | `'34px'` (`'64px'` when `isThreshold` is `true`) |
-| `unitFontSize` | Font size for the unit text. | `string` | No | `'20px'` |
+| `valueFontSize` | Font size for the value text. A number is treated as pixels. | `string \| number` | No | Sized automatically from the value length and whether a `unit` is shown |
+| `unitFontSize` | Font size for the unit text. A number is treated as pixels. | `string \| number` | No | `20` |
 | `arcThickness` | Thickness of the gauge arc in pixels. | `number` | No | `18` |
-| `startAngle` | Start angle of the arc in degrees. | `number` | No | `180` |
-| `endAngle` | End angle of the arc in degrees. | `number` | No | `0` |
+| `startAngle` | Start angle of the arc in degrees. The arc is always symmetric, so the end angle is derived automatically (`endAngle = 180 - startAngle`). Clamped between `180` (semicircle, the smallest arc) and `215` (the widest supported arc). | `number` | No | `180` |
 | `centerY` | Vertical position of the arc center as percentage. | `string` | No | `'100%'` |
 | `centerX` | Horizontal position of the arc center as percentage. | `string` | No | `'50%'` |
-| `label` | Label text shown above the value. | `string` | No | - |
-| `labelBackgroundColor` | Background color of the label tag. | `string` | No | - |
-| `labelFontColor` | Font color of the label tag. | `string` | No | - |
 | `tooltipText` | Tooltip content shown when hovering the info icon. | `ReactNode` | No | - |
-| `isThreshold` | Enables threshold-based coloring and status labels. | `boolean` | No | `false` |
-| `thresholdLabelVariant` | Display mode for threshold gauges: `'scale'` shows threshold value labels around the arc, `'info'` shows an info icon with tooltip and subtitle. | `'scale' \| 'info'` | No | `'scale'` |
-| `thresholdWarningValue` | Upper bound of the first threshold zone. | `number` | No | `60` |
-| `thresholdHealthyValue` | Upper bound of the second threshold zone. | `number` | No | `80` |
-| `thresholdGreenColor` | Color for values above the healthy threshold. | `string` | No | `Colors.green[700]` |
-| `thresholdYellowColor` | Color for values in warning/medium range. | `string` | No | `Colors.yellow[500]` |
-| `thresholdRedColor` | Color for values at or below warning threshold. | `string` | No | `Colors.red[500]` |
+| `thresholds` | Threshold zones that color the arc based on the value. Each entry's `color` applies to values below its `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range. The order you provide determines which value ranges get which colors. When omitted, the gauge renders as a plain gauge using `color`. | `GaugeThreshold[]` | No | - |
+| `thresholdLabelVariant` | Display mode for threshold gauges: `'scale'` shows boundary value labels around the arc, `'info'` shows an info icon with tooltip. | `'scale' \| 'info'` | No | `'scale'` |
+| `classes` | Style overrides | `GaugeChartClasses` | No | - |
+
+Any other props supplied will be provided to the root element ([`Box`](https://mui.com/material-ui/api/box/)).
+
+### GaugeThreshold
+
+| Prop Name | Description | Type | Required | Default |
+|---|---|---|---|---|
+| `ifBelow` | Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. | `number` | No | - |
+| `color` | The color applied to values that fall within this zone. | `string` | Yes | - |
+
+### Style Overrides
+
+You can override the default styles used by Brightlayer UI by:
+
+- using the `sx` prop
+- passing a `classes` prop with keys from the Name column below
+- using the Global CSS Class in your main stylesheet
+
+| Name | Global CSS Class | Description |
+|---|---|---|
+| root | .BluiGaugeChart-root | Styles applied to the root element |
+| value | .BluiGaugeChart-value | Styles applied to the value text |
+| unit | .BluiGaugeChart-unit | Styles applied to the unit text |
+| aboveValue | .BluiGaugeChart-aboveValue | Styles applied to the content rendered above the value |
+| belowValue | .BluiGaugeChart-belowValue | Styles applied to the content rendered below the value |
+| scaleLabel | .BluiGaugeChart-scaleLabel | Styles applied to the boundary value labels around the arc (scale variant) |

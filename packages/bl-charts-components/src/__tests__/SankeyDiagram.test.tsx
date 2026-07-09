@@ -106,12 +106,7 @@ describe('SankeyDiagram — weird data', () => {
 
     it('renders when a link references a node id that does not exist', async () => {
         // Should not crash — invalid links are simply skipped in layout
-        wrap(
-            <SankeyDiagram
-                nodes={[{ id: 'A' }]}
-                links={[{ source: 'A', target: 'MISSING', value: 50 }]}
-            />
-        );
+        wrap(<SankeyDiagram nodes={[{ id: 'A' }]} links={[{ source: 'A', target: 'MISSING', value: 50 }]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
@@ -127,12 +122,7 @@ describe('SankeyDiagram — weird data', () => {
     });
 
     it('renders when link value is zero', async () => {
-        wrap(
-            <SankeyDiagram
-                nodes={[{ id: 'A' }, { id: 'B' }]}
-                links={[{ source: 'A', target: 'B', value: 0 }]}
-            />
-        );
+        wrap(<SankeyDiagram nodes={[{ id: 'A' }, { id: 'B' }]} links={[{ source: 'A', target: 'B', value: 0 }]} />);
         expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
     });
 
