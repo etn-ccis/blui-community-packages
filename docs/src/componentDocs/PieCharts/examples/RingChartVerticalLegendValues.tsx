@@ -14,7 +14,7 @@ const codeSnippet = `const data = [
 <PieChart
     data={data}
     variant="ring"
-    showLegendValues="vertical"
+  legendValuesPosition="vertical"
 />`;
 
 export const RingChartVerticalLegendValues = (): JSX.Element => (
@@ -22,7 +22,7 @@ export const RingChartVerticalLegendValues = (): JSX.Element => (
     <RingChartVerticalLegendValuesExample />
     <Box sx={{ pb: 2 }}>
       Combine <code>variant=&quot;ring&quot;</code> with{" "}
-      <code>showLegendValues=&quot;vertical&quot;</code> to display the ring
+      <code>legendValuesPosition=&quot;vertical&quot;</code> to display the ring
       chart with the total value in the center and the value stacked below each
       legend label.
     </Box>

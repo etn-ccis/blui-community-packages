@@ -13,14 +13,14 @@ const codeSnippet = `const data = [
 
 <PieChart
     data={data}
-    showLegendValues="horizontal"
+  legendValuesPosition="horizontal"
 />`;
 
 export const PieChartHorizontalLegendValues = (): JSX.Element => (
   <Box>
     <PieChartHorizontalLegendValuesExample />
     <Box sx={{ pb: 2 }}>
-      Setting <code>showLegendValues=&quot;horizontal&quot;</code> adds two
+      Setting <code>legendValuesPosition=&quot;horizontal&quot;</code> adds two
       extra columns alongside the legend labels — one showing the raw value with
       its unit, and one showing the percentage of the total.
     </Box>
