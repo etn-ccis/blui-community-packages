@@ -14,7 +14,7 @@ const codeSnippet = `const data = [
 <PieChart
     data={data}
     variant="ring"
-    showLegendValues="vertical"
+  legendValuesPosition="vertical"
     showVerticalLegendPercentage
 />`;
 
@@ -24,7 +24,7 @@ export const RingChartVerticalLegendPercentage = (): JSX.Element => (
     <Box sx={{ pb: 2 }}>
       Add <code>showVerticalLegendPercentage</code> alongside{" "}
       <code>variant=&quot;ring&quot;</code> and{" "}
-      <code>showLegendValues=&quot;vertical&quot;</code> to also display the
+      <code>legendValuesPosition=&quot;vertical&quot;</code> to also display the
       percentage for each segment. The legend switches to a two-column grid
       layout.
     </Box>
