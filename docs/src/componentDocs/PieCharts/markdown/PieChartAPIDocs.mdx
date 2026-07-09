@@ -49,9 +49,12 @@ These props only apply when `variant='ring'`.
 | `centralUnit`          | Override the unit string shown in the ring center.                                                                                                                 | `string`                      | No       | `data[0].unit` |
 | `centralUnitPrefix`    | When `true`, render the unit before the center value instead of below it. Only applies when `variant='ring'`.                                                       | `boolean`                     | No       | `false`    |
 
-### `PieChartLegendItemContext`
+### Notes
 
-Context object passed to `formatLegendLabel`, `formatLegendValue`, and `formatLegendPercentage`.
+- `PieChartLegendItemContext` is a helper type for callback signatures and reference only.
+- It is used by `formatLegendLabel`, `formatLegendValue`, and `formatLegendPercentage`.
+
+`PieChartLegendItemContext` shape:
 
 | Key     | Type                              | Description                                     |
 |---------|-----------------------------------|-------------------------------------------------|
