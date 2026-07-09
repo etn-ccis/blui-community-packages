@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -100,7 +100,7 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: 100,
     minValue: 10,
-    maxValue: 50000,
+    maxValue: 500,
     valueStep: 10,
     defaultValue: 100,
     category: "Optional Props",
@@ -274,12 +274,12 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: "ReactNode",
     description:
-      "Custom content rendered above the value. Choose a preset to preview; in code this prop accepts any JSX.",
+      "Custom content rendered above the value. Choose a preset to preview; in code this prop accepts any JSX. In threshold mode, 'Auto' renders a status tag derived from the value.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
     options: [
-      { label: "none (default)", value: "none" },
+      { label: "Auto (default)", value: "none" },
       { label: "Status Tag", value: "tag" },
       { label: "Plain text", value: "text" },
     ],
