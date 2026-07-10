@@ -24,10 +24,10 @@ export type PieChartProps = {
     className?: string;
     data: PieChartData[];
     size?: 'small' | 'medium' | 'large';
-    legend?: 'off' | 'left' | 'right';
+    legendPosition?: 'none' | 'left' | 'right';
     /** Controls the chart shape. `'pie'` renders a solid filled circle; `'ring'` renders a hollow donut/ring shape with a central value. */
     variant?: 'pie' | 'ring';
-    showLegendValues?: 'off' | 'horizontal' | 'vertical';
+    legendValuesPosition?: 'horizontal' | 'vertical';
     showVerticalLegendPercentage?: boolean;
     tooltip?: boolean;
     /** Hide the total value and unit shown in the center of the ring. Only applies when `variant='ring'`. */
@@ -70,11 +70,11 @@ export type PieChartProps = {
      * Pass a string or number to replace the auto-computed total.
      * Pass `null` to hide the center value entirely (same as `hideCentralValue`).
      */
-    centerValue?: string | number | null;
+    centralValue?: string | number | null;
     /** When `true`, render the unit string before the center value instead of below it. Defaults to `false`. Only applies when `variant='ring'`. */
-    centerUnitPrefix?: boolean;
+    centralUnitPrefix?: boolean;
     /** Override the unit string shown in the ring center. Defaults to `data[0].unit`. */
-    centerUnit?: string;
+    centralUnit?: string;
 };
 
 export type HighlightPieChartSegmentProps = {
