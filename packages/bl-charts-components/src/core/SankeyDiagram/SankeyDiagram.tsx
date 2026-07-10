@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import ReactDOM from 'react-dom';
 import { Box, useTheme, unstable_composeClasses as composeClasses, ThemeProvider } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import {
     SankeyDiagramProps,
     SankeyNode,
@@ -786,8 +787,14 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
 
     const composedClasses = useUtilityClasses({ classes });
     const base = useTheme();
-    const theme = base;
-    const isDarkMode = base.palette.mode === 'dark';
+    // On a CSS-variables theme, `base.palette` always reflects the light color scheme.
+    // `base.vars.palette` exposes `var(--mui-palette-*)` references that resolve to the
+    // active (light/dark) scheme in CSS/SVG — this is what makes the SVG label `fill`
+    // follow the theme. `useColorScheme` reports the active mode so we can select the
+    // correct data-vis color palette for the nodes/flows.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
     const clampedFlowOpacity = Math.min(0.3, Math.max(0.1, flowOpacity));
