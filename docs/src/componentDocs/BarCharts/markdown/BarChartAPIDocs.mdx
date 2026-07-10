@@ -10,21 +10,87 @@
 | Prop Name       | Description                                                                 | Type     | Required | Default     |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
 | `data`          | An array of objects representing the dataset to be displayed in the bar chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
-| `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | No      |             |
-| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`fill`, `stroke`, `stackId`). | `Array`  | Yes      |             |
+| `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
+| `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`fill`, `stroke`, `stackId`, `label`). | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
+| `chartHeight`   | Custom chart height in pixels. Overrides the default height based on size (small: 255, medium: 355, large: 520). | `number` | No      |             |
+| `chartWidth`    | Custom chart width in pixels. Overrides the default max width based on size (small: 320, medium: 420, large: 960). | `number` | No      |             |
 | `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No      |             |
-| `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
-| `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
-| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | No      |             |
-| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No      |             |
-| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No      |             |
-| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No      |             |
-| `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
-| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
-| `negative`      | The negative value for bar chart.                                           | `boolean`| No      |             |
+| `yAxisUnitPrefix` | Unit prefix displayed before the Y-axis value (e.g., `$` for `$100`).     | `string` | No      |             |
+| `yAxisUnitSuffix` | Unit suffix displayed after the Y-axis value (e.g., `%` for `100%`).      | `string` | No      |             |
+| `yAxisValueFormatter` | Custom formatter function for Y-axis values.                           | `(value: number) => string` | No |  |
+| `yAxisDomain`   | Domain for Y-axis [min, max]. Use `'auto'`, `'dataMin'`, `'dataMax'`, or number values. | `[number \| string, number \| string]` | No |  |
+| `xAxisValueFormatter` | Custom formatter function for X-axis labels (e.g., format dates, numbers, or custom text). | `(value: string \| number) => string` | No |  |
+| `gridLineCount` | Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. | `number` | No |  |
+| `legend`        | Whether to display the legend. **Note:** Legend only appears when there are 2 or more bars. | `boolean`| No      |             |
+| `tooltip`       | Whether to display tooltips on hover. **Note:** Tooltip only appears when directly hovering over a bar, not in the gaps between bars. | `boolean`| No      |             |
+| `referenceLines`| Array of reference line configurations for multiple custom reference lines. Preferred over legacy single-line props. | `Array`  | No      | `[]`        |
+| `xRefLabelText` | **Deprecated:** Use `referenceLines` instead. The label text for the x-axis reference line. | `string` | No      |             |
+| `yRefLabelText` | **Deprecated:** Use `referenceLines` instead. The label text for the y-axis reference line. | `string` | No      |             |
+| `xRefLineValue` | **Deprecated:** Use `referenceLines` instead. The value for the x-axis reference line. | `string` | No      |             |
+| `yRefLineValue` | **Deprecated:** Use `referenceLines` instead. The value for the y-axis reference line. | `number` | No      |             |
+| `xRefLineStyle` | **Deprecated:** Use `referenceLines` instead. The style of the X reference line label (`text` or `chip`). | `string` | No      |             |
+| `yRefLineStyle` | **Deprecated:** Use `referenceLines` instead. The style of the Y reference line label (`text` or `chip`). | `string` | No      | `'text'`    |
 | `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
-| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |
+| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart.   | `Array`  | No      |             |
+| `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
+| `barWidth`      | Width of each bar in pixels (8-40, should be a multiple of 4).              | `number` | No      | `24`        |
+| `showCursor`    | Show a vertical dashed cursor line when hovering over the chart.            | `boolean`| No      | `false`     |
+| `useSvgText`    | Use native SVG text elements instead of `foreignObject` for axis labels. Enable this when exporting charts to PDF or SVG, as `foreignObject` is not supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode). | `boolean`| No      | `false`     |
+| `sx`            | MUI sx prop for custom styling of the root element.                         | `SxProps<Theme>` | No |          |
+| `className`     | CSS class name for the root element.                                        | `string` | No      |             |
+| `style`         | Inline styles for the root element.                                         | `React.CSSProperties` | No |     |
+| `ariaLabel`     | Accessible label for screen readers (used with `role="img"`).               | `string` | No      | `'Bar chart'` |
+| `emptyStateContent` | Custom content to display when data array is empty. If not provided, renders a placeholder box with "No data available" text that preserves the chart dimensions. | `ReactNode` | No |           |
+
+## Bar Series Configuration
+
+Configuration for each bar series in the `bars` array.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `dataKey`| The key to access data from the data array                                  | `string` |         |
+| `stackId`| Optional identifier for stacking bars together. Bars with the same `stackId` will be stacked. | `string` |         |
+| `fill`   | Fill color for the bar                                                      | `string` |         |
+| `stroke` | Stroke color for the bar                                                    | `string` |         |
+| `label`  | Custom label text for the legend. If not provided, `dataKey` is used.       | `string` |         |
+
+## Threshold Zone Configuration
+
+Configuration for each threshold zone in the `thresholdZones` array. Uses the `ifBelow` pattern where each entry colors values below its boundary. The final entry (without `ifBelow`) is the catch-all for the remaining range.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `ifBelow`| Upper boundary for this zone. Values below this number use this color. Omit on the final (catch-all) entry. | `number` |         |
+| `color`  | Background color for this zone                                              | `string` |         |
+| `icon`   | Icon element to display for this zone                                       | `ReactNode` |      |
+
+## Reference Line Configuration
+
+Configuration for each reference line in the `referenceLines` array.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `axis`   | The axis this reference line applies to (`'x'` or `'y'`)                    | `string` |         |
+| `value`  | The value where the reference line should be placed                         | `string \| number` |  |
+| `label`  | Custom label text for the reference line                                    | `string` |         |
+| `labelStyle` | Style of the label (`'text'` or `'chip'`)                               | `string` | `'text'`|
+| `stroke` | Color of the reference line stroke                                          | `string` | theme text color |
+| `strokeWidth` | Width of the reference line stroke                                     | `number` | `1`     |
+| `strokeDasharray` | Stroke dash array (e.g., `'3 3'` for dashed line)                  | `string` |         |
+
+## Style Overrides
+
+You can override the default styles used by:
+
+- using the `sx` prop
+- using the Global CSS Class in your main stylesheet
+
+| Name       | Global CSS Class | Description                                              |
+| :--------- | :--------------- | :------------------------------------------------------- |
+| smallAxis  | .smallAxis       | Styles applied to the chart container when size='small'  |
+| mediumAxis | .mediumAxis      | Styles applied to the chart container when size='medium' |
+| largeAxis  | .largeAxis       | Styles applied to the chart container when size='large'  |

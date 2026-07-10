@@ -1,5 +1,5 @@
 import React from "react"
-import { LineChart } from "../src/core/LineChart"
+import { ChartUnderlay, LineChart } from "../src/core/LineChart"
 import figma from "@figma/code-connect"
 
 /**
@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   LineChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-4601&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-36649&m=dev",
   {
     props: {},
     example: () => (
@@ -35,12 +35,8 @@ figma.connect(
         legendType="standard"
         tooltipType="multi"
         yAxisUnit="kW"
-        horizontalUnderlayLine={true}
-        underlays="horizontal"
-        thresholdOne={100}
-        thresholdTwo={150}
-        underlayTextOne="50%"
-        underlayTextTwo="80%"
+        underlay={<ChartUnderlay orientation={"horizontal"} thresholds={[100, 150]}  />}
+        yReferenceLines={[{value: 100, label: '50%' }, {value: 150, label: '80%'}]}
       />
     ),
   },

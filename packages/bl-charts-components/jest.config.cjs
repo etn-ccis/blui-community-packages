@@ -11,6 +11,9 @@ module.exports = {
     moduleNameMapper: {
         // Redirect recharts to a manual mock
         '^recharts$': '<rootDir>/src/__mocks__/recharts.tsx',
+        // @brightlayer-ui/react-components is an (uninstalled) peer dependency —
+        // redirect it to a manual mock so components that import ChannelValue load.
+        '^@brightlayer-ui/react-components$': '<rootDir>/src/__mocks__/brightlayer-react-components.tsx',
         // Pin react and react-dom to the root node_modules so every import
         // (including react-dom itself) shares the same module instance and
         // therefore the same ReactCurrentActQueue / ReactCurrentDispatcher.

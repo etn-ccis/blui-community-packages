@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 
@@ -11,21 +10,24 @@ const monthlyData = [
   { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
 ];
 
-export const MultiSeriesLineChartExample = (): JSX.Element => (
+export const LineChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
       type="standard"
       data={monthlyData}
       xAxisKey="name"
+      legendType="standard"
+      tooltipType="multiple"
+      yAxisUnit="kW"
+      gridLineCount={7}
+      lineWidth={2}
+      yAxisUnitPrefix={false}
+      yAxisDomain={[0, 180]}
       lines={[
         { dataKey: "Legend 1", stroke: "#005EB8" },
         { dataKey: "Legend 2", stroke: "#A5B51C" },
         { dataKey: "Legend 3", stroke: "#E2721A" },
       ]}
-      legendType="standard"
-      tooltipType="multi"
-      yAxisUnit="kW"
-      // xAxisInterval={"preserveStartEnd"}
     />
   </ExampleShowcase>
 );
