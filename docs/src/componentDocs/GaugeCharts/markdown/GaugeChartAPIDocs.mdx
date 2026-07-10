@@ -24,6 +24,7 @@
 | `tooltipText` | Tooltip content shown when hovering the info icon. | `ReactNode` | No | - |
 | `thresholds` | Threshold zones that color the arc based on the value. Each entry's `color` applies to values below its `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range. The order you provide determines which value ranges get which colors. When omitted, the gauge renders as a plain gauge using `color`. | `GaugeThreshold[]` | No | - |
 | `thresholdLabelVariant` | Display mode for threshold gauges: `'scale'` shows boundary value labels around the arc, `'info'` shows an info icon with tooltip. | `'scale' \| 'info'` | No | `'scale'` |
+| `emptyStateContent` | Custom content to display when `value` is missing or not a finite number. If not provided, renders a placeholder box with "No data available" text. | `ReactNode` | No | - |
 | `classes` | Style overrides | `GaugeChartClasses` | No | - |
 
 Any other props supplied will be provided to the root element ([`Box`](https://mui.com/material-ui/api/box/)).

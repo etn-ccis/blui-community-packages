@@ -48,6 +48,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         tooltipText,
         thresholds,
         thresholdLabelVariant = 'scale',
+        emptyStateContent,
         classes = {},
         sx,
         className,
@@ -71,6 +72,36 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const tooltipBoxShadow = isDarkMode
         ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
         : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
+
+    // Empty state: render a placeholder when no finite value is available (undefined/null/NaN/Infinity)
+    // instead of drawing a misleading gauge pinned at `min`.
+    if (!Number.isFinite(value)) {
+        return (
+            <Box
+                ref={ref}
+                className={clsx(defaultClasses.root, classes.root, className)}
+                data-testid="blui-gauge-chart-root"
+                role="img"
+                aria-label="Gauge chart - no data"
+                sx={[{ width, height }, ...(Array.isArray(sx) ? sx : [sx])]}
+                {...otherProps}
+            >
+                {emptyStateContent ?? (
+                    <Box
+                        sx={{
+                            width,
+                            height,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <Typography sx={{ color: theme.palette.text.secondary }}>No data available</Typography>
+                    </Box>
+                )}
+            </Box>
+        );
+    }
 
     // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
     // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
