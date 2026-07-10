@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import ReactDOM from 'react-dom';
-import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
+import { Box, useTheme, unstable_composeClasses as composeClasses, ThemeProvider } from '@mui/material';
 import {
     SankeyDiagramProps,
     SankeyNode,
@@ -290,7 +290,7 @@ const SankeyTooltip = ({
         fontSize: '16px',
         lineHeight: '100%',
         letterSpacing: 0,
-        color: theme.palette.text.primary,
+        color: 'text.primary',
     };
     const renderRow = (
         label: string,
@@ -312,7 +312,7 @@ const SankeyTooltip = ({
                         fontSize: '16px',
                         lineHeight: '100%',
                         letterSpacing: 0,
-                        color: theme.palette.text.primary,
+                        color: 'text.primary',
                     }}
                 >
                     {label}
@@ -327,7 +327,7 @@ const SankeyTooltip = ({
                             fontSize: '16px',
                             lineHeight: '100%',
                             letterSpacing: 0,
-                            color: theme.palette.text.primary,
+                            color: 'text.primary',
                         }}
                     >
                         {value.toLocaleString()}
@@ -355,46 +355,50 @@ const SankeyTooltip = ({
     return (
         <>
             {ReactDOM.createPortal(
-                <Box
-                    className={className}
-                    sx={{
-                        position: 'fixed',
-                        left: safeLeft,
-                        top: safeTop,
-                        pointerEvents: 'none',
-                        zIndex: 9999,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        padding: '16px 24px',
-                        gap: '12px',
-                        background: theme.palette.background.paper,
-                        border: `1px solid rgba(77, 92, 106, 0.12)`,
-                        boxShadow,
-                        borderRadius: '8px',
-                        fontFamily,
-                        minWidth: '180px',
-                        width: '300px',
-                    }}
-                >
-                    <>
-                        <Box
-                            sx={{
-                                fontFamily,
-                                fontWeight: 600,
-                                fontSize: '16px',
-                                lineHeight: '100%',
-                                letterSpacing: 0,
-                                color: theme.palette.text.primary,
-                            }}
-                        >
-                            {heading}
-                        </Box>
-                        {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
-                        {secondaryValue !== undefined &&
-                            secondaryValueLabel &&
-                            renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
-                    </>
-                </Box>,
+                // Re-provide the current theme for the portal content so `sx` palette tokens
+                // (e.g. "text.primary", "background.paper") resolve against the active theme.
+                <ThemeProvider theme={base}>
+                    <Box
+                        className={className}
+                        sx={{
+                            position: 'fixed',
+                            left: safeLeft,
+                            top: safeTop,
+                            pointerEvents: 'none',
+                            zIndex: 9999,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            padding: '16px 24px',
+                            gap: '12px',
+                            bgcolor: 'background.paper',
+                            border: `1px solid rgba(77, 92, 106, 0.12)`,
+                            boxShadow,
+                            borderRadius: '8px',
+                            fontFamily,
+                            minWidth: '180px',
+                            width: '300px',
+                        }}
+                    >
+                        <>
+                            <Box
+                                sx={{
+                                    fontFamily,
+                                    fontWeight: 600,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                    color: 'text.primary',
+                                }}
+                            >
+                                {heading}
+                            </Box>
+                            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
+                            {secondaryValue !== undefined &&
+                                secondaryValueLabel &&
+                                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
+                        </>
+                    </Box>
+                </ThemeProvider>,
                 document.body
             )}
         </>
