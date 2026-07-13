@@ -245,18 +245,18 @@ const CustomRefLabel = ({
                 />
             )}
             <text
-                x={pos === 'y' ? yLabelX : vb.x - 4}
+                x={pos === 'y' ? yLabelX : vb.x}
                 y={pos === 'y' ? vb.y : vb.y + 20}
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : 0}
-                textAnchor={pos === 'y' ? 'end' : undefined}
+                textAnchor={pos === 'y' ? 'end' : 'middle'}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
                 strokeWidth={3}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
-                transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}
+                // transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}
                 style={{
                     fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
@@ -285,12 +285,12 @@ const CustomRefLabel = ({
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX - 12 : vb.x - 4}
+                x={pos === 'y' ? yLabelX - 12 : vb.x + (backgroundStyle?.width ?? calculatedChipWidth) / 2 - 16}
                 y={pos === 'y' ? vb.y + 4 : vb.y + 25}
-                textAnchor={pos === 'y' ? 'end' : 'start'}
+                textAnchor={pos === 'y' ? 'end' : 'middle'}
                 fill="#111"
                 dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : -23}
+                dx={pos === 'y' ? 11 : 0}
                 style={{
                     ...defaultTextStyle,
                     fill: '#ffffff',
