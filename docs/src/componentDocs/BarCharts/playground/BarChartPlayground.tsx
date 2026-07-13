@@ -76,7 +76,7 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
-    initialValue: 2000,
+    initialValue: 3000,
     defaultValue: "inherit",
     category: "Optional Props",
   },
