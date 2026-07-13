@@ -215,8 +215,8 @@ const CustomRefLabel = ({
     // Calculate dynamic chip width based on text length
     const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
     const textLength = labelText?.length || 0;
-    // Approximate width: ~6px per character + 22px padding for chip style
-    const calculatedChipWidth = Math.max(50, textLength * 6 + 22);
+    // Approximate width: ~6px per character + 12px padding for chip style
+    const calculatedChipWidth = Math.max(40, textLength * 6 + 12);
 
     const defaultTextStyle: React.CSSProperties = {
         fontFamily: theme.typography.fontFamily as string,
@@ -256,7 +256,6 @@ const CustomRefLabel = ({
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
-                // transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}
                 style={{
                     fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
@@ -271,29 +270,30 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}>
+        <g>
             <rect
-                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? calculatedChipWidth) : vb.x - 16}
-                y={pos === 'y' ? vb.y - 15 : vb.y + 5}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
+                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
                 width={backgroundStyle?.width ?? calculatedChipWidth}
-                height={backgroundStyle?.height ?? 30}
-                rx={backgroundStyle?.rx ?? 15}
-                fill={backgroundStyle?.fill ?? '#424e54'}
+                height={backgroundStyle?.height ?? 18}
+                rx={backgroundStyle?.rx ?? 0}
+                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
                 fillOpacity={backgroundStyle?.fillOpacity ?? 1}
                 stroke={backgroundStyle?.stroke}
                 strokeWidth={backgroundStyle?.strokeWidth}
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX - 12 : vb.x + (backgroundStyle?.width ?? calculatedChipWidth) / 2 - 16}
-                y={pos === 'y' ? vb.y + 4 : vb.y + 25}
-                textAnchor={pos === 'y' ? 'end' : 'middle'}
-                fill="#111"
-                dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : 0}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={theme.palette.background.paper}
+                dy={0}
+                dx={0}
                 style={{
                     ...defaultTextStyle,
-                    fill: '#ffffff',
+                    fill: theme.palette.background.paper,
                     ...labelStyle,
                 }}
             >
