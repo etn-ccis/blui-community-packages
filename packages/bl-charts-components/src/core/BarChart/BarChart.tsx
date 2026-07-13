@@ -219,9 +219,7 @@ const CustomRefLabel = ({
     const maxChars = 100;
     const maxChipWidth = 612;
     // Truncate text with ellipsis if too long
-    const displayText = labelText && textLength > maxChars 
-        ? `${labelText.slice(0, maxChars - 1)}…` 
-        : labelText;
+    const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
     // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
     const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
@@ -696,7 +694,11 @@ const MultiPointTooltipWithHeading = ({
                                     borderRadius: '50%',
                                 }}
                             />
-                            {formattedValue == null && <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Box>}
+                            {formattedValue == null && (
+                                <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
+                                    {payload[index]?.name}
+                                </Box>
+                            )}
                             <Box
                                 sx={{
                                     paddingLeft: formattedValue !== null ? '10px' : '50px',
@@ -745,7 +747,9 @@ const MultiPointTooltipWithHeading = ({
                         }}
                     >
                         <ThresholdIcon color={theme.palette.text.primary} />
-                        {!tooltipFormatter && <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>}
+                        {!tooltipFormatter && (
+                            <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
+                        )}
                         <Box
                             sx={{
                                 paddingLeft: tooltipFormatter ? '10px' : '50px',
