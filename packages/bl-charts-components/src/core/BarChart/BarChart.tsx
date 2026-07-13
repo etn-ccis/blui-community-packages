@@ -790,7 +790,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
-        showCursor = false,
         yAxisUnitPrefix,
         yAxisUnitSuffix,
         yAxisValueFormatter,
@@ -823,8 +822,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
           : [3, 3, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState<boolean[]>(() => Array(bars.length).fill(true));
-    const [focusBar, setFocusBar] = useState<number | null>(null);
-    const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
 
     // Calculate dimensions early so they're available for empty state
@@ -927,15 +924,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const tooltipon = tooltip && (
         <Tooltip
             wrapperStyle={{ outline: 'none', visibility: isHoveringBar ? 'visible' : 'hidden' }}
-            cursor={
-                showCursor
-                    ? {
-                          stroke: theme.palette.text.primary,
-                          strokeWidth: 1,
-                          strokeDasharray: '6 6',
-                      }
-                    : false
-            }
+            cursor={false}
             filterNull
             content={
                 CustomTooltipContent ? (
@@ -1022,17 +1011,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             right: 80,
                             top: 18,
                             left: isHorizontal ? 56 : 16,
-                        }}
-                        onMouseMove={(state) => {
-                            if (state?.isTooltipActive) {
-                                setFocusBar(
-                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
-                                );
-                                setMouseLeave(false);
-                            } else {
-                                setFocusBar(null);
-                                setMouseLeave(true);
-                            }
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
@@ -1183,11 +1161,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                 />
                                             )}
                                         >
-                                            {data.map((entry, idx) => (
-                                                <Cell
-                                                    opacity={focusBar !== idx || mouseLeave ? '100%' : '70%'}
-                                                    key={`${entry[xAxisKey]}${bar.dataKey}`}
-                                                />
+                                            {data.map((entry) => (
+                                                <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
                                             ))}
                                         </Bar>
                                     );

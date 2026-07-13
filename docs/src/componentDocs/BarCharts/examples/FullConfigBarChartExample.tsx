@@ -43,7 +43,6 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       tooltipFormatter={(value, dataKey) =>
         `${dataKey}: ${value.toLocaleString()} kWh`
       }
-      showCursor={true}
       // Reference lines
       referenceLines={[
         {

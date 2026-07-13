@@ -30,7 +30,6 @@ const codeSnippet = `<BarChart
     legendType="checkbox"
     tooltip={true}
     tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
-    showCursor={true}
     // Reference lines
     referenceLines={[
         { axis: 'y', value: 600, label: 'Target', stroke: '#007bc1', strokeDasharray: '5 5' },

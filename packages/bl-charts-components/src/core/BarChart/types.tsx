@@ -299,8 +299,6 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     thresholdZones?: ThresholdZone[];
     /** Gap between bars in a paired/grouped bar chart (default: 4) */
     barGap?: number;
-    /** Show a vertical dashed cursor line when hovering over the chart (default: false) */
-    showCursor?: boolean;
     /** Array of reference line configurations for multiple reference lines (reserved for future use) */
     referenceLines?: Array<{
         /** Value for X-axis reference line */

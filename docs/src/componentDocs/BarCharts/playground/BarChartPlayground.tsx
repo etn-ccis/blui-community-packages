@@ -177,17 +177,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showCursor",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description:
-      "Show a vertical dashed cursor line when hovering over the chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "threshold",
     type: "number",
     typeLabel: "number",
@@ -305,7 +294,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitSuffix,
     orientation,
     legendType,
-    showCursor,
     threshold,
     thresholdColor,
     barGap,
@@ -334,7 +322,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
         legendType={legendType}
-        showCursor={showCursor}
         threshold={threshold}
         thresholdColor={thresholdColor}
         barGap={barGap}
