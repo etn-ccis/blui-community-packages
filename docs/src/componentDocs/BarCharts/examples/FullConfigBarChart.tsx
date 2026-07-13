@@ -7,8 +7,8 @@ const codeSnippet = `<BarChart
     // Data configuration
     data={data}
     bars={[
-        { dataKey: 'Battery', stackId: 'a', label: 'Battery Usage' },
-        { dataKey: 'EV Charger', stackId: 'a', label: 'EV Charger Usage' },
+        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
+        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
     ]}
     xAxisKey="name"
     // Y-axis formatting
@@ -32,14 +32,14 @@ const codeSnippet = `<BarChart
     tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
     // Reference lines
     referenceLines={[
-        { axis: 'y', value: 600, label: 'Target', stroke: '#007bc1', strokeDasharray: '5 5' },
-        { axis: 'y', value: 800, label: 'Max', stroke: '#ca3c3d', labelStyle: 'chip' },
+        { axis: "y", value: 600, label: "Target", stroke: "#007bc1", strokeDasharray: "5 5" },
+        { axis: "y", value: 800, label: "Max", stroke: "#ca3c3d", labelStyle: "chip" },
     ]}
     // Threshold
     threshold={700}
     thresholdColor="#ca3c3d"
     // Accessibility
-    ariaLabel="Weekly energy usage bar chart"
+    ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
 />`;
 
 export const FullConfigBarChart = (): JSX.Element => (

@@ -7,11 +7,12 @@ const codeSnippet = `<BarChart
     data={data}
     xAxisKey="name"
     yAxisUnit="W"
+    size="large"
     bars={[{ dataKey: "Battery" }]}
     thresholdZones={[
         { ifBelow: 2000, color: "#39B620", icon: <CheckCircleIcon fontSize="small" /> },
         { ifBelow: 3000, color: "#F0CB2F", icon: <WarningIcon fontSize="small" /> },
-        { color: "#CA3C3D", icon: <NotificationImportantIcon fontSize="small" /> },
+        { ifBelow: 4000, color: "#CA3C3D", icon: <NotificationImportantIcon fontSize="small" /> },
     ]}
     tooltip
     legend
@@ -27,7 +28,7 @@ export const BarChartWithThresholdZones = (): JSX.Element => (
       for the background, and an optional <b>icon</b>. Omit <b>ifBelow</b> on
       the final entry as a catch-all for the remaining range.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="6-10" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="7-11" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/BarChartWithThresholdZonesExample.tsx"
