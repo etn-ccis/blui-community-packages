@@ -33,7 +33,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       size="large"
       chartWidth={800}
       chartHeight={450}
-      barWidth={28}
+      barSize={28}
       barGap={6}
       gridLineCount={6}
       // Legend & tooltip
@@ -43,23 +43,13 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       tooltipFormatter={(value, dataKey) =>
         `${dataKey}: ${value.toLocaleString()} kWh`
       }
-      // Reference lines
-      referenceLines={[
-        {
-          axis: "y",
-          value: 600,
-          label: "Target",
-          stroke: "#007bc1",
-          strokeDasharray: "5 5",
-        },
-        {
-          axis: "y",
-          value: 800,
-          label: "Max",
-          stroke: "#ca3c3d",
-          labelStyle: "chip",
-        },
-      ]}
+      // Reference lines (using deprecated props)
+      yRefLineValue={600}
+      yRefLabelText="Target"
+      yRefLineStyle="chip"
+      xRefLineValue="Thu"
+      xRefLabelText="Midweek"
+      xRefLineStyle="chip"
       // Threshold
       threshold={700}
       thresholdColor="#ca3c3d"
