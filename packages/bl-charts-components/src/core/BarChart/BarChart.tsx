@@ -1184,15 +1184,16 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 })}
                         {xRefLineValue !== undefined && (
                             <ReferenceLine
-                                x={xRefLineValue}
+                                x={isHorizontal ? undefined : xRefLineValue}
+                                y={isHorizontal ? xRefLineValue : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         refLineStyle={xRefLineStyle || 'text'}
-                                        pos="x"
-                                        yRefLabelText={yRefLabelText}
-                                        xRefLabelText={xRefLabelText}
+                                        pos={isHorizontal ? 'y' : 'x'}
+                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
+                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
                                         width="100%"
                                         isOutside={false}
                                         size={size}
@@ -1202,16 +1203,18 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         )}
                         {yRefLineValue !== undefined && (
                             <ReferenceLine
-                                y={yRefLineValue}
+                                y={isHorizontal ? undefined : yRefLineValue}
+                                x={isHorizontal ? yRefLineValue : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        pos="y"
+                                        pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
                                         refLineStyle={yRefLineStyle || 'text'}
                                         size={size}
-                                        yRefLabelText={yRefLabelText}
+                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
+                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
                                         width="100%"
                                     />
                                 }
