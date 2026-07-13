@@ -213,7 +213,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "barWidth",
+    id: "barSize",
     type: "number",
     typeLabel: "number",
     description:
@@ -297,7 +297,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     threshold,
     thresholdColor,
     barGap,
-    barWidth,
+    barSize,
     gridLineCount,
     emptyStateContent,
     ...rest
@@ -306,7 +306,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
         data={chartData}
-        bars={[{ dataKey: "Battery" }]}
+        bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
         legend={legend}
@@ -325,7 +325,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         threshold={threshold}
         thresholdColor={thresholdColor}
         barGap={barGap}
-        barWidth={barWidth}
+        barSize={barSize}
         gridLineCount={gridLineCount}
         emptyStateContent={getEmptyStateContent(emptyStateContent)}
         {...removeEmptyProps(rest)}
@@ -336,7 +336,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
-    bars={[{ dataKey: "Battery" }]}
+    bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
     {
         name: "Mon",

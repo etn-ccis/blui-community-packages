@@ -812,6 +812,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
+        barSize = 24,
         yAxisUnitPrefix,
         yAxisUnitSuffix,
         yAxisValueFormatter,
@@ -1025,7 +1026,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={24}
+                        barSize={barSize}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
