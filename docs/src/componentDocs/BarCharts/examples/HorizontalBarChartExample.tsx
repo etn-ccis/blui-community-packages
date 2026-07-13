@@ -12,6 +12,7 @@ export const HorizontalBarChartExample = (): JSX.Element => (
       size="large"
       orientation="horizontal"
       bars={[{ dataKey: "Battery" }]}
+      tooltip
     />
   </ExampleShowcase>
 );
