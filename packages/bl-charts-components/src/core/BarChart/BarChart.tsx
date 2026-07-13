@@ -689,15 +689,17 @@ const MultiPointTooltipWithHeading = ({
                                     borderRadius: '50%',
                                 }}
                             />
-                            <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Box>
+                            {formattedValue == null && <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Box>}
                             <Box
                                 sx={{
-                                    paddingLeft: '50px',
+                                    paddingLeft: formattedValue !== null ? '10px' : '50px',
                                     bottom: '3px',
                                     position: 'relative',
-                                    float: 'right',
-                                    marginLeft: 'auto',
-                                    marginRight: 0,
+                                    ...(formattedValue === null && {
+                                        float: 'right',
+                                        marginLeft: 'auto',
+                                        marginRight: 0,
+                                    }),
                                 }}
                             >
                                 {formattedValue !== null ? (
@@ -736,25 +738,38 @@ const MultiPointTooltipWithHeading = ({
                         }}
                     >
                         <ThresholdIcon color={theme.palette.text.primary} />
-                        <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
+                        {!tooltipFormatter && <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>}
                         <Box
                             sx={{
-                                paddingLeft: '50px',
+                                paddingLeft: tooltipFormatter ? '10px' : '50px',
                                 position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
+                                ...(!tooltipFormatter && {
+                                    float: 'right',
+                                    marginLeft: 'auto',
+                                    marginRight: 0,
+                                }),
                             }}
                         >
-                            <ChannelValue
-                                value={threshold}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color={theme.palette.text.primary}
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
-                            />
+                            {tooltipFormatter ? (
+                                <Typography
+                                    sx={{
+                                        color: theme.palette.text.primary,
+                                        fontSize: '16px',
+                                    }}
+                                >
+                                    {tooltipFormatter(threshold, 'threshold', payload[0]?.payload || {})}
+                                </Typography>
+                            ) : (
+                                <ChannelValue
+                                    value={threshold}
+                                    units={yAxisUnit}
+                                    unitSpace="show"
+                                    color={theme.palette.text.primary}
+                                    placeholder={undefined}
+                                    onPointerEnterCapture={undefined}
+                                    onPointerLeaveCapture={undefined}
+                                />
+                            )}
                         </Box>
                     </Box>
                 )}
