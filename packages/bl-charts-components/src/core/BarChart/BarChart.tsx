@@ -215,8 +215,15 @@ const CustomRefLabel = ({
     // Calculate dynamic chip width based on text length
     const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
     const textLength = labelText?.length || 0;
-    // Approximate width: ~6px per character + 12px padding for chip style
-    const calculatedChipWidth = Math.max(40, textLength * 6 + 12);
+    // Max characters before truncation (approximately 100 chars fits in ~612px)
+    const maxChars = 100;
+    const maxChipWidth = 612;
+    // Truncate text with ellipsis if too long
+    const displayText = labelText && textLength > maxChars 
+        ? `${labelText.slice(0, maxChars - 1)}…` 
+        : labelText;
+    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
+    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
     const defaultTextStyle: React.CSSProperties = {
         fontFamily: theme.typography.fontFamily as string,
@@ -266,7 +273,7 @@ const CustomRefLabel = ({
                     ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     ) : (
@@ -297,7 +304,7 @@ const CustomRefLabel = ({
                     ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     );
