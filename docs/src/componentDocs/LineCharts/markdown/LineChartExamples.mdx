@@ -5,7 +5,7 @@ import { LineChartWithThreshold1 } from '../examples/LineChartWithThreshold1';
 import { LineChartWithThreshold2 } from '../examples/LineChartWithThreshold2';
 import { LineChartWithThreshold3 } from '../examples/LineChartWithThreshold3';
 import { LineChartWithPrediction } from '../examples/LineChartWithPrediction';
-
+import { PredictiveLineChart } from '../examples/PredictiveLineChart';
 
 export const LineChartExamples = ({ section }) => {
 
@@ -27,7 +27,7 @@ export const LineChartExamples = ({ section }) => {
 
   return (
     <>
-      <h2 id="Simple_Line_Chart">Data Setup and Structure</h2>
+      <h2 id="Data_setup_structure">Data Setup and Structure</h2>
       <p>All of these charting components require a dataset to graph your data. To ensure the components render correctly, you need to structure your JSON data in one of the two formats shown below (the <code>dataPredictive</code> object is only used for the Predictive Line Charts):</p>
       <DataLineChart />
       <p>The former is a standard dataset: an array of objects where each object represents a single data point along the category axis. Every object includes a <strong>name</strong> property for the category label (e.g., a month) and one <strong>key-value pair per series</strong> (e.g., <code>Legend 1</code>, <code>Legend 2</code>, <code>Legend 3</code>), whose values determine each line's height.</p>
@@ -52,6 +52,8 @@ export const LineChartExamples = ({ section }) => {
       <h2 id="Checkbox_Line_Chart">Line Chart with Checkbox</h2>
       <p>This real-world dashboard variant brings several features together over a 24-hour timeline. It plots five energy series from the Brightlayer UI data visualization palette with an interactive checkbox legend, highlights the daytime hours with a vertical underlay, marks the current time with a chip-styled reference line, and uses a multi-item tooltip to compare every series at the hovered point.</p>
       <LineChartWithPrediction />
+
+      <PredictiveLineChart />
     </>
   );
 };

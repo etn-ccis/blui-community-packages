@@ -261,7 +261,25 @@ const MultiPointTooltipWithHeading = ({
     const getDotColor = (dataKey: string | number, fallback?: string): string | undefined =>
         lines?.find((line) => line.dataKey === dataKey)?.stroke ?? fallback;
 
-    if (active && (payload?.length ?? 0) > 0) {
+    // For predictive charts the measured series ends and the forecast series starts at the same
+    // x value (e.g. "18:00"), so recharts reports both points in the tooltip payload for that x.
+    // At that shared point the measured reading is the real value, so hide the forecast entry to
+    // avoid a duplicate row and show only the measured data.
+    const forecastLabelsToHide = new Set<string>();
+    (lines as Array<{ dataLabel1?: string; dataLabel2?: string }> | undefined)?.forEach((line) => {
+        const measuredLabel = line?.dataLabel1;
+        const forecastLabel = line?.dataLabel2;
+        if (measuredLabel && forecastLabel) {
+            const hasMeasured = payload?.some((p) => p.name === measuredLabel);
+            const hasForecast = payload?.some((p) => p.name === forecastLabel);
+            if (hasMeasured && hasForecast) {
+                forecastLabelsToHide.add(forecastLabel);
+            }
+        }
+    });
+    const visiblePayload = (payload ?? []).filter((p) => !forecastLabelsToHide.has(p.name));
+
+    if (active && visiblePayload.length > 0) {
         return (
             <Box
                 sx={{
@@ -293,9 +311,9 @@ const MultiPointTooltipWithHeading = ({
                         color: theme.palette.text.primary,
                     }}
                 >
-                    {payload?.[0]?.payload[xAxisKey]}
+                    {visiblePayload[0]?.payload[xAxisKey]}
                 </Typography>
-                {payload?.map((line, index) => (
+                {visiblePayload.map((line, index) => (
                     <Box
                         key={`${line.dataKey}-${index}`}
                         sx={{
@@ -327,12 +345,12 @@ const MultiPointTooltipWithHeading = ({
                                     color: theme.palette.text.primary,
                                 }}
                             >
-                                {payload?.[index]?.name}
+                                {line.name}
                             </Typography>
                         </Box>
                         <ChannelValue
                             key={line.dataKey}
-                            value={payload?.[index]?.value}
+                            value={line.value}
                             units={yAxisUnit}
                             prefix={yAxisUnitPrefix}
                             unitSpace="show"

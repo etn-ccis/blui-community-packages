@@ -17,7 +17,7 @@ For a predictive line chart (`type="predictive"`), `data` is an array of series 
 | `measured` | Array of measured data points. Each point holds the `xAxisKey` (`x`) and `yAxisKey` (`y`) values. | `Array<Record<string, any>>` | `[{ x: '00:00', y: 100 }]` |
 | `forecast` | Array of forecasted data points. Each point holds the `xAxisKey` (`x`) and `yAxisKey` (`y`) values. | `Array<Record<string, any>>` | `[{ x: '18:00', y: 150 }]` |
 
-## LineChart
+## Line Chart
 
 The `LineChart` props are a discriminated union based on the `type` prop. Props marked _(standard)_ or _(predictive)_ only apply to that chart type; all others are shared.
 
@@ -46,7 +46,7 @@ The `LineChart` props are a discriminated union based on the `type` prop. Props 
 | `xReferenceLines` | An array of vertical reference lines with optional labels. See [referenceLine](#referenceline).                                     | `Array`                                                                                                     | No                               |           |
 | `yReferenceLines` | An array of horizontal reference lines with optional labels. See [referenceLine](#referenceline).                                   | `Array`                                                                                                     | No                               |           |
 
-## line
+## Line
 
 Shape of each object in the `lines` array when `type` is `'standard'`.
 
@@ -57,7 +57,7 @@ Shape of each object in the `lines` array when `type` is `'standard'`.
 | `dataLabel` | A custom label for the line (used in legend/tooltip). | `string`  | No       | `'Battery'` |
 | `dot`       | Whether to display dots on this line.                 | `boolean` | No       | `false`     |
 
-## predictiveLine
+## Predictive Line
 
 Shape of each object in the `lines` array when `type` is `'predictive'`.
 
@@ -70,7 +70,7 @@ Shape of each object in the `lines` array when `type` is `'predictive'`.
 | `dataLabel2` | The label for the forecasted portion.             | `string` | Yes      | `'ElectricGridPredicted'` |
 | `stroke`     | The color of the line.                            | `string` | No       | `'#0088f2'`               |
 
-## threshold
+## Threshold
 
 Shape of each object in the `thresholds` array.
 
@@ -79,7 +79,7 @@ Shape of each object in the `thresholds` array.
 | `ifAbove` | The value above which the line is recolored.             | `number` \| `string` | Yes      | `110`       |
 | `color`   | The color applied to the line above the `ifAbove` value. | `string`             | No       | `'#F0CB2F'` |
 
-## referenceLine
+## Reference Line
 
 Shape of each object in the `xReferenceLines` and `yReferenceLines` arrays.
 
@@ -89,7 +89,7 @@ Shape of each object in the `xReferenceLines` and `yReferenceLines` arrays.
 | `label` | The label text for the reference line.        | `string`             | No       | `'50%'`  |
 | `style` | The style of the reference line label.        | `'text'` \| `'chip'` | No       | `'text'` |
 
-## ChartUnderlay
+## Chart Underlay
 
 The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
 
