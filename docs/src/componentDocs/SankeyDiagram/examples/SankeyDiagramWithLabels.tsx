@@ -3,11 +3,11 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { SankeyDiagramWithLabelsExample } from "./SankeyDiagramWithLabelsExample";
 
-const codeSnippet = `import { sankeyNodes, sankeyLinks } from './data/SankeyDiagramData';
+const codeSnippet = `import { sankeyNodes, sankeyFlows } from './data/SankeyDiagramData';
 
 <SankeyDiagram
     nodes={sankeyNodes}
-    links={sankeyLinks}
+    flow={sankeyFlows}
     showLabels
     primaryValueLabel="Energy"
     primaryValueUnit="kWh"

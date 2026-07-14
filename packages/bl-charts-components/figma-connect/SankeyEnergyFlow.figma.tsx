@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   SankeyDiagram,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-5122&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-37150&m=dev",
   {
     props: {},
     example: () => (
@@ -55,7 +55,7 @@ figma.connect(
           { id: 'power_5a', label: 'Power Dist. A' },
           { id: 'power_5b', label: 'Power Dist. B' },
         ]}
-        links={[
+        flow={[
           // L1 → L2
           { source: 'grid', target: 'plant_energy', value: 5000, secondaryValue: 2300 },
           { source: 'generator', target: 'plant_energy', value: 2000, secondaryValue: 1200 },

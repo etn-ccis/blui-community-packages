@@ -1,9 +1,10 @@
 import React from "react";
+import { GlobalStyles } from "@mui/material";
 import { ExampleShowcase } from "../../../shared";
 import { SankeyDiagram } from "@blui-community/bl-charts-components";
 import {
   simpleSankeyNodes,
-  simpleSankeyLinks,
+  simpleSankeyFlows,
 } from "../../data/SankeyDiagramData";
 
 // One color per level (column). Index 0 = Level 1, index 1 = Level 2, etc.
@@ -17,15 +18,24 @@ const levelColors = [
 
 export const CustomColorSankeyDiagramExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
+    {/* Override tooltip text color to theme primary */}
+    <GlobalStyles
+      styles={(theme) => ({
+        ".my-sankey-tooltip": {
+          "& *": { color: `${theme.palette.primary.main} !important` },
+        },
+      })}
+    />
     <SankeyDiagram
       nodes={simpleSankeyNodes}
-      links={simpleSankeyLinks}
+      flow={simpleSankeyFlows}
       levelColors={levelColors}
       showLabels
       height={480}
       width={860}
       primaryValueLabel="Energy"
       primaryValueUnit="kWh"
+      classes={{ tooltip: "my-sankey-tooltip" }}
     />
   </ExampleShowcase>
 );

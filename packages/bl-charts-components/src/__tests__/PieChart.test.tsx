@@ -401,13 +401,7 @@ describe('PieChart — ring center overrides', () => {
 
     it('centralUnitPrefix=true: renders unit above the center value', () => {
         const { container } = wrap(
-            <PieChart
-                data={data}
-                variant="ring"
-                legendPosition="none"
-                centralUnit="kWh"
-                centralUnitPrefix={true}
-            />
+            <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={true} />
         );
         // The prefix unit span should appear before the value span in DOM order
         const spans = container.querySelectorAll('span');
@@ -419,13 +413,7 @@ describe('PieChart — ring center overrides', () => {
 
     it('centralUnitPrefix=false (default): renders unit below the center value', () => {
         const { container } = wrap(
-            <PieChart
-                data={data}
-                variant="ring"
-                legendPosition="none"
-                centralUnit="kWh"
-                centralUnitPrefix={false}
-            />
+            <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={false} />
         );
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);
