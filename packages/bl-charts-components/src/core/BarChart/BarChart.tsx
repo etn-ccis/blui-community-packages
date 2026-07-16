@@ -694,7 +694,7 @@ const MultiPointTooltipWithHeading = ({
                                     borderRadius: '50%',
                                 }}
                             />
-                            {formattedValue == null && (
+                            {formattedValue === null && (
                                 <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
                                     {payload[index]?.name}
                                 </Box>
