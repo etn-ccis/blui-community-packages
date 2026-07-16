@@ -25,8 +25,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      height={280}
-      centerY="55%"
       aboveValue={
         <ListItemTag
           label="HEALTHY"
@@ -41,8 +39,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      height={280}
-      centerY="55%"
       aboveValue={
         <ListItemTag label="MEDIUM RISK" backgroundColor={Colors.yellow[500]} />
       }
@@ -53,8 +49,6 @@ export const GaugeChartWithThresholdExample = (): JSX.Element => (
       max={100}
       thresholds={thresholds}
       startAngle={215}
-      height={280}
-      centerY="55%"
       aboveValue={
         <ListItemTag label="HIGH RISK" backgroundColor={Colors.red[500]} />
       }

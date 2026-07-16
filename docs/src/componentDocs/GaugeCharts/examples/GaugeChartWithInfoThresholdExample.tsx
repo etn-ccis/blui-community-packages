@@ -37,8 +37,6 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      height={280}
-      centerY="55%"
       belowValue="Subtitle"
       aboveValue={
         <ListItemTag
@@ -52,12 +50,11 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
     <GaugeChart
       value={73}
       max={100}
+      unit="kw"
       thresholds={thresholds}
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      height={280}
-      centerY="55%"
       belowValue="Subtitle"
       aboveValue={
         <ListItemTag label="MEDIUM RISK" backgroundColor={Colors.yellow[500]} />
@@ -71,8 +68,6 @@ export const GaugeChartWithInfoThresholdExample = (): JSX.Element => (
       thresholdLabelVariant="info"
       tooltipText={tooltipText}
       startAngle={215}
-      height={280}
-      centerY="55%"
       belowValue="Subtitle"
       aboveValue={
         <ListItemTag label="HIGH RISK" backgroundColor={Colors.red[500]} />
