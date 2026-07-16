@@ -808,7 +808,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     if (!data || data.length === 0) {
         return (
             <Box
-                className={generatedClasses.emptyState}
+                className={`${generatedClasses.emptyState} ${size}Axis`}
                 ref={wrapperRef}
                 sx={{
                     maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
@@ -890,7 +890,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     return (
         <Box
-            className={generatedClasses.root}
+            className={`${generatedClasses.root} ${size}Axis`}
             ref={wrapperRef}
             sx={{
                 maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
