@@ -22,8 +22,8 @@ export const RingChartHorizontalLegendValues = (): JSX.Element => (
     <RingChartHorizontalLegendValuesExample />
     <Box sx={{ pb: 2 }}>
       Combine <code>variant=&quot;ring&quot;</code> with{" "}
-      <code>legendValuesPosition=&quot;horizontal&quot;</code> to display the ring
-      chart with the total value in the center and two extra legend columns
+      <code>legendValuesPosition=&quot;horizontal&quot;</code> to display the
+      ring chart with the total value in the center and two extra legend columns
       showing the raw value and percentage for each segment.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="15,16" />

@@ -96,14 +96,14 @@ export const CustomTooltipSankeyDiagram = (): JSX.Element => (
       hover tooltip. When provided, the component renders{" "}
       <em>only what you return</em> — no wrapper, no fixed dimensions. The
       context object is a discriminated union:{" "}
-      <code>{"{ type: 'node', node, position }"}</code> when hovering a node
-      and <code>{"{ type: 'flow', flow, position }"}</code> when hovering a
-      flow band. The pre-computed <code>position</code> object holds
-      viewport-safe <code>left</code> and <code>top</code> coordinates you can
-      apply directly to a <code>position: fixed</code> element. Because you own
-      the full render, you can show derived metrics (e.g. carbon intensity),
-      apply brand-specific styling, or render completely different content for
-      node vs. flow hovers.
+      <code>{"{ type: 'node', node, position }"}</code> when hovering a node and{" "}
+      <code>{"{ type: 'flow', flow, position }"}</code> when hovering a flow
+      band. The pre-computed <code>position</code> object holds viewport-safe{" "}
+      <code>left</code> and <code>top</code> coordinates you can apply directly
+      to a <code>position: fixed</code> element. Because you own the full
+      render, you can show derived metrics (e.g. carbon intensity), apply
+      brand-specific styling, or render completely different content for node
+      vs. flow hovers.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="82-92" />
     <CodeBlockActionButtonRow

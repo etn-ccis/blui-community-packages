@@ -24,9 +24,9 @@ export const BarChartWithThresholdZones = (): JSX.Element => (
     <Box sx={{ pb: 2 }}>
       The Bar Chart supports <b>thresholdZones</b> to define multiple colored
       background regions on the chart. Each zone uses <b>ifBelow</b> to define
-      the upper boundary (values below this number use this color), a <b>color</b>{" "}
-      for the background, and an optional <b>icon</b>. Omit <b>ifBelow</b> on
-      the final entry as a catch-all for the remaining range.
+      the upper boundary (values below this number use this color), a{" "}
+      <b>color</b> for the background, and an optional <b>icon</b>. Omit{" "}
+      <b>ifBelow</b> on the final entry as a catch-all for the remaining range.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="7-11" />
     <CodeBlockActionButtonRow
