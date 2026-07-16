@@ -45,6 +45,7 @@ The `LineChart` props are a discriminated union based on the `type` prop. Props 
 | `thresholds`      | An array of thresholds that recolor the line above a given value. See [threshold](#threshold).                                      | `Array`                                                                                                     | No                               |           |
 | `xReferenceLines` | An array of vertical reference lines with optional labels. See [referenceLine](#referenceline).                                     | `Array`                                                                                                     | No                               |           |
 | `yReferenceLines` | An array of horizontal reference lines with optional labels. See [referenceLine](#referenceline).                                   | `Array`                                                                                                     | No                               |           |
+| `classes`         | Style overrides - see [Style Overrides](#style-overrides) below.                                                                     | `LineChartClasses`                                                                                          | No                               |           |
 
 ## Line
 
@@ -100,3 +101,27 @@ The element passed to the `underlay` prop. It renders horizontal or vertical thr
 | `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
 | `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
 | `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
+
+## Style Overrides
+
+You can override the default styles used by Brightlayer UI by:
+
+- passing a `classes` prop with keys from the Name column below
+- using the Global CSS Class in your main stylesheet
+
+For more details on styling options check out our [Styling Guide](https://github.com/etn-ccis/blui-react-component-library/blob/master/docs/src/shared/markdown/StyleOverridesGuide.md).
+
+| Name             | Global CSS Class              | Description                                           |
+|------------------|-------------------------------|-------------------------------------------------------|
+| `root`           | .BluiLineChart-root           | Styles applied to the root element.                   |
+| `legend`         | .BluiLineChart-legend         | Styles applied to the legend container.               |
+| `legendItem`     | .BluiLineChart-legendItem     | Styles applied to each legend item.                   |
+| `legendLabel`    | .BluiLineChart-legendLabel    | Styles applied to each legend item label.             |
+| `xAxisLabel`     | .BluiLineChart-xAxisLabel     | Styles applied to the x-axis labels.                  |
+| `yAxisLabel`     | .BluiLineChart-yAxisLabel     | Styles applied to the y-axis labels.                  |
+| `tooltip`        | .BluiLineChart-tooltip        | Styles applied to the tooltip container.              |
+| `tooltipHeading` | .BluiLineChart-tooltipHeading | Styles applied to the tooltip heading (x-axis value). |
+| `tooltipLabel`   | .BluiLineChart-tooltipLabel   | Styles applied to each tooltip series label.          |
+| `tooltipValue`   | .BluiLineChart-tooltipValue   | Styles applied to each tooltip series value.          |
+| `referenceLabel` | .BluiLineChart-referenceLabel | Styles applied to each reference line label.          |
+| `emptyState`     | .BluiLineChart-emptyState     | Styles applied to the empty state when data is empty. |
