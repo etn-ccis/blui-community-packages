@@ -35,7 +35,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         unitPrefix = false,
         showUnitInScaleLabels = false,
         width = 240,
-        height = 177,
         color = dataVisLightPalette.primaryBlue,
         arcBackgroundColor,
         showValue = true,
@@ -43,8 +42,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         unitFontSize = '20px',
         arcThickness = 18,
         startAngle = 180,
-        centerY = '100%',
-        centerX = '50%',
         tooltipText,
         thresholds,
         thresholdLabelVariant = 'scale',
@@ -72,13 +69,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
         : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
 
-    // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
-    // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
-    // propagating NaN through every percentage calculation.
-    const safeValue = Number.isFinite(value) ? value : min;
-    const normalizedValue = Math.min(Math.max(safeValue, min), max);
-    const percentage = ((normalizedValue - min) / (max - min)) * 100;
-
     // Enforce a symmetric arc clamped between a semicircle (180 -> 0) and the widest supported
     // arc (215 -> -35). The end angle always mirrors the start about the vertical axis, and the
     // start angle is clamped so adopters cannot create asymmetric or out-of-range arcs.
@@ -86,11 +76,37 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const MAX_START_ANGLE = 215;
     const resolvedStartAngle = Math.min(Math.max(startAngle, MIN_START_ANGLE), MAX_START_ANGLE);
     const resolvedEndAngle = 180 - resolvedStartAngle;
-
-    // Calculate arc span to determine text positioning
     const arcSpan = Math.abs(resolvedStartAngle - resolvedEndAngle);
     const isLargerThanSemiCircle = arcSpan > 180;
     const hasThresholds = Array.isArray(thresholds) && thresholds.length > 0;
+    const shouldShowThresholdLabels = hasThresholds && thresholdLabelVariant === 'scale';
+
+    // Auto-size the gauge from the arc geometry so adopters never have to hand-tune the height or
+    // center. The radius is driven by `width`; the arc is always horizontally centered because it is
+    // symmetric. As the arc widens past a semicircle, its endpoints dip below the center by
+    // `R * sin(startAngle - 180)`, so the height grows (and the center is placed) to fit the arc,
+    // its scale labels, and the center value exactly - no extra-tall SVGs and no clipping.
+    const arcOuterRadius = width / 2;
+    const arcInnerRadius = width / 2 - arcThickness;
+    const containerWidth = width;
+    const labelRadius = arcOuterRadius + 14;
+    const sinDip = Math.sin(((resolvedStartAngle - 180) * Math.PI) / 180);
+    const topPad = shouldShowThresholdLabels ? 22 : 10;
+    const bottomPad = 8;
+    const arcCenterY = topPad + arcOuterRadius;
+    const arcBottomBelowCenter = arcOuterRadius * sinDip;
+    const scaleLabelBelowCenter = shouldShowThresholdLabels ? labelRadius * sinDip + 18 : 0;
+    const contentBelowCenter = (isLargerThanSemiCircle && showValue ? 24 : 0) + (belowValue ? 30 : 0);
+    const belowCenter = Math.max(arcBottomBelowCenter, scaleLabelBelowCenter, contentBelowCenter);
+    const resolvedHeight = Math.ceil(arcCenterY + belowCenter + bottomPad);
+
+    // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
+    // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
+    // propagating NaN through every percentage calculation.
+    const safeValue = Number.isFinite(value) ? value : min;
+    const normalizedValue = Math.min(Math.max(safeValue, min), max);
+    const percentage = ((normalizedValue - min) / (max - min)) * 100;
+
     const safeRange = max - min || 1;
     const toPercent = (v: number): number => ((Math.min(Math.max(v, min), max) - min) / safeRange) * 100;
 
@@ -126,6 +142,15 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const resolvedValueFontSize = toCssSize(valueFontSize) ?? (useLargeValueFont ? '64px' : '34px');
     const resolvedUnitFontSize = toCssSize(unitFontSize);
     const resolvedValueLineHeight = useLargeValueFont ? 'normal' : '40px';
+    // The tag (aboveValue) sits above the value. The large value font has a tall line box that
+    // naturally leaves room above the digits, but the compact (unit/multi-digit) font has a tight
+    // line box, so the tag would sit right on top of the value. Add extra margin in the compact
+    // case to keep a consistent visual gap above the value.
+    // `aboveValueGap` is for threshold mode, where the tag is absolutely positioned (bottom: 100%).
+    // `aboveValueGapInline` is for the non-threshold mode, where the tag flows above the value box
+    // (which itself has an 8px top margin), so the compensation is smaller.
+    const aboveValueGap = useLargeValueFont ? 0.5 : 2.5;
+    const aboveValueGapInline = useLargeValueFont ? -0.5 : 0.75;
 
     // Combine a piece of text with the unit, honoring `unitPrefix`. Used for the scale labels so
     // they stay consistent with how the center value places its unit.
@@ -174,7 +199,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     }
 
     // Boundary value labels (scale variant): min, each threshold boundary, then max.
-    const shouldShowThresholdLabels = hasThresholds && thresholdLabelVariant === 'scale';
     const boundaryValues = hasThresholds
         ? Array.from(
               new Set([
@@ -187,24 +211,18 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
               ])
           )
         : [];
-    const containerWidth = width;
-    const arcOuterRadius = width / 2;
-    const arcInnerRadius = width / 2 - arcThickness;
     const getThresholdLabelPosition = (thresholdPercent: number): { x: number; y: number; cos: number } => {
         const totalAngle = resolvedStartAngle - resolvedEndAngle;
         const angle = resolvedStartAngle - (totalAngle * thresholdPercent) / 100;
         const angleRad = (angle * Math.PI) / 180;
-        const radius = arcOuterRadius + 14;
+        const radius = labelRadius;
 
-        // Parse centerX and centerY percentages to get actual pixel positions
-        const cxPercent = parseFloat(centerX) / 100;
-        const cyPercent = parseFloat(centerY) / 100;
-        const cx = containerWidth * cxPercent;
-        const cy = height * cyPercent;
+        // The arc is horizontally centered; the vertical center is derived from the arc geometry.
+        const cx = containerWidth / 2;
 
         return {
             x: cx + radius * Math.cos(angleRad),
-            y: cy - radius * Math.sin(angleRad),
+            y: arcCenterY - radius * Math.sin(angleRad),
             cos: Math.cos(angleRad),
         };
     };
@@ -223,7 +241,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                 {
                     position: 'relative',
                     width,
-                    height,
+                    height: resolvedHeight,
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -240,8 +258,8 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                     {/* Opaque base layer (track/zones/gaps) - static, does not animate on load */}
                     <Pie
                         data={data}
-                        cx={centerX}
-                        cy={centerY}
+                        cx="50%"
+                        cy={arcCenterY}
                         startAngle={resolvedStartAngle}
                         endAngle={resolvedEndAngle}
                         innerRadius={arcInnerRadius}
@@ -259,8 +277,8 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                     {/* Colored value layer - the only part that animates on load */}
                     <Pie
                         data={data}
-                        cx={centerX}
-                        cy={centerY}
+                        cx="50%"
+                        cy={arcCenterY}
                         startAngle={resolvedStartAngle}
                         endAngle={resolvedEndAngle}
                         innerRadius={arcInnerRadius}
@@ -312,12 +330,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                         position: 'absolute',
                         ...(isLargerThanSemiCircle
                             ? {
-                                  top: hasThresholds ? '55%' : '50%',
+                                  top: `${arcCenterY}px`,
                                   left: '50%',
                                   transform: 'translate(-50%, -50%)',
                               }
                             : {
-                                  bottom: '0px',
+                                  bottom: `${resolvedHeight - arcCenterY}px`,
                                   left: '50%',
                                   transform: 'translateX(-50%)',
                               }),
@@ -340,11 +358,11 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                           bottom: '100%',
                                           left: '50%',
                                           transform: 'translateX(-50%)',
-                                          mb: 0.5,
+                                          mb: aboveValueGap,
                                       }
                                     : {
                                           position: 'relative',
-                                          mb: -0.5,
+                                          mb: aboveValueGapInline,
                                       }),
                             }}
                         >
@@ -369,10 +387,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                                     border: `1px solid ${tooltipBorderColor}`,
                                                     boxShadow: tooltipBoxShadow,
                                                     fontFamily: theme.typography.fontFamily,
-                                                    fontSize: '16px',
                                                     fontWeight: 400,
                                                     lineHeight: '24px',
                                                     p: '12px',
+                                                    '&&': {
+                                                        fontSize: '16px',
+                                                    },
                                                 },
                                             },
                                             arrow: {
