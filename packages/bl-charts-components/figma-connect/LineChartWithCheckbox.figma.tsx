@@ -1,5 +1,5 @@
 import React from "react"
-import { LineChart } from "../src/core/LineChart"
+import { ChartUnderlay, LineChart } from "../src/core/LineChart"
 import NightlightRoundIcon from "@mui/icons-material/NightlightRound"
 import WbSunnyIcon from "@mui/icons-material/WbSunny"
 import figma from "@figma/code-connect"
@@ -14,50 +14,173 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   LineChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-4766&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-36814&m=dev",
   {
-    props: {},
+    props: {  },
     example: () => (
       <LineChart
-        type="standard"
+        type="predictive"
         data={[
-          { name: '00:00', 'Electric Grid': 100, 'EV Chargers': 100, 'Solar Panels': 100, xStorage: 80, 'Other Loads': 60 },
-          { name: '02:00', 'Electric Grid': 100, 'EV Chargers': 100, 'Solar Panels': 100, xStorage: 82, 'Other Loads': 62 },
-          { name: '04:00', 'Electric Grid': 100, 'EV Chargers': 100, 'Solar Panels': 100, xStorage: 85, 'Other Loads': 65 },
-          { name: '06:00', 'Electric Grid': 105, 'EV Chargers': 98, 'Solar Panels': 105, xStorage: 90, 'Other Loads': 70 },
-          { name: '08:00', 'Electric Grid': 150, 'EV Chargers': 95, 'Solar Panels': 120, xStorage: 95, 'Other Loads': 75 },
-          { name: '10:00', 'Electric Grid': 165, 'EV Chargers': 90, 'Solar Panels': 135, xStorage: 100, 'Other Loads': 80 },
-          { name: '12:00', 'Electric Grid': 140, 'EV Chargers': 85, 'Solar Panels': 150, xStorage: 110, 'Other Loads': 90 },
-          { name: '14:00', 'Electric Grid': 195, 'EV Chargers': 10, 'Solar Panels': 150, xStorage: 120, 'Other Loads': 100 },
-          { name: '16:00', 'Electric Grid': 180, 'EV Chargers': 60, 'Solar Panels': 160, xStorage: 115, 'Other Loads': 95 },
-          { name: '18:00', 'Electric Grid': 150, 'EV Chargers': 80, 'Solar Panels': 150, xStorage: 100, 'Other Loads': 85 },
-          { name: '20:00', 'Electric Grid': 160, 'EV Chargers': 90, 'Solar Panels': 140, xStorage: 95, 'Other Loads': 80 },
-          { name: '22:00', 'Electric Grid': 150, 'EV Chargers': 95, 'Solar Panels': 120, xStorage: 90, 'Other Loads': 75 },
-          { name: '24:00', 'Electric Grid': 110, 'EV Chargers': 100, 'Solar Panels': 100, xStorage: 85, 'Other Loads': 70 },
+          {
+            name: "Electric_Grid",
+            measured: [
+              { x: "00:00", y: 100 },
+              { x: "02:00", y: 100 },
+              { x: "04:00", y: 100 },
+              { x: "06:00", y: 105 },
+              { x: "08:00", y: 150 },
+              { x: "10:00", y: 165 },
+              { x: "12:00", y: 140 },
+              { x: "14:00", y: 195 },
+              { x: "16:00", y: 180 },
+              { x: "18:00", y: 150 },
+            ],
+            forecast: [
+              { x: "18:00", y: 150 },
+              { x: "20:00", y: 165 },
+              { x: "22:00", y: 150 },
+              { x: "24:00", y: 110 },
+            ],
+          },
+          {
+            name: "EV_Chargers",
+            measured: [
+              { x: "00:00", y: 100 },
+              { x: "02:00", y: 110 },
+              { x: "04:00", y: 100 },
+              { x: "06:00", y: 98 },
+              { x: "08:00", y: 95 },
+              { x: "10:00", y: 90 },
+              { x: "12:00", y: 85 },
+              { x: "14:00", y: 10 },
+              { x: "16:00", y: 60 },
+              { x: "18:00", y: 80 },
+            ],
+            forecast: [
+              { x: "18:00", y: 80 },
+              { x: "20:00", y: 90 },
+              { x: "22:00", y: 95 },
+              { x: "24:00", y: 100 },
+            ],
+          },
+          {
+            name: "Solar_Panels",
+            measured: [
+              { x: "00:00", y: 100 },
+              { x: "02:00", y: 100 },
+              { x: "04:00", y: 100 },
+              { x: "06:00", y: 105 },
+              { x: "08:00", y: 120 },
+              { x: "10:00", y: 135 },
+              { x: "12:00", y: 150 },
+              { x: "14:00", y: 150 },
+              { x: "16:00", y: 160 },
+              { x: "18:00", y: 150 },
+            ],
+            forecast: [
+              { x: "18:00", y: 150 },
+              { x: "20:00", y: 140 },
+              { x: "22:00", y: 120 },
+              { x: "24:00", y: 100 },
+            ],
+          },
+          {
+            name: "xStorage",
+            measured: [
+              { x: "00:00", y: 80 },
+              { x: "02:00", y: 82 },
+              { x: "04:00", y: 85 },
+              { x: "06:00", y: 90 },
+              { x: "08:00", y: 95 },
+              { x: "10:00", y: 100 },
+              { x: "12:00", y: 110 },
+              { x: "14:00", y: 120 },
+              { x: "16:00", y: 115 },
+              { x: "18:00", y: 100 },
+            ],
+            forecast: [
+              { x: "18:00", y: 100 },
+              { x: "20:00", y: 95 },
+              { x: "22:00", y: 90 },
+              { x: "24:00", y: 85 },
+            ],
+          },
+          {
+            name: "Other_Loads",
+            measured: [
+              { x: "00:00", y: 60 },
+              { x: "02:00", y: 62 },
+              { x: "04:00", y: 65 },
+              { x: "06:00", y: 70 },
+              { x: "08:00", y: 75 },
+              { x: "10:00", y: 80 },
+              { x: "12:00", y: 90 },
+              { x: "14:00", y: 100 },
+              { x: "16:00", y: 95 },
+              { x: "18:00", y: 85 },
+            ],
+            forecast: [
+              { x: "18:00", y: 85 },
+              { x: "20:00", y: 80 },
+              { x: "22:00", y: 75 },
+              { x: "24:00", y: 70 },
+            ],
+          },
         ]}
-        xAxisKey="name"
-        lines={[
-          { dataKey: 'Electric Grid', stroke: '#005EB8' },
-          { dataKey: 'EV Chargers', stroke: '#A5B51C' },
-          { dataKey: 'Solar Panels', stroke: '#E2721A' },
-          { dataKey: 'xStorage', stroke: '#00998F' },
-          { dataKey: 'Other Loads', stroke: '#F0A920' },
-        ]}
-        lineType="monotone"
+        xAxisKey="x"
+        yAxisKey="y"
         legendType="interactive"
         tooltipType="multi"
         yAxisUnit="kW"
-        underlays="vertical"
-        startOfRange="06:00"
-        endOfRange="18:00"
-        xRefLineValue="18:00"
-        xRefLabelText="Current Time"
-        xRefLineStyle="chip"
-        xAxisInterval={1}
-        thresholdOneIcon={<NightlightRoundIcon />}
-        thresholdTwoIcon={<WbSunnyIcon />}
-        criticalRangeIcon={<NightlightRoundIcon />}
-        chartWidth={780}
+        chartWidth={800}
+        lines={[
+          {
+            dataKey: "Electric Grid",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "ElectricGridMeasured",
+            dataLabel2: "ElectricGridPredicted",
+            stroke: "#0088f2",
+          },
+          {
+            dataKey: "EV Chargers",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "EVChargersMeasured",
+            dataLabel2: "EVChargersPredicted",
+            stroke: "#E2721A",
+          },
+          {
+            dataKey: "Solar Panels",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "SolarPanelsMeasured",
+            dataLabel2: "SolarPanelsPredicted",
+            stroke: "#F0C808",
+          },
+          {
+            dataKey: "xStorage",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "StorageMeasured",
+            dataLabel2: "StoragePredicted",
+            stroke: "#39A0AB",
+          },
+          {
+            dataKey: "Other Loads",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "OtherLoadsMeasured",
+            dataLabel2: "OtherLoadsPredicted",
+            stroke: "#9B59B6",
+          },
+        ]}
+        underlay={
+          <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
+        }
+        xReferenceLines={[
+          { value: "18:00", label: "current time", style: "chip" }
+        ]}
       />
     ),
   },

@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { LineChart } from "@blui-community/bl-charts-components";
 
@@ -17,20 +16,18 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       type="standard"
       data={monthlyData}
       xAxisKey="name"
+      legendType="standard"
+      tooltipType="multiple"
+      yAxisUnit="kW"
       lines={[
         { dataKey: "Legend 1", stroke: "#005EB8" },
         { dataKey: "Legend 2", stroke: "#A5B51C" },
         { dataKey: "Legend 3", stroke: "#E2721A" },
       ]}
-      legendType="standard"
-      tooltipType="multi"
-      yAxisUnit="kW"
-      horizontalUnderlayLine={true}
-      thresholdOne={100}
-      thresholdTwo={155}
-      underlayTextOne={"50%"}
-      underlayTextTwo={"80%"}
-      // xAxisInterval={"preserveStartEnd"}
+      yReferenceLines={[
+        { value: 100, label: "50%", style: "text" },
+        { value: 155, label: "80%", style: "text" },
+      ]}
     />
   </ExampleShowcase>
 );

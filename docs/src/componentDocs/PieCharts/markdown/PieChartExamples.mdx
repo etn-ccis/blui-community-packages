@@ -9,48 +9,56 @@ import { RingChartVerticalLegendPercentage } from '../examples/RingChartVertical
 
 ## Simple Pie Chart
 
-The `<Piechart>` is a great way to compare parts of a whole. In a simple pie chart, the circle is divided into slices, each representing a category from the dataset. The donut chart, a variation of the pie chart, has a hollow center, making it easier for users to compare the sizes of the slices.
+The `<Piechart>` is a great way to compare parts of a whole. In a Simple Pie Chart, the circle is divided into slices, each representing a category from the dataset. The Ring chart, a variation of the Pie chart, has a hollow center, making it easier for users to compare the sizes of the slices.
 
 <SimplePieChart />
 
 ## With Horizontal Legend Values
-
-Use `showLegendValues="horizontal"` to display the value and percentage for each segment in separate columns beside the legend labels.
+Pie Chart with Horizontal Legend Values is used to show the proportional distribution of categories while displaying corresponding values and percentages in a structured legend for easy comparison.
+Use `legendValuesPosition="horizontal"` to enable this layout.
 
 <PieChartHorizontalLegendValues />
 
 ## With Vertical Legend Values
 
-Use `showLegendValues="vertical"` to stack the value below each legend label, keeping the layout within the chart's standard width.
+In Pie Chart with Vertical Legend Values, each slice represents a category's contribution to the total, while the accompanying legend displays corresponding values in a clear, vertically aligned layout.
+Use `legendValuesPosition="vertical"` to place each value below its legend label while keeping the chart width unchanged.
 
 <PieChartVerticalLegendValues />
 
 ## With Vertical Legend Values and Percentage
 
+The legends of this variant display both absolute values and percentage for detailed comparison and improved readability.
 Add `showVerticalLegendPercentage` to also display the percentage for each segment. The legend switches to a two-column grid layout.
 
 <PieChartVerticalLegendPercentage />
 
 ## Ring Chart with Total Value
 
-When `variant="ring"` is set, the sum of all data values and the shared `unit` are automatically displayed in the center of the ring. Use `centerLabel` and `centerUnit` to override these defaults.
+Ring Chart with Total Value is used to show the proportional distribution of categories while displaying the aggregated total value at the center for quick reference.
+When `variant="ring"` is set, the chart automatically shows the sum of all data values and the shared unit in the center. Use `centralValue` and `centralUnit` to override these defaults.
+
+
 
 <RingChartWithTotalValue />
 
 ## Ring Chart with Horizontal Legend Values
 
-Combine `variant="ring"` with `showLegendValues="horizontal"` to display the ring chart with the total value in the center and two extra legend columns showing the raw value and percentage for each segment.
+Ring Chart with Horizontal Legend Values is used to show the proportional distribution of categories while displaying the total value at the center and corresponding values and percentages in a structured legend for easy comparison.
+Use `variant="ring"` with `legendValuesPosition="horizontal"` to show the center total and add two legend columns for raw values and percentages.
 
 <RingChartHorizontalLegendValues />
 
 ## Ring Chart with Vertical Legend Values
 
-Combine `variant="ring"` with `showLegendValues="vertical"` to display the ring chart with the total value in the center and the value stacked below each legend label.
+This variant shows the proportional distribution of categories while displaying the total value at the center and corresponding values in a vertically organized legend for easy reference.
+Use `variant="ring"` with `legendValuesPosition="vertical"` to keep the total in the center and stack each value below its legend label.
 
 <RingChartVerticalLegendValues />
 
 ## Ring Chart with Vertical Legend Values and Percentage
 
-Add `showVerticalLegendPercentage` alongside `variant="ring"` and `showLegendValues="vertical"` to also display the percentage for each segment. The legend switches to a two-column grid layout.
+The legends of this variant display both absolute values and percentage for detailed comparison and improved readability.
+Use `showVerticalLegendPercentage` with `variant="ring"` and `legendValuesPosition="vertical"` to show the percentage for each segment. The legend then switches to a two-column grid layout.
 
 <RingChartVerticalLegendPercentage />

@@ -16,20 +16,17 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
       bars={[{ dataKey: "Battery" }]}
       thresholdZones={[
         {
-          min: 0,
-          max: 2000,
+          ifBelow: 2000,
           color: "#39B620",
           icon: <CheckCircleIcon fontSize="small" />,
         },
         {
-          min: 2000,
-          max: 3000,
+          ifBelow: 3000,
           color: "#F0CB2F",
           icon: <WarningIcon fontSize="small" />,
         },
         {
-          min: 3000,
-          max: 4000,
+          ifBelow: 4000,
           color: "#CA3C3D",
           icon: <NotificationImportantIcon fontSize="small" />,
         },

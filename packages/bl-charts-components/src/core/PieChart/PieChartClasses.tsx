@@ -19,9 +19,9 @@ export type PieChartClasses = {
     /** Styles applied to the legend unit span. */
     legendUnits?: string;
     /** Styles applied to the ring center value label. */
-    centerLabel?: string;
+    centralLabel?: string;
     /** Styles applied to the ring center unit label. */
-    centerUnit?: string;
+    centralUnit?: string;
 };
 
 export type PieChartClassKey = keyof PieChartClasses;
@@ -39,8 +39,8 @@ const pieChartClasses: PieChartClasses = generateUtilityClasses('BluiPieChart', 
     'legendLabel',
     'legendValue',
     'legendUnits',
-    'centerLabel',
-    'centerUnit',
+    'centralLabel',
+    'centralUnit',
 ]);
 
 export default pieChartClasses;

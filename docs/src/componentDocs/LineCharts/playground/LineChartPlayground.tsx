@@ -9,9 +9,17 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { data as chartData } from "../../data/data";
-import { data as predictiveData } from "../../data/getDayChartData";
-import { LineChart } from "@blui-community/bl-charts-components";
+import { predictiveData } from "../../data/Linedata";
+import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
+
+const monthlyData = [
+  { name: "Jan", "Legend 1": 115, "Legend 2": 150, "Legend 3": 30 },
+  { name: "Feb", "Legend 1": 160, "Legend 2": 65, "Legend 3": 80 },
+  { name: "Mar", "Legend 1": 150, "Legend 2": 70, "Legend 3": 25 },
+  { name: "Apr", "Legend 1": 170, "Legend 2": 90, "Legend 3": 45 },
+  { name: "May", "Legend 1": 135, "Legend 2": 105, "Legend 3": 50 },
+  { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
+];
 
 const inputConfig: InputConfig = [
   {
@@ -33,7 +41,7 @@ const inputConfig: InputConfig = [
     typeLabel: `'none', 'standard', 'interactive'`,
     description: "Select the type of legend to display",
     required: false,
-    initialValue: "none",
+    initialValue: "standard",
     options: [
       { label: "None", value: "none" },
       { label: "Standard", value: "standard" },
@@ -44,16 +52,47 @@ const inputConfig: InputConfig = [
   {
     id: "size",
     type: "select",
-    typeLabel: `'small', 'medium', 'large'`,
+    typeLabel: `'small' | 'medium' | 'large'`,
     description: "Size of the line chart",
-    required: true,
+    required: false,
     initialValue: "medium",
     options: [
       { label: "Small", value: "small" },
       { label: "Medium", value: "medium" },
       { label: "Large", value: "large" },
     ],
-    defaultValue: "large",
+    defaultValue: "medium",
+    category: "Optional Props",
+  },
+  {
+    id: "lineType",
+    type: "select",
+    typeLabel: `'linear', 'monotone', 'step', 'stepBefore', 'stepAfter'`,
+    description: "The interpolation type used to draw the lines",
+    required: false,
+    initialValue: "linear",
+    options: [
+      { label: "Linear", value: "linear" },
+      { label: "Monotone", value: "monotone" },
+      { label: "Step", value: "step" },
+      { label: "Step Before", value: "stepBefore" },
+      { label: "Step After", value: "stepAfter" },
+    ],
+    defaultValue: "linear",
+    category: "Optional Props",
+  },
+  {
+    id: "tooltipType",
+    type: "select",
+    typeLabel: `'single', 'multiple', 'none'`,
+    description: "Select the type of tooltip to display",
+    required: false,
+    initialValue: "multiple",
+    options: [
+      { label: "None", value: "none" },
+      { label: "Single Item Tooltip", value: "single" },
+      { label: "Multiple Item Tooltip", value: "multiple" },
+    ],
     category: "Optional Props",
   },
   {
@@ -67,13 +106,24 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "useMinMaxDomain",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "Whether to use the minimum and maximum values of the dataset for the Y-axis domain",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
     id: "yRefLineValue",
     type: "number",
     typeLabel: "number",
-    description: "Y-axis reference line value",
+    description:
+      "The value at which to draw a horizontal (y-axis) reference line",
     required: false,
     minValue: 0,
-    maxValue: 9800,
+    maxValue: 200,
     valueStep: 1,
     defaultValue: 0,
     category: "Optional Props",
@@ -91,7 +141,7 @@ const inputConfig: InputConfig = [
     id: "yRefLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The style of the x-axis reference line label",
+    description: "The style of the y-axis reference line label",
     required: false,
     initialValue: "text",
     options: [
@@ -104,7 +154,8 @@ const inputConfig: InputConfig = [
     id: "xRefLineValue",
     type: "string",
     typeLabel: "string or number",
-    description: "x ref line value",
+    description:
+      "The value at which to draw a vertical (x-axis) reference line",
     required: false,
     initialValue: "",
     category: "Optional Props",
@@ -132,10 +183,31 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "underlays",
+    id: "thresholdValue",
+    type: "number",
+    typeLabel: "number",
+    description: "The value above which the line takes the threshold color",
+    required: false,
+    minValue: 0,
+    maxValue: 200,
+    valueStep: 1,
+    defaultValue: 0,
+    category: "Optional Props",
+  },
+  {
+    id: "thresholdColor",
+    type: "string",
+    typeLabel: "string",
+    description: "The line color applied above the threshold value",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayOrientation",
     type: "select",
     typeLabel: `'horizontal', 'vertical'`,
-    description: "The type of underlay to display",
+    description: "The orientation of the underlay threshold bands",
     required: false,
     options: [
       { label: "Horizontal", value: "horizontal" },
@@ -144,111 +216,43 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "underlayLine",
-    type: "boolean",
-    typeLabel: "boolean",
-    description: "Show or hide reference lines at the underlay boundaries",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "underlayTextOne",
+    id: "underlayThresholdOne",
     type: "string",
-    typeLabel: "string",
-    description: "The label text for the first underlay boundary",
+    typeLabel: "string or number",
+    description: "The first boundary value for the underlay bands",
     required: false,
     defaultValue: "",
     category: "Optional Props",
   },
   {
-    id: "underlayTextTwo",
+    id: "underlayThresholdTwo",
     type: "string",
-    typeLabel: "string",
-    description: "The label text for the second underlay boundary",
+    typeLabel: "string or number",
+    description: "The second boundary value for the underlay bands",
     required: false,
     defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdOne",
-    type: "number",
-    typeLabel: "number",
-    description: "First threshold value for Horizontal underlays",
-    required: false,
-    defaultValue: 0,
-    minValue: 0,
-    maxValue: 10000,
-    valueStep: 1,
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdTwo",
-    type: "number",
-    typeLabel: "number",
-    description: "Second threshold value for Horizontal underlays",
-    required: false,
-    defaultValue: 0,
-    minValue: 0,
-    maxValue: 10000,
-    valueStep: 1,
-    category: "Optional Props",
-  },
-  {
-    id: "startOfRange",
-    type: "string",
-    typeLabel: "string",
-    description: "Start of the range for Vertical underlays",
-    required: false,
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "endOfRange",
-    type: "string",
-    typeLabel: "string",
-    description: "End of the range for Vertical underlays",
-    required: false,
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "useMinMaxDomain",
-    type: "boolean",
-    typeLabel: "boolean",
-    description:
-      "Whether to use the minimum and maximum values of the dataset for the Y-axis domain",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "tooltipType",
-    type: "select",
-    typeLabel: `'single', 'multi', 'none'`,
-    description: "Select the type of tooltip to display",
-    required: false,
-    initialValue: "none",
-    options: [
-      { label: "None", value: "none" },
-      { label: "Single Item Tooltip", value: "single" },
-      { label: "Multi Item Tooltip", value: "multi" },
-    ],
     category: "Optional Props",
   },
 ];
 
 const LineChartPreview: PreviewComponent = ({ data }) => {
   const {
-    legend,
-    interactiveLegend,
-    size,
-    yRefLabelText,
-    xRefLabelText,
-    xRefLineValue,
-    yRefLineValue,
-    tooltipType,
     type,
+    legendType,
+    size,
+    lineType,
+    tooltipType,
+    yRefLineValue,
+    yRefLabelText,
+    yRefLineStyle,
+    xRefLineValue,
+    xRefLabelText,
+    xRefLineStyle,
+    thresholdValue,
+    thresholdColor,
+    underlayOrientation,
+    underlayThresholdOne,
+    underlayThresholdTwo,
     ...rest
   } = data;
 
@@ -256,133 +260,315 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 
   const predictiveLines = [
     {
-      dataKey: "Battery",
+      dataKey: "Electric Grid",
       dataKey1: "measured",
       dataKey2: "forecast",
-      dataLabel1: "BatteryMeasured",
-      dataLabel2: "BatteryPredicted",
+      dataLabel1: "ElectricGridMeasured",
+      dataLabel2: "ElectricGridPredicted",
       stroke: "#0088f2",
     },
     {
-      dataKey: "EDF",
+      dataKey: "EV Chargers",
       dataKey1: "measured",
       dataKey2: "forecast",
-      dataLabel1: "EDFMeasured",
-      dataLabel2: "EDFPredicted",
-      stroke: "#f0cb2f",
+      dataLabel1: "EVChargersMeasured",
+      dataLabel2: "EVChargersPredicted",
+      stroke: "#E2721A",
     },
+    {
+      dataKey: "Solar Panels",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "SolarPanelsMeasured",
+      dataLabel2: "SolarPanelsPredicted",
+      stroke: "#F0C808",
+    },
+    // {
+    //   dataKey: "xStorage",
+    //   dataKey1: "measured",
+    //   dataKey2: "forecast",
+    //   dataLabel1: "StorageMeasured",
+    //   dataLabel2: "StoragePredicted",
+    //   stroke: "#39A0AB",
+    // },
+    // {
+    //   dataKey: "Other Loads",
+    //   dataKey1: "measured",
+    //   dataKey2: "forecast",
+    //   dataLabel1: "OtherLoadsMeasured",
+    //   dataLabel2: "OtherLoadsPredicted",
+    //   stroke: "#9B59B6",
+    // },
   ];
 
   const nonPredictiveLines = [
-    { dataKey: "Battery", stroke: "#0088f2" },
-    { dataKey: "EV Charger", stroke: "#f0cb2f" },
-    { dataKey: "Battery1", stroke: "#f47721" },
+    { dataKey: "Legend 1", stroke: "#005EB8" },
+    { dataKey: "Legend 2", stroke: "#A5B51C" },
+    { dataKey: "Legend 3", stroke: "#E2721A" },
   ];
 
-  const adjustedXRefLineValue = isPredictive
-    ? Number(xRefLineValue)
-    : String(xRefLineValue);
+  // Build a single y-axis reference line from the flat playground controls.
+  const yReferenceLines =
+    yRefLineValue !== "" &&
+    yRefLineValue !== undefined &&
+    Number(yRefLineValue) !== 0
+      ? [
+          {
+            value: Number(yRefLineValue),
+            label: (yRefLabelText as string) || undefined,
+            style: (yRefLineStyle as "text" | "chip") || "text",
+          },
+        ]
+      : undefined;
+
+  // Build a single x-axis reference line from the flat playground controls.
+  const xReferenceLines =
+    xRefLineValue !== "" && xRefLineValue !== undefined
+      ? [
+          {
+            value: String(xRefLineValue),
+            label: (xRefLabelText as string) || undefined,
+            style: (xRefLineStyle as "text" | "chip") || "text",
+          },
+        ]
+      : undefined;
+
+  // Build a single line-color threshold from the flat playground controls.
+  const thresholds =
+    thresholdValue !== "" &&
+    thresholdValue !== undefined &&
+    Number(thresholdValue) !== 0
+      ? [
+          {
+            ifAbove: Number(thresholdValue),
+            color: (thresholdColor as string) || undefined,
+          },
+        ]
+      : undefined;
+
+  // Build the underlay element from the flat playground controls. Horizontal bands use
+  // numeric boundaries while vertical bands use categorical/time-string boundaries.
+  const underlay =
+    underlayOrientation &&
+    underlayThresholdOne !== "" &&
+    underlayThresholdOne !== undefined &&
+    underlayThresholdTwo !== "" &&
+    underlayThresholdTwo !== undefined ? (
+      <ChartUnderlay
+        orientation={underlayOrientation as "horizontal" | "vertical"}
+        thresholds={
+          underlayOrientation === "horizontal"
+            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+        }
+      />
+    ) : undefined;
+
+  const sharedProps = {
+    yAxisUnit: "kW",
+    legendType: legendType as "none" | "standard" | "interactive",
+    tooltipType: tooltipType as "none" | "single" | "multiple",
+    size: size as "small" | "medium" | "large",
+    lineType: lineType as
+      | "linear"
+      | "monotone"
+      | "step"
+      | "stepBefore"
+      | "stepAfter",
+    yReferenceLines,
+    xReferenceLines,
+    thresholds,
+    underlay,
+    ...removeEmptyProps(rest),
+  };
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
-      <LineChart
-        type={type || "standard"}
-        data={isPredictive ? predictiveData.fields : chartData}
-        lines={isPredictive ? predictiveLines : nonPredictiveLines}
-        xAxisKey={isPredictive ? "x" : "name"}
-        yAxisKey={isPredictive ? "y" : undefined}
-        yAxisUnit="W"
-        yRefLabelText={yRefLabelText}
-        xRefLabelText={xRefLabelText}
-        legend={legend}
-        interactiveLegend={interactiveLegend}
-        tooltipType={tooltipType}
-        size={size}
-        xRefLineValue={adjustedXRefLineValue}
-        yRefLineValue={yRefLineValue}
-        {...removeEmptyProps(rest)}
-      />
+      {isPredictive ? (
+        <LineChart
+          type="predictive"
+          data={predictiveData}
+          lines={predictiveLines}
+          xAxisKey="x"
+          yAxisKey="y"
+          {...sharedProps}
+        />
+      ) : (
+        <LineChart
+          type="standard"
+          data={monthlyData}
+          lines={nonPredictiveLines}
+          xAxisKey="name"
+          {...sharedProps}
+        />
+      )}
     </Box>
   );
 };
 
 const generateSnippet: CodeSnippetFunction = (data) => {
-  console.log("data", data.type);
   const isPredictive = data.type === "predictive";
 
+  // Flat controls that are hand-assembled into array/element props below are skipped
+  // from the auto-generated prop string so they are not emitted as invalid flat props.
+  const skip = [
+    "type",
+    "yRefLineValue",
+    "yRefLabelText",
+    "yRefLineStyle",
+    "xRefLineValue",
+    "xRefLabelText",
+    "xRefLineStyle",
+    "thresholdValue",
+    "thresholdColor",
+    "underlayOrientation",
+    "underlayThresholdOne",
+    "underlayThresholdTwo",
+  ];
+
+  const autoProps = getPropsToString(getPropsMapping(data, inputConfig), {
+    join: "\n\t",
+    skip,
+  });
+
+  const yReferenceLinesSnippet =
+    data.yRefLineValue !== "" &&
+    data.yRefLineValue !== undefined &&
+    Number(data.yRefLineValue) !== 0
+      ? `\n    yReferenceLines={[\n        { value: ${Number(
+          data.yRefLineValue,
+        )}, label: "${data.yRefLabelText ?? ""}", style: "${
+          data.yRefLineStyle ?? "text"
+        }" },\n    ]}`
+      : "";
+
+  const xReferenceLinesSnippet =
+    data.xRefLineValue !== "" && data.xRefLineValue !== undefined
+      ? `\n    xReferenceLines={[\n        { value: "${data.xRefLineValue}", label: "${
+          data.xRefLabelText ?? ""
+        }", style: "${data.xRefLineStyle ?? "text"}" },\n    ]}`
+      : "";
+
+  const thresholdsSnippet =
+    data.thresholdValue !== "" &&
+    data.thresholdValue !== undefined &&
+    Number(data.thresholdValue) !== 0
+      ? `\n    thresholds={[\n        { ifAbove: ${Number(
+          data.thresholdValue,
+        )}, color: "${data.thresholdColor ?? ""}" },\n    ]}`
+      : "";
+
+  const underlaySnippet =
+    data.underlayOrientation &&
+    data.underlayThresholdOne !== "" &&
+    data.underlayThresholdOne !== undefined &&
+    data.underlayThresholdTwo !== "" &&
+    data.underlayThresholdTwo !== undefined
+      ? `\n    underlay={\n        <ChartUnderlay orientation="${
+          data.underlayOrientation
+        }" thresholds={${
+          data.underlayOrientation === "horizontal"
+            ? `[${Number(data.underlayThresholdOne)}, ${Number(
+                data.underlayThresholdTwo,
+              )}]`
+            : `["${data.underlayThresholdOne}", "${data.underlayThresholdTwo}"]`
+        }} />\n    }`
+      : "";
+
+  const manualProps = [
+    thresholdsSnippet,
+    yReferenceLinesSnippet,
+    xReferenceLinesSnippet,
+    underlaySnippet,
+  ].join("");
+
   const predictiveSnippet = `
-<LineChart 
+  <LineChart 
+    type="predictive"
     data={[
         {
-            Battery: {
-                measured: [
-                    { x: 1641061810, y: 4000 },
-                    { x: 1641065410, y: 3000 },
-                ],
-                forecast: [
-                    { x: 1641069010, y: 3500 },
-                    { x: 1641072610, y: 3200 },
-                ],
-            },
-            EDF: {
-                measured: [
-                    { x: 1641061810, y: 2400 },
-                    { x: 1641065410, y: 2200 },
-                ],
-                forecast: [
-                    { x: 1641069010, y: 2500 },
-                    { x: 1641072610, y: 2300 },
-                ],
-            },
+            name: "Electric_Grid",
+            measured: [
+                { x: "00:00", y: 100 },
+                { x: "06:00", y: 105 },
+                { x: "12:00", y: 140 },
+                { x: "18:00", y: 150 },
+            ],
+            forecast: [
+                { x: "18:00", y: 150 },
+                { x: "20:00", y: 165 },
+                { x: "24:00", y: 110 },
+            ],
         },
+        // ...EV Chargers, Solar Panels, xStorage, Other Loads
     ]}
     xAxisKey="x"
     yAxisKey="y"
-    yAxisUnit="W"
+    yAxisUnit="kW"
     lines={[
         {
-            dataKey: "Battery",
+            dataKey: "Electric Grid",
             dataKey1: "measured",
             dataKey2: "forecast",
-            dataLabel1: "BatteryMeasured",
-            dataLabel2: "BatteryPredicted",
+            dataLabel1: "ElectricGridMeasured",
+            dataLabel2: "ElectricGridPredicted",
             stroke: "#0088f2",
         },
         {
-            dataKey: "EDF",
+            dataKey: "EV Chargers",
             dataKey1: "measured",
             dataKey2: "forecast",
-            dataLabel1: "EDFMeasured",
-            dataLabel2: "EDFPredicted",
-            stroke: "#f0cb2f",
+            dataLabel1: "EVChargersMeasured",
+            dataLabel2: "EVChargersPredicted",
+            stroke: "#E2721A",
         },
-    ]}
-    ${getPropsToString(getPropsMapping(data, inputConfig), {
-      join: "\n\t",
-    })}
+        {
+            dataKey: "Solar Panels",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "SolarPanelsMeasured",
+            dataLabel2: "SolarPanelsPredicted",
+            stroke: "#F0C808",
+        },
+        {
+            dataKey: "xStorage",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "StorageMeasured",
+            dataLabel2: "StoragePredicted",
+            stroke: "#39A0AB",
+        },
+        {
+            dataKey: "Other Loads",
+            dataKey1: "measured",
+            dataKey2: "forecast",
+            dataLabel1: "OtherLoadsMeasured",
+            dataLabel2: "OtherLoadsPredicted",
+            stroke: "#9B59B6",
+        },
+    ]}${manualProps}
+    ${autoProps}
 />`;
 
   const standardSnippet = `
 <LineChart 
+    type="standard"
     data={[
-        { name: "Mon", Battery: 4000, "EV Charger": 2400, Battery1: 2400 },
-        { name: "Tue", Battery: 3000, "EV Charger": 1398, Battery1: 2210 },
-        { name: "Wed", Battery: 2000, "EV Charger": 9800, Battery1: 2290 },
-        { name: "Thu", Battery: 2780, "EV Charger": 3908, Battery1: 2000 },
-        { name: "Fri", Battery: 1890, "EV Charger": 4800, Battery1: 2181 },
-        { name: "Sat", Battery: 2390, "EV Charger": 3800, Battery1: 2500 },
-        { name: "Sun", Battery: 3490, "EV Charger": 4300, Battery1: 2100 },
+        { name: "Jan", "Legend 1": 115, "Legend 2": 150, "Legend 3": 30 },
+        { name: "Feb", "Legend 1": 160, "Legend 2": 65, "Legend 3": 80 },
+        { name: "Mar", "Legend 1": 150, "Legend 2": 70, "Legend 3": 25 },
+        { name: "Apr", "Legend 1": 170, "Legend 2": 90, "Legend 3": 45 },
+        { name: "May", "Legend 1": 135, "Legend 2": 105, "Legend 3": 50 },
+        { name: "Jun", "Legend 1": 155, "Legend 2": 80, "Legend 3": 76 },
     ]}
     xAxisKey="name"
-    yAxisUnit="W"
+    yAxisUnit="kW"
     lines={[
-        { dataKey: "Battery", stroke: "#0088f2" },
-        { dataKey: "EV Charger", stroke: "#f0cb2f" },
-        { dataKey: "Battery1", stroke: "#f47721" },
-    ]}
-    ${getPropsToString(getPropsMapping(data, inputConfig), {
-      join: "\n\t",
-    })}
+        { dataKey: "Legend 1", stroke: "#005EB8" },
+        { dataKey: "Legend 2", stroke: "#A5B51C" },
+        { dataKey: "Legend 3", stroke: "#E2721A" },
+    ]}${manualProps}
+    ${autoProps}
 />`;
 
   return (isPredictive ? predictiveSnippet : standardSnippet)

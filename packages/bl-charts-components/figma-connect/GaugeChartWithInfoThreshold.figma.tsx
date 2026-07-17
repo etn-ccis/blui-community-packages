@@ -12,20 +12,22 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   GaugeChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-8002&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33583-22522&m=dev",
   {
     props: {},
     example: () => (
       <GaugeChart
         value={93}
         max={100}
-        isThreshold
+        thresholds={[
+          { ifBelow: 60, color: '#CA3C3D' },
+          { ifBelow: 80, color: '#F0AC1B' },
+          { color: '#39B620' },
+        ]}
         thresholdLabelVariant="info"
+        tooltipText="High Risk: 0-60"
         startAngle={215}
-        endAngle={-35}
-        height={280}
-        centerY="55%"
-        subtitle="Subtitle"
+        belowValue="Subtitle"
       />
     ),
   },
