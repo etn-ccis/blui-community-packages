@@ -24,10 +24,8 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
      * `'scale'` threshold variant, honoring `unitPrefix`. Default: `false`.
      */
     showUnitInScaleLabels?: boolean;
-    /** Width of the gauge chart in pixels */
+    /** Width of the gauge chart in pixels. Drives the arc size; the height is derived automatically from the arc. */
     width?: number;
-    /** Height of the gauge chart in pixels */
-    height?: number;
     /** The color of the gauge fill */
     color?: string;
     /** The color of the gauge background track */
@@ -43,13 +41,11 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     /**
      * Start angle of the arc in degrees. The arc is always symmetric: the end angle is derived
      * automatically as `180 - startAngle` (mirrored about the vertical axis). The value is clamped
-     * between `180` (semicircle - the smallest arc) and `215` (the widest supported arc). Default: 180.
+     * between `180` (semicircle - the smallest arc) and `215` (the widest supported arc). The gauge
+     * automatically sizes its height and centers the arc to fit, so no manual height/center is needed.
+     * Default: 180.
      */
     startAngle?: number;
-    /** Vertical position of the arc center as percentage (default: '100%' for semicircle, use '50%' for full circle) */
-    centerY?: string;
-    /** Horizontal position of the arc center as percentage (default: '50%') */
-    centerX?: string;
     /** Tooltip content shown when hovering the info icon (info variant). */
     tooltipText?: React.ReactNode;
     /**
