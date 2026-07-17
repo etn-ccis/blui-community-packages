@@ -20,12 +20,6 @@ const codeSnippet = `const data = [
 export const RingChartVerticalLegendValues = (): JSX.Element => (
   <Box>
     <RingChartVerticalLegendValuesExample />
-    <Box sx={{ pb: 2 }}>
-      Combine <code>variant=&quot;ring&quot;</code> with{" "}
-      <code>legendValuesPosition=&quot;vertical&quot;</code> to display the ring
-      chart with the total value in the center and the value stacked below each
-      legend label.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="15,16" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
   </Box>

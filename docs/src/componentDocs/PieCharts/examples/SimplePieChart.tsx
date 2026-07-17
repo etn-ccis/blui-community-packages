@@ -19,7 +19,7 @@ export const SimplePieChart = (): JSX.Element => (
   <Box>
     <SimplePieChartExample />
     <Box sx={{ pb: 2 }}>
-      The simple pie chart has all the basic functionalities as well as a donut
+      The Simple Pie Chart has all the basic functionalities as well as a Ring
       variant that is configurable through the function props.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="11" />
