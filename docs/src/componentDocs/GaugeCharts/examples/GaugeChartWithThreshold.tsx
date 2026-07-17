@@ -9,18 +9,19 @@ const thresholds = [
     { color: Colors.green[700] },
 ];
 
+// Green (success) tag uses a different fill and text color per theme.
+const { mode, systemMode } = useColorScheme();
+const isDark = (mode === "system" ? systemMode : mode) === "dark";
+const successTagColors = isDark
+    ? { backgroundColor: alpha(Colors.green[500], 0.2), fontColor: Colors.green[200] }
+    : { backgroundColor: alpha(Colors.green[900], 0.1), fontColor: Colors.green[700] };
+
 <GaugeChart
     value={93}
     max={100}
     thresholds={thresholds}
     startAngle={215}
-    aboveValue={
-        <ListItemTag
-            label="HEALTHY"
-            backgroundColor={\`\${Colors.green[700]}1A\`}
-            fontColor={Colors.green[700]}
-        />
-    }
+    aboveValue={<ListItemTag label="HEALTHY" {...successTagColors} />}
 />
 
 <GaugeChart
@@ -46,13 +47,7 @@ const thresholds = [
 export const GaugeChartWithThreshold = (): JSX.Element => (
   <Box>
     <GaugeChartWithThresholdExample />
-    <Box sx={{ pb: 2 }}>
-      Provide a <code>thresholds</code> array to color the arc based on the
-      value. In <code>thresholdLabelVariant="scale"</code> mode (the default),
-      the boundary labels appear around the arc. The order of the array decides
-      which value ranges get which colors.
-    </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="5,11,25,35" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="8-13,20" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/GaugeCharts/examples/GaugeChartWithThresholdExample.tsx"
