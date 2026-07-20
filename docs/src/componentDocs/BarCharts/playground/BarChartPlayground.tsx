@@ -76,7 +76,7 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
-    initialValue: 2000,
+    initialValue: 3000,
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -177,17 +177,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showCursor",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description:
-      "Show a vertical dashed cursor line when hovering over the chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "threshold",
     type: "number",
     typeLabel: "number",
@@ -224,7 +213,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "barWidth",
+    id: "barSize",
     type: "number",
     typeLabel: "number",
     description:
@@ -305,11 +294,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitSuffix,
     orientation,
     legendType,
-    showCursor,
     threshold,
     thresholdColor,
     barGap,
-    barWidth,
+    barSize,
     gridLineCount,
     emptyStateContent,
     ...rest
@@ -318,7 +306,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
         data={chartData}
-        bars={[{ dataKey: "Battery" }]}
+        bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
         legend={legend}
@@ -334,11 +322,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
         legendType={legendType}
-        showCursor={showCursor}
         threshold={threshold}
         thresholdColor={thresholdColor}
         barGap={barGap}
-        barWidth={barWidth}
+        barSize={barSize}
         gridLineCount={gridLineCount}
         emptyStateContent={getEmptyStateContent(emptyStateContent)}
         {...removeEmptyProps(rest)}
@@ -349,7 +336,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
-    bars={[{ dataKey: "Battery" }]}
+    bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
     {
         name: "Mon",

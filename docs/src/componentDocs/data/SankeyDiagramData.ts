@@ -1,4 +1,7 @@
-import type { SankeyNode, SankeyFlow } from '@blui-community/bl-charts-components';
+import type {
+  SankeyNode,
+  SankeyFlow,
+} from "@blui-community/bl-charts-components";
 
 /**
  * Sankey Diagram data — Plant Energy Consumption Flow

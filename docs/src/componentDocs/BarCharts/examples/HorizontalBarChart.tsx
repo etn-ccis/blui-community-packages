@@ -3,11 +3,14 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { HorizontalBarChartExample } from "./HorizontalBarChartExample";
 
-const codeSnippet = `<Barchart
+const codeSnippet = `<BarChart
     data={data}
-    xAxisKey='name'
-    orientation='horizontal'
-    bars={[{ dataKey: 'Battery' }]}
+    xAxisKey="name"
+    yAxisUnit="W"
+    size="large"
+    orientation="horizontal"
+    bars={[{ dataKey: "Battery" }]}
+    tooltip
 />`;
 
 export const HorizontalBarChart = (): JSX.Element => (
@@ -19,7 +22,7 @@ export const HorizontalBarChart = (): JSX.Element => (
       horizontally, with categories displayed on the Y-axis and values on the
       X-axis.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="4" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="6" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/HorizontalBarChartExample.tsx"
