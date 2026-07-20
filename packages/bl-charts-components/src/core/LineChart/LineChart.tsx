@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import Checkbox from '@mui/material/Checkbox';
-import { Box, FormControlLabel, Typography, useTheme } from '@mui/material';
+import { Box, FormControlLabel, Typography, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     LineChart as RechartsLineChart,
@@ -26,6 +26,28 @@ import {
     SinglePointTooltipWithHeadingProps,
 } from './types';
 import { renderChartUnderlay } from './ChartUnderlay';
+import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
+
+const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
+    const { classes } = ownerState;
+
+    const slots = {
+        root: ['root'],
+        legend: ['legend'],
+        legendItem: ['legendItem'],
+        legendLabel: ['legendLabel'],
+        xAxisLabel: ['xAxisLabel'],
+        yAxisLabel: ['yAxisLabel'],
+        tooltip: ['tooltip'],
+        tooltipHeading: ['tooltipHeading'],
+        tooltipLabel: ['tooltipLabel'],
+        tooltipValue: ['tooltipValue'],
+        referenceLabel: ['referenceLabel'],
+        emptyState: ['emptyState'],
+    };
+
+    return composeClasses(slots, getLineChartUtilityClass, classes);
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
@@ -43,7 +65,10 @@ const CustomRefLabel = ({
     xRefLabelText,
     isOutside,
     surfaceColor,
-}: LineChartCustomRefLabelProps): JSX.Element => {
+    generatedClasses,
+}: LineChartCustomRefLabelProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+}): JSX.Element => {
     const base = useTheme();
     // `theme.vars.palette` exposes colors as `var(--mui-palette-*)` references that
     // resolve to the active color scheme in CSS/SVG; `theme.palette` is always the
@@ -74,7 +99,7 @@ const CustomRefLabel = ({
             const box = node.getBBox();
             setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
         }
-    }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height]);
+    }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height, refLineStyle]);
 
     // Text style label: Open Sans SemiBold 14px (Figma "Subtitle 2"), uses the theme text color.
     const textStyle: React.CSSProperties = {
@@ -129,6 +154,7 @@ const CustomRefLabel = ({
                     dy={isHorizontal ? 4 : 0}
                     textAnchor={textAnchor}
                     style={textStyle}
+                    className={generatedClasses.referenceLabel}
                 >
                     {labelText}
                 </text>
@@ -178,6 +204,7 @@ const CustomRefLabel = ({
                 dy={isHorizontal ? 4 : 0}
                 textAnchor={chipAnchor}
                 style={chipTextStyle}
+                className={generatedClasses.referenceLabel}
             >
                 {chipText}
             </text>
@@ -251,7 +278,10 @@ const MultiPointTooltipWithHeading = ({
     yAxisUnit,
     yAxisUnitPrefix,
     lines,
-}: LineChartMultiPointTooltipWithHeadingProps): JSX.Element | null => {
+    generatedClasses,
+}: LineChartMultiPointTooltipWithHeadingProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+}): JSX.Element | null => {
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
@@ -261,7 +291,25 @@ const MultiPointTooltipWithHeading = ({
     const getDotColor = (dataKey: string | number, fallback?: string): string | undefined =>
         lines?.find((line) => line.dataKey === dataKey)?.stroke ?? fallback;
 
-    if (active && (payload?.length ?? 0) > 0) {
+    // For predictive charts the measured series ends and the forecast series starts at the same
+    // x value (e.g. "18:00"), so recharts reports both points in the tooltip payload for that x.
+    // At that shared point the measured reading is the real value, so hide the forecast entry to
+    // avoid a duplicate row and show only the measured data.
+    const forecastLabelsToHide = new Set<string>();
+    (lines as Array<{ dataLabel1?: string; dataLabel2?: string }> | undefined)?.forEach((line) => {
+        const measuredLabel = line?.dataLabel1;
+        const forecastLabel = line?.dataLabel2;
+        if (measuredLabel && forecastLabel) {
+            const hasMeasured = payload?.some((p) => p.name === measuredLabel);
+            const hasForecast = payload?.some((p) => p.name === forecastLabel);
+            if (hasMeasured && hasForecast) {
+                forecastLabelsToHide.add(forecastLabel);
+            }
+        }
+    });
+    const visiblePayload = (payload ?? []).filter((p) => !forecastLabelsToHide.has(p.name));
+
+    if (active && visiblePayload.length > 0) {
         return (
             <Box
                 sx={{
@@ -283,6 +331,7 @@ const MultiPointTooltipWithHeading = ({
                     minWidth: '180px',
                     width: 'fit-content',
                 }}
+                className={generatedClasses.tooltip}
             >
                 <Typography
                     sx={{
@@ -292,10 +341,11 @@ const MultiPointTooltipWithHeading = ({
                         lineHeight: 'normal',
                         color: theme.palette.text.primary,
                     }}
+                    className={generatedClasses.tooltipHeading}
                 >
-                    {payload?.[0]?.payload[xAxisKey]}
+                    {visiblePayload[0]?.payload[xAxisKey]}
                 </Typography>
-                {payload?.map((line, index) => (
+                {visiblePayload.map((line, index) => (
                     <Box
                         key={`${line.dataKey}-${index}`}
                         sx={{
@@ -326,17 +376,19 @@ const MultiPointTooltipWithHeading = ({
                                     maxWidth: '160px',
                                     color: theme.palette.text.primary,
                                 }}
+                                className={generatedClasses.tooltipLabel}
                             >
-                                {payload?.[index]?.name}
+                                {line.name}
                             </Typography>
                         </Box>
                         <ChannelValue
                             key={line.dataKey}
-                            value={payload?.[index]?.value}
+                            value={line.value}
                             units={yAxisUnit}
                             prefix={yAxisUnitPrefix}
                             unitSpace="show"
                             color={theme.palette.text.primary}
+                            className={generatedClasses.tooltipValue}
                             placeholder={undefined}
                             onPointerEnterCapture={undefined}
                             onPointerLeaveCapture={undefined}
@@ -357,7 +409,10 @@ const SinglePointTooltipWithHeading = ({
     yAxisUnit,
     yAxisUnitPrefix,
     lines,
-}: SinglePointTooltipWithHeadingProps): JSX.Element | null => {
+    generatedClasses,
+}: SinglePointTooltipWithHeadingProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+}): JSX.Element | null => {
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
@@ -397,6 +452,7 @@ const SinglePointTooltipWithHeading = ({
                     minWidth: '180px',
                     width: 'fit-content',
                 }}
+                className={generatedClasses.tooltip}
             >
                 <Typography
                     sx={{
@@ -406,6 +462,7 @@ const SinglePointTooltipWithHeading = ({
                         lineHeight: 'normal',
                         color: theme.palette.text.primary,
                     }}
+                    className={generatedClasses.tooltipHeading}
                 >
                     {hoveredPayload.payload[xAxisKey]}
                 </Typography>
@@ -429,7 +486,7 @@ const SinglePointTooltipWithHeading = ({
                                 borderRadius: '50%',
                             }}
                         />
-                        <Typography>{hoveredPayload.name}</Typography>
+                        <Typography className={generatedClasses.tooltipLabel}>{hoveredPayload.name}</Typography>
                     </Box>
                     <ChannelValue
                         key={hoveredLine.dataKey}
@@ -438,6 +495,7 @@ const SinglePointTooltipWithHeading = ({
                         prefix={yAxisUnitPrefix}
                         unitSpace="show"
                         color={theme.palette.text.primary}
+                        className={generatedClasses.tooltipValue}
                         placeholder={undefined}
                         onPointerEnterCapture={undefined}
                         onPointerLeaveCapture={undefined}
@@ -449,8 +507,14 @@ const SinglePointTooltipWithHeading = ({
     return null;
 };
 
-const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+const CircleLegend = ({
+    payload,
+    generatedClasses,
+}: LineChartCustomLegendProps & { generatedClasses: Record<LineChartClassKey, string> }): JSX.Element => (
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry) => {
             const { dataKey, color, value } = entry;
             return (
@@ -462,6 +526,7 @@ const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
                         alignItems: 'center',
                         gap: '8px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Box
                         sx={{
@@ -471,7 +536,9 @@ const CircleLegend = ({ payload }: LineChartCustomLegendProps): JSX.Element => (
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{value}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {value}
+                    </Typography>
                 </Box>
             );
         })}
@@ -498,14 +565,20 @@ const CheckboxLegend = ({
     setDisable,
     checked,
     handleLegendChange,
+    generatedClasses,
 }: LineChartCheckboxLegendProps & {
     checked: boolean[];
+    generatedClasses: Record<LineChartClassKey, string>;
 }): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}>
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', paddingBottom: '16px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry, index) => {
             const { dataKey, color, value } = entry;
             return (
                 <FormControlLabel
+                    className={generatedClasses.legendItem}
                     key={dataKey}
                     control={
                         <Checkbox
@@ -542,7 +615,10 @@ const XChannelValueLabel = ({
     channelFont,
     index,
     visibleTicksCount,
-}: LineChartXChannelValueLabelProps): JSX.Element => {
+    generatedClasses,
+}: LineChartXChannelValueLabelProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+}): JSX.Element => {
     const boxWidth = 100;
     // Align the first and last labels flush with the x-axis line endpoints (per the Figma design):
     // the first tick's label is left-aligned to the start of the axis, and the last tick's label is
@@ -553,7 +629,10 @@ const XChannelValueLabel = ({
 
     return (
         <foreignObject x={boxX} y={y} width={`${boxWidth}px`} height="30px">
-            <Box sx={{ display: 'flex', justifyContent: isLast ? 'flex-end' : 'flex-start', width: '100%' }}>
+            <Box
+                sx={{ display: 'flex', justifyContent: isLast ? 'flex-end' : 'flex-start', width: '100%' }}
+                className={generatedClasses.xAxisLabel}
+            >
                 <ChannelValue
                     value={payload.value}
                     fontSize={channelFont}
@@ -575,7 +654,10 @@ const YChannelValueLabel = ({
     yAxisUnit,
     yAxisUnitPrefix,
     channelFont,
-}: LineChartYChannelValueLabelProps): JSX.Element => {
+    generatedClasses,
+}: LineChartYChannelValueLabelProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+}): JSX.Element => {
     const labelHeight = 20;
     const ypos = y - labelHeight / 2;
 
@@ -589,6 +671,7 @@ const YChannelValueLabel = ({
                     width: '100%',
                     height: '100%',
                 }}
+                className={generatedClasses.yAxisLabel}
             >
                 <ChannelValue
                     value={payload.value}
@@ -629,7 +712,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         thresholds,
         xReferenceLines,
         yReferenceLines,
+        classes = {},
     } = props;
+    const generatedClasses = useUtilityClasses({ classes });
 
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
@@ -723,7 +808,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     if (!data || data.length === 0) {
         return (
             <Box
-                className={`${size}Axis`}
+                className={`${generatedClasses.emptyState} ${size}Axis`}
                 ref={wrapperRef}
                 sx={{
                     maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
@@ -752,6 +837,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             yAxisUnit={yAxisUnit ?? ''}
                             yAxisUnitPrefix={yAxisUnitPrefix}
                             lines={activeLine}
+                            generatedClasses={generatedClasses}
                         />
                     }
                     cursor={{
@@ -773,6 +859,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             yAxisUnit={yAxisUnit ?? ''}
                             yAxisUnitPrefix={yAxisUnitPrefix}
                             lines={lines}
+                            generatedClasses={generatedClasses}
                         />
                     }
                     cursor={{
@@ -803,7 +890,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
 
     return (
         <Box
-            className={`${size}Axis`}
+            className={`${generatedClasses.root} ${size}Axis`}
             ref={wrapperRef}
             sx={{
                 maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
@@ -811,7 +898,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         >
             {legendType &&
                 (legendType === 'standard' ? (
-                    <CircleLegend payload={legendPayload} />
+                    <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                 ) : (
                     legendType === 'interactive' && (
                         <CheckboxLegend
@@ -820,6 +907,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                             setDisable={setDisable}
                             checked={checked}
                             handleLegendChange={handleLegendChange}
+                            generatedClasses={generatedClasses}
                         />
                     )
                 ))}
@@ -847,6 +935,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 x={typeof tickProps.x === 'string' ? parseFloat(tickProps.x) : tickProps.x}
                                 y={typeof tickProps.y === 'string' ? parseFloat(tickProps.y) : tickProps.y}
                                 channelFont={channelFont}
+                                generatedClasses={generatedClasses}
                             />
                         )}
                         strokeDasharray={
@@ -866,6 +955,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                 yAxisUnit={yAxisUnit ?? ''}
                                 yAxisUnitPrefix={yAxisUnitPrefix}
                                 channelFont={channelFont}
+                                generatedClasses={generatedClasses}
                             />
                         )}
                         {...(yAxisDomain
@@ -1082,6 +1172,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     xRefLabelText={refLine.label}
                                     width="100%"
                                     surfaceColor={surfaceColor}
+                                    generatedClasses={generatedClasses}
                                 />
                             }
                         />
@@ -1099,6 +1190,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     surfaceColor={surfaceColor}
                                     refLineStyle={refLine.style ?? 'text'}
                                     yRefLabelText={refLine.label}
+                                    generatedClasses={generatedClasses}
                                 />
                             }
                         />

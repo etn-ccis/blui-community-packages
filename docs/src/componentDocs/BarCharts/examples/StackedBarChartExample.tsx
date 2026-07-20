@@ -15,6 +15,7 @@ export const StackedBarChartExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       legend
+      tooltip
     />
   </ExampleShowcase>
 );

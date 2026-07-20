@@ -9,6 +9,12 @@ const thresholds = [
     { color: Colors.green[700] },
 ];
 
+const { mode, systemMode } = useColorScheme();
+const isDark = (mode === "system" ? systemMode : mode) === "dark";
+const successTagColors = isDark
+    ? { backgroundColor: alpha(Colors.green[500], 0.2), fontColor: Colors.green[200] }
+    : { backgroundColor: alpha(Colors.green[900], 0.1), fontColor: Colors.green[700] };
+
 const tooltipText = (
     <>
         High Risk: 0-60
@@ -26,16 +32,8 @@ const tooltipText = (
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
     startAngle={215}
-    height={280}
-    centerY="55%"
     belowValue="Subtitle"
-    aboveValue={
-        <ListItemTag
-            label="HEALTHY"
-            backgroundColor={\`\${Colors.green[700]}1A\`}
-            fontColor={Colors.green[700]}
-        />
-    }
+    aboveValue={<ListItemTag label="HEALTHY" {...successTagColors} />}
 />
 
 <GaugeChart
@@ -45,8 +43,6 @@ const tooltipText = (
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
     startAngle={215}
-    height={280}
-    centerY="55%"
     belowValue="Subtitle"
     aboveValue={
         <ListItemTag label="MEDIUM RISK" backgroundColor={Colors.yellow[500]} />
@@ -60,8 +56,6 @@ const tooltipText = (
     thresholdLabelVariant="info"
     tooltipText={tooltipText}
     startAngle={215}
-    height={280}
-    centerY="55%"
     belowValue="Subtitle"
     aboveValue={
         <ListItemTag label="HIGH RISK" backgroundColor={Colors.red[500]} />
@@ -71,14 +65,7 @@ const tooltipText = (
 export const GaugeChartWithInfoThreshold = (): JSX.Element => (
   <Box>
     <GaugeChartWithInfoThresholdExample />
-    <Box sx={{ pb: 2 }}>
-      Use <code>thresholdLabelVariant="info"</code> with a{" "}
-      <code>thresholds</code> array and <code>tooltipText</code> to show an info
-      icon with tooltip guidance next to the value. Pass an{" "}
-      <code>aboveValue</code> (such as a <code>ListItemTag</code>) to display a
-      status tag alongside the info icon.
-    </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="2-6,8-16" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="8-13,33" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/GaugeCharts/examples/GaugeChartWithInfoThresholdExample.tsx"

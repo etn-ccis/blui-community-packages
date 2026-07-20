@@ -3,7 +3,11 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import { useTheme } from "@mui/material/styles";
-import { SankeyDiagram, LayoutNode, LayoutFlow } from "@blui-community/bl-charts-components";
+import {
+  SankeyDiagram,
+  LayoutNode,
+  LayoutFlow,
+} from "@blui-community/bl-charts-components";
 import { ExampleShowcase } from "../../../shared";
 
 const nodes = [
@@ -16,10 +20,10 @@ const nodes = [
 ];
 
 const flows = [
-  { source: "grid",  target: "total",     value: 6000, secondaryValue: 2760 },
-  { source: "solar", target: "total",     value: 1500, secondaryValue: 45   },
-  { source: "total", target: "hvac",      value: 3200, secondaryValue: 1472 },
-  { source: "total", target: "lighting",  value: 2100, secondaryValue: 966  },
+  { source: "grid", target: "total", value: 6000, secondaryValue: 2760 },
+  { source: "solar", target: "total", value: 1500, secondaryValue: 45 },
+  { source: "total", target: "hvac", value: 3200, secondaryValue: 1472 },
+  { source: "total", target: "lighting", value: 2100, secondaryValue: 966 },
   { source: "total", target: "equipment", value: 2200, secondaryValue: 1012 },
 ];
 
@@ -50,7 +54,10 @@ const Row = ({
       <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>
         {label}
       </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
+      <Typography
+        variant="body2"
+        sx={{ fontWeight: 600, color: theme.palette.text.primary }}
+      >
         {prefix ? `${unit} ` : ""}
         {value.toLocaleString()}
         {!prefix ? ` ${unit}` : ""}
@@ -88,8 +95,19 @@ const NodeTooltipContent = ({
     >
       {/* Coloured header bar */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-        <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: node.color, flexShrink: 0 }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: node.color }}>
+        <Box
+          sx={{
+            width: 10,
+            height: 10,
+            borderRadius: "50%",
+            bgcolor: node.color,
+            flexShrink: 0,
+          }}
+        />
+        <Typography
+          variant="subtitle2"
+          sx={{ fontWeight: 700, color: node.color }}
+        >
           {node.label}
         </Typography>
       </Box>
@@ -129,9 +147,15 @@ const FlowTooltipContent = ({
         p: "12px 16px",
       }}
     >
-      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: theme.palette.text.primary }}>
+      <Typography
+        variant="subtitle2"
+        sx={{ fontWeight: 700, mb: 0.5, color: theme.palette.text.primary }}
+      >
         {flow.source.label}
-        <Box component="span" sx={{ mx: 0.75, color: theme.palette.text.disabled }}>
+        <Box
+          component="span"
+          sx={{ mx: 0.75, color: theme.palette.text.disabled }}
+        >
           →
         </Box>
         {flow.target.label}

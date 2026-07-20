@@ -396,7 +396,12 @@ const SankeyTooltip = ({
                             {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
                             {secondaryValue !== undefined &&
                                 secondaryValueLabel &&
-                                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
+                                renderRow(
+                                    secondaryValueLabel,
+                                    secondaryValue,
+                                    secondaryValueUnit,
+                                    secondaryValueUnitType
+                                )}
                         </>
                     </Box>
                 </ThemeProvider>,
@@ -435,7 +440,7 @@ const SankeyNodeShape = ({
             <>
                 <text
                     x={node.x + nodeWidth + 8}
-                    y={node.y + node.height / 2}
+                    y={node.y + node.height / 2 + (showNodeValues ? -10 : 0)}
                     dominantBaseline="middle"
                     style={{
                         fontFamily,
@@ -452,7 +457,7 @@ const SankeyNodeShape = ({
                 {showNodeValues && (
                     <text
                         x={node.x + nodeWidth + 8}
-                        y={node.y + node.height / 2 + 20}
+                        y={node.y + node.height / 2 + 10}
                         dominantBaseline="middle"
                         style={{
                             fontFamily,

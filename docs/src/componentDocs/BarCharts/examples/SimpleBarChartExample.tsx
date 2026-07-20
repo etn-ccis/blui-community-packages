@@ -11,6 +11,7 @@ export const SimpleBarChartExample = (): JSX.Element => (
       yAxisUnit="W"
       size="large"
       bars={[{ dataKey: "Battery" }]}
+      tooltip
     />
   </ExampleShowcase>
 );

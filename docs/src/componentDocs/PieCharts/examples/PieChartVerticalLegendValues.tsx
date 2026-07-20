@@ -19,11 +19,6 @@ const codeSnippet = `const data = [
 export const PieChartVerticalLegendValues = (): JSX.Element => (
   <Box>
     <PieChartVerticalLegendValuesExample />
-    <Box sx={{ pb: 2 }}>
-      Setting <code>legendValuesPosition=&quot;vertical&quot;</code> stacks the
-      value and unit directly below each legend label, keeping the layout
-      compact within the chart&apos;s normal width.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="11" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
   </Box>

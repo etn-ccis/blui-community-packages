@@ -17,6 +17,7 @@ export const RefLineBarChartExample = (): JSX.Element => (
       yRefLineValue={500}
       yRefLineStyle="text"
       xRefLineStyle="text"
+      tooltip
     />
   </ExampleShowcase>
 );
