@@ -1,5 +1,6 @@
 import { AxisInterval } from 'recharts/types/util/types';
 import { ChartUnderlayProps } from './ChartUnderlay';
+import { LineChartClasses } from './LineChartClasses';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -55,6 +56,9 @@ type CommonLineChartProps = {
 
     // yReferenceLines for lines, reference lines and labels
     yReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+
+    // Override or extend styles applied to the component
+    classes?: LineChartClasses;
 };
 
 type StandardLine = {
