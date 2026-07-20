@@ -3,10 +3,13 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { SimpleBarChartExample } from "./SimpleBarChartExample";
 
-const codeSnippet = `<Barchart
+const codeSnippet = `<BarChart
     data={data}
-    xAxisKey='name'
-    bars={[{ dataKey: 'Battery' }]}
+    xAxisKey="name"
+    yAxisUnit="W"
+    size="large"
+    bars={[{ dataKey: "Battery" }]}
+    tooltip
 />`;
 
 export const SimpleBarChart = (): JSX.Element => (
@@ -18,7 +21,7 @@ export const SimpleBarChart = (): JSX.Element => (
       the xAxisKey is set as 'name', and the bars prop (an array of objects) is
       defined accordingly.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="3-4" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="2-6" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/SimpleBarChartExample.tsx"

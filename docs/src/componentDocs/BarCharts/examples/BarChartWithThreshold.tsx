@@ -7,9 +7,9 @@ const codeSnippet = `<BarChart
     data={data}
     xAxisKey="name"
     yAxisUnit="W"
+    size="large"
     bars={[{ dataKey: "Battery" }]}
     threshold={3000}
-    thresholdColor="#F44336"
     tooltip
     legend
 />`;
@@ -23,7 +23,7 @@ export const BarChartWithThreshold = (): JSX.Element => (
       colored with the <b>thresholdColor</b> (defaults to a danger/red color).
       This is useful for highlighting values that exceed a target or limit.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="6-7" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/BarChartWithThresholdExample.tsx"
