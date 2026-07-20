@@ -79,7 +79,7 @@ export const pageDefinitions: RouteConfig[] = [
         path: "brightlayer-charts/",
         pages: [
           {
-            title: "Bar Chart",
+            title: "Bar Charts",
             path: "bar-charts/",
             element: <ComponentPreviewPage title={"Bar Chart"} />,
             children: [
@@ -101,7 +101,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Line Chart",
+            title: "Line Charts",
             path: "line-charts/",
             element: <ComponentPreviewPage title={"Line Chart"} />,
             children: [
@@ -124,7 +124,7 @@ export const pageDefinitions: RouteConfig[] = [
           },
 
           {
-            title: "Pie Chart",
+            title: "Pie Charts",
             path: "pie-charts/",
             element: <ComponentPreviewPage title={"Pie Chart"} />,
             children: [
@@ -146,7 +146,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Gauge Chart",
+            title: "Gauge Charts",
             path: "gauge-charts/",
             element: <ComponentPreviewPage title={"Gauge Chart"} />,
             children: [
