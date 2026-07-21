@@ -16,7 +16,12 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar, LineBarComposedChartClasses } from './types';
+import {
+    LineBarComposedChartProps,
+    LineBarComposedChartLine,
+    LineBarComposedChartBar,
+    LineBarComposedChartClasses,
+} from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
@@ -326,7 +331,14 @@ type YChannelValueLabelProps = {
     channelFont: number;
 };
 
-const YChannelValueLabel = ({ y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, channelFont }: YChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    channelFont,
+}: YChannelValueLabelProps): JSX.Element => {
     const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
     const ypos = numY - labelHeight / 2;
@@ -451,7 +463,15 @@ type HorizontalXValueLabelProps = {
     channelFont: number;
 };
 
-const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix, channelFont }: HorizontalXValueLabelProps): JSX.Element => {
+const HorizontalXValueLabel = ({
+    x,
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    channelFont,
+}: HorizontalXValueLabelProps): JSX.Element => {
     const numX = typeof x === 'number' ? x : Number(x);
     const numY = typeof y === 'number' ? y : Number(y);
     const prefix = yAxisUnitPrefix || '';
@@ -941,8 +961,16 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
-        <Box data-testid="line-bar-chart" className={`blui-LineBarComposedChart-root ${classes?.root || ''}`} sx={sx} style={style}>
-            <Box className={`blui-LineBarComposedChart-chartContainer ${size}Axis ${classes?.chartContainer || ''}`} sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}>
+        <Box
+            data-testid="line-bar-chart"
+            className={`blui-LineBarComposedChart-root ${classes?.root || ''}`}
+            sx={sx}
+            style={style}
+        >
+            <Box
+                className={`blui-LineBarComposedChart-chartContainer ${size}Axis ${classes?.chartContainer || ''}`}
+                sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}
+            >
                 {showLegend &&
                     (legendType === 'circle' ? (
                         <CircleLegend payload={legendPayload} />
