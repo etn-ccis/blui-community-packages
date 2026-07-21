@@ -6,7 +6,6 @@ const codeSnippet = `<GaugeChart
     value={83452}
     max={115000}
     unit="kW"
-    color="#005EB8"
     startAngle={200}
   />`;
 
