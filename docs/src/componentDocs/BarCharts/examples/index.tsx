@@ -7,3 +7,4 @@ export * from "./RefLineBarChart";
 export * from "./FullConfigBarChart";
 export * from "./BarChartWithThreshold";
 export * from "./BarChartWithThresholdZones";
+export * from "./EmptyStateBarChart";

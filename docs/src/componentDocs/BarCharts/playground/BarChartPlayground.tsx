@@ -1,6 +1,5 @@
 import React from "react";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import {
   InputConfig,
   PreviewComponent,
@@ -239,45 +238,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "emptyStateContent",
-    type: "select",
-    typeLabel: "ReactNode",
-    description: "Content to display when data array is empty",
+    id: "showEmptyState",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
-    options: [
-      { label: "None", value: "none" },
-      { label: "Simple Text", value: "text" },
-      { label: "Styled Box", value: "box" },
-    ],
-    initialValue: "none",
+    defaultValue: false,
     category: "Optional Props",
   },
 ];
-
-const getEmptyStateContent = (value: string): React.ReactNode => {
-  switch (value) {
-    case "text":
-      return <Typography color="text.secondary">No data available</Typography>;
-    case "box":
-      return (
-        <Box
-          sx={{
-            p: 4,
-            textAlign: "center",
-            bgcolor: "action.hover",
-            borderRadius: 1,
-          }}
-        >
-          <Typography variant="h6">No Data</Typography>
-          <Typography color="text.secondary">
-            Please provide data to display the chart
-          </Typography>
-        </Box>
-      );
-    default:
-      return undefined;
-  }
-};
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
   const {
@@ -299,13 +269,13 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     barGap,
     barSize,
     gridLineCount,
-    emptyStateContent,
+    showEmptyState,
     ...rest
   } = data;
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
-        data={chartData}
+        data={showEmptyState ? [] : chartData}
         bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
@@ -327,7 +297,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         barGap={barGap}
         barSize={barSize}
         gridLineCount={gridLineCount}
-        emptyStateContent={getEmptyStateContent(emptyStateContent)}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -391,7 +360,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisKey="name"
     yAxisUnit="W"
     size="${data.size}"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: ["showEmptyState"] })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
