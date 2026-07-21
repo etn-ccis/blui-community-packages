@@ -31,6 +31,9 @@
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
 | `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |
 | `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
+| `sx`            | The system prop that allows defining system overrides as well as additional CSS styles. | `SxProps<Theme>` | No |       |
+| `style`         | Inline styles applied to the root element.                                  | `CSSProperties` | No |            |
+| `classes`       | Override or extend the styles applied to the component. See CSS classes below. | `LineBarComposedChartClasses` | No | |
 
 ## Bar Series Configuration
 
@@ -59,3 +62,16 @@ Configuration for each line series.
 | `dot`    | Whether to show dots on the line (default: true)                            | `boolean`| `true`  |
 | `yAxisId`| Which Y-axis this line should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'right'` |
 | `unit`   | Unit label for this specific line (overrides axis unit in tooltip)          | `string` |         |
+
+### Style Overrides
+
+You can override the default styles using the `sx` prop, passing a `classes` prop with keys from the Name column below, or using the Global CSS Class in your main stylesheet. The component also automatically applies a class based on the `size` prop.
+
+| Name           | Global CSS Class | Description                                              |
+| :------------- | :--------------- | :------------------------------------------------------- |
+| root           | .blui-LineBarComposedChart-root | Styles applied to the root element |
+| chartContainer | .blui-LineBarComposedChart-chartContainer | Styles applied to the chart container element |
+| smallAxis      | .smallAxis       | Styles applied to the chart container when size='small'  |
+| mediumAxis     | .mediumAxis      | Styles applied to the chart container when size='medium' |
+| largeAxis      | .largeAxis       | Styles applied to the chart container when size='large'  |
+

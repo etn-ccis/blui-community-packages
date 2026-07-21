@@ -16,7 +16,7 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
+import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar, LineBarComposedChartClasses } from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
@@ -688,6 +688,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         barGap = 4,
         showRightYAxis = true,
         yAxisRightUnit,
+        sx,
+        style,
+        classes,
     } = props;
 
     const base = useTheme();
@@ -789,8 +792,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
-        <Box data-testid="line-bar-chart">
-            <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}>
+        <Box data-testid="line-bar-chart" className={`blui-LineBarComposedChart-root ${classes?.root || ''}`} sx={sx} style={style}>
+            <Box className={`blui-LineBarComposedChart-chartContainer ${size}Axis ${classes?.chartContainer || ''}`} sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}>
                 {showLegend &&
                     (legendType === 'circle' ? (
                         <CircleLegend payload={legendPayload} />

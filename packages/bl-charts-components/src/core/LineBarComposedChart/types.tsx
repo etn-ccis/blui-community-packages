@@ -1,3 +1,15 @@
+import { SxProps, Theme } from '@mui/material/styles';
+
+/**
+ * Style class keys for the LineBarComposedChart component
+ */
+export type LineBarComposedChartClasses = {
+    /** Styles applied to the root element */
+    root?: string;
+    /** Styles applied to the chart container element */
+    chartContainer?: string;
+};
+
 /**
  * Configuration for a bar series in the LineBarComposedChart
  */
@@ -88,4 +100,10 @@ export type LineBarComposedChartProps = {
     showRightYAxis?: boolean;
     /** Unit for the right Y axis values */
     yAxisRightUnit?: string;
+    /** The system prop that allows defining system overrides as well as additional CSS styles */
+    sx?: SxProps<Theme>;
+    /** Inline styles applied to the root element */
+    style?: React.CSSProperties;
+    /** Override or extend the styles applied to the component */
+    classes?: LineBarComposedChartClasses;
 };
