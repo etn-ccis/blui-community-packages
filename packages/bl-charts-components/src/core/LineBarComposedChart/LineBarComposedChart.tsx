@@ -16,12 +16,7 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import {
-    LineBarComposedChartProps,
-    LineBarComposedChartLine,
-    LineBarComposedChartBar,
-    LineBarComposedChartClasses,
-} from './types';
+import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
