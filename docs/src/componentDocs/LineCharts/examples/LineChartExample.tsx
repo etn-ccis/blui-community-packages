@@ -24,9 +24,9 @@ export const LineChartExample = (): JSX.Element => (
       yAxisUnitPrefix={false}
       yAxisDomain={[0, 180]}
       lines={[
-        { dataKey: "Legend 1", stroke: "#005EB8" },
-        { dataKey: "Legend 2", stroke: "#A5B51C" },
-        { dataKey: "Legend 3", stroke: "#E2721A" },
+        { dataKey: "Legend 1" },
+        { dataKey: "Legend 2" },
+        { dataKey: "Legend 3" },
       ]}
     />
   </ExampleShowcase>
