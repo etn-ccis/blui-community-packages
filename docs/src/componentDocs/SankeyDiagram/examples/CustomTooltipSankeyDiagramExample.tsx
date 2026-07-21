@@ -2,12 +2,8 @@ import React from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
-import { useTheme } from "@mui/material/styles";
-import {
-  SankeyDiagram,
-  LayoutNode,
-  LayoutFlow,
-} from "@blui-community/bl-charts-components";
+
+import { SankeyDiagram, LayoutNode, LayoutFlow } from "@blui-community/bl-charts-components";
 import { ExampleShowcase } from "../../../shared";
 
 const nodes = [
@@ -40,9 +36,7 @@ const Row = ({
   value: number;
   unit: string;
   prefix?: boolean;
-}): JSX.Element => {
-  const theme = useTheme();
-  return (
+}): JSX.Element => (
     <Box
       sx={{
         display: "flex",
@@ -51,20 +45,16 @@ const Row = ({
         gap: 2,
       }}
     >
-      <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>
-      <Typography
-        variant="body2"
-        sx={{ fontWeight: 600, color: theme.palette.text.primary }}
-      >
+      <Typography variant="body2" sx={{ fontWeight: 600, color: "text.primary" }}>
         {prefix ? `${unit} ` : ""}
         {value.toLocaleString()}
         {!prefix ? ` ${unit}` : ""}
       </Typography>
     </Box>
-  );
-};
+);
 
 // ---------------------------------------------------------------------------
 // Node tooltip content
@@ -75,9 +65,7 @@ const NodeTooltipContent = ({
 }: {
   node: LayoutNode;
   position: { left: number; top: number };
-}): JSX.Element => {
-  const theme = useTheme();
-  return (
+}): JSX.Element => (
     <Box
       sx={{
         position: "fixed",
@@ -86,7 +74,7 @@ const NodeTooltipContent = ({
         pointerEvents: "none",
         zIndex: 9999,
         minWidth: 220,
-        bgcolor: theme.palette.background.paper,
+        bgcolor: "background.paper",
         border: `2px solid ${node.color}`,
         borderRadius: "6px",
         boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
@@ -117,8 +105,7 @@ const NodeTooltipContent = ({
         <Row label="CO₂" value={node.secondaryValue} unit="kg CO₂e" />
       )}
     </Box>
-  );
-};
+);
 
 // ---------------------------------------------------------------------------
 // Flow tooltip content
@@ -129,9 +116,7 @@ const FlowTooltipContent = ({
 }: {
   flow: LayoutFlow;
   position: { left: number; top: number };
-}): JSX.Element => {
-  const theme = useTheme();
-  return (
+}): JSX.Element => (
     <Box
       sx={{
         position: "fixed",
@@ -140,22 +125,17 @@ const FlowTooltipContent = ({
         pointerEvents: "none",
         zIndex: 9999,
         minWidth: 240,
-        bgcolor: theme.palette.background.paper,
-        border: `1px dashed ${theme.palette.divider}`,
+        bgcolor: "background.paper",
+        border: "1px dashed",
+        borderColor: "divider",
         borderRadius: "6px",
         boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
         p: "12px 16px",
       }}
     >
-      <Typography
-        variant="subtitle2"
-        sx={{ fontWeight: 700, mb: 0.5, color: theme.palette.text.primary }}
-      >
+      <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5, color: "text.primary" }}>
         {flow.source.label}
-        <Box
-          component="span"
-          sx={{ mx: 0.75, color: theme.palette.text.disabled }}
-        >
+        <Box component="span" sx={{ mx: 0.75, color: "text.disabled" }}>
           →
         </Box>
         {flow.target.label}
@@ -177,8 +157,7 @@ const FlowTooltipContent = ({
         </>
       )}
     </Box>
-  );
-};
+);
 
 // ---------------------------------------------------------------------------
 // Example component
