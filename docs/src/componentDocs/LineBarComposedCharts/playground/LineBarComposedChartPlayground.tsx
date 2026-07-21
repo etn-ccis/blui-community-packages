@@ -219,8 +219,9 @@ const inputConfig: InputConfig = [
     label: "yAxisRightUnit",
     type: "string",
     typeLabel: "string",
-    description: "Fallback unit label for the right Y-axis",
+    description: "Fallback unit label for the right Y-axis (used when line has no unit)",
     required: false,
+    initialValue: "℃",
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -264,7 +265,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         lines={[
           {
             dataKey: "Temperature",
-            unit: "℃",
             yAxisId: "right",
             stroke: dataVisLightPalette.sunset,
           },
@@ -312,7 +312,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       { dataKey: "Production", unit: "kWh", fill: dataVisLightPalette.teal }
     ]}
     lines={[
-      { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: dataVisLightPalette.sunset },
+      { dataKey: "Temperature", yAxisId: "right", stroke: dataVisLightPalette.sunset },
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
