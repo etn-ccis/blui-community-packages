@@ -16,7 +16,7 @@ const levelColors = [
 <GlobalStyles
     styles={(theme) => ({
         ".my-sankey-tooltip": {
-            "& *": { color: \`\${theme.palette.primary.main} !important\` },
+            "& *": { color: \`\${theme.vars?.palette.primary.main ?? theme.palette.primary.main} !important\` },
         },
     })}
 />

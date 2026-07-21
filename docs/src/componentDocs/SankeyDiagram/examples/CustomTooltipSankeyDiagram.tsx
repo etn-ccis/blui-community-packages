@@ -8,6 +8,10 @@ const codeSnippet = `import { SankeyDiagram, LayoutNode, LayoutFlow } from '@blu
 // Minimal sub-components for node and flow hover states.
 // They receive the pre-computed viewport-safe position from the context
 // and are responsible for their own sizing, background, and layout.
+// Use MUI sx string tokens (e.g. 'background.paper', 'text.primary') instead
+// of interpolating theme.palette.* values — with CssVarsProvider, the latter
+// always returns the light-mode hex, while sx tokens resolve to CSS variables
+// that follow the active color scheme automatically.
 
 const NodeTooltipContent = ({ node, position }) => (
     <Box
@@ -46,14 +50,17 @@ const FlowTooltipContent = ({ flow, position }) => (
             zIndex: 9999,
             minWidth: 240,
             bgcolor: 'background.paper',
-            border: '1px dashed divider',
+            border: '1px dashed',
+            borderColor: 'divider',
             borderRadius: '6px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
             p: '12px 16px',
         }}
     >
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-            {flow.source.label} → {flow.target.label}
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+            {flow.source.label}
+            <Box component="span" sx={{ mx: 0.75, color: 'text.disabled' }}>→</Box>
+            {flow.target.label}
         </Typography>
         <Divider sx={{ my: 1 }} />
         <Row label="Energy transferred" value={flow.value} unit="kWh" />
