@@ -614,34 +614,91 @@ type CustomRefLabelProps = {
     xRefLabelText?: string;
     isOutside?: boolean;
     size?: 'small' | 'medium' | 'large';
+    labelStyle?: React.CSSProperties;
+    backgroundStyle?: {
+        fill?: string;
+        fillOpacity?: number;
+        stroke?: string;
+        strokeWidth?: number;
+        strokeOpacity?: number;
+        rx?: number;
+        ry?: number;
+        width?: number;
+        height?: number;
+    };
 };
 
 const CustomRefLabel = ({
     refLineStyle,
     pos,
-    viewBox = { x: 0, y: 0, width: 0, height: 0 },
+    viewBox,
     yRefLabelText,
     xRefLabelText,
     isOutside,
+    labelStyle,
+    backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
     const base = useTheme();
     // `theme.vars.palette` resolves colors to the active color scheme via
     // `var(--mui-palette-*)`; `theme.palette` is always the default (light) scheme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+
+    // Default viewBox values if not provided
+    const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    // Calculate yLabelX position based on viewBox width and isOutside flag
+    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+
     const positionRef = (): number => {
         if (isOutside) {
-            return viewBox.width + 60;
+            return vb.width + 60;
         }
-        return viewBox.width - 10;
+        return vb.width - 10;
+    };
+
+    // Calculate dynamic chip width based on text length
+    const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
+    const textLength = labelText?.length || 0;
+    // Max characters before truncation (approximately 100 chars fits in ~612px)
+    const maxChars = 100;
+    const maxChipWidth = 612;
+    // Truncate text with ellipsis if too long
+    const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
+    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
+    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
+
+    const defaultTextStyle: React.CSSProperties = {
+        fontFamily: theme.typography.fontFamily as string,
+        fontStyle: 'normal',
+        fontWeight: '600',
+        fontSize: '12px',
+        lineHeight: '16px',
+        textAlign: 'center',
     };
 
     return !refLineStyle || refLineStyle === 'text' ? (
         <g>
+            {backgroundStyle && (
+                <rect
+                    x={pos === 'y' ? positionRef() - (backgroundStyle.width ?? 60) : vb.x - 30}
+                    y={pos === 'y' ? vb.y - 8 : vb.y + 20}
+                    width={backgroundStyle.width ?? 60}
+                    height={backgroundStyle.height ?? 20}
+                    fill={backgroundStyle.fill ?? '#ffffff'}
+                    fillOpacity={backgroundStyle.fillOpacity ?? 1}
+                    stroke={backgroundStyle.stroke}
+                    strokeWidth={backgroundStyle.strokeWidth}
+                    strokeOpacity={backgroundStyle.strokeOpacity}
+                    rx={backgroundStyle.rx}
+                    ry={backgroundStyle.ry}
+                />
+            )}
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
-                dy={pos === 'y' ? 3 : 3}
-                dx={pos === 'y' ? 0 : -25}
+                x={pos === 'y' ? yLabelX : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                dy={pos === 'y' ? 3 : 0}
+                dx={pos === 'y' ? 0 : 0}
+                textAnchor={pos === 'y' ? 'end' : 'middle'}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
                 strokeWidth={3}
@@ -649,43 +706,47 @@ const CustomRefLabel = ({
                 strokeLinecap="round"
                 paintOrder="stroke fill"
                 style={{
-                    fontFamily: 'Open Sans',
+                    fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
                     fontStyle: 'normal',
                     fontWeight: 700,
                     lineHeight: '16px',
                     letterSpacing: '0.2px',
+                    ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     ) : (
         <g>
             <rect
-                x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 20}
-                width={70}
-                height={30}
-                rx={15}
-                fill="#424e54"
+                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
+                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
+                width={backgroundStyle?.width ?? calculatedChipWidth}
+                height={backgroundStyle?.height ?? 18}
+                rx={backgroundStyle?.rx ?? 0}
+                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
+                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                stroke={backgroundStyle?.stroke}
+                strokeWidth={backgroundStyle?.strokeWidth}
+                strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
-                fill="#ffffff"
-                dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : -23}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={theme.palette.background.paper}
+                dy={0}
+                dx={0}
                 style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
+                    ...defaultTextStyle,
+                    fill: theme.palette.background.paper,
+                    ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     );
