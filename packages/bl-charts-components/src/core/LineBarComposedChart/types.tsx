@@ -108,6 +108,8 @@ export type LineBarComposedChartProps = {
     thresholdZones?: LineBarComposedChartThresholdZone[];
     /** Gap between bars in grouped bar chart */
     barGap?: number;
+    /** Size (width for vertical, height for horizontal) of each bar in pixels */
+    barSize?: number;
     /** Whether to show a secondary Y axis on the right side */
     showRightYAxis?: boolean;
     /** Unit for the right Y axis values */

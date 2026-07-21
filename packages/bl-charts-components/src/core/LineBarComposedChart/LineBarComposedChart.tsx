@@ -780,6 +780,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
+        barSize = 24,
         showRightYAxis = true,
         yAxisRightUnit,
         yAxisRightUnitPrefix,
@@ -912,7 +913,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={24}
+                        barSize={barSize}
                         height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
                         data={data}
                         style={{ cursor: mouseLeave ? 'default' : 'pointer' }}
