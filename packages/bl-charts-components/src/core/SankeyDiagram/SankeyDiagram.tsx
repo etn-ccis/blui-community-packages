@@ -396,7 +396,12 @@ const SankeyTooltip = ({
                             {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
                             {secondaryValue !== undefined &&
                                 secondaryValueLabel &&
-                                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
+                                renderRow(
+                                    secondaryValueLabel,
+                                    secondaryValue,
+                                    secondaryValueUnit,
+                                    secondaryValueUnitType
+                                )}
                         </>
                     </Box>
                 </ThemeProvider>,

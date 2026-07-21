@@ -215,8 +215,13 @@ const CustomRefLabel = ({
     // Calculate dynamic chip width based on text length
     const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
     const textLength = labelText?.length || 0;
-    // Approximate width: ~6px per character + 22px padding for chip style
-    const calculatedChipWidth = Math.max(50, textLength * 6 + 22);
+    // Max characters before truncation (approximately 100 chars fits in ~612px)
+    const maxChars = 100;
+    const maxChipWidth = 612;
+    // Truncate text with ellipsis if too long
+    const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
+    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
+    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
     const defaultTextStyle: React.CSSProperties = {
         fontFamily: theme.typography.fontFamily as string,
@@ -245,18 +250,17 @@ const CustomRefLabel = ({
                 />
             )}
             <text
-                x={pos === 'y' ? yLabelX : vb.x - 4}
+                x={pos === 'y' ? yLabelX : vb.x}
                 y={pos === 'y' ? vb.y : vb.y + 20}
                 dy={pos === 'y' ? 3 : 0}
                 dx={pos === 'y' ? 0 : 0}
-                textAnchor={pos === 'y' ? 'end' : undefined}
+                textAnchor={pos === 'y' ? 'end' : 'middle'}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
                 strokeWidth={3}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 paintOrder="stroke fill"
-                transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}
                 style={{
                     fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
@@ -267,37 +271,38 @@ const CustomRefLabel = ({
                     ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     ) : (
-        <g transform={pos === 'x' ? `rotate(90, ${vb.x - 4}, ${vb.y + 20})` : undefined}>
+        <g>
             <rect
-                x={pos === 'y' ? yLabelX - (backgroundStyle?.width ?? calculatedChipWidth) : vb.x - 16}
-                y={pos === 'y' ? vb.y - 15 : vb.y + 5}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
+                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
                 width={backgroundStyle?.width ?? calculatedChipWidth}
-                height={backgroundStyle?.height ?? 30}
-                rx={backgroundStyle?.rx ?? 15}
-                fill={backgroundStyle?.fill ?? '#424e54'}
+                height={backgroundStyle?.height ?? 18}
+                rx={backgroundStyle?.rx ?? 0}
+                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
                 fillOpacity={backgroundStyle?.fillOpacity ?? 1}
                 stroke={backgroundStyle?.stroke}
                 strokeWidth={backgroundStyle?.strokeWidth}
                 strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? yLabelX - 12 : vb.x - 4}
-                y={pos === 'y' ? vb.y + 4 : vb.y + 25}
-                textAnchor={pos === 'y' ? 'end' : 'start'}
-                fill="#111"
-                dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : -23}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={theme.palette.background.paper}
+                dy={0}
+                dx={0}
                 style={{
                     ...defaultTextStyle,
-                    fill: '#ffffff',
+                    fill: theme.palette.background.paper,
                     ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     );
@@ -689,15 +694,21 @@ const MultiPointTooltipWithHeading = ({
                                     borderRadius: '50%',
                                 }}
                             />
-                            <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>{payload[index]?.name}</Box>
+                            {formattedValue === null && (
+                                <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
+                                    {payload[index]?.name}
+                                </Box>
+                            )}
                             <Box
                                 sx={{
-                                    paddingLeft: '50px',
+                                    paddingLeft: formattedValue !== null ? '10px' : '50px',
                                     bottom: '3px',
                                     position: 'relative',
-                                    float: 'right',
-                                    marginLeft: 'auto',
-                                    marginRight: 0,
+                                    ...(formattedValue === null && {
+                                        float: 'right',
+                                        marginLeft: 'auto',
+                                        marginRight: 0,
+                                    }),
                                 }}
                             >
                                 {formattedValue !== null ? (
@@ -736,25 +747,40 @@ const MultiPointTooltipWithHeading = ({
                         }}
                     >
                         <ThresholdIcon color={theme.palette.text.primary} />
-                        <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
+                        {!tooltipFormatter && (
+                            <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
+                        )}
                         <Box
                             sx={{
-                                paddingLeft: '50px',
+                                paddingLeft: tooltipFormatter ? '10px' : '50px',
                                 position: 'relative',
-                                float: 'right',
-                                marginLeft: 'auto',
-                                marginRight: 0,
+                                ...(!tooltipFormatter && {
+                                    float: 'right',
+                                    marginLeft: 'auto',
+                                    marginRight: 0,
+                                }),
                             }}
                         >
-                            <ChannelValue
-                                value={threshold}
-                                units={yAxisUnit}
-                                unitSpace="show"
-                                color={theme.palette.text.primary}
-                                placeholder={undefined}
-                                onPointerEnterCapture={undefined}
-                                onPointerLeaveCapture={undefined}
-                            />
+                            {tooltipFormatter ? (
+                                <Typography
+                                    sx={{
+                                        color: theme.palette.text.primary,
+                                        fontSize: '16px',
+                                    }}
+                                >
+                                    {tooltipFormatter(threshold, 'threshold', payload[0]?.payload || {})}
+                                </Typography>
+                            ) : (
+                                <ChannelValue
+                                    value={threshold}
+                                    units={yAxisUnit}
+                                    unitSpace="show"
+                                    color={theme.palette.text.primary}
+                                    placeholder={undefined}
+                                    onPointerEnterCapture={undefined}
+                                    onPointerLeaveCapture={undefined}
+                                />
+                            )}
                         </Box>
                     </Box>
                 )}
@@ -790,7 +816,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
-        showCursor = false,
+        barSize = 24,
         yAxisUnitPrefix,
         yAxisUnitSuffix,
         yAxisValueFormatter,
@@ -823,8 +849,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
           : [3, 3, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState<boolean[]>(() => Array(bars.length).fill(true));
-    const [focusBar, setFocusBar] = useState<number | null>(null);
-    const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
 
     // Calculate dimensions early so they're available for empty state
@@ -927,15 +951,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const tooltipon = tooltip && (
         <Tooltip
             wrapperStyle={{ outline: 'none', visibility: isHoveringBar ? 'visible' : 'hidden' }}
-            cursor={
-                showCursor
-                    ? {
-                          stroke: theme.palette.text.primary,
-                          strokeWidth: 1,
-                          strokeDasharray: '6 6',
-                      }
-                    : false
-            }
+            cursor={false}
             filterNull
             content={
                 CustomTooltipContent ? (
@@ -1014,7 +1030,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={24}
+                        barSize={barSize}
                         height={size === 'large' ? 600 : size === 'medium' ? 355 : 255}
                         data={data}
                         stackOffset="sign"
@@ -1022,17 +1038,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             right: 80,
                             top: 18,
                             left: isHorizontal ? 56 : 16,
-                        }}
-                        onMouseMove={(state) => {
-                            if (state?.isTooltipActive) {
-                                setFocusBar(
-                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
-                                );
-                                setMouseLeave(false);
-                            } else {
-                                setFocusBar(null);
-                                setMouseLeave(true);
-                            }
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
@@ -1183,26 +1188,24 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                 />
                                             )}
                                         >
-                                            {data.map((entry, idx) => (
-                                                <Cell
-                                                    opacity={focusBar !== idx || mouseLeave ? '100%' : '70%'}
-                                                    key={`${entry[xAxisKey]}${bar.dataKey}`}
-                                                />
+                                            {data.map((entry) => (
+                                                <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
                                             ))}
                                         </Bar>
                                     );
                                 })}
                         {xRefLineValue !== undefined && (
                             <ReferenceLine
-                                x={xRefLineValue}
+                                x={isHorizontal ? undefined : xRefLineValue}
+                                y={isHorizontal ? xRefLineValue : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         refLineStyle={xRefLineStyle || 'text'}
-                                        pos="x"
-                                        yRefLabelText={yRefLabelText}
-                                        xRefLabelText={xRefLabelText}
+                                        pos={isHorizontal ? 'y' : 'x'}
+                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
+                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
                                         width="100%"
                                         isOutside={false}
                                         size={size}
@@ -1212,16 +1215,18 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         )}
                         {yRefLineValue !== undefined && (
                             <ReferenceLine
-                                y={yRefLineValue}
+                                y={isHorizontal ? undefined : yRefLineValue}
+                                x={isHorizontal ? yRefLineValue : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        pos="y"
+                                        pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
                                         refLineStyle={yRefLineStyle || 'text'}
                                         size={size}
-                                        yRefLabelText={yRefLabelText}
+                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
+                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
                                         width="100%"
                                     />
                                 }

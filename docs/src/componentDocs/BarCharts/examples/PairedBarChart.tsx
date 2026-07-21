@@ -3,12 +3,18 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { PairedBarChartExample } from "./PairedBarChartExample";
 
-const codeSnippet = `<Barchart
-    ...
+const codeSnippet = `<BarChart
+    data={data}
+    xAxisKey="name"
+    yAxisUnit="W"
+    size="large"
     bars={[
-        {dataKey: 'Battery', stroke: '#0088f2', stackId: 'a'}, 
-        {dataKey: 'EV Charger', stroke: '#f0cb2f', stackId: 'b'}
+        { dataKey: "Battery", stackId: "a" },
+        { dataKey: "EV Charger", stroke: dataVisLightPalette.citron, stackId: "b" },
     ]}
+    barGap={4}
+    tooltip
+    legend
 />`;
 
 export const PairedBarChart = (): JSX.Element => (
@@ -19,7 +25,7 @@ export const PairedBarChart = (): JSX.Element => (
       has a <b>unique stackId</b>. For instance, the Battery bar is assigned the
       stackId 'a', while the EV Charger bar is assigned the stackId 'b':
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="4-5" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="6-9" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/PairedBarChartExample.tsx"
