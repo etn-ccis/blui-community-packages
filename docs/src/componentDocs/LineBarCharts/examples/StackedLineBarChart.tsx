@@ -21,12 +21,6 @@ const codeSnippet = `<LineBarChart
 export const StackedLineBarChart = (): JSX.Element => (
   <Box>
     <StackedLineBarChartExample />
-    <Box sx={{ pb: 2 }}>
-      Use the <b>stackId</b> prop on bar series to stack them on top of each
-      other. Bars with the same <code>stackId</code> will be combined into a
-      single stacked bar. Each bar and line can have its own <b>unit</b> that
-      displays in tooltips, enabling multi-unit visualization.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="5-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}

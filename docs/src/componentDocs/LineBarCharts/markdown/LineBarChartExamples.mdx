@@ -23,11 +23,11 @@ export const LineBarChartExamples = ({ section }) => {
   return (
     <>
       <h2 id="Simple_Line_Bar_Chart">Simple Line Bar Chart</h2>
-      <p>The <code>&lt;LineBarChart&gt;</code> component combines bar and line visualizations in a single chart using Recharts' ComposedChart. This is useful for displaying related data that benefits from different visual representations, such as showing actual values as bars and trends or targets as lines.</p>
+      <p>The <code>&lt;LineBarChart&gt;</code> component combines bar and line visualizations in a single chart using Recharts's ComposedChart, with support for <b>dual Y-axes</b> and <b>per-series units</b>. Bars and lines can be assigned to different axes (left, right, right2, etc.) and each series can have its own unit that displays in tooltips. This example shows energy consumption (bar) on the left axis and environmental data (lines) on the right axes.</p>
       <SimpleLineBarChart />
 
       <h2 id="Stacked_Line_Bar_Chart">Stacked Bar Chart with Lines</h2>
-      <p>Use the <code>stackId</code> prop on bar series to stack them on top of each other. This is useful for showing cumulative values while overlaying trend lines for comparison.</p>
+      <p>Use the <code><b>stackId</b></code> prop on bar series to stack them on top of each other. Bars with the same <code><b>stackId</b></code> will be combined into a single stacked bar. Each bar and line can have its own <code><b>unit</b></code> that displays in tooltips, enabling multi-unit visualization.</p>
       <StackedLineBarChart />
     </>
   );
