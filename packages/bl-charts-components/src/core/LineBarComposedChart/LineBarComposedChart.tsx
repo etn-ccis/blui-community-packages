@@ -1223,7 +1223,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                         refLineStyle="text"
                                         pos="y"
                                         isOutside={false}
-                                        yRefLabelText={`${threshold}${yAxisUnit || yAxisUnitPrefix || yAxisUnitSuffix ? ` ${yAxisUnitPrefix || ''}${yAxisUnit || ''}${yAxisUnitSuffix || ''}` : ''}`}
+                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
                                         size={size}
                                     />
                                 }

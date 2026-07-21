@@ -38,6 +38,8 @@ type LineBarComposedChartPlaygroundData = {
   isThreshold?: boolean;
   barGap?: number;
   threshold?: number;
+  yAxisUnitPrefix?: string;
+  yAxisUnitSuffix?: string;
 };
 
 const inputConfig: InputConfig = [
@@ -213,6 +215,28 @@ const inputConfig: InputConfig = [
     defaultValue: "inherit",
     category: "Optional Props",
   },
+  {
+    id: "yAxisUnitPrefix",
+    label: "yAxisUnitPrefix",
+    type: "string",
+    typeLabel: "string",
+    description: "Prefix to display before the left Y axis unit (e.g., '$' for currency)",
+    required: false,
+    initialValue: "",
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisUnitSuffix",
+    label: "yAxisUnitSuffix",
+    type: "string",
+    typeLabel: "string",
+    description: "Suffix to display after the left Y axis unit",
+    required: false,
+    initialValue: "",
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
@@ -230,6 +254,8 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     showRightYAxis,
     barGap,
     threshold,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
     ...rest
   } = data;
   return (
@@ -252,6 +278,9 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         lines={[
           {
             dataKey: "Temperature",
+            unit: "C",
+            unitPrefix: "~",
+            unitSuffix: "°",
             yAxisId: "right",
             stroke: dataVisLightPalette.sunset,
           },
@@ -275,6 +304,8 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         showRightYAxis={showRightYAxis}
         barGap={barGap}
         threshold={threshold}
+        yAxisUnitPrefix={yAxisUnitPrefix}
+        yAxisUnitSuffix={yAxisUnitSuffix}
         {...removeEmptyProps(rest)}
       />
     </Box>
