@@ -7,7 +7,7 @@ import composeClasses from '@mui/utils/composeClasses';
 import clsx from 'clsx';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
-import { dataVisLightPalette } from '../../tokens/colors';
+import { dataVisLightPalette, dataVisDarkPalette } from '../../tokens/colors';
 import { GaugeChartProps } from './types';
 import { GaugeChartClasses, GaugeChartClassKey } from './GaugeChartClasses';
 
@@ -35,7 +35,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         unitPrefix = false,
         showUnitInScaleLabels = false,
         width = 240,
-        color = dataVisLightPalette.primaryBlue,
+        color,
         arcBackgroundColor,
         showValue = true,
         valueFontSize,
@@ -59,6 +59,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     // arcBackgroundColor defaults to a theme-appropriate gray when not provided (light: #E0E0E0, dark: #30363F).
     const resolvedArcBackgroundColor = arcBackgroundColor ?? (isDarkMode ? '#30363F' : '#E0E0E0');
+    const resolvedColor = color ?? (isDarkMode ? dataVisDarkPalette.primaryBlue : dataVisLightPalette.primaryBlue);
     const valueTextColor = isDarkMode ? Colors.white[500] : Colors.black[500];
     const thresholdScaleLabelColor = isDarkMode ? Colors.black[50] : '#353C44';
     const thresholdIntervalColor = isDarkMode ? '#11171D' : theme.palette.background.paper;
@@ -129,7 +130,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     const activeZone = hasThresholds
         ? (zones.find((zone) => percentage < zone.endPct) ?? zones[zones.length - 1])
         : undefined;
-    const arcColor = activeZone ? activeZone.color : color;
+    const arcColor = activeZone ? activeZone.color : resolvedColor;
 
     const shouldShowInfoIcon = hasThresholds && thresholdLabelVariant === 'info' && !!tooltipText;
     // Size the value text by how much content it has to fit, not by threshold mode:
