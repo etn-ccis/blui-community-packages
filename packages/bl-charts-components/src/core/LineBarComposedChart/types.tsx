@@ -22,6 +22,10 @@ export type LineBarComposedChartBar = {
     yAxisId?: string;
     /** Unit label for this specific bar (overrides axis unit in tooltip) */
     unit?: string;
+    /** Prefix to display before the unit (e.g., '$' for currency) */
+    unitPrefix?: string;
+    /** Suffix to display after the unit */
+    unitSuffix?: string;
 };
 
 /**
@@ -36,6 +40,10 @@ export type LineBarComposedChartLine = {
     yAxisId?: string;
     /** Unit label for this specific line (overrides axis unit in tooltip) */
     unit?: string;
+    /** Prefix to display before the unit (e.g., '$' for currency) */
+    unitPrefix?: string;
+    /** Suffix to display after the unit */
+    unitSuffix?: string;
 };
 
 /**
@@ -66,6 +74,10 @@ export type LineBarComposedChartProps = {
     data: any[];
     /** Unit for y-axis values */
     yAxisUnit?: string;
+    /** Prefix to display before the left Y axis unit (e.g., '$' for currency) */
+    yAxisUnitPrefix?: string;
+    /** Suffix to display after the left Y axis unit */
+    yAxisUnitSuffix?: string;
     /** Whether to display tooltip on hover */
     tooltip?: boolean;
     /** Whether to display legend */
@@ -100,6 +112,10 @@ export type LineBarComposedChartProps = {
     showRightYAxis?: boolean;
     /** Unit for the right Y axis values */
     yAxisRightUnit?: string;
+    /** Prefix to display before the right Y axis unit (e.g., '$' for currency) */
+    yAxisRightUnitPrefix?: string;
+    /** Suffix to display after the right Y axis unit */
+    yAxisRightUnitSuffix?: string;
     /** The system prop that allows defining system overrides as well as additional CSS styles */
     sx?: SxProps<Theme>;
     /** Inline styles applied to the root element */

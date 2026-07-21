@@ -15,7 +15,11 @@
 | `lines`         | An array of objects defining the lines to be displayed. Each object should contain a `dataKey` and optional styling properties. | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
 | `yAxisUnit`     | The unit to be displayed on the left y-axis.                                | `string` | No      |             |
+| `yAxisUnitPrefix`| Prefix to display before the left Y axis unit (e.g., '$' for currency).    | `string` | No      |             |
+| `yAxisUnitSuffix`| Suffix to display after the left Y axis unit.                              | `string` | No      |             |
 | `yAxisRightUnit`| The unit to be displayed on the right y-axis.                               | `string` | No      |             |
+| `yAxisRightUnitPrefix`| Prefix to display before the right Y axis unit (e.g., '$' for currency). | `string` | No      |             |
+| `yAxisRightUnitSuffix`| Suffix to display after the right Y axis unit.                          | `string` | No      |             |
 | `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
 | `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
@@ -49,6 +53,8 @@ Configuration for each bar series.
 | `stroke` | Stroke color for the bar                                                    | `string` |         |
 | `yAxisId`| Which Y-axis this bar should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'left'` |
 | `unit`   | Unit label for this specific bar (overrides axis unit in tooltip)           | `string` |         |
+| `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
+| `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
 
 ### `LineBarComposedChartLine`
 
@@ -62,6 +68,8 @@ Configuration for each line series.
 | `dot`    | Whether to show dots on the line (default: true)                            | `boolean`| `true`  |
 | `yAxisId`| Which Y-axis this line should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'right'` |
 | `unit`   | Unit label for this specific line (overrides axis unit in tooltip)          | `string` |         |
+| `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
+| `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
 
 ### Style Overrides
 
