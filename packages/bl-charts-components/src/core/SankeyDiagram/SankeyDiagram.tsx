@@ -356,10 +356,8 @@ const SankeyTooltip = ({
     return (
         <>
             {ReactDOM.createPortal(
-                // Explicitly re-provide the current theme inside the portal so that
-                // MUI's sx resolves palette tokens against the correct dark/light theme.
-                // Without this, portal content rendered to document.body can miss
-                // theme updates when the ThemeProvider root is a different DOM element.
+                // Re-provide the current theme for the portal content so `sx` palette tokens
+                // (e.g. "text.primary", "background.paper") resolve against the active theme.
                 <ThemeProvider theme={base}>
                     <Box
                         className={className}
@@ -398,7 +396,12 @@ const SankeyTooltip = ({
                             {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
                             {secondaryValue !== undefined &&
                                 secondaryValueLabel &&
-                                renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
+                                renderRow(
+                                    secondaryValueLabel,
+                                    secondaryValue,
+                                    secondaryValueUnit,
+                                    secondaryValueUnitType
+                                )}
                         </>
                     </Box>
                 </ThemeProvider>,

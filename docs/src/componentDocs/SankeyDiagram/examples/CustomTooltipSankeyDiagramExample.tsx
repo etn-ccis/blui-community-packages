@@ -16,10 +16,10 @@ const nodes = [
 ];
 
 const flows = [
-  { source: "grid",  target: "total",     value: 6000, secondaryValue: 2760 },
-  { source: "solar", target: "total",     value: 1500, secondaryValue: 45   },
-  { source: "total", target: "hvac",      value: 3200, secondaryValue: 1472 },
-  { source: "total", target: "lighting",  value: 2100, secondaryValue: 966  },
+  { source: "grid", target: "total", value: 6000, secondaryValue: 2760 },
+  { source: "solar", target: "total", value: 1500, secondaryValue: 45 },
+  { source: "total", target: "hvac", value: 3200, secondaryValue: 1472 },
+  { source: "total", target: "lighting", value: 2100, secondaryValue: 966 },
   { source: "total", target: "equipment", value: 2200, secondaryValue: 1012 },
 ];
 
@@ -83,8 +83,19 @@ const NodeTooltipContent = ({
     >
       {/* Coloured header bar */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-        <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: node.color, flexShrink: 0 }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: node.color }}>
+        <Box
+          sx={{
+            width: 10,
+            height: 10,
+            borderRadius: "50%",
+            bgcolor: node.color,
+            flexShrink: 0,
+          }}
+        />
+        <Typography
+          variant="subtitle2"
+          sx={{ fontWeight: 700, color: node.color }}
+        >
           {node.label}
         </Typography>
       </Box>

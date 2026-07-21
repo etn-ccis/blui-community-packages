@@ -4,25 +4,53 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
 
 const codeSnippet = `<BarChart
+    // Data configuration
     data={data}
     bars={[
-        { dataKey: 'Battery', stackId: 'a' }, 
-        { dataKey: 'EV Charger', stackId: 'b' }
-    ]} 
-    xAxisKey='name'
-    yRefLabelText='YrefLine'
-    xRefLabelText='XrefLine'
-    xRefLineValue='Fri'
-    yRefLineValue='500'
-    yAxisUnit='W' 
+        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
+        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
+    ]}
+    xAxisKey="name"
+    // Y-axis formatting
+    yAxisUnit="kWh"
+    yAxisUnitPrefix="$"
+    yAxisValueFormatter={(value) => value.toLocaleString()}
+    yAxisDomain={[0, 1000]}
+    // X-axis formatting
+    xAxisValueFormatter={(value) => String(value).substring(0, 3)}
+    // Chart dimensions & appearance
+    size="large"
+    chartWidth={800}
+    chartHeight={450}
+    barSize={28}
+    barGap={6}
+    gridLineCount={6}
+    // Legend & tooltip
+    legend={true}
+    legendType="checkbox"
+    tooltip={true}
+    tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
+    // Reference lines (using deprecated props)
+    yRefLineValue={600}
+    yRefLabelText="Target"
+    yRefLineStyle="chip"
+    xRefLineValue="Thu"
+    xRefLabelText="Midweek"
+    xRefLineStyle="chip"
+    // Threshold
+    threshold={700}
+    thresholdColor="#ca3c3d"
+    // Accessibility
+    ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
 />`;
 
 export const FullConfigBarChart = (): JSX.Element => (
   <Box>
     <FullConfigBarChartExample />
     <Box sx={{ pb: 2 }}>
-      For the complete configuration of the bar chart, here is an example
-      showcasing all the available properties for this variant.
+      This example demonstrates comprehensive BarChart configuration including
+      axis formatting, reference lines, thresholds, custom dimensions, and
+      accessibility props.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow

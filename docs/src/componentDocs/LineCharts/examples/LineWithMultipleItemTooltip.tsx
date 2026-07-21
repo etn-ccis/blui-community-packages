@@ -4,17 +4,17 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { LineWithMultipleItemTooltipExample } from "./LineWithMultipleItemTooltipExample";
 
 const codeSnippet = `<LineChart
-    data={data}
-    lines={[
-        { dataKey: "Battery", stroke: "#0088f2" },
-        { dataKey: "EV Charger", stroke: "#f0cb2f" },
-        { dataKey: "Battery1", stroke: "#f47721" },
-    ]}
-    xAxisKey="name"
-    tooltipType="multi"
-    legendType="standard"
-    yAxisUnit="W"
-    dots={true}
+  type="standard"
+  data={data}
+  xAxisKey="name"
+  xAxisInterval={5}
+  legendType="none"
+  tooltipType="multi"
+  yAxisUnit="kW"
+  lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+  underlay={
+    <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} />
+  }
 />`;
 
 export const LineWithMultipleItemTooltip = (): JSX.Element => (

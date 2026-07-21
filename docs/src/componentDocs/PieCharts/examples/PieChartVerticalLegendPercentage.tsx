@@ -13,18 +13,13 @@ const codeSnippet = `const data = [
 
 <PieChart
     data={data}
-    showLegendValues="vertical"
+  legendValuesPosition="vertical"
     showVerticalLegendPercentage
 />`;
 
 export const PieChartVerticalLegendPercentage = (): JSX.Element => (
   <Box>
     <PieChartVerticalLegendPercentageExample />
-    <Box sx={{ pb: 2 }}>
-      Add <code>showVerticalLegendPercentage</code> to display percentage values
-      below each legend item. The legend switches to a two-column grid layout to
-      accommodate the extra row.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="12" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
   </Box>

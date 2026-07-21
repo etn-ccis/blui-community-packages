@@ -1,4 +1,7 @@
+import { type ReactNode } from "react";
 import Box from "@mui/material/Box";
+import { useColorScheme } from "@mui/material/styles";
+import * as Colors from "@brightlayer-ui/colors";
 import {
   InputConfig,
   PreviewComponent,
@@ -33,7 +36,9 @@ const safeColor = (c: string | undefined, fallback: string): string => {
 };
 
 // Derive a status tag (label + colors) from the value's threshold zone, mirroring the
-// HEALTHY / MEDIUM RISK / HIGH RISK tags used in the threshold examples.
+// HEALTHY / MEDIUM RISK / HIGH RISK tags used in the threshold examples. The green HEALTHY
+// tag is theme-aware: dark theme uses a stronger 20% background with a lighter Green/200 text
+// (per design), while light theme keeps the 10% background with the full-strength green text.
 const getStatusTag = (
   v: number,
   t1: number,
@@ -41,13 +46,14 @@ const getStatusTag = (
   t2: number,
   c2: string,
   c3: string,
+  isDark = false,
 ): { label: string; backgroundColor: string; fontColor?: string } => {
   if (v < t1) return { label: "HIGH RISK", backgroundColor: c1 };
   if (v < t2) return { label: "MEDIUM RISK", backgroundColor: c2 };
   return {
     label: "HEALTHY",
-    backgroundColor: `${c3}1A`,
-    fontColor: c3,
+    backgroundColor: isDark ? `${c3}33` : `${c3}1A`,
+    fontColor: isDark ? Colors.green[200] : c3,
   };
 };
 
@@ -115,26 +121,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "unitPosition",
-    type: "select",
-    typeLabel: `'prefix' | 'suffix'`,
-    description:
-      "Where the unit sits relative to the value: 'suffix' after (3,452 kW), 'prefix' before ($ 8,452).",
-    required: false,
-    initialValue: "suffix",
-    defaultValue: "suffix",
-    options: [
-      { label: "suffix", value: "suffix" },
-      { label: "prefix", value: "prefix" },
-    ],
-    category: "Optional Props",
-  },
-  {
-    id: "showUnitInScaleLabels",
+    id: "unitPrefix",
     type: "boolean",
     typeLabel: "boolean",
     description:
-      "Also apply the unit to the scale boundary labels (0 / 60 / 100) in the 'scale' threshold variant.",
+      "When true, render the unit before the value ($ 8,452) instead of after it (3,452 kW).",
     required: false,
     initialValue: false,
     defaultValue: false,
@@ -154,14 +145,15 @@ const inputConfig: InputConfig = [
     id: "color",
     type: "string",
     typeLabel: "string",
-    description: "The color of the gauge fill (hex)",
+    description:
+      "The color of the gauge fill (hex). Defaults to the theme data-vis primary blue when empty.",
     required: false,
-    initialValue: "#005EB8",
-    defaultValue: "#005EB8",
+    initialValue: "",
+    defaultValue: "",
     category: "Optional Props",
   },
   {
-    id: "trackColor",
+    id: "arcBackgroundColor",
     type: "string",
     typeLabel: "string",
     description:
@@ -173,23 +165,29 @@ const inputConfig: InputConfig = [
   },
   {
     id: "valueFontSize",
-    type: "string",
-    typeLabel: "string",
+    type: "number",
+    typeLabel: "number",
     description:
-      "Font size for the value text. Sized automatically when empty.",
+      "Font size for the value text in pixels. Sized automatically when empty.",
     required: false,
     initialValue: "",
+    minValue: 20,
+    maxValue: 64,
+    valueStep: 1,
     defaultValue: "",
     category: "Optional Props",
   },
   {
     id: "unitFontSize",
-    type: "string",
-    typeLabel: "string",
-    description: "Font size for the unit text",
+    type: "number",
+    typeLabel: "number",
+    description: "Font size for the unit text in pixels",
     required: false,
-    initialValue: "20px",
-    defaultValue: "20px",
+    initialValue: 20,
+    minValue: 10,
+    maxValue: 40,
+    valueStep: 1,
+    defaultValue: 20,
     category: "Optional Props",
   },
   {
@@ -197,26 +195,13 @@ const inputConfig: InputConfig = [
     type: "number",
     typeLabel: "number",
     description:
-      "Width of the gauge chart in pixels. Drives the arc size; increase height to match when enlarging.",
+      "Width of the gauge chart in pixels. Drives the arc size; the height is derived automatically from the arc.",
     required: false,
     initialValue: 240,
     minValue: 160,
     maxValue: 600,
     valueStep: 10,
     defaultValue: 240,
-    category: "Optional Props",
-  },
-  {
-    id: "height",
-    type: "number",
-    typeLabel: "number",
-    description: "Height of the gauge chart in pixels",
-    required: false,
-    initialValue: 177,
-    minValue: 120,
-    maxValue: 400,
-    valueStep: 10,
-    defaultValue: 177,
     category: "Optional Props",
   },
   {
@@ -247,70 +232,34 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "centerX",
-    type: "string",
-    typeLabel: "string",
-    description: "Horizontal position of the arc center as a percentage",
-    required: false,
-    initialValue: "50%",
-    defaultValue: "50%",
-    category: "Optional Props",
-  },
-  {
-    id: "centerY",
-    type: "string",
-    typeLabel: "string",
-    description: "Vertical position of the arc center as a percentage",
-    required: false,
-    initialValue: "100%",
-    defaultValue: "100%",
-    category: "Optional Props",
-  },
-  {
     id: "aboveValue",
-    type: "string",
+    type: "select",
     typeLabel: "ReactNode",
     description:
-      "Custom content rendered above the value (e.g. a status tag). Applies to threshold gauges.",
+      "Custom content rendered above the value. Choose a preset to preview; in code this prop accepts any JSX. In threshold mode, 'Auto' renders a status tag derived from the value.",
     required: false,
-    initialValue: "",
-    defaultValue: "",
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "Auto (default)", value: "none" },
+      { label: "Status Tag", value: "tag" },
+      { label: "Plain text", value: "text" },
+    ],
     category: "Optional Props",
   },
   {
     id: "belowValue",
-    type: "string",
-    typeLabel: "ReactNode",
-    description:
-      "Custom content rendered below the value (e.g. a subtitle). Applies to threshold gauges.",
-    required: false,
-    initialValue: "",
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "tooltipText",
-    type: "string",
-    typeLabel: "ReactNode",
-    description:
-      "Tooltip content shown when hovering the info icon. Applies to threshold gauges in the 'info' variant.",
-    required: false,
-    initialValue: "",
-    defaultValue: "",
-    category: "Optional Props",
-  },
-  {
-    id: "thresholdLabelVariant",
     type: "select",
-    typeLabel: `'scale' | 'info'`,
+    typeLabel: "ReactNode",
     description:
-      "Display mode for threshold gauges: 'scale' shows boundary labels, 'info' shows an info icon with tooltip",
+      "Custom content rendered below the value. Choose a preset to preview; in code this prop accepts any JSX.",
     required: false,
-    initialValue: "scale",
-    defaultValue: "scale",
+    initialValue: "none",
+    defaultValue: "none",
     options: [
-      { label: "scale", value: "scale" },
-      { label: "info", value: "info" },
+      { label: "none (default)", value: "none" },
+      { label: "Status Tag", value: "tag" },
+      { label: "Plain text (Subtitle)", value: "text" },
     ],
     category: "Optional Props",
   },
@@ -326,6 +275,43 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: false,
     defaultValue: false,
+    category: "Other Configuration",
+  },
+  {
+    id: "showUnitInScaleLabels",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "Also apply the unit to the scale boundary labels (0 / 60 / 100) in the 'scale' threshold variant. Only applies when Show Thresholds is on.",
+    required: false,
+    initialValue: false,
+    defaultValue: false,
+    category: "Other Configuration",
+  },
+  {
+    id: "thresholdLabelVariant",
+    type: "select",
+    typeLabel: `'scale' | 'info'`,
+    description:
+      "Display mode for threshold gauges: 'scale' shows boundary labels, 'info' shows an info icon with tooltip. Only applies when Show Thresholds is on.",
+    required: false,
+    initialValue: "scale",
+    defaultValue: "scale",
+    options: [
+      { label: "scale", value: "scale" },
+      { label: "info", value: "info" },
+    ],
+    category: "Other Configuration",
+  },
+  {
+    id: "tooltipText",
+    type: "string",
+    typeLabel: "ReactNode",
+    description:
+      "Tooltip content shown when hovering the info icon. Only applies to the 'info' threshold variant.",
+    required: false,
+    initialValue: "",
+    defaultValue: "",
     category: "Other Configuration",
   },
   {
@@ -394,7 +380,55 @@ const inputConfig: InputConfig = [
   },
 ];
 
+// ── Preset → ReactNode mappings ────────────────────────────────────────────
+// The aboveValue / belowValue props accept any ReactNode. A text control can only
+// produce a string, so instead we offer preset options that map to real JSX (the
+// same pattern the PieChart playground uses for its ReactNode props).
+const ABOVE_VALUE_MAP: Record<string, ReactNode> = {
+  tag: (
+    <ListItemTag
+      label="HEALTHY"
+      backgroundColor="#39B62022"
+      fontColor="#39B620"
+    />
+  ),
+  text: (
+    <span
+      style={{
+        fontFamily: "Open Sans, sans-serif",
+        fontWeight: 400,
+        fontSize: "16px",
+      }}
+    >
+      Custom label
+    </span>
+  ),
+};
+
+const BELOW_VALUE_MAP: Record<string, ReactNode> = {
+  tag: (
+    <ListItemTag
+      label="HEALTHY"
+      backgroundColor="#39B62022"
+      fontColor="#39B620"
+    />
+  ),
+  text: <span>Subtitle</span>,
+};
+
+const ABOVE_VALUE_SNIPPETS: Record<string, string> = {
+  tag: `aboveValue={<ListItemTag label="HEALTHY" backgroundColor="#39B62022" fontColor="#39B620" />}`,
+  text: `aboveValue={<span style={{ fontFamily: "Open Sans, sans-serif", fontWeight: 400, fontSize: "16px" }}>Custom label</span>}`,
+};
+
+const BELOW_VALUE_SNIPPETS: Record<string, string> = {
+  tag: `belowValue={<ListItemTag label="HEALTHY" backgroundColor="#39B62022" fontColor="#39B620" />}`,
+  text: `belowValue={<span>Subtitle</span>}`,
+};
+
 const GaugePreview: PreviewComponent = ({ data }) => {
+  const { mode, systemMode } = useColorScheme();
+  const isDark = (mode === "system" ? systemMode : mode) === "dark";
   const {
     value = 75,
     min = 0,
@@ -436,11 +470,12 @@ const GaugePreview: PreviewComponent = ({ data }) => {
   ];
 
   const isInfo = showThresholds && thresholdLabelVariant === "info";
-  const userAbove = (aboveValue as string) || undefined;
+  const userAbove = ABOVE_VALUE_MAP[aboveValue as string];
+  const belowNode = BELOW_VALUE_MAP[belowValue as string];
   const userTooltip = (tooltipText as string) || undefined;
-  const tag = getStatusTag(value as number, t1, c1, t2, c2, c3);
-  // Threshold mode defaults aboveValue to a status tag; a user-typed value overrides it.
-  // Plain (non-threshold) gauges simply honor the typed aboveValue.
+  const tag = getStatusTag(value as number, t1, c1, t2, c2, c3, isDark);
+  // Threshold mode defaults aboveValue to a status tag; a selected preset overrides it.
+  // Plain (non-threshold) gauges simply honor the selected aboveValue preset.
   const resolvedAbove = showThresholds
     ? (userAbove ?? (
         <ListItemTag
@@ -469,7 +504,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
           min={min as number}
           max={max as number}
           unit={(unit as string) || undefined}
-          belowValue={(belowValue as string) || undefined}
+          belowValue={belowNode}
           aboveValue={resolvedAbove}
           tooltipText={resolvedTooltip}
           thresholds={showThresholds ? dynamicThresholds : undefined}
@@ -504,18 +539,20 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     defaultThresholdConfig.threshold3Color,
   );
   const max = (data.max as number) ?? 100;
-  const userAbove = (data.aboveValue as string) || undefined;
+  const aboveSnippet = ABOVE_VALUE_SNIPPETS[data.aboveValue as string];
+  const belowSnippet = BELOW_VALUE_SNIPPETS[data.belowValue as string];
   const tag = getStatusTag((data.value as number) ?? 75, t1, c1, t2, c2, c3);
   const tagJsx = tag.fontColor
     ? `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" fontColor="${tag.fontColor}" />`
     : `<ListItemTag label="${tag.label}" backgroundColor="${tag.backgroundColor}" />`;
   const aboveLine = data.showThresholds
-    ? userAbove
-      ? `\n    aboveValue="${userAbove}"`
+    ? aboveSnippet
+      ? `\n    ${aboveSnippet}`
       : `\n    aboveValue={${tagJsx}}`
-    : userAbove
-      ? `\n    aboveValue="${userAbove}"`
+    : aboveSnippet
+      ? `\n    ${aboveSnippet}`
       : "";
+  const belowLine = belowSnippet ? `\n    ${belowSnippet}` : "";
   const tooltipLine = isInfo
     ? `\n    tooltipText={
         <>
@@ -536,6 +573,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "showThresholds",
             "thresholdLabelVariant",
             "aboveValue",
+            "belowValue",
             "tooltipText",
             "threshold1Value",
             "threshold1Color",
@@ -547,6 +585,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "showThresholds",
             "thresholdLabelVariant",
             "aboveValue",
+            "belowValue",
             "tooltipText",
             "threshold1Value",
             "threshold1Color",
@@ -554,7 +593,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
             "threshold2Color",
             "threshold3Color",
           ],
-    })}${aboveLine}${
+    })}${aboveLine}${belowLine}${
       data.showThresholds
         ? `
     thresholds={[

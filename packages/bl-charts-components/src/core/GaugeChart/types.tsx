@@ -15,42 +15,37 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     /** The unit to display alongside the value (e.g., '%', 'kW', '$') */
     unit?: string;
     /**
-     * Where the `unit` sits relative to the value: `'suffix'` renders it after the value (`3,452 kW`),
-     * `'prefix'` renders it before the value (`$ 8,452`). Long values wrap the unit to the next line
-     * automatically. Default: `'suffix'`.
+     * When `true`, the `unit` is rendered before the value (`$ 8,452`) instead of after it (`3,452 kW`).
+     * Long values wrap the unit to the next line automatically. Default: `false`.
      */
-    unitPosition?: 'prefix' | 'suffix';
+    unitPrefix?: boolean;
     /**
      * When `true`, the `unit` is also applied to the scale boundary labels (`0 / 60 / 100`) in the
-     * `'scale'` threshold variant, using the same `unitPosition`. Default: `false`.
+     * `'scale'` threshold variant, honoring `unitPrefix`. Default: `false`.
      */
     showUnitInScaleLabels?: boolean;
-    /** Width of the gauge chart in pixels */
+    /** Width of the gauge chart in pixels. Drives the arc size; the height is derived automatically from the arc. */
     width?: number;
-    /** Height of the gauge chart in pixels */
-    height?: number;
     /** The color of the gauge fill */
     color?: string;
     /** The color of the gauge background track */
-    trackColor?: string;
+    arcBackgroundColor?: string;
     /** Whether to show the value text in the center */
     showValue?: boolean;
-    /** Font size for the value. Sized automatically from the value length and whether a `unit` is shown. */
-    valueFontSize?: string;
-    /** Font size for the unit */
-    unitFontSize?: string;
+    /** Font size for the value. A number is treated as pixels. Sized automatically from the value length and whether a `unit` is shown. */
+    valueFontSize?: string | number;
+    /** Font size for the unit. A number is treated as pixels. */
+    unitFontSize?: string | number;
     /** Thickness of the gauge arc in pixels (default: 18) */
     arcThickness?: number;
     /**
      * Start angle of the arc in degrees. The arc is always symmetric: the end angle is derived
      * automatically as `180 - startAngle` (mirrored about the vertical axis). The value is clamped
-     * between `180` (semicircle - the smallest arc) and `215` (the widest supported arc). Default: 180.
+     * between `180` (semicircle - the smallest arc) and `215` (the widest supported arc). The gauge
+     * automatically sizes its height and centers the arc to fit, so no manual height/center is needed.
+     * Default: 180.
      */
     startAngle?: number;
-    /** Vertical position of the arc center as percentage (default: '100%' for semicircle, use '50%' for full circle) */
-    centerY?: string;
-    /** Horizontal position of the arc center as percentage (default: '50%') */
-    centerX?: string;
     /** Tooltip content shown when hovering the info icon (info variant). */
     tooltipText?: React.ReactNode;
     /**

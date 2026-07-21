@@ -19,11 +19,6 @@ const codeSnippet = `const data = [
 export const RingChartWithTotalValue = (): JSX.Element => (
   <Box>
     <RingChartWithTotalValueExample />
-    <Box sx={{ pb: 2 }}>
-      When <code>variant=&quot;ring&quot;</code> is set, the sum of all data
-      values and the shared <code>unit</code> are automatically shown in the
-      center of the ring. Use <code>hideCentralValue</code> to hide them.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="15" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
   </Box>

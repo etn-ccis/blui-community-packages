@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   SankeyDiagram,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-7770&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-39798&m=dev",
   {
     props: {},
     example: () => (
@@ -31,7 +31,7 @@ figma.connect(
           { id: 'peak_cons', label: 'Peak Cons.' },
           { id: 'off_peak_cons', label: 'Off Peak Cons.' },
         ]}
-        links={[
+        flow={[
           { source: 'grid', target: 'total_energy', value: 7200 },
           { source: 'other_source', target: 'total_energy', value: 1800 },
           { source: 'total_energy', target: 'hvac', value: 2500 },
@@ -57,7 +57,6 @@ figma.connect(
           { source: 'other_loads', target: 'off_peak_cons', value: 1220 },
         ]}
         showLabels
-        showNodeValuesBelowLabel
         width={980}
         height={520}
         primaryValueLabel="Energy"

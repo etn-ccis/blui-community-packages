@@ -14,18 +14,12 @@ const codeSnippet = `const data = [
 <PieChart
     data={data}
     variant="ring"
-    showLegendValues="horizontal"
+  legendValuesPosition="horizontal"
 />`;
 
 export const RingChartHorizontalLegendValues = (): JSX.Element => (
   <Box>
     <RingChartHorizontalLegendValuesExample />
-    <Box sx={{ pb: 2 }}>
-      Combine <code>variant=&quot;ring&quot;</code> with{" "}
-      <code>showLegendValues=&quot;horizontal&quot;</code> to display the ring
-      chart with the total value in the center and two extra legend columns
-      showing the raw value and percentage for each segment.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="15,16" />
     <CodeBlockActionButtonRow copyText={codeSnippet} />
   </Box>

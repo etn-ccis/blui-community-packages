@@ -79,7 +79,7 @@ export const pageDefinitions: RouteConfig[] = [
         path: "brightlayer-charts/",
         pages: [
           {
-            title: "Bar Chart",
+            title: "Bar Charts",
             path: "bar-charts/",
             element: <ComponentPreviewPage title={"Bar Chart"} />,
             children: [
@@ -101,7 +101,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Line Chart",
+            title: "Line Charts",
             path: "line-charts/",
             element: <ComponentPreviewPage title={"Line Chart"} />,
             children: [
@@ -122,30 +122,9 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
+
           {
-            title: "Line Bar Chart",
-            path: "line-bar-charts/",
-            element: <ComponentPreviewPage title={"Line Bar Chart"} />,
-            children: [
-              {
-                title: "examples",
-                path: "examples",
-                element: <LineBarChartExamples />,
-              },
-              {
-                title: "API Docs",
-                path: "api-docs",
-                element: <LineBarChartAPIDocs />,
-              },
-              {
-                title: "playground",
-                path: "playground",
-                element: <LineBarChartPlaygroundComponent />,
-              },
-            ],
-          },
-          {
-            title: "Pie Chart",
+            title: "Pie Charts",
             path: "pie-charts/",
             element: <ComponentPreviewPage title={"Pie Chart"} />,
             children: [
@@ -167,7 +146,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Gauge Chart",
+            title: "Gauge Charts",
             path: "gauge-charts/",
             element: <ComponentPreviewPage title={"Gauge Chart"} />,
             children: [
@@ -189,7 +168,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Sankey Diagram",
+            title: "Sankey Diagrams",
             path: "sankey-diagram/",
             element: <ComponentPreviewPage title={"Sankey Diagram"} />,
             children: [
@@ -207,6 +186,28 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <SankeyDiagramPlaygroundComponent />,
+              },
+            ],
+          },
+          {
+            title: "Combo Charts",
+            path: "combo-charts/",
+            element: <ComponentPreviewPage title={"Combo Charts"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <LineBarChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <LineBarChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <LineBarChartPlaygroundComponent />,
               },
             ],
           },

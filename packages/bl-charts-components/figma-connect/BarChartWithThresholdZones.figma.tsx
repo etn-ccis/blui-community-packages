@@ -15,7 +15,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   BarChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-3427&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-30712&m=dev",
   {
     props: {},
     example: () => (

@@ -1,8 +1,5 @@
 import React from "react"
-import { LineChart } from "../src/core/LineChart"
-import CheckCircleIcon from "@mui/icons-material/CheckCircle"
-import WarningIcon from "@mui/icons-material/Warning"
-import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive"
+import { ChartUnderlay, LineChart } from "../src/core/LineChart"
 import figma from "@figma/code-connect"
 
 /**
@@ -15,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   LineChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-4711&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-36759&m=dev",
   {
     props: {},
     example: () => (
@@ -60,12 +57,9 @@ figma.connect(
         legendType="none"
         tooltipType="single"
         yAxisUnit="kW"
-        underlays="horizontal"
-        thresholdOne={150}
-        thresholdTwo={200}
-        thresholdOneIcon={<CheckCircleIcon fontSize="small" />}
-        thresholdTwoIcon={<WarningIcon fontSize="small" />}
-        criticalRangeIcon={<NotificationsActiveIcon fontSize="small" />}
+        underlay={
+          <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} />
+        }
       />
     ),
   },

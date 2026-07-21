@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   LineBarChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-3098&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-30383&m=dev",
   {
     props: {},
     example: () => (

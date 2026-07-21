@@ -12,6 +12,6 @@ export const BasicGaugeChartExample = (): JSX.Element => (
       pt: 0,
     }}
   >
-    <GaugeChart value={83452} max={115000} color="#005EB8" unit="kW" />
+    <GaugeChart value={83452} max={115000} unit="kW" />
   </ExampleShowcase>
 );

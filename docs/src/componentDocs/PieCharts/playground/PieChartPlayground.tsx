@@ -33,16 +33,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "legend",
+    id: "legendPosition",
     type: "select",
-    typeLabel: `'left', 'right', 'off'`,
+    typeLabel: `'left', 'right', 'none'`,
     description: "Position of the legend",
     required: false,
     initialValue: "right",
     options: [
       { label: "left", value: "left" },
       { label: "right", value: "right" },
-      { label: "off", value: "off" },
+      { label: "none", value: "none" },
     ],
     defaultValue: "left",
     category: "Optional Props",
@@ -73,15 +73,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showLegendValues",
+    id: "legendValuesPosition",
     type: "select",
-    typeLabel: `'off' | 'horizontal' | 'vertical'`,
-    description: "Show value and unit next to each legend label",
+    typeLabel: `'horizontal' | 'vertical'`,
+    description:
+      "Show value and unit next to each legend label. Omit prop to hide values.",
     required: false,
-    initialValue: "off",
-    defaultValue: "off",
+    initialValue: "none",
+    defaultValue: "none",
     options: [
-      { label: "off", value: "off" },
+      { label: "none (default)", value: "none" },
       { label: "horizontal", value: "horizontal" },
       { label: "vertical", value: "vertical" },
     ],
@@ -93,7 +94,7 @@ const inputConfig: InputConfig = [
     initialValue: false,
     typeLabel: "boolean",
     description:
-      'When showLegendValues="vertical", also show percentage and use a two-column grid layout',
+      'When legendValuesPosition="vertical", also show percentage and use a two-column grid layout',
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -115,13 +116,13 @@ const inputConfig: InputConfig = [
     type: "number",
     typeLabel: "number",
     description:
-      "Maximum number of legend items to display. Extra items are hidden.",
+      "Maximum number of legend items to display from the visible slices. Extra items are hidden.",
     required: false,
     minValue: 0,
     maxValue: 10,
     valueStep: 1,
-    initialValue: 3,
-    defaultValue: 3,
+    initialValue: chartData.length,
+    defaultValue: chartData.length,
     category: "Other Configurations",
   },
   {
@@ -145,7 +146,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
     description:
-      "Custom format for the legend value. Requires showLegendValues ≠ 'off' to be visible.",
+      "Custom format for the legend value. Requires legendValuesPosition to be set to be visible.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -161,7 +162,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
     description:
-      "Custom format for the legend percentage. Requires showLegendValues='vertical' + showVerticalLegendPercentage=true.",
+      "Custom format for the legend percentage. Requires legendValuesPosition='vertical' + showVerticalLegendPercentage=true.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -182,12 +183,12 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 10,
     valueStep: 1,
-    initialValue: 3,
-    defaultValue: 3,
+    initialValue: chartData.length,
+    defaultValue: chartData.length,
     category: "Other Configurations",
   },
   {
-    id: "centerValue",
+    id: "centralValue",
     type: "string",
     typeLabel: "string | number | null",
     description:
@@ -198,7 +199,7 @@ const inputConfig: InputConfig = [
     category: "Other Configurations",
   },
   {
-    id: "centerUnit",
+    id: "centralUnit",
     type: "string",
     typeLabel: "string",
     description:
@@ -209,7 +210,7 @@ const inputConfig: InputConfig = [
     category: "Other Configurations",
   },
   {
-    id: "centerUnitPrefix",
+    id: "centralUnitPrefix",
     type: "boolean",
     typeLabel: "boolean",
     description:
@@ -261,16 +262,16 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
   const {
     size,
     variant,
-    legend,
-    showLegendValues,
+    legendPosition,
+    legendValuesPosition,
     showVerticalLegendPercentage,
     hideCentralValue,
     tooltip,
     maxLegendItems,
     maxSlices,
-    centerValue,
-    centerUnit,
-    centerUnitPrefix,
+    centralValue,
+    centralUnit,
+    centralUnitPrefix,
     formatLegendLabel,
     formatLegendValue,
     formatLegendPercentage,
@@ -296,16 +297,22 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
         data={chartData}
         size={size as "small" | "medium" | "large"}
         variant={variant as "pie" | "ring"}
-        legend={legend as "left" | "right" | "off"}
-        showLegendValues={showLegendValues as "off" | "horizontal" | "vertical"}
+        legendPosition={legendPosition as "left" | "right" | "none"}
+        legendValuesPosition={
+          legendValuesPosition === "none"
+            ? undefined
+            : (legendValuesPosition as "horizontal" | "vertical")
+        }
         showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
         hideCentralValue={hideCentralValue as boolean}
         tooltip={tooltip as boolean}
         maxLegendItems={Math.max(0, Number(maxLegendItems))}
         maxSlices={Math.max(0, Number(maxSlices))}
-        centerValue={centerValue !== "" ? (centerValue as string) : undefined}
-        centerUnit={centerUnit !== "" ? (centerUnit as string) : undefined}
-        centerUnitPrefix={centerUnitPrefix as boolean}
+        centralValue={
+          centralValue !== "" ? (centralValue as string) : undefined
+        }
+        centralUnit={centralUnit !== "" ? (centralUnit as string) : undefined}
+        centralUnitPrefix={centralUnitPrefix as boolean}
         formatLegendLabel={formatLegendLabelFn}
         formatLegendValue={formatLegendValueFn}
         formatLegendPercentage={formatLegendPercentageFn}

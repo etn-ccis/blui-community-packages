@@ -12,7 +12,7 @@ import figma from "@figma/code-connect"
 
 figma.connect(
   PieChart,
-  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33362-5000&m=dev",
+  "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-37114&m=dev",
   {
     props: {},
     example: () => (

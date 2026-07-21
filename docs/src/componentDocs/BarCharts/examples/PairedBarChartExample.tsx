@@ -11,7 +11,7 @@ export const PairedBarChartExample = (): JSX.Element => (
     <BarChart
       data={data}
       bars={[
-        { dataKey: "Battery" },
+        { dataKey: "Battery", stackId: "a" },
         {
           dataKey: "EV Charger",
           stroke: dataVisLightPalette.citron,
@@ -22,6 +22,7 @@ export const PairedBarChartExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       barGap={4}
+      tooltip
       legend
     />
   </ExampleShowcase>

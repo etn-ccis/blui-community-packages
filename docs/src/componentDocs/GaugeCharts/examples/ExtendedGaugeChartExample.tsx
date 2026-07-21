@@ -11,14 +11,6 @@ export const ExtendedGaugeExample = (): JSX.Element => (
       pt: 0,
     }}
   >
-    <GaugeChart
-      value={83452}
-      max={115000}
-      unit="kW"
-      color="#005EB8"
-      startAngle={200}
-      height={280}
-      centerY="55%"
-    />
+    <GaugeChart value={83452} max={115000} unit="kW" startAngle={200} />
   </ExampleShowcase>
 );
