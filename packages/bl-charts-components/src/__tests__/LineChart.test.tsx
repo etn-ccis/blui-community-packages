@@ -13,6 +13,7 @@
  *  9. Thresholds         — a threshold gradient def is emitted for the line
  * 10. Predictive charts  — each predictive series renders an actual + predicted line
  * 11. Optional props     — dots / domain / gridLineCount / chartWidth smoke render
+ * 12. Default palette    — omitted line stroke falls back to dataVis palette colors
  *
  * recharts is redirected to src/__mocks__/recharts.tsx via jest moduleNameMapper,
  * so the assertions target the lightweight stub DOM (data-testid="recharts-*").
@@ -25,6 +26,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { LineChart } from '../core/LineChart/LineChart';
 import { LineChartProps } from '../core/LineChart/types';
+import { dataVisLightColors } from '../tokens';
 
 const theme = createTheme();
 
@@ -212,6 +214,19 @@ describe('LineChart — reference lines', () => {
         wrap(<LineChart {...singleLine} />);
         expect(screen.queryByTestId('recharts-reference-line')).not.toBeInTheDocument();
     });
+
+    it('renders text and chip reference labels', () => {
+        wrap(
+            <LineChart
+                {...singleLine}
+                xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'text' }]}
+                yReferenceLines={[{ value: 50, label: 'limit', style: 'chip' }]}
+            />
+        );
+
+        expect(screen.getByText('Target')).toBeInTheDocument();
+        expect(screen.getByText('LIMIT')).toBeInTheDocument();
+    });
 });
 
 // ---------------------------------------------------------------------------
@@ -239,6 +254,14 @@ describe('LineChart — thresholds', () => {
             />
         );
         expect(container.querySelector('linearGradient#lineThresholdGradient-Legend-1')).toBeInTheDocument();
+    });
+
+    it('uses a gradient stroke URL and renders a threshold active dot', () => {
+        wrap(<LineChart {...singleLine} thresholds={[{ ifAbove: 50, color: '#ca3c3d' }]} />);
+
+        const line = screen.getByTestId('recharts-line');
+        expect(line).toHaveAttribute('data-stroke', 'url(#lineThresholdGradient-usage)');
+        expect(screen.getByTestId('recharts-dot')).toBeInTheDocument();
     });
 });
 
@@ -322,5 +345,147 @@ describe('LineChart — optional props', () => {
     it('renders with a custom lineWidth and yAxisUnit', () => {
         wrap(<LineChart {...singleLine} lineWidth={4} yAxisUnit="kWh" />);
         expect(screen.getByTestId('recharts-line-chart')).toBeInTheDocument();
+    });
+
+    it('passes explicit yAxisDomain to YAxis', () => {
+        wrap(<LineChart {...singleLine} yAxisDomain={[0, 100]} />);
+        expect(screen.getByTestId('recharts-y-axis')).toHaveAttribute('data-domain', '[0,100]');
+    });
+
+    it('uses computed min/max domain when useMinMaxDomain=true', () => {
+        wrap(<LineChart {...singleLine} useMinMaxDomain={true} />);
+        expect(screen.getByTestId('recharts-y-axis')).toHaveAttribute('data-domain', '[30,70]');
+    });
+
+    it('passes gridLineCount as y-axis tickCount', () => {
+        wrap(<LineChart {...singleLine} gridLineCount={6} />);
+        expect(screen.getByTestId('recharts-y-axis')).toHaveAttribute('data-tick-count', '6');
+    });
+
+    it('uses dashed x-axis when any line has a negative value', () => {
+        const negativeData = [
+            { month: 'Jan', usage: 10 },
+            { month: 'Feb', usage: -5 },
+        ];
+
+        wrap(
+            <LineChart
+                type="standard"
+                xAxisKey="month"
+                data={negativeData}
+                lines={[{ dataKey: 'usage', stroke: '#007bc1', dataLabel: 'Usage' }]}
+            />
+        );
+
+        expect(screen.getByTestId('recharts-x-axis')).toHaveAttribute('data-stroke-dasharray', '3 3');
+    });
+});
+
+// ---------------------------------------------------------------------------
+// 12. Default palette fallback (stroke omitted)
+// ---------------------------------------------------------------------------
+
+describe('LineChart — default palette fallback', () => {
+    it('uses the first light palette color when a single line omits stroke', () => {
+        wrap(
+            <LineChart
+                type="standard"
+                xAxisKey="month"
+                data={data}
+                lines={[{ dataKey: 'usage', dataLabel: 'Usage' }]}
+            />
+        );
+
+        const line = screen.getByTestId('recharts-line');
+        expect(line).toHaveAttribute('data-stroke', dataVisLightColors[0]);
+    });
+
+    it('assigns palette colors by line index when multiple lines omit stroke', () => {
+        wrap(
+            <LineChart
+                type="standard"
+                xAxisKey="month"
+                data={data}
+                lines={[
+                    { dataKey: 'usage', dataLabel: 'Usage' },
+                    { dataKey: 'cost', dataLabel: 'Cost' },
+                ]}
+            />
+        );
+
+        const lines = screen.getAllByTestId('recharts-line');
+        expect(lines[0]).toHaveAttribute('data-stroke', dataVisLightColors[0]);
+        expect(lines[1]).toHaveAttribute('data-stroke', dataVisLightColors[1]);
+    });
+
+    it('keeps explicit stroke while still using palette fallback for undefined stroke', () => {
+        wrap(
+            <LineChart
+                type="standard"
+                xAxisKey="month"
+                data={data}
+                lines={[
+                    { dataKey: 'usage', stroke: '#111111', dataLabel: 'Usage' },
+                    { dataKey: 'cost', dataLabel: 'Cost' },
+                ]}
+            />
+        );
+
+        const lines = screen.getAllByTestId('recharts-line');
+        expect(lines[0]).toHaveAttribute('data-stroke', '#111111');
+        expect(lines[1]).toHaveAttribute('data-stroke', dataVisLightColors[1]);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// 13. Additional behavior coverage
+// ---------------------------------------------------------------------------
+
+describe('LineChart — additional behavior coverage', () => {
+    it('renders single-series tooltip content after active dot hover', () => {
+        wrap(<LineChart {...singleLine} tooltipType="single" />);
+
+        fireEvent.mouseOver(screen.getByTestId('recharts-active-dot'));
+
+        expect(screen.getByText('Usage')).toBeInTheDocument();
+        expect(screen.getAllByText('Jan').length).toBeGreaterThan(0);
+    });
+
+    it('configures predictive x-axis scale and intervals', () => {
+        const predictiveData = [
+            {
+                actual: [
+                    { time: 'Mon', value: 10 },
+                    { time: 'Tue', value: 20 },
+                ],
+                predicted: [
+                    { time: 'Tue', value: 20 },
+                    { time: 'Wed', value: 28 },
+                ],
+            },
+        ];
+
+        wrap(
+            <LineChart
+                type="predictive"
+                xAxisKey="time"
+                yAxisKey="value"
+                data={predictiveData}
+                lines={[
+                    {
+                        dataKey: 'value',
+                        dataKey1: 'actual',
+                        dataKey2: 'predicted',
+                        dataLabel1: 'Actual',
+                        dataLabel2: 'Predicted',
+                    },
+                ]}
+            />
+        );
+
+        const xAxis = screen.getByTestId('recharts-x-axis');
+        expect(xAxis).toHaveAttribute('data-scale', 'auto');
+        expect(xAxis).toHaveAttribute('data-interval', 'preserveStartEnd');
+        expect(xAxis).toHaveAttribute('data-min-tick-gap', '60');
     });
 });

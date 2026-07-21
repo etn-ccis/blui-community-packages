@@ -289,7 +289,7 @@ const MultiPointTooltipWithHeading = ({
     const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
 
-    // Resolve dot color from the matching line definition and fall back to the palette sequence.
+    // Resolve dot color from the matching line definition; otherwise fall back to the tooltip payload color.
     const getDotColor = (dataKey: string | number, fallback?: string): string | undefined => {
         const lineIndex = lines?.findIndex((line) => line.dataKey === dataKey) ?? -1;
         if (lineIndex >= 0) {
