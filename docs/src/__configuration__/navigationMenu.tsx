@@ -168,7 +168,7 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Sankey Diagram",
+            title: "Sankey Diagrams",
             path: "sankey-diagram/",
             element: <ComponentPreviewPage title={"Sankey Diagram"} />,
             children: [

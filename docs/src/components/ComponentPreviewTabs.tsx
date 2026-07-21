@@ -42,9 +42,6 @@ const tabStyles = {
   // `:where(.light) .MuiTab-root` rule; bump specificity so docs tabs stay readable.
   "&.MuiTab-root": {
     color: "text.primary",
-    // MUI v6+ dropped the default uppercase transform on Tab labels; restore it
-    // to match the pre-upgrade docs styling.
-    textTransform: "uppercase",
   },
   "&.Mui-selected": {
     color: "primary.main",
