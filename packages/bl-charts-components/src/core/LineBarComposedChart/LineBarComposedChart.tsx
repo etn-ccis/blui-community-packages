@@ -520,15 +520,19 @@ const MultiPointTooltip = ({
 
                     return (
                         <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    width: '14px',
-                                    height: '14px',
-                                    backgroundColor: line.color || theme.palette.text.primary,
-                                    borderRadius: '50%',
-                                }}
-                            />
+                            {lineMatch ? (
+                                <ThresholdIcon color={line.color || theme.palette.text.primary} />
+                            ) : (
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        width: '14px',
+                                        height: '14px',
+                                        backgroundColor: line.color || theme.palette.text.primary,
+                                        borderRadius: '50%',
+                                    }}
+                                />
+                            )}
                             <Box
                                 sx={{
                                     left: '10px',
