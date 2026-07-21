@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { SimpleLineBarComposedChart } from '../examples/SimpleLineBarComposedChart';
 import { StackedLineBarComposedChart } from '../examples/StackedLineBarComposedChart';
-
 export const LineBarComposedChartExamples = ({ section }) => {
 
   useEffect(() => {
@@ -22,12 +21,12 @@ export const LineBarComposedChartExamples = ({ section }) => {
 
   return (
     <>
-      <h2 id="Simple_Line_Bar_Composed_Chart">Simple Line Bar Composed Chart</h2>
-      <p>The <code>&lt;LineBarComposedChart&gt;</code> component combines bar and line visualizations in a single chart using Recharts's ComposedChart, with support for <b>dual Y-axes</b> and <b>per-series units</b>. Bars and lines can be assigned to different axes (left, right, right2, etc.) and each series can have its own unit that displays in tooltips. This example shows energy consumption (bar) on the left axis and environmental data (lines) on the right axes.</p>
+      <h2 id="Simple_Line_Bar_Composed_Chart">Line Bar Composed Chart-1</h2>
+      <p>The <code>&lt;LineBarComposedChart&gt;</code> component displays bar and line series together to compare primary values and related trends across multiple metrics, units, and scales using Recharts's ComposedChart. This is useful for displaying related data that benefits from different visual representations, such as showing actual values as bars and trends or targets as lines.</p>
       <SimpleLineBarComposedChart />
 
-      <h2 id="Stacked_Line_Bar_Chart">Stacked Bar Chart with Lines</h2>
-      <p>Use the <code><b>stackId</b></code> prop on bar series to stack them on top of each other. Bars with the same <code><b>stackId</b></code> will be combined into a single stacked bar. Each bar and line can have its own <code><b>unit</b></code> that displays in tooltips, enabling multi-unit visualization.</p>
+      <h2 id="Stacked_Line_Bar_Chart">Line Bar Composed Chart-2</h2>
+      <p>Use the <code>stackId</code> prop on bar series to stack them on top of each other. Bars with the same <code>stackId</code> will be combined into a single stacked bar. Each bar and line can have its own <code>unit</code> that displays in tooltips, enabling multi-unit visualization.</p>
       <StackedLineBarComposedChart />
     </>
   );
