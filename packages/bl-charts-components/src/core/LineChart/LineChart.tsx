@@ -27,6 +27,7 @@ import {
 } from './types';
 import { renderChartUnderlay } from './ChartUnderlay';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
+import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
 
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;
@@ -286,10 +287,16 @@ const MultiPointTooltipWithHeading = ({
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
     const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
+    const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
 
-    // from the matching line's solid stroke instead of the payload color.
-    const getDotColor = (dataKey: string | number, fallback?: string): string | undefined =>
-        lines?.find((line) => line.dataKey === dataKey)?.stroke ?? fallback;
+    // Resolve dot color from the matching line definition and fall back to the palette sequence.
+    const getDotColor = (dataKey: string | number, fallback?: string): string | undefined => {
+        const lineIndex = lines?.findIndex((line) => line.dataKey === dataKey) ?? -1;
+        if (lineIndex >= 0) {
+            return lines?.[lineIndex]?.stroke ?? colorPalette[lineIndex % colorPalette.length] ?? fallback;
+        }
+        return fallback;
+    };
 
     // For predictive charts the measured series ends and the forecast series starts at the same
     // x value (e.g. "18:00"), so recharts reports both points in the tooltip payload for that x.
@@ -417,6 +424,7 @@ const SinglePointTooltipWithHeading = ({
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
     const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
+    const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
 
     if (active && (payload?.length ?? 0) > 0 && lines?.length > 0) {
         // Match the hovered series by its `name` first, falling back to `dataKey`. Predictive charts
@@ -429,7 +437,11 @@ const SinglePointTooltipWithHeading = ({
         const hoveredPayload = (payload ?? []).find((p) => matchesLine(p, hoveredLine));
         if (!hoveredPayload) return null;
         // Use the line's solid stroke for the dot color and fall back to the payload stroke otherwise.
-        const dotColor = hoveredLine.stroke ?? hoveredPayload.stroke;
+        const hoveredLineIndex = lines.findIndex((line) => line === hoveredLine);
+        const dotColor =
+            hoveredLine.stroke ??
+            (hoveredLineIndex >= 0 ? colorPalette[hoveredLineIndex % colorPalette.length] : undefined) ??
+            hoveredPayload.stroke;
         return (
             <Box
                 sx={{
@@ -723,6 +735,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // surface color whenever the theme mode flips, since a CSS-variables theme keeps the same
     // `theme` object reference across light/dark and would otherwise never trigger re-detection.
     const resolvedMode = (mode === 'system' ? systemMode : mode) ?? base.palette.mode;
+    const colorPalette = resolvedMode === 'dark' ? dataVisDarkColors : dataVisLightColors;
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
     const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
@@ -874,9 +887,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         return null;
     })();
 
-    const legendPayload = lines?.map((line) => ({
+    const legendPayload = lines?.map((line, index) => ({
         dataKey: line.dataKey,
-        color: line.stroke ?? '',
+        color: line.stroke ?? colorPalette[index % colorPalette.length],
         value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
     }));
 
@@ -967,197 +980,199 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     />
                     {tooltipon}
                     {underlay && renderChartUnderlay(underlay.props)}
-                    {lines
-                        .filter((line) => !disable.includes(line.dataKey))
-                        .map((line) => {
-                            if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
-                                // Use the line's original index so the correct data element is read even
-                                // when earlier lines have been filtered out via the interactive legend.
-                                const originalIndex = lines.indexOf(line);
-                                const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[originalIndex];
-                                return (
-                                    <Fragment key={`${line.dataLabel1}-${line.dataLabel2}`}>
-                                        <Line
-                                            type={lineType ?? 'monotone'}
-                                            key={`${line.dataLabel1}`}
-                                            name={line.dataLabel1}
-                                            data={actual}
-                                            dataKey={yAxisKey}
-                                            stroke={line.stroke}
-                                            dot={
-                                                dots && {
-                                                    fill: line.stroke,
-                                                }
-                                            }
-                                            strokeWidth={lineStroke}
-                                            activeDot={{
-                                                r: 5,
-                                                fill: line.stroke,
-                                                stroke: theme.palette.background.paper,
-                                                onMouseOver: (): void => {
-                                                    setActiveLine([{ name: line.dataLabel1, stroke: line.stroke }]);
-                                                },
-                                                onMouseLeave: (): void => {
-                                                    setActiveLine([]);
-                                                },
-                                            }}
-                                        />
-                                        <Line
-                                            name={line.dataLabel2}
-                                            key={`${line.dataLabel2}`}
-                                            type={lineType ?? 'monotone'}
-                                            data={predict}
-                                            dataKey={yAxisKey}
-                                            stroke={line.stroke}
-                                            dot={
-                                                dots && {
-                                                    fill: line.stroke,
-                                                }
-                                            }
-                                            strokeDasharray="3 3"
-                                            strokeWidth={lineStroke}
-                                            activeDot={{
-                                                r: 5,
-                                                fill: line.stroke,
-                                                stroke: theme.palette.background.paper,
-                                                onMouseOver: (): void => {
-                                                    setActiveLine([{ name: line.dataLabel2, stroke: line.stroke }]);
-                                                },
-                                                onMouseLeave: (): void => {
-                                                    setActiveLine([]);
-                                                },
-                                            }}
-                                        />
-                                    </Fragment>
-                                );
-                            }
-
-                            let strokeValue: string | undefined = line.stroke;
-                            let gradientDef: JSX.Element | null = null;
-
-                            // Thresholds (with a numeric `ifAbove`) sorted ascending. The line stroke color is
-                            // driven by these: below the lowest threshold the line keeps its own `stroke` color,
-                            // and at/above each threshold's `ifAbove` value it takes that threshold's `color`.
-                            const sortedThresholds = [...(thresholds ?? [])]
-                                .filter((t) => !Number.isNaN(Number(t.ifAbove)))
-                                .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
-
-                            // Resolve the stroke color for a single value from the thresholds prop: the color of
-                            // the highest threshold whose `ifAbove` the value meets or exceeds, else the base stroke.
-                            const getThresholdColor = (value: number): string | undefined => {
-                                let color = line.stroke;
-                                sortedThresholds.forEach((t) => {
-                                    if (value >= Number(t.ifAbove)) {
-                                        color = t.color ?? color;
-                                    }
-                                });
-                                return color;
-                            };
-
-                            if (sortedThresholds.length > 0) {
-                                const lineValues = data
-                                    .map((item) => item[line.dataKey])
-                                    .filter((value): value is number => typeof value === 'number');
-                                const dataMin = Math.min(...lineValues);
-                                const dataMax = Math.max(...lineValues);
-                                const range = dataMax - dataMin || 1;
-                                const clamp = (value: number): number => Math.max(0, Math.min(1, value));
-                                // Sanitize the dataKey for use as an SVG element id. Keys like "Legend 1"
-                                // contain spaces/special characters which produce an invalid `url(#id)`
-                                // reference, causing the line stroke (the gradient) to not render at all.
-                                const safeDataKey = String(line.dataKey).replace(/[^a-zA-Z0-9_-]/g, '-');
-                                const gradientId = `lineThresholdGradient-${safeDataKey}`;
-                                strokeValue = `url(#${gradientId})`;
-
-                                // Build hard-edged gradient stops from the thresholds (top = dataMax, bottom = dataMin).
-                                // Colors run top-to-bottom from the highest threshold color down to the base stroke.
-                                const descThresholds = [...sortedThresholds].reverse();
-                                const stops: Array<{ offset: number; color?: string }> = [
-                                    { offset: 0, color: descThresholds[0].color ?? line.stroke },
-                                ];
-                                descThresholds.forEach((t, index) => {
-                                    const offset = clamp((dataMax - Number(t.ifAbove)) / range);
-                                    const nextColor =
-                                        index + 1 < descThresholds.length
-                                            ? (descThresholds[index + 1].color ?? line.stroke)
-                                            : line.stroke;
-                                    stops.push({ offset, color: t.color ?? line.stroke });
-                                    stops.push({ offset, color: nextColor });
-                                });
-
-                                gradientDef = (
-                                    <defs key={`${gradientId}-defs`}>
-                                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                                            {stops.map((stop, index) => (
-                                                <stop
-                                                    key={`${gradientId}-stop-${index}`}
-                                                    offset={stop.offset}
-                                                    stopColor={stop.color}
-                                                />
-                                            ))}
-                                        </linearGradient>
-                                    </defs>
-                                );
-                            }
+                    {lines.map((line, originalIndex) => {
+                        if (disable.includes(line.dataKey)) {
+                            return null;
+                        }
+                        const defaultLineColor = colorPalette[originalIndex % colorPalette.length];
+                        const lineColor = line.stroke ?? defaultLineColor;
+                        if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
+                            // Use the line's original index so the correct data element is read even
+                            // when earlier lines have been filtered out via the interactive legend.
+                            const { [line.dataKey1]: actual, [line.dataKey2]: predict } = data[originalIndex];
                             return (
-                                <Fragment key={`${line.dataKey}${disable.length}`}>
-                                    {gradientDef}
+                                <Fragment key={`${line.dataLabel1}-${line.dataLabel2}`}>
                                     <Line
-                                        key={line.dataKey}
-                                        type={lineType ?? 'linear'}
-                                        dataKey={line.dataKey}
-                                        stroke={strokeValue}
+                                        type={lineType ?? 'monotone'}
+                                        key={`${line.dataLabel1}`}
+                                        name={line.dataLabel1}
+                                        data={actual}
+                                        dataKey={yAxisKey}
+                                        stroke={lineColor}
                                         dot={
                                             dots && {
-                                                fill: line.stroke,
+                                                fill: lineColor,
                                             }
                                         }
                                         strokeWidth={lineStroke}
-                                        activeDot={
-                                            sortedThresholds.length > 0
-                                                ? (dotProps: any): JSX.Element => {
-                                                      // Resolve the active dot color from the
-                                                      // threshold the hovered value falls into so it
-                                                      // matches the line's gradient color at that point.
-                                                      const dotValue = dotProps?.payload?.[line.dataKey];
-                                                      const fillColor =
-                                                          typeof dotValue === 'number'
-                                                              ? getThresholdColor(dotValue)
-                                                              : line.stroke;
-                                                      return (
-                                                          <Dot
-                                                              cx={dotProps.cx}
-                                                              cy={dotProps.cy}
-                                                              r={5}
-                                                              fill={fillColor}
-                                                              stroke={theme.palette.background.paper}
-                                                              onMouseOver={() => {
-                                                                  setActiveLine([
-                                                                      { dataKey: line.dataKey, stroke: fillColor },
-                                                                  ]);
-                                                              }}
-                                                              onMouseLeave={() => {
-                                                                  setActiveLine([]);
-                                                              }}
-                                                          />
-                                                      );
-                                                  }
-                                                : {
-                                                      r: 5,
-                                                      fill: line.stroke,
-                                                      stroke: theme.palette.background.paper,
-                                                      onMouseOver: (): void => {
-                                                          setActiveLine([line]);
-                                                      },
-                                                      onMouseLeave: (): void => {
-                                                          setActiveLine([]);
-                                                      },
-                                                  }
+                                        activeDot={{
+                                            r: 5,
+                                            fill: lineColor,
+                                            stroke: theme.palette.background.paper,
+                                            onMouseOver: (): void => {
+                                                setActiveLine([{ name: line.dataLabel1, stroke: lineColor }]);
+                                            },
+                                            onMouseLeave: (): void => {
+                                                setActiveLine([]);
+                                            },
+                                        }}
+                                    />
+                                    <Line
+                                        name={line.dataLabel2}
+                                        key={`${line.dataLabel2}`}
+                                        type={lineType ?? 'monotone'}
+                                        data={predict}
+                                        dataKey={yAxisKey}
+                                        stroke={lineColor}
+                                        dot={
+                                            dots && {
+                                                fill: lineColor,
+                                            }
                                         }
+                                        strokeDasharray="3 3"
+                                        strokeWidth={lineStroke}
+                                        activeDot={{
+                                            r: 5,
+                                            fill: lineColor,
+                                            stroke: theme.palette.background.paper,
+                                            onMouseOver: (): void => {
+                                                setActiveLine([{ name: line.dataLabel2, stroke: lineColor }]);
+                                            },
+                                            onMouseLeave: (): void => {
+                                                setActiveLine([]);
+                                            },
+                                        }}
                                     />
                                 </Fragment>
                             );
-                        })}
+                        }
+
+                        let strokeValue: string | undefined = lineColor;
+                        let gradientDef: JSX.Element | null = null;
+
+                        // Thresholds (with a numeric `ifAbove`) sorted ascending. The line stroke color is
+                        // driven by these: below the lowest threshold the line keeps its own `stroke` color,
+                        // and at/above each threshold's `ifAbove` value it takes that threshold's `color`.
+                        const sortedThresholds = [...(thresholds ?? [])]
+                            .filter((t) => !Number.isNaN(Number(t.ifAbove)))
+                            .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
+
+                        // Resolve the stroke color for a single value from the thresholds prop: the color of
+                        // the highest threshold whose `ifAbove` the value meets or exceeds, else the base stroke.
+                        const getThresholdColor = (value: number): string | undefined => {
+                            let color = lineColor;
+                            sortedThresholds.forEach((t) => {
+                                if (value >= Number(t.ifAbove)) {
+                                    color = t.color ?? color;
+                                }
+                            });
+                            return color;
+                        };
+
+                        if (sortedThresholds.length > 0) {
+                            const lineValues = data
+                                .map((item) => item[line.dataKey])
+                                .filter((value): value is number => typeof value === 'number');
+                            const dataMin = Math.min(...lineValues);
+                            const dataMax = Math.max(...lineValues);
+                            const range = dataMax - dataMin || 1;
+                            const clamp = (value: number): number => Math.max(0, Math.min(1, value));
+                            // Sanitize the dataKey for use as an SVG element id. Keys like "Legend 1"
+                            // contain spaces/special characters which produce an invalid `url(#id)`
+                            // reference, causing the line stroke (the gradient) to not render at all.
+                            const safeDataKey = String(line.dataKey).replace(/[^a-zA-Z0-9_-]/g, '-');
+                            const gradientId = `lineThresholdGradient-${safeDataKey}`;
+                            strokeValue = `url(#${gradientId})`;
+
+                            // Build hard-edged gradient stops from the thresholds (top = dataMax, bottom = dataMin).
+                            // Colors run top-to-bottom from the highest threshold color down to the base stroke.
+                            const descThresholds = [...sortedThresholds].reverse();
+                            const stops: Array<{ offset: number; color?: string }> = [
+                                { offset: 0, color: descThresholds[0].color ?? lineColor },
+                            ];
+                            descThresholds.forEach((t, index) => {
+                                const offset = clamp((dataMax - Number(t.ifAbove)) / range);
+                                const nextColor =
+                                    index + 1 < descThresholds.length
+                                        ? (descThresholds[index + 1].color ?? lineColor)
+                                        : lineColor;
+                                stops.push({ offset, color: t.color ?? lineColor });
+                                stops.push({ offset, color: nextColor });
+                            });
+
+                            gradientDef = (
+                                <defs key={`${gradientId}-defs`}>
+                                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                                        {stops.map((stop, index) => (
+                                            <stop
+                                                key={`${gradientId}-stop-${index}`}
+                                                offset={stop.offset}
+                                                stopColor={stop.color}
+                                            />
+                                        ))}
+                                    </linearGradient>
+                                </defs>
+                            );
+                        }
+                        return (
+                            <Fragment key={`${line.dataKey}${disable.length}`}>
+                                {gradientDef}
+                                <Line
+                                    key={line.dataKey}
+                                    type={lineType ?? 'linear'}
+                                    dataKey={line.dataKey}
+                                    stroke={strokeValue}
+                                    dot={
+                                        dots && {
+                                            fill: lineColor,
+                                        }
+                                    }
+                                    strokeWidth={lineStroke}
+                                    activeDot={
+                                        sortedThresholds.length > 0
+                                            ? (dotProps: any): JSX.Element => {
+                                                  // Resolve the active dot color from the
+                                                  // threshold the hovered value falls into so it
+                                                  // matches the line's gradient color at that point.
+                                                  const dotValue = dotProps?.payload?.[line.dataKey];
+                                                  const fillColor =
+                                                      typeof dotValue === 'number'
+                                                          ? getThresholdColor(dotValue)
+                                                          : lineColor;
+                                                  return (
+                                                      <Dot
+                                                          cx={dotProps.cx}
+                                                          cy={dotProps.cy}
+                                                          r={5}
+                                                          fill={fillColor}
+                                                          stroke={theme.palette.background.paper}
+                                                          onMouseOver={() => {
+                                                              setActiveLine([
+                                                                  { dataKey: line.dataKey, stroke: fillColor },
+                                                              ]);
+                                                          }}
+                                                          onMouseLeave={() => {
+                                                              setActiveLine([]);
+                                                          }}
+                                                      />
+                                                  );
+                                              }
+                                            : {
+                                                  r: 5,
+                                                  fill: lineColor,
+                                                  stroke: theme.palette.background.paper,
+                                                  onMouseOver: (): void => {
+                                                      setActiveLine([{ ...line, stroke: lineColor }]);
+                                                  },
+                                                  onMouseLeave: (): void => {
+                                                      setActiveLine([]);
+                                                  },
+                                              }
+                                    }
+                                />
+                            </Fragment>
+                        );
+                    })}
                     {/* Reference lines */}
                     {xReferenceLines?.map((refLine) => (
                         <ReferenceLine
