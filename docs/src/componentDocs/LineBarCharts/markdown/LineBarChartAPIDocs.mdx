@@ -1,8 +1,8 @@
-# Line Bar Chart API Documentation
+# Line Bar Composed Chart API Documentation
 
 ## Overview
 
-The `LineBarChart` component combines bars and lines using Recharts' `ComposedChart`. It supports dual Y-axes, stacked bars, threshold zones, and reference lines. Each bar and line series can have its own unit, allowing flexible multi-unit visualization.
+The `LineBarComposedChart` component combines bars and lines using Recharts' `ComposedChart`. It supports dual Y-axes, stacked bars, threshold zones, and reference lines. Each bar and line series can have its own unit, allowing flexible multi-unit visualization.
 
 ## Data
 
@@ -11,7 +11,7 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 | `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
 | `dataKey`     | The value for a specific data series (e.g., `Consumption`, `Temperature`). The value can be positive or negative. | `number` | `4000`   |
 
-## Line Bar Chart API
+## Line Bar Composed Chart API
 
 | Prop Name       | Description                                                                 | Type     | Required | Default     |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
@@ -40,7 +40,7 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 
 ## Bar Series Configuration
 
-### `LineBarChartBar`
+### `LineBarComposedChartBar`
 
 Configuration for each bar series.
 
@@ -53,7 +53,7 @@ Configuration for each bar series.
 | `yAxisId`| Which Y-axis this bar should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'left'` |
 | `unit`   | Unit label for this specific bar (overrides axis unit in tooltip)           | `string` |         |
 
-### `LineBarChartLine`
+### `LineBarComposedChartLine`
 
 Configuration for each line series.
 

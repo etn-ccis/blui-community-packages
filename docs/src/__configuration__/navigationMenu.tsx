@@ -34,7 +34,7 @@ import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
-import { LineBarChartPlaygroundComponent } from "../componentDocs/LineBarCharts/playground";
+import { LineBarComposedChartPlaygroundComponent } from "../componentDocs/LineBarCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 import { GaugePlaygroundComponent } from "../componentDocs/GaugeCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
@@ -207,7 +207,7 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "playground",
                 path: "playground",
-                element: <LineBarChartPlaygroundComponent />,
+                element: <LineBarComposedChartPlaygroundComponent />,
               },
             ],
           },

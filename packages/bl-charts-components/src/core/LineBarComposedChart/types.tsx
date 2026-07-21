@@ -1,7 +1,7 @@
 /**
- * Configuration for a bar series in the LineBarChart
+ * Configuration for a bar series in the LineBarComposedChart
  */
-export type LineBarChartBar = {
+export type LineBarComposedChartBar = {
     dataKey: string;
     stackId?: string;
     stroke?: string;
@@ -13,9 +13,9 @@ export type LineBarChartBar = {
 };
 
 /**
- * Configuration for a line series in the LineBarChart
+ * Configuration for a line series in the LineBarComposedChart
  */
-export type LineBarChartLine = {
+export type LineBarComposedChartLine = {
     dataKey: string;
     stroke?: string;
     dataLabel?: string;
@@ -29,7 +29,7 @@ export type LineBarChartLine = {
 /**
  * Threshold zone for bar chart areas
  */
-export type LineBarChartThresholdZone = {
+export type LineBarComposedChartThresholdZone = {
     /** Starting value of the zone */
     min: number;
     /** Ending value of the zone */
@@ -41,13 +41,13 @@ export type LineBarChartThresholdZone = {
 };
 
 /**
- * Props for the LineBarChart component which combines bars and lines
+ * Props for the LineBarComposedChart component which combines bars and lines
  */
-export type LineBarChartProps = {
+export type LineBarComposedChartProps = {
     /** Array of bar series configurations */
-    bars: LineBarChartBar[];
+    bars: LineBarComposedChartBar[];
     /** Array of line series configurations */
-    lines: LineBarChartLine[];
+    lines: LineBarComposedChartLine[];
     /** The key to use for x-axis data */
     xAxisKey?: string;
     /** The data for the chart */
@@ -81,7 +81,7 @@ export type LineBarChartProps = {
     /** Color to apply to bars exceeding threshold */
     thresholdColor?: string;
     /** Array of threshold zones with colors and icons */
-    thresholdZones?: LineBarChartThresholdZone[];
+    thresholdZones?: LineBarComposedChartThresholdZone[];
     /** Gap between bars in grouped bar chart */
     barGap?: number;
     /** Whether to show a secondary Y axis on the right side */

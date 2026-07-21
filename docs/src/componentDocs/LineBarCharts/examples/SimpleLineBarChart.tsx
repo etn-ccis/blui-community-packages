@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { SimpleLineBarChartExample } from "./SimpleLineBarChartExample";
 
-const codeSnippet = `<LineBarChart
+const codeSnippet = `<LineBarComposedChart
     data={lineBarData}
     xAxisKey="name"
     bars={[

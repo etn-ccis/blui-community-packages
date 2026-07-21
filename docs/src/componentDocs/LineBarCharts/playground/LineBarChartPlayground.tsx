@@ -9,7 +9,7 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import {
-  LineBarChart,
+  LineBarComposedChart,
   dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
 
@@ -23,7 +23,7 @@ const chartData = [
   { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
 ];
 
-type LineBarChartPlaygroundData = {
+type LineBarComposedChartPlaygroundData = {
   legend?: boolean;
   legendType?: "circle" | "checkbox";
   tooltip?: boolean;
@@ -226,8 +226,8 @@ const inputConfig: InputConfig = [
   },
 ];
 
-const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
-  const data = _data as unknown as LineBarChartPlaygroundData;
+const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
+  const data = _data as unknown as LineBarComposedChartPlaygroundData;
   const {
     legend,
     tooltip,
@@ -246,7 +246,7 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
   } = data;
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
-      <LineBarChart
+      <LineBarComposedChart
         data={chartData}
         xAxisKey="name"
         bars={[
@@ -291,7 +291,7 @@ const LineBarChartPreview: PreviewComponent = ({ data: _data }) => {
 };
 
 const generateSnippet: CodeSnippetFunction = (data) =>
-  `<LineBarChart 
+  `<LineBarComposedChart 
     data={[
       { name: "Mon", Consumption: 4000, Temperature: 22, Humidity: 65 },
       { name: "Tue", Consumption: 3000, Temperature: 24, Humidity: 72 },
@@ -315,7 +315,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
 
-export const LineBarChartPlaygroundComponent = (): JSX.Element => (
+export const LineBarComposedChartPlaygroundComponent = (): JSX.Element => (
   <Box
     sx={{
       width: "100%",
@@ -328,7 +328,7 @@ export const LineBarChartPlaygroundComponent = (): JSX.Element => (
     <Playground
       inputConfig={inputConfig}
       codeSnippet={generateSnippet}
-      previewComponent={LineBarChartPreview}
+      previewComponent={LineBarComposedChartPreview}
     />
   </Box>
 );

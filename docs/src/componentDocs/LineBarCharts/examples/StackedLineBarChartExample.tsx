@@ -1,7 +1,7 @@
 import { ExampleShowcase } from "../../../shared";
 import {
   dataVisLightPalette,
-  LineBarChart,
+  LineBarComposedChart,
 } from "@blui-community/bl-charts-components";
 
 const data = [
@@ -15,7 +15,7 @@ const data = [
 
 export const StackedLineBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineBarChart
+    <LineBarComposedChart
       data={data}
       xAxisKey="name"
       bars={[

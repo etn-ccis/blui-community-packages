@@ -16,7 +16,7 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarChartProps, LineBarChartLine, LineBarChartBar } from './types';
+import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
@@ -458,8 +458,8 @@ type MultiPointTooltipProps = {
     yAxisUnit: string;
     yAxisRightUnit?: string;
     showRightYAxis?: boolean;
-    lines?: LineBarChartLine[];
-    bars?: LineBarChartBar[];
+    lines?: LineBarComposedChartLine[];
+    bars?: LineBarComposedChartBar[];
 };
 
 const MultiPointTooltip = ({
@@ -657,10 +657,10 @@ const CustomRefLabel = ({
 };
 
 //----------------------------------------------------------------------------------------------------
-//                                       Main LineBarChart Component
+//                                       Main LineBarComposedChart Component
 //----------------------------------------------------------------------------------------------------
 
-export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
+export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props) => {
     const {
         bars,
         lines,
