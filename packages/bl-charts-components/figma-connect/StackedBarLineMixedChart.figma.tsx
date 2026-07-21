@@ -32,7 +32,6 @@ figma.connect(
         lines={[{ dataKey: 'Legend 3', stroke: '#E2721A', yAxisId: 'right', unit: '%' }]}
         xAxisKey="name"
         yAxisUnit="kWh"
-        yAxisRightUnit="%"
         showRightYAxis
         legend
         tooltip

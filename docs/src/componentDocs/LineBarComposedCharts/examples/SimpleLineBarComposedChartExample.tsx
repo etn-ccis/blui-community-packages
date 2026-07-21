@@ -43,7 +43,6 @@ export const SimpleLineBarComposedChartExample = () => (
       ]}
       yAxisUnit="kWh"
       showRightYAxis={true}
-      // yAxisRightUnit="℃"
       tooltip={true}
       legend={true}
       size="large"

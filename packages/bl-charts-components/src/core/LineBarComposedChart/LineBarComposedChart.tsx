@@ -471,9 +471,6 @@ type MultiPointTooltipProps = {
     yAxisUnit: string;
     yAxisUnitPrefix?: string;
     yAxisUnitSuffix?: string;
-    yAxisRightUnit?: string;
-    yAxisRightUnitPrefix?: string;
-    yAxisRightUnitSuffix?: string;
     showRightYAxis?: boolean;
     lines?: LineBarComposedChartLine[];
     bars?: LineBarComposedChartBar[];
@@ -486,9 +483,6 @@ const MultiPointTooltip = ({
     yAxisUnit,
     yAxisUnitPrefix,
     yAxisUnitSuffix,
-    yAxisRightUnit,
-    yAxisRightUnitPrefix,
-    yAxisRightUnitSuffix,
     lines = [],
     bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
@@ -534,9 +528,9 @@ const MultiPointTooltip = ({
                         lineMatch?.yAxisId?.toString().startsWith('right');
 
                     if (isRightAxis) {
-                        unitForItem = lineMatch?.unit || barMatch?.unit || yAxisRightUnit || yAxisUnit;
-                        prefixForItem = lineMatch?.unitPrefix || barMatch?.unitPrefix || yAxisRightUnitPrefix || yAxisUnitPrefix || '';
-                        suffixForItem = lineMatch?.unitSuffix || barMatch?.unitSuffix || yAxisRightUnitSuffix || yAxisUnitSuffix || '';
+                        unitForItem = lineMatch?.unit || barMatch?.unit || yAxisUnit;
+                        prefixForItem = lineMatch?.unitPrefix || barMatch?.unitPrefix || yAxisUnitPrefix || '';
+                        suffixForItem = lineMatch?.unitSuffix || barMatch?.unitSuffix || yAxisUnitSuffix || '';
                     } else if (lineMatch?.unit) {
                         unitForItem = lineMatch.unit;
                         prefixForItem = lineMatch.unitPrefix || yAxisUnitPrefix || '';
@@ -782,9 +776,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         barGap = 4,
         barSize = 24,
         showRightYAxis = true,
-        yAxisRightUnit,
-        yAxisRightUnitPrefix,
-        yAxisRightUnitSuffix,
         sx,
         style,
         classes,
@@ -839,9 +830,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                     yAxisUnit={yAxisUnit || ''}
                     yAxisUnitPrefix={yAxisUnitPrefix}
                     yAxisUnitSuffix={yAxisUnitSuffix}
-                    yAxisRightUnit={yAxisRightUnit}
-                    yAxisRightUnitPrefix={yAxisRightUnitPrefix}
-                    yAxisRightUnitSuffix={yAxisRightUnitSuffix}
                     showRightYAxis={showRightYAxis}
                     lines={lines}
                     bars={bars}
@@ -1063,9 +1051,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                         ...bars.filter((b) => b.yAxisId === axisId),
                                         ...lines.filter((l) => l.yAxisId === axisId),
                                     ];
-                                    const unitForAxis = seriesForAxis[0]?.unit || yAxisRightUnit;
-                                    const prefixForAxis = seriesForAxis[0]?.unitPrefix || yAxisRightUnitPrefix;
-                                    const suffixForAxis = seriesForAxis[0]?.unitSuffix || yAxisRightUnitSuffix;
+                                    const unitForAxis = seriesForAxis[0]?.unit;
+                                    const prefixForAxis = seriesForAxis[0]?.unitPrefix;
+                                    const suffixForAxis = seriesForAxis[0]?.unitSuffix;
 
                                     return (
                                         <YAxis

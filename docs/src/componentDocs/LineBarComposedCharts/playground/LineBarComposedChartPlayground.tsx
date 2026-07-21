@@ -37,7 +37,6 @@ type LineBarComposedChartPlaygroundData = {
   xRefLineValue?: string;
   isThreshold?: boolean;
   barGap?: number;
-  yAxisRightUnit?: string;
   threshold?: number;
 };
 
@@ -214,17 +213,6 @@ const inputConfig: InputConfig = [
     defaultValue: "inherit",
     category: "Optional Props",
   },
-  {
-    id: "yAxisRightUnit",
-    label: "yAxisRightUnit",
-    type: "string",
-    typeLabel: "string",
-    description: "Fallback unit label for the right Y-axis (used when line has no unit)",
-    required: false,
-    initialValue: "℃",
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
@@ -241,7 +229,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     xRefLineStyle,
     showRightYAxis,
     barGap,
-    yAxisRightUnit,
     threshold,
     ...rest
   } = data;
@@ -287,7 +274,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         yRefLineStyle={yRefLineStyle}
         showRightYAxis={showRightYAxis}
         barGap={barGap}
-        yAxisRightUnit={yAxisRightUnit}
         threshold={threshold}
         {...removeEmptyProps(rest)}
       />

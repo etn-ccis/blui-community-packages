@@ -112,12 +112,6 @@ export type LineBarComposedChartProps = {
     barSize?: number;
     /** Whether to show a secondary Y axis on the right side */
     showRightYAxis?: boolean;
-    /** Unit for the right Y axis values */
-    yAxisRightUnit?: string;
-    /** Prefix to display before the right Y axis unit (e.g., '$' for currency) */
-    yAxisRightUnitPrefix?: string;
-    /** Suffix to display after the right Y axis unit */
-    yAxisRightUnitSuffix?: string;
     /** The system prop that allows defining system overrides as well as additional CSS styles */
     sx?: SxProps<Theme>;
     /** Inline styles applied to the root element */
