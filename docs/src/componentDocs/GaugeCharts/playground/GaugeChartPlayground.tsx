@@ -1,5 +1,7 @@
 import { type ReactNode } from "react";
 import Box from "@mui/material/Box";
+import { useColorScheme } from "@mui/material/styles";
+import * as Colors from "@brightlayer-ui/colors";
 import {
   InputConfig,
   PreviewComponent,
@@ -34,7 +36,9 @@ const safeColor = (c: string | undefined, fallback: string): string => {
 };
 
 // Derive a status tag (label + colors) from the value's threshold zone, mirroring the
-// HEALTHY / MEDIUM RISK / HIGH RISK tags used in the threshold examples.
+// HEALTHY / MEDIUM RISK / HIGH RISK tags used in the threshold examples. The green HEALTHY
+// tag is theme-aware: dark theme uses a stronger 20% background with a lighter Green/200 text
+// (per design), while light theme keeps the 10% background with the full-strength green text.
 const getStatusTag = (
   v: number,
   t1: number,
@@ -42,13 +46,14 @@ const getStatusTag = (
   t2: number,
   c2: string,
   c3: string,
+  isDark = false,
 ): { label: string; backgroundColor: string; fontColor?: string } => {
   if (v < t1) return { label: "HIGH RISK", backgroundColor: c1 };
   if (v < t2) return { label: "MEDIUM RISK", backgroundColor: c2 };
   return {
     label: "HEALTHY",
-    backgroundColor: `${c3}1A`,
-    fontColor: c3,
+    backgroundColor: isDark ? `${c3}33` : `${c3}1A`,
+    fontColor: isDark ? Colors.green[200] : c3,
   };
 };
 
@@ -140,10 +145,11 @@ const inputConfig: InputConfig = [
     id: "color",
     type: "string",
     typeLabel: "string",
-    description: "The color of the gauge fill (hex)",
+    description:
+      "The color of the gauge fill (hex). Defaults to the theme data-vis primary blue when empty.",
     required: false,
-    initialValue: "#005EB8",
-    defaultValue: "#005EB8",
+    initialValue: "",
+    defaultValue: "",
     category: "Optional Props",
   },
   {
@@ -421,6 +427,8 @@ const BELOW_VALUE_SNIPPETS: Record<string, string> = {
 };
 
 const GaugePreview: PreviewComponent = ({ data }) => {
+  const { mode, systemMode } = useColorScheme();
+  const isDark = (mode === "system" ? systemMode : mode) === "dark";
   const {
     value = 75,
     min = 0,
@@ -465,7 +473,7 @@ const GaugePreview: PreviewComponent = ({ data }) => {
   const userAbove = ABOVE_VALUE_MAP[aboveValue as string];
   const belowNode = BELOW_VALUE_MAP[belowValue as string];
   const userTooltip = (tooltipText as string) || undefined;
-  const tag = getStatusTag(value as number, t1, c1, t2, c2, c3);
+  const tag = getStatusTag(value as number, t1, c1, t2, c2, c3, isDark);
   // Threshold mode defaults aboveValue to a status tag; a selected preset overrides it.
   // Plain (non-threshold) gauges simply honor the selected aboveValue preset.
   const resolvedAbove = showThresholds
