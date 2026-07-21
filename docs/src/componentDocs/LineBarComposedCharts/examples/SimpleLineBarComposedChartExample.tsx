@@ -15,7 +15,7 @@ const lineBarData = [
   { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
 ];
 
-export const SimpleLineBarChartExample = () => (
+export const SimpleLineBarComposedChartExample = () => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineBarComposedChart
       data={lineBarData}

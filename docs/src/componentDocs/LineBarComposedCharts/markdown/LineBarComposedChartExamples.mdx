@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { SimpleLineBarChart } from '../examples/SimpleLineBarChart';
-import { StackedLineBarChart } from '../examples/StackedLineBarChart';
+import { SimpleLineBarComposedChart } from '../examples/SimpleLineBarComposedChart';
+import { StackedLineBarComposedChart } from '../examples/StackedLineBarComposedChart';
 
-export const LineBarChartExamples = ({ section }) => {
+export const LineBarComposedChartExamples = ({ section }) => {
 
   useEffect(() => {
     if (section) {
@@ -22,15 +22,15 @@ export const LineBarChartExamples = ({ section }) => {
 
   return (
     <>
-      <h2 id="Simple_Line_Bar_Chart">Simple Line Bar Chart</h2>
+      <h2 id="Simple_Line_Bar_Composed_Chart">Simple Line Bar Composed Chart</h2>
       <p>The <code>&lt;LineBarComposedChart&gt;</code> component combines bar and line visualizations in a single chart using Recharts's ComposedChart, with support for <b>dual Y-axes</b> and <b>per-series units</b>. Bars and lines can be assigned to different axes (left, right, right2, etc.) and each series can have its own unit that displays in tooltips. This example shows energy consumption (bar) on the left axis and environmental data (lines) on the right axes.</p>
-      <SimpleLineBarChart />
+      <SimpleLineBarComposedChart />
 
       <h2 id="Stacked_Line_Bar_Chart">Stacked Bar Chart with Lines</h2>
       <p>Use the <code><b>stackId</b></code> prop on bar series to stack them on top of each other. Bars with the same <code><b>stackId</b></code> will be combined into a single stacked bar. Each bar and line can have its own <code><b>unit</b></code> that displays in tooltips, enabling multi-unit visualization.</p>
-      <StackedLineBarChart />
+      <StackedLineBarComposedChart />
     </>
   );
 };
 
-export default LineBarChartExamples;
+export default LineBarComposedChartExamples;

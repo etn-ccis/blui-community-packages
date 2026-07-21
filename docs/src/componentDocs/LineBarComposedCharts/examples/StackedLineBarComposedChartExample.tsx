@@ -13,7 +13,7 @@ const data = [
   { name: "Jun", Legend1: 239, Legend2: 380, Legend3: 250 },
 ];
 
-export const StackedLineBarChartExample = (): JSX.Element => (
+export const StackedLineBarComposedChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineBarComposedChart
       data={data}

@@ -14,8 +14,8 @@ import BarChartExamples from "../componentDocs/BarCharts/markdown/BarChartExampl
 import BarChartAPIDocs from "../componentDocs/BarCharts/markdown/BarChartAPIDocs.mdx";
 import LineChartAPIDocs from "../componentDocs/LineCharts/markdown/LineChartAPIDocs.mdx";
 import PieChartAPIDocs from "../componentDocs/PieCharts/markdown/PieChartAPIDocs.mdx";
-import LineBarChartExamples from "../componentDocs/LineBarCharts/markdown/LineBarChartExamples.mdx";
-import LineBarChartAPIDocs from "../componentDocs/LineBarCharts/markdown/LineBarChartAPIDocs.mdx";
+import LineBarComposedChartExamples from "../componentDocs/LineBarComposedCharts/markdown/LineBarComposedChartExamples.mdx";
+import LineBarComposedChartAPIDocs from "../componentDocs/LineBarComposedCharts/markdown/LineBarComposedChartAPIDocs.mdx";
 import GaugeChartExamples from "../componentDocs/GaugeCharts/markdown/GaugeChartExamples.mdx";
 import GaugeChartAPIDocs from "../componentDocs/GaugeCharts/markdown/GaugeChartAPIDocs.mdx";
 import LineChartExamples from "../componentDocs/LineCharts/markdown/LineChartExamples.mdx";
@@ -34,7 +34,7 @@ import PredictionEvent from "../emailTemplateDocs/PredictionEvent.mdx";
 import Registration from "../emailTemplateDocs/Registration.mdx";
 import { BarChartPlaygroundComponent } from "../componentDocs/BarCharts/playground";
 import { LineChartPlaygroundComponent } from "../componentDocs/LineCharts/playground";
-import { LineBarComposedChartPlaygroundComponent } from "../componentDocs/LineBarCharts/playground";
+import { LineBarComposedChartPlaygroundComponent } from "../componentDocs/LineBarComposedCharts/playground";
 import { PieChartPlaygroundComponent } from "../componentDocs/PieCharts/playground";
 import { GaugePlaygroundComponent } from "../componentDocs/GaugeCharts/playground";
 import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularity/playground/TimeSelectorPlayground";
@@ -197,12 +197,12 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "examples",
                 path: "examples",
-                element: <LineBarChartExamples />,
+                element: <LineBarComposedChartExamples />,
               },
               {
                 title: "API Docs",
                 path: "api-docs",
-                element: <LineBarChartAPIDocs />,
+                element: <LineBarComposedChartAPIDocs />,
               },
               {
                 title: "playground",

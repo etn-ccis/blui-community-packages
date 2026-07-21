@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { SimpleLineBarChartExample } from "./SimpleLineBarChartExample";
+import { SimpleLineBarComposedChartExample } from "./SimpleLineBarComposedChartExample";
 
 const codeSnippet = `<LineBarComposedChart
     data={lineBarData}
@@ -19,13 +19,13 @@ const codeSnippet = `<LineBarComposedChart
     size="large"
 />`;
 
-export const SimpleLineBarChart = (): JSX.Element => (
+export const SimpleLineBarComposedChart = (): JSX.Element => (
   <Box>
-    <SimpleLineBarChartExample />
+    <SimpleLineBarComposedChartExample />
     <CodeBlock code={codeSnippet} language="jsx" dataLine="4-11" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineBarCharts/examples/SimpleLineBarChartExample.tsx"
+      url="componentDocs/LineBarComposedCharts/examples/SimpleLineBarComposedChartExample.tsx"
     />
   </Box>
 );

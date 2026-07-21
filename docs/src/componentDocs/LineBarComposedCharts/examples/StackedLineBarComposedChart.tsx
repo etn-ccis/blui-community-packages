@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { StackedLineBarChartExample } from "./StackedLineBarChartExample";
+import { StackedLineBarComposedChartExample } from "./StackedLineBarComposedChartExample";
 
 const codeSnippet = `<LineBarComposedChart
     data={data}
@@ -18,9 +18,9 @@ const codeSnippet = `<LineBarComposedChart
     size="large"
 />`;
 
-export const StackedLineBarChart = (): JSX.Element => (
+export const StackedLineBarComposedChart = (): JSX.Element => (
   <Box>
-    <StackedLineBarChartExample />
+    <StackedLineBarComposedChartExample />
     <CodeBlock code={codeSnippet} language="jsx" dataLine="5-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
