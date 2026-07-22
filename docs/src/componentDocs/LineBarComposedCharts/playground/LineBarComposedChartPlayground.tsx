@@ -13,6 +13,27 @@ import {
   dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
 
+// Default threshold zone configuration for the playground demo (green < 2000, yellow < 3000, red otherwise).
+const defaultThresholdConfig = {
+  threshold1Value: 2000,
+  threshold1Color: "#39B620",
+  threshold2Value: 3000,
+  threshold2Color: "#F0AC1B",
+  threshold3Color: "#CA3C3D",
+};
+
+// Returns the color only if it is a complete, valid hex/CSS color; otherwise the fallback.
+// Guards against empty or partial values while typing (e.g. "" or "#CA3C3") that would
+// crash MUI's color parser.
+const safeColor = (c: string | undefined, fallback: string): string => {
+  const trimmed = (c ?? "").trim();
+  const isHex = /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
+    trimmed,
+  );
+  const isFunc = /^(rgb|rgba|hsl|hsla|color)\(/.test(trimmed);
+  return isHex || isFunc ? trimmed : fallback;
+};
+
 const chartData = [
   {
     name: "Mon",
@@ -82,6 +103,12 @@ type LineBarComposedChartPlaygroundData = {
   threshold?: number;
   yAxisUnitPrefix?: string;
   yAxisUnitSuffix?: string;
+  showThresholdZones?: boolean;
+  threshold1Value?: number;
+  threshold1Color?: string;
+  threshold2Value?: number;
+  threshold2Color?: string;
+  threshold3Color?: string;
 };
 
 const inputConfig: InputConfig = [
@@ -280,6 +307,84 @@ const inputConfig: InputConfig = [
     defaultValue: "inherit",
     category: "Optional Props",
   },
+
+  // Threshold Zones Configuration
+  {
+    id: "showThresholdZones",
+    label: "Show Threshold Zones",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "Demo the threshold zones using the Threshold 1/2/3 values and colors configured below.",
+    required: false,
+    initialValue: false,
+    defaultValue: false,
+    category: "Threshold Zones",
+  },
+  {
+    id: "threshold1Value",
+    label: "Threshold 1 Value (ifBelow)",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Upper boundary for zone 1. Values below this use Threshold 1 Color.",
+    required: false,
+    initialValue: 2000,
+    minValue: 0,
+    maxValue: 5000,
+    valueStep: 100,
+    defaultValue: 2000,
+    category: "Threshold Zones",
+  },
+  {
+    id: "threshold1Color",
+    label: "Threshold 1 Color",
+    type: "string",
+    typeLabel: "string",
+    description: "Color (hex) for zone 1 (values below Threshold 1 Value).",
+    required: false,
+    initialValue: "#39B620",
+    defaultValue: "#39B620",
+    category: "Threshold Zones",
+  },
+  {
+    id: "threshold2Value",
+    label: "Threshold 2 Value (ifBelow)",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Upper boundary for zone 2. Values below this (and at or above Threshold 1 Value) use Threshold 2 Color.",
+    required: false,
+    initialValue: 3000,
+    minValue: 0,
+    maxValue: 5000,
+    valueStep: 100,
+    defaultValue: 3000,
+    category: "Threshold Zones",
+  },
+  {
+    id: "threshold2Color",
+    label: "Threshold 2 Color",
+    type: "string",
+    typeLabel: "string",
+    description: "Color (hex) for zone 2 (values below Threshold 2 Value).",
+    required: false,
+    initialValue: "#F0AC1B",
+    defaultValue: "#F0AC1B",
+    category: "Threshold Zones",
+  },
+  {
+    id: "threshold3Color",
+    label: "Threshold 3 Color (catch-all)",
+    type: "string",
+    typeLabel: "string",
+    description:
+      "Color (hex) for the final catch-all zone (values at or above Threshold 2 Value).",
+    required: false,
+    initialValue: "#CA3C3D",
+    defaultValue: "#CA3C3D",
+    category: "Threshold Zones",
+  },
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
@@ -299,8 +404,29 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     threshold,
     yAxisUnitPrefix,
     yAxisUnitSuffix,
+    showThresholdZones,
+    threshold1Value = defaultThresholdConfig.threshold1Value,
+    threshold1Color = defaultThresholdConfig.threshold1Color,
+    threshold2Value = defaultThresholdConfig.threshold2Value,
+    threshold2Color = defaultThresholdConfig.threshold2Color,
+    threshold3Color = defaultThresholdConfig.threshold3Color,
     ...rest
   } = data;
+
+  const t1 = threshold1Value || defaultThresholdConfig.threshold1Value;
+  const c1 = safeColor(threshold1Color, defaultThresholdConfig.threshold1Color);
+  const t2 = threshold2Value || defaultThresholdConfig.threshold2Value;
+  const c2 = safeColor(threshold2Color, defaultThresholdConfig.threshold2Color);
+  const c3 = safeColor(threshold3Color, defaultThresholdConfig.threshold3Color);
+
+  const thresholdZones = showThresholdZones
+    ? [
+        { ifBelow: t1, color: c1 },
+        { ifBelow: t2, color: c2 },
+        { color: c3 },
+      ]
+    : undefined;
+
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <LineBarComposedChart
@@ -349,14 +475,60 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         threshold={threshold}
         yAxisUnitPrefix={yAxisUnitPrefix}
         yAxisUnitSuffix={yAxisUnitSuffix}
+        thresholdZones={thresholdZones}
         {...removeEmptyProps(rest)}
       />
     </Box>
   );
 };
 
-const generateSnippet: CodeSnippetFunction = (data) =>
-  `<LineBarComposedChart 
+const generateSnippet: CodeSnippetFunction = (data) => {
+  const playgroundData = data as unknown as LineBarComposedChartPlaygroundData;
+  const t1 =
+    playgroundData.threshold1Value || defaultThresholdConfig.threshold1Value;
+  const c1 = safeColor(
+    playgroundData.threshold1Color,
+    defaultThresholdConfig.threshold1Color,
+  );
+  const t2 =
+    playgroundData.threshold2Value || defaultThresholdConfig.threshold2Value;
+  const c2 = safeColor(
+    playgroundData.threshold2Color,
+    defaultThresholdConfig.threshold2Color,
+  );
+  const c3 = safeColor(
+    playgroundData.threshold3Color,
+    defaultThresholdConfig.threshold3Color,
+  );
+
+  const thresholdZonesSnippet = playgroundData.showThresholdZones
+    ? `
+    thresholdZones={[
+        { ifBelow: ${t1}, color: "${c1}" },
+        { ifBelow: ${t2}, color: "${c2}" },
+        { color: "${c3}" },
+    ]}`
+    : "";
+
+  const skipProps = playgroundData.showThresholdZones
+    ? [
+        "showThresholdZones",
+        "threshold1Value",
+        "threshold1Color",
+        "threshold2Value",
+        "threshold2Color",
+        "threshold3Color",
+      ]
+    : [
+        "showThresholdZones",
+        "threshold1Value",
+        "threshold1Color",
+        "threshold2Value",
+        "threshold2Color",
+        "threshold3Color",
+      ];
+
+  return `<LineBarComposedChart 
     data={[
       { name: "Mon", Consumption: 4000, Production: 3200, Temperature: 22, Humidity: 65 },
       { name: "Tue", Consumption: 3000, Production: 2800, Temperature: 24, Humidity: 72 },
@@ -376,10 +548,11 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${thresholdZonesSnippet}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
+};
 
 export const LineBarComposedChartPlaygroundComponent = (): JSX.Element => (
   <Box
