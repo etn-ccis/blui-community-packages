@@ -420,11 +420,7 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
   const c3 = safeColor(threshold3Color, defaultThresholdConfig.threshold3Color);
 
   const thresholdZones = showThresholdZones
-    ? [
-        { ifBelow: t1, color: c1 },
-        { ifBelow: t2, color: c2 },
-        { color: c3 },
-      ]
+    ? [{ ifBelow: t1, color: c1 }, { ifBelow: t2, color: c2 }, { color: c3 }]
     : undefined;
 
   return (
