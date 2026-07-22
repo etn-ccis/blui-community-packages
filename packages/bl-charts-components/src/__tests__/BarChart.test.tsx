@@ -391,6 +391,16 @@ describe('BarChart — custom classes and styles', () => {
         expect(screen.getByTestId('blui-bar-chart-root')).toHaveClass('my-custom-class');
     });
 
+    it('applies classes.root to root element', () => {
+        wrap(<BarChart {...singleBar} classes={{ root: 'custom-root' }} />);
+        expect(screen.getByTestId('blui-bar-chart-root')).toHaveClass('custom-root');
+    });
+
+    it('applies classes.chartContainer to chart container element', () => {
+        const { container } = wrap(<BarChart {...singleBar} classes={{ chartContainer: 'custom-container' }} />);
+        expect(container.querySelector('.custom-container')).toBeInTheDocument();
+    });
+
     it('applies style to root element', () => {
         wrap(<BarChart {...singleBar} style={{ backgroundColor: 'red' }} />);
         // MUI Box applies styles via className, verify the component renders

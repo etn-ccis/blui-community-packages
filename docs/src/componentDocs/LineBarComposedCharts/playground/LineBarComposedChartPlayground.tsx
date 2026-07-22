@@ -9,7 +9,6 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import {
-  ChartUnderlay,
   LineBarComposedChart,
   dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
@@ -82,10 +81,6 @@ type LineBarComposedChartPlaygroundData = {
   barGap?: number;
   threshold?: number;
   yAxisUnitPrefix?: boolean;
-  showUnderlay?: boolean;
-  underlayOrientation?: "horizontal" | "vertical";
-  underlayThresholdOne?: number | string;
-  underlayThresholdTwo?: number | string;
 };
 
 const inputConfig: InputConfig = [
@@ -272,54 +267,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
 
-  // Underlay Configuration
-  {
-    id: "showUnderlay",
-    label: "Show Underlay",
-    type: "boolean",
-    typeLabel: "boolean",
-    description: "Render shared underlay threshold bands behind the chart.",
-    required: false,
-    initialValue: false,
-    defaultValue: false,
-    category: "Underlay",
-  },
-  {
-    id: "underlayOrientation",
-    label: "Underlay Orientation",
-    type: "select",
-    typeLabel: `'horizontal', 'vertical'`,
-    description: "The direction of threshold bands.",
-    required: false,
-    initialValue: "horizontal",
-    options: [
-      { label: "Horizontal", value: "horizontal" },
-      { label: "Vertical", value: "vertical" },
-    ],
-    category: "Underlay",
-  },
-  {
-    id: "underlayThresholdOne",
-    label: "Underlay Threshold One",
-    type: "string",
-    typeLabel: "string or number",
-    description:
-      "First boundary value for the underlay. Use numbers for horizontal orientation.",
-    required: false,
-    initialValue: "2000",
-    category: "Underlay",
-  },
-  {
-    id: "underlayThresholdTwo",
-    label: "Underlay Threshold Two",
-    type: "string",
-    typeLabel: "string or number",
-    description:
-      "Second boundary value for the underlay. Use numbers for horizontal orientation.",
-    required: false,
-    initialValue: "3000",
-    category: "Underlay",
-  },
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
@@ -338,29 +285,8 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     barGap,
     threshold,
     yAxisUnitPrefix,
-    showUnderlay,
-    underlayOrientation,
-    underlayThresholdOne,
-    underlayThresholdTwo,
     ...rest
   } = data;
-
-  const underlay =
-    showUnderlay &&
-    underlayOrientation &&
-    underlayThresholdOne !== undefined &&
-    underlayThresholdOne !== "" &&
-    underlayThresholdTwo !== undefined &&
-    underlayThresholdTwo !== "" ? (
-      <ChartUnderlay
-        orientation={underlayOrientation as "horizontal" | "vertical"}
-        thresholds={
-          underlayOrientation === "horizontal"
-            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-        }
-      />
-    ) : undefined;
 
   const yReferenceLines =
     yReferenceLineValue !== undefined &&
@@ -428,7 +354,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         barGap={barGap}
         threshold={threshold}
         yAxisUnitPrefix={yAxisUnitPrefix}
-        underlay={underlay}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -437,25 +362,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) => {
   const playgroundData = data as unknown as LineBarComposedChartPlaygroundData;
-  const underlaySnippet =
-    playgroundData.showUnderlay &&
-    playgroundData.underlayOrientation &&
-    playgroundData.underlayThresholdOne !== undefined &&
-    playgroundData.underlayThresholdOne !== "" &&
-    playgroundData.underlayThresholdTwo !== undefined &&
-    playgroundData.underlayThresholdTwo !== ""
-      ? `
-    underlay={
-      <ChartUnderlay
-        orientation="${playgroundData.underlayOrientation}"
-        thresholds={[${
-          playgroundData.underlayOrientation === "horizontal"
-            ? `${Number(playgroundData.underlayThresholdOne)}, ${Number(playgroundData.underlayThresholdTwo)}`
-            : `"${String(playgroundData.underlayThresholdOne)}", "${String(playgroundData.underlayThresholdTwo)}"`
-        }]}
-      />
-    }`
-      : "";
 
   const skipProps = [
     "yReferenceLineValue",
@@ -464,10 +370,6 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     "xReferenceLineValue",
     "xReferenceLineLabel",
     "xReferenceLineStyle",
-    "showUnderlay",
-    "underlayOrientation",
-    "underlayThresholdOne",
-    "underlayThresholdTwo",
   ];
 
   const yReferenceLinesSnippet =
@@ -507,7 +409,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${xReferenceLinesSnippet}${yReferenceLinesSnippet}${underlaySnippet}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${xReferenceLinesSnippet}${yReferenceLinesSnippet}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

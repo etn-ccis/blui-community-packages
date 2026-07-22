@@ -2,6 +2,16 @@ import { SxProps, Theme } from '@mui/material';
 import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
 
 /**
+ * Style class keys for the BarChart component
+ */
+export type BarChartClasses = {
+    /** Styles applied to the root element */
+    root?: string;
+    /** Styles applied to the chart container element */
+    chartContainer?: string;
+};
+
+/**
  * Base type for bar chart data items.
  * Extend this type to get IntelliSense support for your data shape.
  * @example
@@ -266,6 +276,8 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     sx?: SxProps<Theme>;
     /** CSS class name for the root element */
     className?: string;
+    /** Override or extend the styles applied to the component */
+    classes?: BarChartClasses;
     /** Inline styles for the root element */
     style?: React.CSSProperties;
     /** Accessible label for screen readers (used with role="img") */

@@ -781,6 +781,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         yReferenceLines: yReferenceLinesProp,
         sx,
         className,
+        classes,
         style,
         ariaLabel,
         emptyStateContent,
@@ -847,7 +848,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 data-testid="blui-bar-chart-root"
                 ref={ref}
                 sx={sx}
-                className={className}
+                className={[className, classes?.root].filter(Boolean).join(' ')}
                 style={style}
                 role="img"
                 aria-label={ariaLabel || 'Bar chart - no data'}
@@ -947,12 +948,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
             data-testid="blui-bar-chart-root"
             ref={ref}
             sx={sx}
-            className={className}
+            className={[className, classes?.root].filter(Boolean).join(' ')}
             style={style}
             role="img"
             aria-label={ariaLabel || 'Bar chart'}
         >
-            <Box className={`${size}Axis`} sx={{ maxWidth }}>
+            <Box className={`${size}Axis ${classes?.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
                     (legendType === 'circle' ? (
                         <CircleLegend payload={legendPayload} />

@@ -35,6 +35,7 @@
 | `useSvgText`    | Use native SVG text elements instead of `foreignObject` for axis labels. Enable this when exporting charts to PDF or SVG, as `foreignObject` is not supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode). | `boolean`| No      | `false`     |
 | `sx`            | MUI sx prop for custom styling of the root element.                         | `SxProps<Theme>` | No |          |
 | `className`     | CSS class name for the root element.                                        | `string` | No      |             |
+| `classes`       | Override or extend the styles applied to the component. See Style Overrides below. | `BarChartClasses` | No | |
 | `style`         | Inline styles for the root element.                                         | `React.CSSProperties` | No |     |
 | `ariaLabel`     | Accessible label for screen readers (used with `role="img"`).               | `string` | No      | `'Bar chart'` |
 | `emptyStateContent` | Custom content to display when data array is empty. If not provided, renders a placeholder box with "No data available" text that preserves the chart dimensions. | `ReactNode` | No |           |
@@ -78,10 +79,13 @@ The element passed to the `underlay` prop. It renders horizontal or vertical thr
 You can override the default styles used by:
 
 - using the `sx` prop
+- passing a `classes` prop with keys from the Name column below
 - using the Global CSS Class in your main stylesheet
 
 | Name       | Global CSS Class | Description                                              |
 | :--------- | :--------------- | :------------------------------------------------------- |
+| root       | .blui-bar-chart-root | Styles applied to the root element                    |
+| chartContainer | (size axis wrapper) | Styles applied to the chart container element         |
 | smallAxis  | .smallAxis       | Styles applied to the chart container when size='small'  |
 | mediumAxis | .mediumAxis      | Styles applied to the chart container when size='medium' |
 | largeAxis  | .largeAxis       | Styles applied to the chart container when size='large'  |
