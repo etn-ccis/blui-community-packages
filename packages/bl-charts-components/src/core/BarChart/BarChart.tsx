@@ -203,13 +203,13 @@ const CustomRefLabel = ({
     const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
 
     // Calculate yLabelX position based on viewBox width and isOutside flag
-    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+    const yLabelX = isOutside ? vb.width + 60 : vb.width + 30;
 
     const positionRef = (): number => {
         if (isOutside) {
             return vb.width + 60;
         }
-        return vb.width - 10;
+        return vb.width + 30;
     };
 
     // Calculate dynamic chip width based on text length
