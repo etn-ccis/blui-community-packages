@@ -40,9 +40,6 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       legend={true}
       legendType="checkbox"
       tooltip={true}
-      tooltipFormatter={(value, dataKey) =>
-        `${dataKey}: ${value.toLocaleString()} kWh`
-      }
       // Reference lines (using deprecated props)
       yRefLineValue={600}
       yRefLabelText="Target"
