@@ -125,11 +125,7 @@ describe('BarChart — empty data', () => {
 
     it('renders custom empty state content when provided', () => {
         wrap(
-            <BarChart
-                {...singleBar}
-                data={[]}
-                emptyStateContent={<div data-testid="custom-empty">Custom Empty</div>}
-            />
+            <BarChart {...singleBar} data={[]} emptyStateContent={<div data-testid="custom-empty">Custom Empty</div>} />
         );
         expect(screen.getByTestId('custom-empty')).toBeInTheDocument();
     });
@@ -224,7 +220,7 @@ describe('BarChart — tooltip', () => {
     });
 
     it('renders custom tooltip content when tooltipContent is provided', () => {
-        const CustomTooltip = ({ active, payload, label }: any): JSX.Element => (
+        const CustomTooltip = ({ payload, label }: any): JSX.Element => (
             <div data-testid="custom-tooltip">
                 {label}: {payload?.[0]?.value}
             </div>
@@ -454,14 +450,7 @@ describe('BarChart — custom formatters', () => {
 
     it('applies yAxisValueFormatter with prefix and suffix', () => {
         const formatter = (value: number): string => value.toLocaleString();
-        wrap(
-            <BarChart
-                {...singleBar}
-                yAxisValueFormatter={formatter}
-                yAxisUnitPrefix="$"
-                yAxisUnitSuffix="M"
-            />
-        );
+        wrap(<BarChart {...singleBar} yAxisValueFormatter={formatter} yAxisUnitPrefix="$" yAxisUnitSuffix="M" />);
         expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
     });
 });
@@ -562,10 +551,7 @@ describe('BarChart — aria label', () => {
 
     it('sets custom aria-label', () => {
         wrap(<BarChart {...singleBar} ariaLabel="Energy consumption chart" />);
-        expect(screen.getByTestId('blui-bar-chart-root')).toHaveAttribute(
-            'aria-label',
-            'Energy consumption chart'
-        );
+        expect(screen.getByTestId('blui-bar-chart-root')).toHaveAttribute('aria-label', 'Energy consumption chart');
     });
 });
 
@@ -717,10 +703,7 @@ describe('BarChart — color palette', () => {
         const manyBars: BarChartProps = {
             xAxisKey: 'name',
             data,
-            bars: [
-                { dataKey: 'Battery' },
-                { dataKey: 'Solar' },
-            ],
+            bars: [{ dataKey: 'Battery' }, { dataKey: 'Solar' }],
         };
         wrap(<BarChart {...manyBars} />);
         expect(screen.getAllByTestId('recharts-bar')).toHaveLength(2);
