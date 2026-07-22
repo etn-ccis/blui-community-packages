@@ -14,13 +14,55 @@ import {
 } from "@blui-community/bl-charts-components";
 
 const chartData = [
-  { name: "Mon", Consumption: 4000, Production: 3200, Temperature: 22, Humidity: 65 },
-  { name: "Tue", Consumption: 3000, Production: 2800, Temperature: 24, Humidity: 72 },
-  { name: "Wed", Consumption: 2000, Production: 2400, Temperature: 23, Humidity: 68 },
-  { name: "Thu", Consumption: 2780, Production: 3100, Temperature: 25, Humidity: 70 },
-  { name: "Fri", Consumption: 1890, Production: 2200, Temperature: 26, Humidity: 75 },
-  { name: "Sat", Consumption: 2390, Production: 2600, Temperature: 24, Humidity: 80 },
-  { name: "Sun", Consumption: 3490, Production: 3000, Temperature: 22, Humidity: 78 },
+  {
+    name: "Mon",
+    Consumption: 4000,
+    Production: 3200,
+    Temperature: 22,
+    Humidity: 65,
+  },
+  {
+    name: "Tue",
+    Consumption: 3000,
+    Production: 2800,
+    Temperature: 24,
+    Humidity: 72,
+  },
+  {
+    name: "Wed",
+    Consumption: 2000,
+    Production: 2400,
+    Temperature: 23,
+    Humidity: 68,
+  },
+  {
+    name: "Thu",
+    Consumption: 2780,
+    Production: 3100,
+    Temperature: 25,
+    Humidity: 70,
+  },
+  {
+    name: "Fri",
+    Consumption: 1890,
+    Production: 2200,
+    Temperature: 26,
+    Humidity: 75,
+  },
+  {
+    name: "Sat",
+    Consumption: 2390,
+    Production: 2600,
+    Temperature: 24,
+    Humidity: 80,
+  },
+  {
+    name: "Sun",
+    Consumption: 3490,
+    Production: 3000,
+    Temperature: 22,
+    Humidity: 78,
+  },
 ];
 
 type LineBarComposedChartPlaygroundData = {
@@ -189,7 +231,7 @@ const inputConfig: InputConfig = [
     defaultValue: false,
     category: "Optional Props",
   },
-   {
+  {
     id: "threshold",
     type: "number",
     typeLabel: "number",
@@ -220,7 +262,8 @@ const inputConfig: InputConfig = [
     label: "yAxisUnitPrefix",
     type: "string",
     typeLabel: "string",
-    description: "Prefix to display before the left Y axis unit (e.g., '$' for currency)",
+    description:
+      "Prefix to display before the left Y axis unit (e.g., '$' for currency)",
     required: false,
     initialValue: "",
     defaultValue: "inherit",

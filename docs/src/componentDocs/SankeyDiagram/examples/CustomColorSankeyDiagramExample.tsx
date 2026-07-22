@@ -22,7 +22,9 @@ export const CustomColorSankeyDiagramExample = (): JSX.Element => (
     <GlobalStyles
       styles={(theme) => ({
         ".my-sankey-tooltip": {
-          "& *": { color: `${theme.vars?.palette.primary.main ?? theme.palette.primary.main} !important` },
+          "& *": {
+            color: `${theme.vars?.palette.primary.main ?? theme.palette.primary.main} !important`,
+          },
         },
       })}
     />
