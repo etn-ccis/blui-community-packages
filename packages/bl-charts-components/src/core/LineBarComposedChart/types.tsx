@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material/styles';
+import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
 
 /**
  * Style class keys for the LineBarComposedChart component
@@ -47,28 +48,6 @@ export type LineBarComposedChartLine = {
 };
 
 /**
- * Threshold zone configuration using the ifBelow pattern.
- * Zones color the background based on value ranges. Each entry colors values below its
- * `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range.
- * The order you provide determines which value ranges get which colors.
- * @example
- * // Values 0-30 red, 30-70 yellow, 70+ green
- * thresholdZones={[
- *   { ifBelow: 30, color: 'red' },
- *   { ifBelow: 70, color: 'yellow' },
- *   { color: 'green' },  // catch-all for 70+
- * ]}
- */
-export type LineBarComposedChartThresholdZone = {
-    /** Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. */
-    ifBelow?: number;
-    /** Background color for this zone */
-    color: string;
-    /** Icon element to display for this zone */
-    icon?: React.ReactNode;
-};
-
-/**
  * Props for the LineBarComposedChart component which combines bars and lines
  */
 export type LineBarComposedChartProps = {
@@ -112,8 +91,8 @@ export type LineBarComposedChartProps = {
     threshold?: number;
     /** Color to apply to bars exceeding threshold */
     thresholdColor?: string;
-    /** Array of threshold zones with colors and icons */
-    thresholdZones?: LineBarComposedChartThresholdZone[];
+    /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
+    underlay?: React.ReactElement<ChartUnderlayProps>;
     /** Gap between bars in grouped bar chart */
     barGap?: number;
     /** Size (width for vertical, height for horizontal) of each bar in pixels */

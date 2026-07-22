@@ -9,30 +9,10 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import {
+  ChartUnderlay,
   LineBarComposedChart,
   dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
-
-// Default threshold zone configuration for the playground demo (green < 2000, yellow < 3000, red otherwise).
-const defaultThresholdConfig = {
-  threshold1Value: 2000,
-  threshold1Color: "#39B620",
-  threshold2Value: 3000,
-  threshold2Color: "#F0AC1B",
-  threshold3Color: "#CA3C3D",
-};
-
-// Returns the color only if it is a complete, valid hex/CSS color; otherwise the fallback.
-// Guards against empty or partial values while typing (e.g. "" or "#CA3C3") that would
-// crash MUI's color parser.
-const safeColor = (c: string | undefined, fallback: string): string => {
-  const trimmed = (c ?? "").trim();
-  const isHex = /^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(
-    trimmed,
-  );
-  const isFunc = /^(rgb|rgba|hsl|hsla|color)\(/.test(trimmed);
-  return isHex || isFunc ? trimmed : fallback;
-};
 
 const chartData = [
   {
@@ -103,12 +83,10 @@ type LineBarComposedChartPlaygroundData = {
   threshold?: number;
   yAxisUnitPrefix?: string;
   yAxisUnitSuffix?: string;
-  showThresholdZones?: boolean;
-  threshold1Value?: number;
-  threshold1Color?: string;
-  threshold2Value?: number;
-  threshold2Color?: string;
-  threshold3Color?: string;
+  showUnderlay?: boolean;
+  underlayOrientation?: "horizontal" | "vertical";
+  underlayThresholdOne?: number | string;
+  underlayThresholdTwo?: number | string;
 };
 
 const inputConfig: InputConfig = [
@@ -308,82 +286,53 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
 
-  // Threshold Zones Configuration
+  // Underlay Configuration
   {
-    id: "showThresholdZones",
-    label: "Show Threshold Zones",
+    id: "showUnderlay",
+    label: "Show Underlay",
     type: "boolean",
     typeLabel: "boolean",
-    description:
-      "Demo the threshold zones using the Threshold 1/2/3 values and colors configured below.",
+    description: "Render shared underlay threshold bands behind the chart.",
     required: false,
     initialValue: false,
     defaultValue: false,
-    category: "Threshold Zones",
+    category: "Underlay",
   },
   {
-    id: "threshold1Value",
-    label: "Threshold 1 Value (ifBelow)",
-    type: "number",
-    typeLabel: "number",
-    description:
-      "Upper boundary for zone 1. Values below this use Threshold 1 Color.",
+    id: "underlayOrientation",
+    label: "Underlay Orientation",
+    type: "select",
+    typeLabel: `'horizontal', 'vertical'`,
+    description: "The direction of threshold bands.",
     required: false,
-    initialValue: 2000,
-    minValue: 0,
-    maxValue: 5000,
-    valueStep: 100,
-    defaultValue: 2000,
-    category: "Threshold Zones",
+    initialValue: "horizontal",
+    options: [
+      { label: "Horizontal", value: "horizontal" },
+      { label: "Vertical", value: "vertical" },
+    ],
+    category: "Underlay",
   },
   {
-    id: "threshold1Color",
-    label: "Threshold 1 Color",
+    id: "underlayThresholdOne",
+    label: "Underlay Threshold One",
     type: "string",
-    typeLabel: "string",
-    description: "Color (hex) for zone 1 (values below Threshold 1 Value).",
-    required: false,
-    initialValue: "#39B620",
-    defaultValue: "#39B620",
-    category: "Threshold Zones",
-  },
-  {
-    id: "threshold2Value",
-    label: "Threshold 2 Value (ifBelow)",
-    type: "number",
-    typeLabel: "number",
+    typeLabel: "string or number",
     description:
-      "Upper boundary for zone 2. Values below this (and at or above Threshold 1 Value) use Threshold 2 Color.",
+      "First boundary value for the underlay. Use numbers for horizontal orientation.",
     required: false,
-    initialValue: 3000,
-    minValue: 0,
-    maxValue: 5000,
-    valueStep: 100,
-    defaultValue: 3000,
-    category: "Threshold Zones",
+    initialValue: "2000",
+    category: "Underlay",
   },
   {
-    id: "threshold2Color",
-    label: "Threshold 2 Color",
+    id: "underlayThresholdTwo",
+    label: "Underlay Threshold Two",
     type: "string",
-    typeLabel: "string",
-    description: "Color (hex) for zone 2 (values below Threshold 2 Value).",
-    required: false,
-    initialValue: "#F0AC1B",
-    defaultValue: "#F0AC1B",
-    category: "Threshold Zones",
-  },
-  {
-    id: "threshold3Color",
-    label: "Threshold 3 Color (catch-all)",
-    type: "string",
-    typeLabel: "string",
+    typeLabel: "string or number",
     description:
-      "Color (hex) for the final catch-all zone (values at or above Threshold 2 Value).",
+      "Second boundary value for the underlay. Use numbers for horizontal orientation.",
     required: false,
-    initialValue: "#CA3C3D",
-    defaultValue: "#CA3C3D",
-    category: "Threshold Zones",
+    initialValue: "3000",
+    category: "Underlay",
   },
 ];
 
@@ -404,24 +353,29 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     threshold,
     yAxisUnitPrefix,
     yAxisUnitSuffix,
-    showThresholdZones,
-    threshold1Value = defaultThresholdConfig.threshold1Value,
-    threshold1Color = defaultThresholdConfig.threshold1Color,
-    threshold2Value = defaultThresholdConfig.threshold2Value,
-    threshold2Color = defaultThresholdConfig.threshold2Color,
-    threshold3Color = defaultThresholdConfig.threshold3Color,
+    showUnderlay,
+    underlayOrientation,
+    underlayThresholdOne,
+    underlayThresholdTwo,
     ...rest
   } = data;
 
-  const t1 = threshold1Value || defaultThresholdConfig.threshold1Value;
-  const c1 = safeColor(threshold1Color, defaultThresholdConfig.threshold1Color);
-  const t2 = threshold2Value || defaultThresholdConfig.threshold2Value;
-  const c2 = safeColor(threshold2Color, defaultThresholdConfig.threshold2Color);
-  const c3 = safeColor(threshold3Color, defaultThresholdConfig.threshold3Color);
-
-  const thresholdZones = showThresholdZones
-    ? [{ ifBelow: t1, color: c1 }, { ifBelow: t2, color: c2 }, { color: c3 }]
-    : undefined;
+  const underlay =
+    showUnderlay &&
+    underlayOrientation &&
+    underlayThresholdOne !== undefined &&
+    underlayThresholdOne !== "" &&
+    underlayThresholdTwo !== undefined &&
+    underlayThresholdTwo !== "" ? (
+      <ChartUnderlay
+        orientation={underlayOrientation as "horizontal" | "vertical"}
+        thresholds={
+          underlayOrientation === "horizontal"
+            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+        }
+      />
+    ) : undefined;
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
@@ -471,7 +425,7 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         threshold={threshold}
         yAxisUnitPrefix={yAxisUnitPrefix}
         yAxisUnitSuffix={yAxisUnitSuffix}
-        thresholdZones={thresholdZones}
+        underlay={underlay}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -480,49 +434,32 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) => {
   const playgroundData = data as unknown as LineBarComposedChartPlaygroundData;
-  const t1 =
-    playgroundData.threshold1Value || defaultThresholdConfig.threshold1Value;
-  const c1 = safeColor(
-    playgroundData.threshold1Color,
-    defaultThresholdConfig.threshold1Color,
-  );
-  const t2 =
-    playgroundData.threshold2Value || defaultThresholdConfig.threshold2Value;
-  const c2 = safeColor(
-    playgroundData.threshold2Color,
-    defaultThresholdConfig.threshold2Color,
-  );
-  const c3 = safeColor(
-    playgroundData.threshold3Color,
-    defaultThresholdConfig.threshold3Color,
-  );
+  const underlaySnippet =
+    playgroundData.showUnderlay &&
+    playgroundData.underlayOrientation &&
+    playgroundData.underlayThresholdOne !== undefined &&
+    playgroundData.underlayThresholdOne !== "" &&
+    playgroundData.underlayThresholdTwo !== undefined &&
+    playgroundData.underlayThresholdTwo !== ""
+      ? `
+    underlay={
+      <ChartUnderlay
+        orientation="${playgroundData.underlayOrientation}"
+        thresholds={[${
+          playgroundData.underlayOrientation === "horizontal"
+            ? `${Number(playgroundData.underlayThresholdOne)}, ${Number(playgroundData.underlayThresholdTwo)}`
+            : `"${String(playgroundData.underlayThresholdOne)}", "${String(playgroundData.underlayThresholdTwo)}"`
+        }]}
+      />
+    }`
+      : "";
 
-  const thresholdZonesSnippet = playgroundData.showThresholdZones
-    ? `
-    thresholdZones={[
-        { ifBelow: ${t1}, color: "${c1}" },
-        { ifBelow: ${t2}, color: "${c2}" },
-        { color: "${c3}" },
-    ]}`
-    : "";
-
-  const skipProps = playgroundData.showThresholdZones
-    ? [
-        "showThresholdZones",
-        "threshold1Value",
-        "threshold1Color",
-        "threshold2Value",
-        "threshold2Color",
-        "threshold3Color",
-      ]
-    : [
-        "showThresholdZones",
-        "threshold1Value",
-        "threshold1Color",
-        "threshold2Value",
-        "threshold2Color",
-        "threshold3Color",
-      ];
+  const skipProps = [
+    "showUnderlay",
+    "underlayOrientation",
+    "underlayThresholdOne",
+    "underlayThresholdTwo",
+  ];
 
   return `<LineBarComposedChart 
     data={[
@@ -544,7 +481,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${thresholdZonesSnippet}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${underlaySnippet}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

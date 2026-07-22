@@ -9,7 +9,7 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
-import { BarChart } from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
@@ -198,6 +198,34 @@ const inputConfig: InputConfig = [
     initialValue: "#CA3C3D",
   },
   {
+    id: "underlayOrientation",
+    type: "select",
+    typeLabel: `'horizontal', 'vertical'`,
+    description: "The orientation of underlay threshold bands",
+    required: false,
+    options: [
+      { label: "horizontal", value: "horizontal" },
+      { label: "vertical", value: "vertical" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdOne",
+    type: "string",
+    typeLabel: "number | string",
+    description: "First underlay threshold boundary",
+    required: false,
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdTwo",
+    type: "string",
+    typeLabel: "number | string",
+    description: "Second underlay threshold boundary",
+    required: false,
+    category: "Optional Props",
+  },
+  {
     id: "barGap",
     type: "number",
     typeLabel: "number",
@@ -267,6 +295,9 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     legendType,
     threshold,
     thresholdColor,
+    underlayOrientation,
+    underlayThresholdOne,
+    underlayThresholdTwo,
     barGap,
     barSize,
     gridLineCount,
@@ -315,6 +346,22 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         ]
       : undefined;
 
+  const underlay =
+    underlayOrientation &&
+    underlayThresholdOne !== "" &&
+    underlayThresholdOne !== undefined &&
+    underlayThresholdTwo !== "" &&
+    underlayThresholdTwo !== undefined ? (
+      <ChartUnderlay
+        orientation={underlayOrientation as "horizontal" | "vertical"}
+        thresholds={
+          underlayOrientation === "horizontal"
+            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+        }
+      />
+    ) : undefined;
+
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
@@ -333,6 +380,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legendType={legendType}
         threshold={threshold}
         thresholdColor={thresholdColor}
+        underlay={underlay}
         barGap={barGap}
         barSize={barSize}
         gridLineCount={gridLineCount}
@@ -407,6 +455,23 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
+      data.underlayOrientation &&
+      data.underlayThresholdOne !== "" &&
+      data.underlayThresholdOne !== undefined &&
+      data.underlayThresholdTwo !== "" &&
+      data.underlayThresholdTwo !== undefined
+        ? `underlay={<ChartUnderlay orientation="${data.underlayOrientation}" thresholds={[${
+            data.underlayOrientation === "horizontal"
+              ? `${Number(data.underlayThresholdOne)}, ${Number(
+                  data.underlayThresholdTwo,
+                )}`
+              : `"${String(data.underlayThresholdOne)}", "${String(
+                  data.underlayThresholdTwo,
+                )}"`
+          }]} />}`
+        : ""
+    }
+    ${
       data.yReferenceLineValue !== undefined &&
       data.yReferenceLineValue !== null &&
       data.yReferenceLineValue !== ""
@@ -425,6 +490,9 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineLabel",
         "xReferenceLineStyle",
         "yReferenceLineStyle",
+        "underlayOrientation",
+        "underlayThresholdOne",
+        "underlayThresholdTwo",
       ],
     })}
 />`

@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material';
+import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
 
 /**
  * Base type for bar chart data items.
@@ -63,8 +64,6 @@ export type MultiPointTooltipWithHeadingProps = {
     threshold?: number;
     /** Color for the threshold indicator */
     thresholdColor?: string;
-    /** Threshold zones to display in tooltip */
-    thresholdZones?: ThresholdZone[];
     /** Custom formatter for tooltip values */
     tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
 };
@@ -139,28 +138,6 @@ export type CheckboxLegendProps = {
 
 export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
-};
-
-/**
- * Threshold zone configuration using the ifBelow pattern.
- * Zones color the background based on value ranges. Each entry colors values below its
- * `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range.
- * The order you provide determines which value ranges get which colors.
- * @example
- * // Values 0-30 red, 30-70 yellow, 70+ green
- * thresholdZones={[
- *   { ifBelow: 30, color: 'red' },
- *   { ifBelow: 70, color: 'yellow' },
- *   { color: 'green' },  // catch-all for 70+
- * ]}
- */
-export type ThresholdZone = {
-    /** Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. */
-    ifBelow?: number;
-    /** Background color for this zone */
-    color: string;
-    /** Icon element to display for this zone */
-    icon?: React.ReactNode;
 };
 
 /**
@@ -265,8 +242,8 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     threshold?: number;
     /** Color to apply to bars that exceed the threshold value */
     thresholdColor?: string;
-    /** Array of threshold zones with color-coded backgrounds */
-    thresholdZones?: ThresholdZone[];
+    /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
+    underlay?: React.ReactElement<ChartUnderlayProps>;
     /** Gap between bars in a paired/grouped bar chart (default: 4) */
     barGap?: number;
     /** Width of each bar in pixels (default: 24) */
@@ -279,12 +256,6 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
         label?: string;
         /** Style of the label: 'text' or 'chip' */
         style?: 'text' | 'chip';
-        /** Stroke color for the line */
-        stroke?: string;
-        /** Stroke width */
-        strokeWidth?: number;
-        /** Stroke dash array (e.g., '3 3' for dashed) */
-        strokeDasharray?: string;
     }>;
     /** Y-axis reference lines (LineChart-compatible API). */
     yReferenceLines?: Array<{
@@ -294,12 +265,6 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
         label?: string;
         /** Style of the label: 'text' or 'chip' */
         style?: 'text' | 'chip';
-        /** Stroke color for the line */
-        stroke?: string;
-        /** Stroke width */
-        strokeWidth?: number;
-        /** Stroke dash array (e.g., '3 3' for dashed) */
-        strokeDasharray?: string;
     }>;
     /** MUI sx prop for custom styling of the root element */
     sx?: SxProps<Theme>;

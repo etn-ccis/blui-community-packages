@@ -1,5 +1,6 @@
 import React from "react"
 import { BarChart } from "../src/core/BarChart"
+import { ChartUnderlay } from "../src/core/LineChart/ChartUnderlay"
 import CheckCircleIcon from "@mui/icons-material/CheckCircle"
 import WarningIcon from "@mui/icons-material/Warning"
 import NotificationImportantIcon from "@mui/icons-material/NotificationImportant"
@@ -38,11 +39,15 @@ figma.connect(
         bars={[{ dataKey: 'Legend', fill: '#005EB8' }]}
         xAxisKey="name"
         yAxisUnit="kWh"
-        thresholdZones={[
-          { min: 0, max: 300, color: '#39B620', icon: <CheckCircleIcon fontSize="small" /> },
-          { min: 300, max: 400, color: '#F0CB2F', icon: <WarningIcon fontSize="small" /> },
-          { min: 400, max: 500, color: '#CA3C3D', icon: <NotificationImportantIcon fontSize="small" /> },
-        ]}
+        underlay={
+          <ChartUnderlay
+            orientation="horizontal"
+            thresholds={[300, 400]}
+            lowerIcon={<CheckCircleIcon fontSize="small" />}
+            middleIcon={<WarningIcon fontSize="small" />}
+            upperIcon={<NotificationImportantIcon fontSize="small" />}
+          />
+        }
         tooltip
       />
     ),

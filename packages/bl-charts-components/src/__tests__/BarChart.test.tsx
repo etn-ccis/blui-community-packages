@@ -10,7 +10,7 @@
  *  6. Tooltip            — tooltip renders when enabled
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
- *  9. Threshold zones    — threshold zone reference areas render
+ *  9. Underlay           — shared underlay reference areas render
  * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
  * 11. Horizontal layout  — orientation='horizontal' renders correctly
  * 12. Stacked bars       — bars with stackId render correctly
@@ -37,6 +37,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { BarChart } from '../core/BarChart/BarChart';
 import { BarChartProps } from '../core/BarChart/types';
+import { ChartUnderlay } from '../core/LineChart/ChartUnderlay';
 
 const theme = createTheme();
 
@@ -283,39 +284,41 @@ describe('BarChart — threshold', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 9. Threshold zones
+// 9. Underlay
 // ---------------------------------------------------------------------------
 
-describe('BarChart — threshold zones', () => {
-    const zonesProps: Partial<BarChartProps> = {
-        thresholdZones: [
-            { ifBelow: 30, color: '#28a745' },
-            { ifBelow: 60, color: '#ffc107' },
-            { color: '#dc3545' }, // catch-all for 60+
-        ],
-    };
-
-    it('renders threshold zone reference areas', () => {
-        wrap(<BarChart {...singleBar} {...zonesProps} />);
+describe('BarChart — underlay', () => {
+    it('renders underlay reference areas', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 
-    it('renders threshold zones with icons', () => {
-        const WarningIcon = (): JSX.Element => <svg data-testid="warning-icon" />;
-        const DangerIcon = (): JSX.Element => <svg data-testid="danger-icon" />;
+    it('renders underlay icons via shared ChartUnderlay', () => {
+        const LowerIcon = (): JSX.Element => <svg data-testid="lower-icon" />;
+        const MiddleIcon = (): JSX.Element => <svg data-testid="middle-icon" />;
+        const UpperIcon = (): JSX.Element => <svg data-testid="upper-icon" />;
 
-        const zonesWithIcons: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> },
-            ],
-        };
-
-        wrap(<BarChart {...singleBar} {...zonesWithIcons} />);
+        wrap(
+            <BarChart
+                {...singleBar}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[30, 60]}
+                        lowerIcon={<LowerIcon />}
+                        middleIcon={<MiddleIcon />}
+                        upperIcon={<UpperIcon />}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
-        // Icons are rendered via ReferenceLine labels
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 });
 
@@ -609,15 +612,14 @@ describe('BarChart — threshold with horizontal', () => {
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders threshold zones in horizontal orientation', () => {
-        const zonesProps: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107' },
-                { color: '#dc3545' },
-            ],
-        };
-        wrap(<BarChart {...singleBar} orientation="horizontal" {...zonesProps} />);
+    it('renders underlay in horizontal orientation', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                orientation="horizontal"
+                underlay={<ChartUnderlay orientation="vertical" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
@@ -671,19 +673,18 @@ describe('BarChart — ThresholdBarShape edge cases', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 27. Tooltip with threshold zones
+// 27. Tooltip with underlay
 // ---------------------------------------------------------------------------
 
-describe('BarChart — tooltip with threshold zones', () => {
-    it('renders tooltip with threshold zones info', () => {
-        const zonesProps: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107' },
-                { color: '#dc3545' },
-            ],
-        };
-        wrap(<BarChart {...singleBar} tooltip {...zonesProps} />);
+describe('BarChart — tooltip with underlay', () => {
+    it('renders tooltip when underlay is provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                tooltip
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
     });
 });

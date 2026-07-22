@@ -30,7 +30,7 @@
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
-| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart.   | `Array`  | No      |             |
+| `underlay`      | A custom underlay element rendered behind bars. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
 | `barSize`       | Width of each bar in pixels.                                                | `number` | No      | `24`        |
 | `useSvgText`    | Use native SVG text elements instead of `foreignObject` for axis labels. Enable this when exporting charts to PDF or SVG, as `foreignObject` is not supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode). | `boolean`| No      | `false`     |
@@ -52,16 +52,6 @@ Configuration for each bar series in the `bars` array.
 | `stroke` | Stroke color for the bar                                                    | `string` |         |
 | `label`  | Custom label text for the legend. If not provided, `dataKey` is used.       | `string` |         |
 
-## Threshold Zone Configuration
-
-Configuration for each threshold zone in the `thresholdZones` array. Uses the `ifBelow` pattern where each entry colors values below its boundary. The final entry (without `ifBelow`) is the catch-all for the remaining range.
-
-| Property | Description                                                                 | Type     | Default |
-|----------|-----------------------------------------------------------------------------|----------|---------|
-| `ifBelow`| Upper boundary for this zone. Values below this number use this color. Omit on the final (catch-all) entry. | `number` |         |
-| `color`  | Background color for this zone                                              | `string` |         |
-| `icon`   | Icon element to display for this zone                                       | `ReactNode` |      |
-
 ## X/Y Reference Line Configuration
 
 Configuration for each reference line in the `xReferenceLines` and `yReferenceLines` arrays.
@@ -71,9 +61,18 @@ Configuration for each reference line in the `xReferenceLines` and `yReferenceLi
 | `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |         |
 | `label`  | Custom label text for the reference line                                    | `string` |         |
 | `style`  | Style of the label (`'text'` or `'chip'`)                                   | `string` | `'text'`|
-| `stroke` | Color of the reference line stroke                                          | `string` | theme text color |
-| `strokeWidth` | Width of the reference line stroke                                     | `number` | `1`     |
-| `strokeDasharray` | Stroke dash array (e.g., `'3 3'` for dashed line)                  | `string` |         |
+
+## Chart Underlay
+
+The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
+
+| Prop Name     | Description                                          | Type                           | Required | Default           |
+|---------------|-----------------------------------------------------|--------------------------------|----------|-------------------|
+| `orientation` | The direction of the threshold bands.               | `'horizontal'` \| `'vertical'` | Yes      |                   |
+| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
+| `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
+| `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
+| `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
 
 ## Style Overrides
 

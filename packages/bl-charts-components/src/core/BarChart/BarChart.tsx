@@ -12,7 +12,6 @@ import {
     Tooltip,
     CartesianAxis,
     ReferenceLine,
-    ReferenceArea,
     ResponsiveContainer,
 } from 'recharts';
 import {
@@ -27,8 +26,8 @@ import {
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
 } from './types';
-import { ThresholdIcon } from './ThresholdIcon';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
+import { renderChartUnderlay } from '../LineChart/ChartUnderlay';
 
 /**
  * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
@@ -433,37 +432,6 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     </Box>
 );
 
-/**
- * Helper component for rendering threshold zone icons in ReferenceLine labels.
- * Extracted to avoid eslint no-misused-promises false positive.
- */
-const ThresholdZoneIconLabel = ({
-    viewBox,
-    color,
-    icon,
-}: {
-    viewBox?: { x?: number; y?: number };
-    color: string;
-    icon: React.ReactNode;
-}): JSX.Element => (
-    <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
-        <Box
-            sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: color,
-                '& svg': {
-                    width: 14,
-                    height: 14,
-                },
-            }}
-        >
-            {icon}
-        </Box>
-    </foreignObject>
-);
-
 const XChannelValueLabel = ({
     x,
     y,
@@ -696,7 +664,6 @@ const MultiPointTooltipWithHeading = ({
     xAxisKey,
     yAxisUnit,
     threshold,
-    thresholdZones,
     tooltipFormatter,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const base = useTheme();
@@ -810,7 +777,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         legendType = 'circle',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
-        thresholdZones,
+        underlay,
         barGap = 4,
         barSize = 24,
         yAxisUnitPrefix,
@@ -854,56 +821,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const defaultWidth = size === 'large' ? 960 : size === 'medium' ? 420 : 320;
     const maxWidth = chartWidth ?? defaultWidth;
 
-    // Compute threshold zones from ifBelow pattern to min/max ranges
-    const computedThresholdZones = React.useMemo(() => {
-        if (!thresholdZones) return [];
-
-        const zonesWithBounds = thresholdZones.filter((z) => z.ifBelow !== undefined);
-        const catchAllZone = thresholdZones.find((z) => z.ifBelow === undefined);
-        const sortedZones = [...zonesWithBounds].sort((a, b) => (a.ifBelow ?? 0) - (b.ifBelow ?? 0));
-
-        const result: Array<{ min: number; max: number; color: string; icon?: React.ReactNode }> = [];
-        let prevBound = 0;
-
-        for (const zone of sortedZones) {
-            result.push({
-                min: prevBound,
-                max: zone.ifBelow!,
-                color: zone.color,
-                icon: zone.icon,
-            });
-            prevBound = zone.ifBelow!;
-        }
-
-        // Add catch-all zone if present (extends to a large value)
-        if (catchAllZone) {
-            result.push({
-                min: prevBound,
-                max: Number.MAX_SAFE_INTEGER,
-                color: catchAllZone.color,
-                icon: catchAllZone.icon,
-            });
-        }
-
-        return result;
-    }, [thresholdZones]);
-
-    // Pre-filter zones with icons to avoid filter callback in JSX (avoids eslint no-misused-promises false positive)
-    const zonesWithIcons = React.useMemo(
-        () =>
-            computedThresholdZones
-                .map((zone, index) => ({ ...zone, index }))
-                .filter((zone): zone is typeof zone & { icon: React.ReactNode } => Boolean(zone.icon)),
-        [computedThresholdZones]
-    );
-
     type NormalizedReferenceLine = {
         value: string | number;
         label?: string;
         style?: 'text' | 'chip';
-        stroke?: string;
-        strokeWidth?: number;
-        strokeDasharray?: string;
     };
 
     const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
@@ -912,9 +833,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 value: refLine.value,
                 label: refLine.label,
                 style: refLine.style,
-                stroke: refLine.stroke,
-                strokeWidth: refLine.strokeWidth,
-                strokeDasharray: refLine.strokeDasharray,
             })) ?? []),
         ],
         [xReferenceLinesProp]
@@ -926,9 +844,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 value: refLine.value,
                 label: refLine.label,
                 style: refLine.style,
-                stroke: refLine.stroke,
-                strokeWidth: refLine.strokeWidth,
-                strokeDasharray: refLine.strokeDasharray,
             })) ?? []),
         ],
         [yReferenceLinesProp]
@@ -1019,7 +934,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         yAxisUnit={yAxisUnit || ''}
                         threshold={threshold}
                         thresholdColor={thresholdColor}
-                        thresholdZones={thresholdZones}
                         tooltipFormatter={tooltipFormatter}
                     />
                 )
@@ -1075,29 +989,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        {/* Threshold zone backgrounds - rendered before grid so grid lines appear on top */}
-                        {computedThresholdZones.map((zone, index) => (
-                            <ReferenceArea
-                                key={`threshold-zone-${index}`}
-                                y1={isHorizontal ? undefined : zone.min}
-                                y2={isHorizontal ? undefined : zone.max}
-                                x1={isHorizontal ? zone.min : undefined}
-                                x2={isHorizontal ? zone.max : undefined}
-                                fill={zone.color}
-                                fillOpacity={0.15}
-                                stroke="none"
-                            />
-                        ))}
-                        {/* Threshold zone icons - positioned at top of each zone */}
-                        {zonesWithIcons.map((zone) => (
-                            <ReferenceLine
-                                key={`threshold-zone-icon-${zone.index}`}
-                                y={isHorizontal ? undefined : zone.max}
-                                x={isHorizontal ? zone.max : undefined}
-                                stroke="none"
-                                label={<ThresholdZoneIconLabel color={zone.color} icon={zone.icon} />}
-                            />
-                        ))}
+                        {underlay && renderChartUnderlay(underlay.props)}
                         <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}
@@ -1234,9 +1126,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 key={`x-ref-line-${String(refLine.value)}-${index}`}
                                 x={isHorizontal ? undefined : refLine.value}
                                 y={isHorizontal ? refLine.value : undefined}
-                                stroke={refLine.stroke ?? theme.palette.text.primary}
-                                strokeWidth={refLine.strokeWidth}
-                                strokeDasharray={refLine.strokeDasharray}
+                                stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
@@ -1256,9 +1146,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 key={`y-ref-line-${String(refLine.value)}-${index}`}
                                 y={isHorizontal ? undefined : refLine.value}
                                 x={isHorizontal ? refLine.value : undefined}
-                                stroke={refLine.stroke ?? theme.palette.text.primary}
-                                strokeWidth={refLine.strokeWidth}
-                                strokeDasharray={refLine.strokeDasharray}
+                                stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel

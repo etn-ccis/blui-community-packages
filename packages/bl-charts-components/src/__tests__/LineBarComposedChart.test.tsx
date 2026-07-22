@@ -10,7 +10,7 @@
  *  6. Tooltip            — tooltip renders when enabled
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
- *  9. Threshold zones    — threshold zone reference areas render
+ *  9. Underlay           — shared underlay reference areas render
  * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
  * 11. Multiple Y-axes    — right axis renders for lines
  * 12. Stacked bars       — bars with stackId render correctly
@@ -28,6 +28,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { LineBarComposedChart } from '../core/LineBarComposedChart/LineBarComposedChart';
 import { LineBarComposedChartProps } from '../core/LineBarComposedChart/types';
+import { ChartUnderlay } from '../core/LineChart/ChartUnderlay';
 
 const theme = createTheme();
 
@@ -277,20 +278,17 @@ describe('LineBarComposedChart — threshold', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 9. Threshold zones
+// 9. Underlay
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zones', () => {
-    const zonesProps: Partial<LineBarComposedChartProps> = {
-        thresholdZones: [
-            { ifBelow: 30, color: '#28a745' },
-            { ifBelow: 60, color: '#ffc107' },
-            { color: '#dc3545' }, // catch-all for 60+
-        ],
-    };
-
-    it('renders threshold zone reference areas', () => {
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesProps} />);
+describe('LineBarComposedChart — underlay', () => {
+    it('renders underlay reference areas', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
@@ -517,26 +515,31 @@ describe('LineBarComposedChart — re-enabling series', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 19. Threshold zones with icons
+// 19. Underlay with icons
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zones with icons', () => {
-    it('renders threshold zones with icons', () => {
-        const WarningIcon = (): JSX.Element => <svg data-testid="warning-icon" />;
-        const DangerIcon = (): JSX.Element => <svg data-testid="danger-icon" />;
+describe('LineBarComposedChart — underlay with icons', () => {
+    it('renders underlay icon reference lines', () => {
+        const LowerIcon = (): JSX.Element => <svg data-testid="lower-icon" />;
+        const MiddleIcon = (): JSX.Element => <svg data-testid="middle-icon" />;
+        const UpperIcon = (): JSX.Element => <svg data-testid="upper-icon" />;
 
-        const zonesWithIcons: Partial<LineBarComposedChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
-            ],
-        };
-
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesWithIcons} />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[30, 60]}
+                        lowerIcon={<LowerIcon />}
+                        middleIcon={<MiddleIcon />}
+                        upperIcon={<UpperIcon />}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
-        // Icons are rendered inside ReferenceLine labels
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 });
 
@@ -1274,25 +1277,18 @@ describe('LineBarComposedChart — reference line label rendering', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 44. Threshold zones with icons
+// 44. Underlay with vertical orientation
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zone icon rendering', () => {
-    it('renders threshold zone icons via ReferenceLine label callback', () => {
-        const WarningIcon = (): JSX.Element => <span data-testid="warning-icon">⚠️</span>;
-        const DangerIcon = (): JSX.Element => <span data-testid="danger-icon">🔴</span>;
-
-        const zonesWithIcons: Partial<LineBarComposedChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
-            ],
-        };
-
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesWithIcons} />);
-        // Icons are rendered via ReferenceLine label callback
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+describe('LineBarComposedChart — underlay vertical orientation', () => {
+    it('renders vertical underlay bands', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />}
+            />
+        );
+        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
 

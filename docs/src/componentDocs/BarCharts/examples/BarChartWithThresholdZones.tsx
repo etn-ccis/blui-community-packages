@@ -9,11 +9,15 @@ const codeSnippet = `<BarChart
     yAxisUnit="W"
     size="large"
     bars={[{ dataKey: "Battery" }]}
-    thresholdZones={[
-        { ifBelow: 2000, color: "#39B620", icon: <CheckCircleIcon fontSize="small" /> },
-        { ifBelow: 3000, color: "#F0CB2F", icon: <WarningIcon fontSize="small" /> },
-        { ifBelow: 4000, color: "#CA3C3D", icon: <NotificationImportantIcon fontSize="small" /> },
-    ]}
+  underlay={
+    <ChartUnderlay
+      orientation="horizontal"
+      thresholds={[2000, 3000]}
+      lowerIcon={<CheckCircleIcon fontSize="small" />}
+      middleIcon={<WarningIcon fontSize="small" />}
+      upperIcon={<NotificationImportantIcon fontSize="small" />}
+    />
+  }
     tooltip
     legend
 />`;
@@ -22,13 +26,12 @@ export const BarChartWithThresholdZones = (): JSX.Element => (
   <Box>
     <BarChartWithThresholdZonesExample />
     <Box sx={{ pb: 2 }}>
-      The Bar Chart supports <b>thresholdZones</b> to define multiple colored
-      background regions on the chart. Each zone uses <b>ifBelow</b> to define
-      the upper boundary (values below this number use this color), a{" "}
-      <b>color</b> for the background, and an optional <b>icon</b>. Omit{" "}
-      <b>ifBelow</b> on the final entry as a catch-all for the remaining range.
+      The Bar Chart supports a shared <b>underlay</b> configuration (same shape
+      as Line Chart) to define threshold bands. Use <b>ChartUnderlay</b> with
+      two <b>thresholds</b> and optional <b>lowerIcon</b>, <b>middleIcon</b>,
+      and <b>upperIcon</b> to annotate safe, warning, and critical regions.
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="7-11" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="7-15" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/BarChartWithThresholdZonesExample.tsx"
