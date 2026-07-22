@@ -1,15 +1,6 @@
 import { SxProps, Theme } from '@mui/material';
 import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
-
-/**
- * Style class keys for the BarChart component
- */
-export type BarChartClasses = {
-    /** Styles applied to the root element */
-    root?: string;
-    /** Styles applied to the chart container element */
-    chartContainer?: string;
-};
+import { BarChartClasses } from './BarChartClasses';
 
 /**
  * Base type for bar chart data items.

@@ -401,6 +401,23 @@ describe('BarChart — custom classes and styles', () => {
         expect(container.querySelector('.custom-container')).toBeInTheDocument();
     });
 
+    it('applies classes.legend to legend container', () => {
+        const { container } = wrap(<BarChart {...twoBars} legend={true} classes={{ legend: 'custom-legend' }} />);
+        expect(container.querySelector('.custom-legend')).toBeInTheDocument();
+    });
+
+    it('applies classes.legendItem and classes.legendLabel', () => {
+        const { container } = wrap(
+            <BarChart
+                {...twoBars}
+                legend={true}
+                classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }}
+            />
+        );
+        expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();
+    });
+
     it('applies style to root element', () => {
         wrap(<BarChart {...singleBar} style={{ backgroundColor: 'red' }} />);
         // MUI Box applies styles via className, verify the component renders

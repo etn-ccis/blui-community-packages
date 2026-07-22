@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     ComposedChart,
@@ -16,9 +16,30 @@ import {
 } from 'recharts';
 import _ from 'lodash';
 import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
+import {
+    LineBarComposedChartClassKey,
+    LineBarComposedChartClasses,
+    getLineBarComposedChartUtilityClass,
+} from './LineBarComposedChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 import { renderChartUnderlay } from '../LineChart/ChartUnderlay';
+
+const useUtilityClasses = (
+    ownerState: { classes?: LineBarComposedChartClasses }
+): Record<LineBarComposedChartClassKey, string> => {
+    const { classes } = ownerState;
+
+    const slots = {
+        root: ['root'],
+        chartContainer: ['chartContainer'],
+        legend: ['legend'],
+        legendItem: ['legendItem'],
+        legendLabel: ['legendLabel'],
+    };
+
+    return composeClasses(slots, getLineBarComposedChartUtilityClass, classes);
+};
 
 //----------------------------------------------------------------------------------------------------
 //                                       Helper Functions
@@ -210,8 +231,14 @@ const CheckboxLegend = ({
     checked,
     handleLegendChange,
     setDisable,
-}: CheckboxLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}>
+    generatedClasses,
+}: CheckboxLegendProps & {
+    generatedClasses: Record<LineBarComposedChartClassKey, string>;
+}): JSX.Element => (
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry, index) => {
             const { dataKey, color, icon } = entry;
             return (
@@ -224,6 +251,7 @@ const CheckboxLegend = ({
                         height: '20px',
                         paddingRight: '30px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Checkbox
                         checked={checked ? checked[index] : false}
@@ -249,7 +277,9 @@ const CheckboxLegend = ({
                             {icon}
                         </Box>
                     ) : null}
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
@@ -260,8 +290,16 @@ type CircleLegendProps = {
     payload: LegendPayloadItem[];
 };
 
-const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+const CircleLegend = ({
+    payload,
+    generatedClasses,
+}: CircleLegendProps & {
+    generatedClasses: Record<LineBarComposedChartClassKey, string>;
+}): JSX.Element => (
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry) => {
             const { dataKey, color, icon } = entry;
             return (
@@ -273,6 +311,7 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                         alignItems: 'center',
                         gap: '8px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     {icon ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</Box>
@@ -286,7 +325,9 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                             }}
                         />
                     )}
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
@@ -811,6 +852,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         style,
         classes,
     } = props;
+    const generatedClasses = useUtilityClasses({ classes });
 
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
@@ -942,17 +984,25 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     return (
         <Box
             data-testid="line-bar-chart"
-            className={`blui-LineBarComposedChart-root ${classes?.root || ''}`}
+            className={['blui-LineBarComposedChart-root', generatedClasses.root].filter(Boolean).join(' ')}
             sx={sx}
             style={style}
         >
             <Box
-                className={`blui-LineBarComposedChart-chartContainer ${size}Axis ${classes?.chartContainer || ''}`}
+                className={
+                    [
+                        'blui-LineBarComposedChart-chartContainer',
+                        `${size}Axis`,
+                        generatedClasses.chartContainer,
+                    ]
+                        .filter(Boolean)
+                        .join(' ')
+                }
                 sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}
             >
                 {showLegend &&
                     (legendType === 'circle' ? (
-                        <CircleLegend payload={legendPayload} />
+                        <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -960,6 +1010,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                             setDisable={setDisable}
                             checked={checked}
                             handleLegendChange={handleLegendChange}
+                            generatedClasses={generatedClasses}
                         />
                     ))}
                 <ResponsiveContainer height={maxHeight}>

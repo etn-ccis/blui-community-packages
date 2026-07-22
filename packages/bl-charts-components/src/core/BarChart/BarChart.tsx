@@ -1,6 +1,6 @@
 import React, { useState, forwardRef, useRef, useEffect } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     BarChart as RechartsBarChart,
@@ -26,8 +26,23 @@ import {
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
 } from './types';
+import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { renderChartUnderlay } from '../LineChart/ChartUnderlay';
+
+const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
+    const { classes } = ownerState;
+
+    const slots = {
+        root: ['root'],
+        chartContainer: ['chartContainer'],
+        legend: ['legend'],
+        legendItem: ['legendItem'],
+        legendLabel: ['legendLabel'],
+    };
+
+    return composeClasses(slots, getBarChartUtilityClass, classes);
+};
 
 /**
  * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
@@ -357,11 +372,15 @@ const CheckboxLegend = ({
     checked,
     handleLegendChange,
     setDisable,
-}: CheckboxLegendProps): JSX.Element => (
+    generatedClasses,
+}: CheckboxLegendProps & {
+    generatedClasses: Record<BarChartClassKey, string>;
+}): JSX.Element => (
     <Box
         role="group"
         aria-label="Chart legend - toggle bar visibility"
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}
+        className={generatedClasses.legend}
     >
         {payload.map((entry, index) => {
             const { dataKey, color } = entry;
@@ -375,6 +394,7 @@ const CheckboxLegend = ({
                         height: '20px',
                         paddingRight: '30px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Checkbox
                         checked={checked ? checked[index] : false}
@@ -396,15 +416,25 @@ const CheckboxLegend = ({
                             }
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
     </Box>
 );
 
-const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+const CircleLegend = ({
+    payload,
+    generatedClasses,
+}: CircleLegendProps & {
+    generatedClasses: Record<BarChartClassKey, string>;
+}): JSX.Element => (
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry) => {
             const { dataKey, color } = entry;
             return (
@@ -416,6 +446,7 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                         alignItems: 'center',
                         gap: '8px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Box
                         sx={{
@@ -425,7 +456,9 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
@@ -786,6 +819,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         ariaLabel,
         emptyStateContent,
     } = props;
+    const generatedClasses = useUtilityClasses({ classes });
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
@@ -848,7 +882,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 data-testid="blui-bar-chart-root"
                 ref={ref}
                 sx={sx}
-                className={[className, classes?.root].filter(Boolean).join(' ')}
+                className={[className, generatedClasses.root].filter(Boolean).join(' ')}
                 style={style}
                 role="img"
                 aria-label={ariaLabel || 'Bar chart - no data'}
@@ -948,15 +982,15 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
             data-testid="blui-bar-chart-root"
             ref={ref}
             sx={sx}
-            className={[className, classes?.root].filter(Boolean).join(' ')}
+            className={[className, generatedClasses.root].filter(Boolean).join(' ')}
             style={style}
             role="img"
             aria-label={ariaLabel || 'Bar chart'}
         >
-            <Box className={`${size}Axis ${classes?.chartContainer || ''}`} sx={{ maxWidth }}>
+            <Box className={`${size}Axis ${generatedClasses.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
                     (legendType === 'circle' ? (
-                        <CircleLegend payload={legendPayload} />
+                        <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -964,6 +998,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             setDisable={setDisable}
                             checked={checked}
                             handleLegendChange={handleLegendChange}
+                            generatedClasses={generatedClasses}
                         />
                     ))}
                 <ResponsiveContainer height={maxHeight}>

@@ -398,6 +398,23 @@ describe('LineBarComposedChart — custom classes', () => {
         expect(container.querySelector('.custom-root')).toBeInTheDocument();
         expect(container.querySelector('.custom-container')).toBeInTheDocument();
     });
+
+    it('applies custom legend classes', () => {
+        const { container } = wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                legend={true}
+                classes={{
+                    legend: 'custom-legend',
+                    legendItem: 'custom-legend-item',
+                    legendLabel: 'custom-legend-label',
+                }}
+            />
+        );
+        expect(container.querySelector('.custom-legend')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();
+    });
 });
 
 // ---------------------------------------------------------------------------
