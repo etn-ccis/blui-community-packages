@@ -1,4 +1,4 @@
-import React, { useState, forwardRef } from 'react';
+import React, { useState, forwardRef, useRef, useEffect } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Box, Typography, Checkbox, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
@@ -199,6 +199,9 @@ const CustomRefLabel = ({
     // for consumers not using a CSS-variables theme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
 
+    const textRef = useRef<SVGTextElement | null>(null);
+    const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
     // Default viewBox values if not provided
     const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
 
@@ -217,20 +220,36 @@ const CustomRefLabel = ({
     const textLength = labelText?.length || 0;
     // Max characters before truncation (approximately 100 chars fits in ~612px)
     const maxChars = 100;
-    const maxChipWidth = 612;
     // Truncate text with ellipsis if too long
     const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
-    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
-    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
-    const defaultTextStyle: React.CSSProperties = {
-        fontFamily: theme.typography.fontFamily as string,
+    // Measure text bounding box for chip variant (matching LineChart behavior)
+    useEffect(() => {
+        const node = textRef.current as unknown as {
+            getBBox?: () => { x: number; y: number; width: number; height: number };
+        } | null;
+        if (node?.getBBox) {
+            const box = node.getBBox();
+            setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+    }, [labelText, vb.x, vb.y, vb.width, vb.height, refLineStyle]);
+
+    // Tag/chip style label: Open Sans Bold 10px, uppercase, 1px letter-spacing (Figma "Label tag").
+    // The label sits on an inverted pill (background = text.primary), so its text uses the surface
+    // color (background.paper) to stay legible and theme-aware in both light and dark modes.
+    const chipTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
         fontStyle: 'normal',
-        fontWeight: '600',
-        fontSize: '12px',
+        fontWeight: 700,
+        fontSize: '10px',
         lineHeight: '16px',
-        textAlign: 'center',
+        letterSpacing: '1px',
+        fill: theme.palette.background.paper,
     };
+
+    // Chip padding values (matching LineChart)
+    const chipPadX = 6;
+    const chipPadY = 3;
 
     return !refLineStyle || refLineStyle === 'text' ? (
         <g>
@@ -275,36 +294,49 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g>
-            <rect
-                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
-                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
-                width={backgroundStyle?.width ?? calculatedChipWidth}
-                height={backgroundStyle?.height ?? 18}
-                rx={backgroundStyle?.rx ?? 0}
-                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
-                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
-                stroke={backgroundStyle?.stroke}
-                strokeWidth={backgroundStyle?.strokeWidth}
-                strokeOpacity={backgroundStyle?.strokeOpacity}
-            />
-            <text
-                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
-                y={pos === 'y' ? vb.y : vb.y + 20}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill={theme.palette.background.paper}
-                dy={0}
-                dx={0}
-                style={{
-                    ...defaultTextStyle,
-                    fill: theme.palette.background.paper,
-                    ...labelStyle,
-                }}
-            >
-                {displayText}
-            </text>
-        </g>
+        // Chip/tag style: a dark rounded tag with a white uppercase label (matching LineChart).
+        (() => {
+            const chipText = (displayText ?? '').toUpperCase();
+            const chipTextX = pos === 'y' ? yLabelX - 6 : vb.x;
+            const chipTextY = pos === 'y' ? vb.y : vb.y + 12;
+            const chipAnchor = pos === 'y' ? 'end' : 'middle';
+            const rectX = textBox ? textBox.x - chipPadX : 0;
+            const rectY = textBox ? textBox.y - chipPadY : 0;
+            const rectW = textBox ? textBox.width + chipPadX * 2 : 0;
+            const rectH = textBox ? textBox.height + chipPadY * 2 : 0;
+
+            return (
+                <g>
+                    {textBox && (
+                        <rect
+                            x={backgroundStyle?.width ? (pos === 'y' ? chipTextX - backgroundStyle.width : vb.x - backgroundStyle.width / 2) : rectX}
+                            y={backgroundStyle?.height ? (pos === 'y' ? vb.y - backgroundStyle.height / 2 : vb.y + 12 - backgroundStyle.height / 2) : rectY}
+                            width={backgroundStyle?.width ?? rectW}
+                            height={backgroundStyle?.height ?? rectH}
+                            rx={backgroundStyle?.rx ?? 2}
+                            fill={backgroundStyle?.fill ?? theme.palette.text.primary}
+                            fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                            stroke={backgroundStyle?.stroke}
+                            strokeWidth={backgroundStyle?.strokeWidth}
+                            strokeOpacity={backgroundStyle?.strokeOpacity}
+                        />
+                    )}
+                    <text
+                        ref={textRef}
+                        x={chipTextX}
+                        y={chipTextY}
+                        dy={pos === 'y' ? 4 : 0}
+                        textAnchor={chipAnchor}
+                        style={{
+                            ...chipTextStyle,
+                            ...labelStyle,
+                        }}
+                    >
+                        {chipText}
+                    </text>
+                </g>
+            );
+        })()
     );
 };
 
