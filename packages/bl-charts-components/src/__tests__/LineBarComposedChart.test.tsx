@@ -283,9 +283,9 @@ describe('LineBarComposedChart — threshold', () => {
 describe('LineBarComposedChart — threshold zones', () => {
     const zonesProps: Partial<LineBarComposedChartProps> = {
         thresholdZones: [
-            { min: 0, max: 30, color: '#28a745' },
-            { min: 30, max: 60, color: '#ffc107' },
-            { min: 60, max: 100, color: '#dc3545' },
+            { ifBelow: 30, color: '#28a745' },
+            { ifBelow: 60, color: '#ffc107' },
+            { color: '#dc3545' }, // catch-all for 60+
         ],
     };
 
@@ -527,9 +527,9 @@ describe('LineBarComposedChart — threshold zones with icons', () => {
 
         const zonesWithIcons: Partial<LineBarComposedChartProps> = {
             thresholdZones: [
-                { min: 0, max: 30, color: '#28a745' },
-                { min: 30, max: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { min: 60, max: 100, color: '#dc3545', icon: <DangerIcon /> },
+                { ifBelow: 30, color: '#28a745' },
+                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
+                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
             ],
         };
 
@@ -1284,9 +1284,9 @@ describe('LineBarComposedChart — threshold zone icon rendering', () => {
 
         const zonesWithIcons: Partial<LineBarComposedChartProps> = {
             thresholdZones: [
-                { min: 0, max: 30, color: '#28a745' },
-                { min: 30, max: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { min: 60, max: 100, color: '#dc3545', icon: <DangerIcon /> },
+                { ifBelow: 30, color: '#28a745' },
+                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
+                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
             ],
         };
 

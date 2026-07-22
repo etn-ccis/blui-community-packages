@@ -293,6 +293,37 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     </Box>
 );
 
+/**
+ * Helper component for rendering threshold zone icons in ReferenceLine labels.
+ * Extracted to avoid eslint no-misused-promises false positive.
+ */
+const ThresholdZoneIconLabel = ({
+    viewBox,
+    color,
+    icon,
+}: {
+    viewBox?: { x?: number; y?: number };
+    color: string;
+    icon: React.ReactNode;
+}): JSX.Element => (
+    <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
+        <Box
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: color,
+                '& svg': {
+                    width: 14,
+                    height: 14,
+                },
+            }}
+        >
+            {icon}
+        </Box>
+    </foreignObject>
+);
+
 //----------------------------------------------------------------------------------------------------
 //                                       Axis Label Components
 //----------------------------------------------------------------------------------------------------
@@ -878,6 +909,49 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
 
+    // Compute threshold zones from ifBelow pattern to min/max ranges
+    const computedThresholdZones = React.useMemo(() => {
+        if (!thresholdZones) return [];
+
+        const zonesWithBounds = thresholdZones.filter((z) => z.ifBelow !== undefined);
+        const catchAllZone = thresholdZones.find((z) => z.ifBelow === undefined);
+        const sortedZones = [...zonesWithBounds].sort((a, b) => (a.ifBelow ?? 0) - (b.ifBelow ?? 0));
+
+        const result: Array<{ min: number; max: number; color: string; icon?: React.ReactNode }> = [];
+        let prevBound = 0;
+
+        for (const zone of sortedZones) {
+            result.push({
+                min: prevBound,
+                max: zone.ifBelow!,
+                color: zone.color,
+                icon: zone.icon,
+            });
+            prevBound = zone.ifBelow!;
+        }
+
+        // Add catch-all zone if present (extends to a large value)
+        if (catchAllZone) {
+            result.push({
+                min: prevBound,
+                max: Number.MAX_SAFE_INTEGER,
+                color: catchAllZone.color,
+                icon: catchAllZone.icon,
+            });
+        }
+
+        return result;
+    }, [thresholdZones]);
+
+    // Pre-filter zones with icons to avoid filter callback in JSX (avoids eslint no-misused-promises false positive)
+    const zonesWithIcons = React.useMemo(
+        () =>
+            computedThresholdZones
+                .map((zone, index) => ({ ...zone, index }))
+                .filter((zone): zone is typeof zone & { icon: React.ReactNode } => Boolean(zone.icon)),
+        [computedThresholdZones]
+    );
+
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
             const newStateCheck = [...prevChecked];
@@ -1009,8 +1083,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                             setIsHoveringBar(false);
                         }}
                     >
-                        {/* Threshold zone backgrounds */}
-                        {thresholdZones?.map((zone, index) => (
+                        {/* Threshold zone backgrounds - rendered before grid so grid lines appear on top */}
+                        {computedThresholdZones.map((zone, index) => (
                             <ReferenceArea
                                 key={`threshold-zone-${index}`}
                                 yAxisId="left"
@@ -1023,43 +1097,17 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 stroke="none"
                             />
                         ))}
-
-                        {/* Threshold zone icons */}
-                        {thresholdZones?.map(
-                            (zone, index) =>
-                                zone.icon && (
-                                    <ReferenceLine
-                                        key={`threshold-zone-icon-${index}`}
-                                        yAxisId="left"
-                                        y={isHorizontal ? undefined : zone.max}
-                                        x={isHorizontal ? zone.max : undefined}
-                                        stroke="none"
-                                        label={({ viewBox }) => (
-                                            <foreignObject
-                                                x={(viewBox.x || 0) + 4}
-                                                y={(viewBox.y || 0) + 4}
-                                                width={16}
-                                                height={16}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        color: zone.color,
-                                                        '& svg': {
-                                                            width: 14,
-                                                            height: 14,
-                                                        },
-                                                    }}
-                                                >
-                                                    {zone.icon}
-                                                </Box>
-                                            </foreignObject>
-                                        )}
-                                    />
-                                )
-                        )}
+                        {/* Threshold zone icons - positioned at top of each zone */}
+                        {zonesWithIcons.map((zone) => (
+                            <ReferenceLine
+                                key={`threshold-zone-icon-${zone.index}`}
+                                yAxisId="left"
+                                y={isHorizontal ? undefined : zone.max}
+                                x={isHorizontal ? zone.max : undefined}
+                                stroke="none"
+                                label={<ThresholdZoneIconLabel color={zone.color} icon={zone.icon} />}
+                            />
+                        ))}
 
                         <CartesianGrid
                             yAxisId="left"
