@@ -520,7 +520,11 @@ const YChannelValueLabel = ({
                         {prefix}
                         {displayValue}
                         {suffix}
-                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                        {yAxisUnit ? (
+                            <span style={{ fontWeight: 300 }}> {yAxisUnit}</span>
+                        ) : (
+                            ''
+                        )}
                     </Typography>
                 ) : (
                     <ChannelValue
@@ -528,6 +532,7 @@ const YChannelValueLabel = ({
                         units={yAxisUnit}
                         fontSize={channelFont}
                         unitSpace="auto"
+                        sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
                         placeholder={undefined}
                         onPointerEnterCapture={undefined}
                         onPointerLeaveCapture={undefined}
@@ -591,7 +596,11 @@ const HorizontalXValueLabel = ({
                         {prefix}
                         {displayValue}
                         {suffix}
-                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                        {yAxisUnit ? (
+                            <span style={{ fontWeight: 300 }}> {yAxisUnit}</span>
+                        ) : (
+                            ''
+                        )}
                     </Typography>
                 ) : (
                     <ChannelValue
@@ -599,6 +608,7 @@ const HorizontalXValueLabel = ({
                         units={yAxisUnit}
                         fontSize={channelFont}
                         unitSpace="auto"
+                        sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
                         placeholder={undefined}
                         onPointerEnterCapture={undefined}
                         onPointerLeaveCapture={undefined}
