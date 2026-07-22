@@ -498,7 +498,7 @@ const YChannelValueLabel = ({
     }
 
     return (
-        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+        <foreignObject x="0" y={ypos} width="65px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
