@@ -20,9 +20,9 @@ export const LineChartWithThreshold1Example = (): JSX.Element => (
       tooltipType="multiple"
       yAxisUnit="kW"
       lines={[
-        { dataKey: "Legend 1", stroke: "#005EB8" },
-        { dataKey: "Legend 2", stroke: "#A5B51C" },
-        { dataKey: "Legend 3", stroke: "#E2721A" },
+        { dataKey: "Legend 1" },
+        { dataKey: "Legend 2" },
+        { dataKey: "Legend 3" },
       ]}
       yReferenceLines={[
         { value: 100, label: "50%", style: "text" },

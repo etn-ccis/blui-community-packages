@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -265,7 +264,6 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
       dataKey2: "forecast",
       dataLabel1: "ElectricGridMeasured",
       dataLabel2: "ElectricGridPredicted",
-      stroke: "#0088f2",
     },
     {
       dataKey: "EV Chargers",
@@ -273,7 +271,6 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
       dataKey2: "forecast",
       dataLabel1: "EVChargersMeasured",
       dataLabel2: "EVChargersPredicted",
-      stroke: "#E2721A",
     },
     {
       dataKey: "Solar Panels",
@@ -281,30 +278,27 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
       dataKey2: "forecast",
       dataLabel1: "SolarPanelsMeasured",
       dataLabel2: "SolarPanelsPredicted",
-      stroke: "#F0C808",
     },
-    // {
-    //   dataKey: "xStorage",
-    //   dataKey1: "measured",
-    //   dataKey2: "forecast",
-    //   dataLabel1: "StorageMeasured",
-    //   dataLabel2: "StoragePredicted",
-    //   stroke: "#39A0AB",
-    // },
-    // {
-    //   dataKey: "Other Loads",
-    //   dataKey1: "measured",
-    //   dataKey2: "forecast",
-    //   dataLabel1: "OtherLoadsMeasured",
-    //   dataLabel2: "OtherLoadsPredicted",
-    //   stroke: "#9B59B6",
-    // },
+    {
+      dataKey: "xStorage",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "XStorageMeasured",
+      dataLabel2: "XStoragePredicted",
+    },
+    {
+      dataKey: "Other Loads",
+      dataKey1: "measured",
+      dataKey2: "forecast",
+      dataLabel1: "OtherLoadsMeasured",
+      dataLabel2: "OtherLoadsPredicted",
+    },
   ];
 
   const nonPredictiveLines = [
-    { dataKey: "Legend 1", stroke: "#005EB8" },
-    { dataKey: "Legend 2", stroke: "#A5B51C" },
-    { dataKey: "Legend 3", stroke: "#E2721A" },
+    { dataKey: "Legend 1" },
+    { dataKey: "Legend 2" },
+    { dataKey: "Legend 3" },
   ];
 
   // Build a single y-axis reference line from the flat playground controls.
@@ -391,6 +385,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
           lines={predictiveLines}
           xAxisKey="x"
           yAxisKey="y"
+          chartWidth={700}
           {...sharedProps}
         />
       ) : (

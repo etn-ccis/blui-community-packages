@@ -45,7 +45,7 @@ export const LineChartWithThreshold3Example = (): JSX.Element => (
       legendType="none"
       tooltipType="single"
       yAxisUnit="kW"
-      lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+      lines={[{ dataKey: "Power" }]}
       underlay={
         <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} />
       }
