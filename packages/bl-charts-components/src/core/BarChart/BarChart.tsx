@@ -568,32 +568,43 @@ const HorizontalXValueLabel = ({
     }
 
     return (
-        <foreignObject x={numX - 30} y={numY} width="80px" height="30px">
-            {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                <Typography
-                    sx={{
-                        fontSize: channelFont,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                >
-                    {prefix}
-                    {displayValue}
-                    {suffix}
-                    {yAxisUnit ? ` ${yAxisUnit}` : ''}
-                </Typography>
-            ) : (
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
-            )}
+        <foreignObject x={numX - 40} y={numY} width="80px" height="30px">
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'flex-start',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                    <Typography
+                        sx={{
+                            fontSize: channelFont,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            textAlign: 'center',
+                        }}
+                    >
+                        {prefix}
+                        {displayValue}
+                        {suffix}
+                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                    </Typography>
+                ) : (
+                    <ChannelValue
+                        value={payload.value}
+                        units={yAxisUnit}
+                        fontSize={channelFont}
+                        unitSpace="auto"
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                )}
+            </Box>
         </foreignObject>
     );
 };
