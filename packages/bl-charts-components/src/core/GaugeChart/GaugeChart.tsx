@@ -71,46 +71,6 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         ? '0px 0px 2px rgba(0, 0, 0, 0.48), 0px 8px 16px rgba(0, 0, 0, 0.48), 0px 10px 32px rgba(0, 0, 0, 0.48)'
         : '0px 0px 1px rgba(0, 0, 0, 0.12), 0px 8px 8px rgba(0, 0, 0, 0.12), 0px 10px 16px rgba(0, 0, 0, 0.12)';
 
-<<<<<<< HEAD
-    // Empty state: render a placeholder when no finite value is available (undefined/null/NaN/Infinity)
-    // instead of drawing a misleading gauge pinned at `min`.
-    if (!Number.isFinite(value)) {
-        return (
-            <Box
-                ref={ref}
-                className={clsx(defaultClasses.root, classes.root, className)}
-                data-testid="blui-gauge-chart-root"
-                role="img"
-                aria-label="Gauge chart - no data"
-                sx={[{ width, height }, ...(Array.isArray(sx) ? sx : [sx])]}
-                {...otherProps}
-            >
-                {emptyStateContent ?? (
-                    <Box
-                        sx={{
-                            width,
-                            height,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <Typography sx={{ color: theme.palette.text.secondary }}>No data available</Typography>
-                    </Box>
-                )}
-            </Box>
-        );
-    }
-
-    // Normalize value between min and max. Guard against non-finite input (NaN/Infinity from a
-    // failed API parse) by falling back to `min`, so the gauge renders empty instead of silently
-    // propagating NaN through every percentage calculation.
-    const safeValue = Number.isFinite(value) ? value : min;
-    const normalizedValue = Math.min(Math.max(safeValue, min), max);
-    const percentage = ((normalizedValue - min) / (max - min)) * 100;
-
-=======
->>>>>>> package(bl-charts-components)/development
     // Enforce a symmetric arc clamped between a semicircle (180 -> 0) and the widest supported
     // arc (215 -> -35). The end angle always mirrors the start about the vertical axis, and the
     // start angle is clamped so adopters cannot create asymmetric or out-of-range arcs.
@@ -268,6 +228,48 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             cos: Math.cos(angleRad),
         };
     };
+
+    // Empty state: when no finite value is available (undefined/null/NaN/Infinity), render a
+    // placeholder instead of drawing a misleading gauge pinned at `min`. Adopters can override the
+    // default placeholder via `emptyStateContent`.
+    if (!Number.isFinite(value)) {
+        return (
+            <Box
+                ref={ref}
+                className={clsx(defaultClasses.root, classes.root, className)}
+                data-testid="blui-gauge-chart-root"
+                role="img"
+                aria-label="Gauge chart - no data"
+                sx={sx}
+                {...otherProps}
+            >
+                {emptyStateContent ?? (
+                    <Box
+                        sx={{
+                            width,
+                            height: resolvedHeight,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            border: `1px dashed ${theme.palette.divider}`,
+                            borderRadius: 1,
+                            backgroundColor: theme.palette.action.hover,
+                        }}
+                    >
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: theme.palette.text.secondary,
+                                fontStyle: 'italic',
+                            }}
+                        >
+                            No data available
+                        </Typography>
+                    </Box>
+                )}
+            </Box>
+        );
+    }
 
     return (
         <Box

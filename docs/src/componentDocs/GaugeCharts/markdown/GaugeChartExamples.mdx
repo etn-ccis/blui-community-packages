@@ -2,6 +2,7 @@ import { BasicGaugeChart } from '../examples/BasicGaugeChart';
 import { ExtendedGaugeChart } from '../examples/ExtendedGaugeChart';
 import { GaugeChartWithThreshold } from '../examples/GaugeChartWithThreshold';
 import { GaugeChartWithInfoThreshold } from '../examples/GaugeChartWithInfoThreshold';
+import { EmptyStateGaugeChart } from '../examples/EmptyStateGaugeChart';
 
 ## Basic Gauge
 
@@ -34,3 +35,9 @@ This example demonstrates a Threshold Gauge with an informational overlay. Users
 Set `thresholdLabelVariant` to `'info'` with a `thresholds` array and `tooltipText` to show an info icon with tooltip guidance next to the value. Pass an `aboveValue` (such as a `ListItemTag`) to display a status tag alongside the info icon.
 
 <GaugeChartWithInfoThreshold />
+
+## Empty State Gauge
+
+When no finite value is available, you can display custom content using the `emptyStateContent` prop. This provides a better user experience by showing a meaningful message instead of a misleading gauge pinned at the minimum value.
+
+<EmptyStateGaugeChart />
