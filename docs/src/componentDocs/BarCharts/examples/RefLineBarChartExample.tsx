@@ -11,12 +11,8 @@ export const RefLineBarChartExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       size="large"
-      yRefLabelText="YrefLine"
-      xRefLabelText="XrefLine"
-      xRefLineValue="Fri"
-      yRefLineValue={500}
-      yRefLineStyle="text"
-      xRefLineStyle="text"
+      xReferenceLines={[{ value: "Fri", label: "XrefLine", style: "text" }]}
+      yReferenceLines={[{ value: 500, label: "YrefLine", style: "text" }]}
       tooltip
     />
   </ExampleShowcase>

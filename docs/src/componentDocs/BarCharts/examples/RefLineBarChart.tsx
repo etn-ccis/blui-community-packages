@@ -10,12 +10,8 @@ const codeSnippet = `<BarChart
     xAxisKey="name"
     yAxisUnit="W"
     size="large"
-    yRefLabelText="YrefLine"
-    xRefLabelText="XrefLine"
-    xRefLineValue="Fri"
-    yRefLineValue={500}
-    yRefLineStyle="text"
-    xRefLineStyle="text"
+    xReferenceLines={[{ value: "Fri", label: "XrefLine", style: "text" }]}
+    yReferenceLines={[{ value: 500, label: "YrefLine", style: "text" }]}
     tooltip
 />`;
 
@@ -25,7 +21,7 @@ export const RefLineBarChart = (): JSX.Element => (
     <Box sx={{ pb: 2 }}>
       <RefLineBarChartDescription />
     </Box>
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="7-12" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="7-10" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/BarCharts/examples/RefLineBarChartExample.tsx"

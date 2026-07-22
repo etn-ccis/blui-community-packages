@@ -259,36 +259,6 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
      * @default false
      */
     useSvgText?: boolean;
-    /**
-     * @deprecated Use `referenceLines` array instead for better flexibility.
-     * Value for a single X-axis reference line.
-     */
-    xRefLineValue?: string;
-    /**
-     * @deprecated Use `referenceLines` array instead for better flexibility.
-     * Value for a single Y-axis reference line.
-     */
-    yRefLineValue?: number;
-    /**
-     * @deprecated Use `referenceLines` array with `label` property instead.
-     * Label text for the Y-axis reference line.
-     */
-    yRefLabelText?: string;
-    /**
-     * @deprecated Use `referenceLines` array with `label` property instead.
-     * Label text for the X-axis reference line.
-     */
-    xRefLabelText?: string;
-    /**
-     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
-     * Style of the Y reference line label.
-     */
-    yRefLineStyle?: 'text' | 'chip';
-    /**
-     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
-     * Style of the X reference line label.
-     */
-    xRefLineStyle?: 'text' | 'chip';
     negative?: boolean;
     orientation?: 'vertical' | 'horizontal';
     /** Threshold value - bars exceeding this value will use the thresholdColor */
@@ -301,16 +271,29 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     barGap?: number;
     /** Width of each bar in pixels (default: 24) */
     barSize?: number;
-    /** Array of reference line configurations for multiple reference lines (reserved for future use) */
-    referenceLines?: Array<{
-        /** Value for X-axis reference line */
-        x?: string | number;
-        /** Value for Y-axis reference line */
-        y?: number;
+    /** X-axis reference lines (LineChart-compatible API). */
+    xReferenceLines?: Array<{
+        /** Value where the X-axis reference line should be placed */
+        value: string | number;
         /** Label text for the reference line */
         label?: string;
         /** Style of the label: 'text' or 'chip' */
-        labelStyle?: 'text' | 'chip';
+        style?: 'text' | 'chip';
+        /** Stroke color for the line */
+        stroke?: string;
+        /** Stroke width */
+        strokeWidth?: number;
+        /** Stroke dash array (e.g., '3 3' for dashed) */
+        strokeDasharray?: string;
+    }>;
+    /** Y-axis reference lines (LineChart-compatible API). */
+    yReferenceLines?: Array<{
+        /** Value where the Y-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
         /** Stroke color for the line */
         stroke?: string;
         /** Stroke width */

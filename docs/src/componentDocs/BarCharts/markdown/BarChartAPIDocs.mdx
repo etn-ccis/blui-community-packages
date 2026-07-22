@@ -24,13 +24,8 @@
 | `gridLineCount` | Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. | `number` | No |  |
 | `legend`        | Whether to display the legend. **Note:** Legend only appears when there are 2 or more bars. | `boolean`| No      |             |
 | `tooltip`       | Whether to display tooltips on hover. **Note:** Tooltip only appears when directly hovering over a bar, not in the gaps between bars. | `boolean`| No      |             |
-| `referenceLines`| Array of reference line configurations for multiple custom reference lines. Preferred over legacy single-line props. | `Array`  | No      | `[]`        |
-| `xRefLabelText` | **Deprecated:** Use `'referenceLines'` instead. The label text for the x-axis reference line. | `string` | No      |             |
-| `yRefLabelText` | **Deprecated:** Use `referenceLines` instead. The label text for the y-axis reference line. | `string` | No      |             |
-| `xRefLineValue` | **Deprecated:** Use `referenceLines` instead. The value for the x-axis reference line. | `string` | No      |             |
-| `yRefLineValue` | **Deprecated:** Use `referenceLines` instead. The value for the y-axis reference line. | `number` | No      |             |
-| `xRefLineStyle` | **Deprecated:** Use `referenceLines` instead. The style of the X reference line label (`text` or `chip`). | `string` | No      |             |
-| `yRefLineStyle` | **Deprecated:** Use `referenceLines` instead. The style of the Y reference line label (`text` or `chip`). | `string` | No      | `'text'`    |
+| `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`, optional stroke props). | `Array`  | No      | `[]`        |
+| `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`, optional stroke props). | `Array`  | No      | `[]`        |
 | `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
@@ -67,16 +62,15 @@ Configuration for each threshold zone in the `thresholdZones` array. Uses the `i
 | `color`  | Background color for this zone                                              | `string` |         |
 | `icon`   | Icon element to display for this zone                                       | `ReactNode` |      |
 
-## Reference Line Configuration
+## X/Y Reference Line Configuration
 
-Configuration for each reference line in the `referenceLines` array.
+Configuration for each reference line in the `xReferenceLines` and `yReferenceLines` arrays.
 
 | Property | Description                                                                 | Type     | Default |
 |----------|-----------------------------------------------------------------------------|----------|---------|
-| `axis`   | The axis this reference line applies to (`'x'` or `'y'`)                    | `string` |         |
-| `value`  | The value where the reference line should be placed                         | `string \| number` |  |
+| `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |         |
 | `label`  | Custom label text for the reference line                                    | `string` |         |
-| `labelStyle` | Style of the label (`'text'` or `'chip'`)                               | `string` | `'text'`|
+| `style`  | Style of the label (`'text'` or `'chip'`)                                   | `string` | `'text'`|
 | `stroke` | Color of the reference line stroke                                          | `string` | theme text color |
 | `strokeWidth` | Width of the reference line stroke                                     | `number` | `1`     |
 | `strokeDasharray` | Stroke dash array (e.g., `'3 3'` for dashed line)                  | `string` |         |

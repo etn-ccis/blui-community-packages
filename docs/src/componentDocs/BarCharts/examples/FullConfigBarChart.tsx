@@ -30,13 +30,9 @@ const codeSnippet = `<BarChart
     legendType="checkbox"
     tooltip={true}
     tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
-    // Reference lines (using deprecated props)
-    yRefLineValue={600}
-    yRefLabelText="Target"
-    yRefLineStyle="chip"
-    xRefLineValue="Thu"
-    xRefLabelText="Midweek"
-    xRefLineStyle="chip"
+    // Reference lines
+    xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
+    yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
     // Threshold
     threshold={700}
     thresholdColor="#ca3c3d"

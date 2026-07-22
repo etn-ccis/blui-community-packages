@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -49,10 +48,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineValue",
+    id: "xReferenceLineValue",
     type: "select",
     typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
-    description: "x ref line value",
+    description: "X reference line value",
     required: true,
     initialValue: "Wed",
     options: [
@@ -67,10 +66,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "yRefLineValue",
+    id: "yReferenceLineValue",
     type: "number",
     typeLabel: `number`,
-    description: "y ref line value",
+    description: "Y reference line value",
     required: false,
     minValue: 0,
     maxValue: 4000,
@@ -80,30 +79,30 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "yRefLabelText",
-    label: "yRefLabelText",
+    id: "yReferenceLineLabel",
+    label: "yReferenceLineLabel",
     type: "string",
     typeLabel: "string",
-    description: "The y Ref Label Text",
+    description: "The Y reference line label",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
   },
   {
-    id: "xRefLabelText",
-    label: "xRefLabelText",
+    id: "xReferenceLineLabel",
+    label: "xReferenceLineLabel",
     type: "string",
     typeLabel: "string",
-    description: "The x Ref Label Text",
+    description: "The X reference line label",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
   },
   {
-    id: "yRefLineStyle",
+    id: "yReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The y Ref line style",
+    description: "The Y reference line label style",
     required: true,
     options: [
       { label: "text", value: "text" },
@@ -113,10 +112,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineStyle",
+    id: "xReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The x Ref line style",
+    description: "The X reference line label style",
     required: true,
     options: [
       { label: "text", value: "text" },
@@ -251,16 +250,17 @@ const inputConfig: InputConfig = [
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
+  const typedData = data as Record<string, any>;
   const {
     legend,
     tooltip,
     size,
-    yRefLabelText,
-    xRefLabelText,
-    xRefLineValue,
-    yRefLineValue,
-    yRefLineStyle,
-    xRefLineStyle,
+    yReferenceLineLabel,
+    xReferenceLineLabel,
+    xReferenceLineValue,
+    yReferenceLineValue,
+    yReferenceLineStyle,
+    xReferenceLineStyle,
     yAxisUnitPrefix,
     yAxisUnitSuffix,
     orientation,
@@ -272,7 +272,49 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     gridLineCount,
     showEmptyState,
     ...rest
-  } = data;
+  } = typedData;
+
+  const xRefLabel =
+    typeof xReferenceLineLabel === "string" ? xReferenceLineLabel : undefined;
+  const yRefLabel =
+    typeof yReferenceLineLabel === "string" ? yReferenceLineLabel : undefined;
+  const xRefStyle =
+    xReferenceLineStyle === "chip" || xReferenceLineStyle === "text"
+      ? xReferenceLineStyle
+      : undefined;
+  const yRefStyle =
+    yReferenceLineStyle === "chip" || yReferenceLineStyle === "text"
+      ? yReferenceLineStyle
+      : undefined;
+
+  const xReferenceLines:
+    | Array<{ value: string | number; label?: string; style?: "text" | "chip" }>
+    | undefined =
+    xReferenceLineValue !== undefined && xReferenceLineValue !== ""
+      ? [
+          {
+            value: xReferenceLineValue as string | number,
+            label: xRefLabel,
+            style: xRefStyle,
+          },
+        ]
+      : undefined;
+
+  const yReferenceLines:
+    | Array<{ value: string | number; label?: string; style?: "text" | "chip" }>
+    | undefined =
+    yReferenceLineValue !== undefined &&
+    yReferenceLineValue !== null &&
+    yReferenceLineValue !== ""
+      ? [
+          {
+            value: Number(yReferenceLineValue),
+            label: yRefLabel,
+            style: yRefStyle,
+          },
+        ]
+      : undefined;
+
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
@@ -283,12 +325,8 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legend={legend}
         tooltip={tooltip}
         size={size}
-        yRefLabelText={yRefLabelText}
-        xRefLabelText={xRefLabelText}
-        xRefLineValue={xRefLineValue}
-        yRefLineValue={yRefLineValue}
-        yRefLineStyle={yRefLineStyle}
-        xRefLineStyle={xRefLineStyle}
+        xReferenceLines={xReferenceLines}
+        yReferenceLines={yReferenceLines}
         yAxisUnitPrefix={yAxisUnitPrefix}
         yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
@@ -361,7 +399,34 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisKey="name"
     yAxisUnit="W"
     size="${data.size}"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: ["showEmptyState"] })}
+    ${
+      data.xReferenceLineValue !== undefined && data.xReferenceLineValue !== ""
+        ? `xReferenceLines={[{ value: "${data.xReferenceLineValue}", label: ${
+            data.xReferenceLineLabel ? `"${data.xReferenceLineLabel}"` : "undefined"
+          }, style: "${data.xReferenceLineStyle || "text"}" }]}`
+        : ""
+    }
+    ${
+      data.yReferenceLineValue !== undefined &&
+      data.yReferenceLineValue !== null &&
+      data.yReferenceLineValue !== ""
+        ? `yReferenceLines={[{ value: ${Number(data.yReferenceLineValue)}, label: ${
+            data.yReferenceLineLabel ? `"${data.yReferenceLineLabel}"` : "undefined"
+          }, style: "${data.yReferenceLineStyle || "text"}" }]}`
+        : ""
+    }
+    ${getPropsToString(getPropsMapping(data, inputConfig), {
+      join: "\n\t",
+      skip: [
+        "showEmptyState",
+        "xReferenceLineValue",
+        "yReferenceLineValue",
+        "xReferenceLineLabel",
+        "yReferenceLineLabel",
+        "xReferenceLineStyle",
+        "yReferenceLineStyle",
+      ],
+    })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

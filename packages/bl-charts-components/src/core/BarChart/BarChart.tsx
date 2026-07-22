@@ -806,12 +806,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         chartHeight,
         chartWidth,
         useSvgText = false,
-        xRefLineValue,
-        yRefLineValue,
-        yRefLabelText,
-        xRefLabelText,
-        yRefLineStyle,
-        xRefLineStyle,
         orientation = 'vertical',
         legendType = 'circle',
         threshold,
@@ -825,7 +819,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         yAxisDomain,
         xAxisValueFormatter,
         gridLineCount,
-        // referenceLines - reserved for future multi-reference-line support (currently unused)
+        xReferenceLines: xReferenceLinesProp,
+        yReferenceLines: yReferenceLinesProp,
         sx,
         className,
         style,
@@ -900,6 +895,43 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 .map((zone, index) => ({ ...zone, index }))
                 .filter((zone): zone is typeof zone & { icon: React.ReactNode } => Boolean(zone.icon)),
         [computedThresholdZones]
+    );
+
+    type NormalizedReferenceLine = {
+        value: string | number;
+        label?: string;
+        style?: 'text' | 'chip';
+        stroke?: string;
+        strokeWidth?: number;
+        strokeDasharray?: string;
+    };
+
+    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(xReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+                stroke: refLine.stroke,
+                strokeWidth: refLine.strokeWidth,
+                strokeDasharray: refLine.strokeDasharray,
+            })) ?? []),
+        ],
+        [xReferenceLinesProp]
+    );
+
+    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(yReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+                stroke: refLine.stroke,
+                strokeWidth: refLine.strokeWidth,
+                strokeDasharray: refLine.strokeDasharray,
+            })) ?? []),
+        ],
+        [yReferenceLinesProp]
     );
 
     // Early return for empty data (after hooks to satisfy rules of hooks)
@@ -1196,44 +1228,51 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         </Bar>
                                     );
                                 })}
-                        {xRefLineValue !== undefined && (
+                        {/* Reference lines */}
+                        {xReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                x={isHorizontal ? undefined : xRefLineValue}
-                                y={isHorizontal ? xRefLineValue : undefined}
-                                stroke={theme.palette.text.primary}
+                                key={`x-ref-line-${String(refLine.value)}-${index}`}
+                                x={isHorizontal ? undefined : refLine.value}
+                                y={isHorizontal ? refLine.value : undefined}
+                                stroke={refLine.stroke ?? theme.palette.text.primary}
+                                strokeWidth={refLine.strokeWidth}
+                                strokeDasharray={refLine.strokeDasharray}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        refLineStyle={xRefLineStyle || 'text'}
+                                        refLineStyle={refLine.style ?? 'text'}
                                         pos={isHorizontal ? 'y' : 'x'}
-                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
-                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         width="100%"
                                         isOutside={false}
                                         size={size}
                                     />
                                 }
                             />
-                        )}
-                        {yRefLineValue !== undefined && (
+                        ))}
+                        {yReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                y={isHorizontal ? undefined : yRefLineValue}
-                                x={isHorizontal ? yRefLineValue : undefined}
-                                stroke={theme.palette.text.primary}
+                                key={`y-ref-line-${String(refLine.value)}-${index}`}
+                                y={isHorizontal ? undefined : refLine.value}
+                                x={isHorizontal ? refLine.value : undefined}
+                                stroke={refLine.stroke ?? theme.palette.text.primary}
+                                strokeWidth={refLine.strokeWidth}
+                                strokeDasharray={refLine.strokeDasharray}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
-                                        refLineStyle={yRefLineStyle || 'text'}
+                                        refLineStyle={refLine.style ?? 'text'}
                                         size={size}
-                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
-                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         width="100%"
                                     />
                                 }
                             />
-                        )}
+                        ))}
                         {/* Threshold reference line */}
                         {threshold !== undefined && (
                             <ReferenceLine

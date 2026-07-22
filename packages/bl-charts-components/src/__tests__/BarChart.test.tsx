@@ -242,25 +242,25 @@ describe('BarChart — tooltip', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — reference lines', () => {
-    it('renders y reference line when yRefLineValue is set', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" />);
+    it('renders y reference line when yReferenceLines is set', () => {
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders x reference line when xRefLineValue is set', () => {
-        wrap(<BarChart {...singleBar} xRefLineValue="Tue" xRefLabelText="Peak" />);
+    it('renders x reference line when xReferenceLines is set', () => {
+        wrap(<BarChart {...singleBar} xReferenceLines={[{ value: 'Tue', label: 'Peak' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
     it('renders reference line with chip style', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" yRefLineStyle="chip" />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target', style: 'chip' }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 
     it('renders reference line with text style (default)', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" yRefLineStyle="text" />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target', style: 'text' }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 });
@@ -361,10 +361,8 @@ describe('BarChart — horizontal layout', () => {
             <BarChart
                 {...singleBar}
                 orientation="horizontal"
-                yRefLineValue={50}
-                yRefLabelText="Target"
-                xRefLineValue="Tue"
-                xRefLabelText="Peak"
+                yReferenceLines={[{ value: 50, label: 'Target' }]}
+                xReferenceLines={[{ value: 'Tue', label: 'Peak' }]}
             />
         );
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
@@ -580,12 +578,20 @@ describe('BarChart — multiple reference lines', () => {
         wrap(
             <BarChart
                 {...singleBar}
-                xRefLineValue="Wed"
-                xRefLabelText="Midweek"
-                xRefLineStyle="chip"
-                yRefLineValue={45}
-                yRefLabelText="Average"
-                yRefLineStyle="chip"
+                xReferenceLines={[{ value: 'Wed', label: 'Midweek', style: 'chip' }]}
+                yReferenceLines={[{ value: 45, label: 'Average', style: 'chip' }]}
+            />
+        );
+        const refLines = screen.getAllByTestId('recharts-reference-line');
+        expect(refLines.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('renders xReferenceLines and yReferenceLines props (LineChart-style API)', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                xReferenceLines={[{ value: 'Wed', label: 'Midweek', style: 'chip' }]}
+                yReferenceLines={[{ value: 45, label: 'Average', style: 'chip' }]}
             />
         );
         const refLines = screen.getAllByTestId('recharts-reference-line');
@@ -689,7 +695,7 @@ describe('BarChart — tooltip with threshold zones', () => {
 describe('BarChart — reference line label truncation', () => {
     it('handles long label text', () => {
         const longLabel = 'A'.repeat(150); // Exceeds 100 char limit
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText={longLabel} />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: longLabel }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 });
