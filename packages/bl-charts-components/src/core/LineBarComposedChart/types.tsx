@@ -61,10 +61,8 @@ export type LineBarComposedChartProps = {
     data: any[];
     /** Unit for y-axis values */
     yAxisUnit?: string;
-    /** Prefix to display before the left Y axis unit (e.g., '$' for currency) */
-    yAxisUnitPrefix?: string;
-    /** Suffix to display after the left Y axis unit */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the left-axis unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Whether to display tooltip on hover */
     tooltip?: boolean;
     /** Whether to display legend */

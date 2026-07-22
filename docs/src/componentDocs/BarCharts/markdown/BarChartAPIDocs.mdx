@@ -16,8 +16,7 @@
 | `chartHeight`   | Custom chart height in pixels. Overrides the default height based on size (small: 255, medium: 355, large: 520). | `number` | No      |             |
 | `chartWidth`    | Custom chart width in pixels. Overrides the default max width based on size (small: 320, medium: 420, large: 960). | `number` | No      |             |
 | `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No      |             |
-| `yAxisUnitPrefix` | A string rendered in front of the Y-axis value (e.g., `'$'` renders as `$100`). | `string` | No      |             |
-| `yAxisUnitSuffix` | A string rendered behind the Y-axis value (e.g., `'%'` renders as `100%`). | `string` | No      |             |
+| `yAxisUnitPrefix` | When `true`, renders the Y-axis unit before the value (e.g., `kWh 100`). | `boolean` | No      | `false`     |
 | `yAxisValueFormatter` | Custom formatter function for Y-axis values.                           | `(value: number) => string` | No |  |
 | `yAxisDomain`   | Domain for Y-axis [min, max]. Use `'auto'`, `'dataMin'`, `'dataMax'`, or number values. | `[number \| string, number \| string]` | No |  |
 | `xAxisValueFormatter` | Custom formatter function for X-axis labels (e.g., format dates, numbers, or custom text). | `(value: string \| number) => string` | No |  |

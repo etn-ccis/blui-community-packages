@@ -11,7 +11,7 @@
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
  *  9. Underlay           — shared underlay reference areas render
- * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
+ * 10. Y-axis units       — yAxisUnit and yAxisUnitPrefix render
  * 11. Multiple Y-axes    — right axis renders for lines
  * 12. Stacked bars       — bars with stackId render correctly
  * 13. Custom classes     — classes prop applies custom class names
@@ -300,17 +300,12 @@ describe('LineBarComposedChart — Y-axis units', () => {
     });
 
     it('renders with yAxisUnitPrefix', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitPrefix="$" />);
-        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
-    });
-
-    it('renders with yAxisUnitSuffix', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitSuffix="°" />);
+        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 
     it('renders with all unit props', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnit="C" yAxisUnitPrefix="~" yAxisUnitSuffix="°" />);
+        wrap(<LineBarComposedChart {...barAndLine} yAxisUnit="C" yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 });
@@ -732,8 +727,7 @@ describe('LineBarComposedChart — complex configurations', () => {
             bars: [{ dataKey: 'usage', fill: '#007bc1', stackId: 'a' }],
             lines: [{ dataKey: 'temperature', stroke: '#f0ad4e', yAxisId: 'right', unit: '°C' }],
             yAxisUnit: 'kWh',
-            yAxisUnitPrefix: '$',
-            yAxisUnitSuffix: '!',
+            yAxisUnitPrefix: true,
             tooltip: true,
             legend: true,
             legendType: 'checkbox',

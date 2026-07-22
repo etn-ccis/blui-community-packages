@@ -72,7 +72,7 @@ type LineBarComposedChartPlaygroundData = {
   tooltip?: boolean;
   size?: "small" | "medium" | "large";
   showRightYAxis?: boolean;
-  yReferenceLineValue?: number;
+  yReferenceLineValue?: number | string;
   yReferenceLineLabel?: string;
   xReferenceLineLabel?: string;
   yReferenceLineStyle?: "text" | "chip";
@@ -81,8 +81,7 @@ type LineBarComposedChartPlaygroundData = {
   isThreshold?: boolean;
   barGap?: number;
   threshold?: number;
-  yAxisUnitPrefix?: string;
-  yAxisUnitSuffix?: string;
+  yAxisUnitPrefix?: boolean;
   showUnderlay?: boolean;
   underlayOrientation?: "horizontal" | "vertical";
   underlayThresholdOne?: number | string;
@@ -265,24 +264,11 @@ const inputConfig: InputConfig = [
   {
     id: "yAxisUnitPrefix",
     label: "yAxisUnitPrefix",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Prefix to display before the left Y axis unit (e.g., '$' for currency)",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "When true, displays the left Y-axis unit before values",
     required: false,
-    initialValue: "",
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
-  {
-    id: "yAxisUnitSuffix",
-    label: "yAxisUnitSuffix",
-    type: "string",
-    typeLabel: "string",
-    description: "Suffix to display after the left Y axis unit",
-    required: false,
-    initialValue: "",
-    defaultValue: "inherit",
+    initialValue: false,
     category: "Optional Props",
   },
 
@@ -352,7 +338,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     barGap,
     threshold,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     showUnderlay,
     underlayOrientation,
     underlayThresholdOne,
@@ -378,7 +363,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     ) : undefined;
 
   const yReferenceLines =
-    yReferenceLineValue !== "" &&
     yReferenceLineValue !== undefined &&
     Number(yReferenceLineValue) !== 0
       ? [
@@ -444,7 +428,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         barGap={barGap}
         threshold={threshold}
         yAxisUnitPrefix={yAxisUnitPrefix}
-        yAxisUnitSuffix={yAxisUnitSuffix}
         underlay={underlay}
         {...removeEmptyProps(rest)}
       />
@@ -488,7 +471,6 @@ const generateSnippet: CodeSnippetFunction = (data) => {
   ];
 
   const yReferenceLinesSnippet =
-    playgroundData.yReferenceLineValue !== "" &&
     playgroundData.yReferenceLineValue !== undefined &&
     Number(playgroundData.yReferenceLineValue) !== 0
       ? `

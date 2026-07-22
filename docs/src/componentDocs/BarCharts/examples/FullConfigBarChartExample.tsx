@@ -24,7 +24,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       xAxisKey="name"
       // Y-axis formatting
       yAxisUnit="kWh"
-      yAxisUnitPrefix="$"
+      yAxisUnitPrefix={true}
       yAxisValueFormatter={(value) => value.toLocaleString()}
       yAxisDomain={[0, 1000]}
       // X-axis formatting

@@ -11,7 +11,7 @@
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
  *  9. Underlay           — shared underlay reference areas render
- * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
+ * 10. Y-axis units       — yAxisUnit and yAxisUnitPrefix render
  * 11. Horizontal layout  — orientation='horizontal' renders correctly
  * 12. Stacked bars       — bars with stackId render correctly
  * 13. Custom classes     — classes prop applies custom class names
@@ -333,12 +333,7 @@ describe('BarChart — Y-axis units', () => {
     });
 
     it('renders yAxisUnitPrefix', () => {
-        wrap(<BarChart {...singleBar} yAxisUnitPrefix="$" />);
-        expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
-    });
-
-    it('renders yAxisUnitSuffix', () => {
-        wrap(<BarChart {...singleBar} yAxisUnitSuffix="%" />);
+        wrap(<BarChart {...singleBar} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
     });
 
@@ -449,9 +444,9 @@ describe('BarChart — custom formatters', () => {
         expect(screen.getByTestId('recharts-x-axis')).toBeInTheDocument();
     });
 
-    it('applies yAxisValueFormatter with prefix and suffix', () => {
+    it('applies yAxisValueFormatter with prefix', () => {
         const formatter = (value: number): string => value.toLocaleString();
-        wrap(<BarChart {...singleBar} yAxisValueFormatter={formatter} yAxisUnitPrefix="$" yAxisUnitSuffix="M" />);
+        wrap(<BarChart {...singleBar} yAxisValueFormatter={formatter} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
     });
 });

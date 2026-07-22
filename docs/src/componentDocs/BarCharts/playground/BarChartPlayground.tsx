@@ -127,23 +127,11 @@ const inputConfig: InputConfig = [
   {
     id: "yAxisUnitPrefix",
     label: "yAxisUnitPrefix",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Unit prefix displayed before the Y-axis value (e.g., '$' for '$100')",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "When true, renders the Y-axis unit before the value",
     required: false,
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
-  {
-    id: "yAxisUnitSuffix",
-    label: "yAxisUnitSuffix",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Unit suffix displayed after the Y-axis value (e.g., '%' for '100%')",
-    required: false,
-    defaultValue: "inherit",
+    initialValue: false,
     category: "Optional Props",
   },
   {
@@ -290,7 +278,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yReferenceLineStyle,
     xReferenceLineStyle,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     orientation,
     legendType,
     threshold,
@@ -375,7 +362,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         xReferenceLines={xReferenceLines}
         yReferenceLines={yReferenceLines}
         yAxisUnitPrefix={yAxisUnitPrefix}
-        yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
         legendType={legendType}
         threshold={threshold}

@@ -473,7 +473,6 @@ const YChannelValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     yAxisValueFormatter,
     channelFont,
     useSvgText,
@@ -482,14 +481,16 @@ const YChannelValueLabel = ({
     const labelHeight = 20;
     const ypos = numY - labelHeight / 2;
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
+    const withPrefixedUnit = (value: string | number): string => {
+        if (!yAxisUnit) return `${value}`;
+        return yAxisUnitPrefix ? `${yAxisUnit} ${value}` : `${value} ${yAxisUnit}`;
+    };
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix
-                ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
-                : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+            yAxisValueFormatter || yAxisUnitPrefix
+                ? withPrefixedUnit(displayValue)
+                : withPrefixedUnit(payload.value);
         return (
             <text x={55} y={numY + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -508,26 +509,20 @@ const YChannelValueLabel = ({
                     height: '100%',
                 }}
             >
-                {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                {yAxisValueFormatter ? (
                     <Typography
                         sx={{
                             fontSize: channelFont,
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        {prefix}
-                        {displayValue}
-                        {suffix}
-                        {yAxisUnit ? (
-                            <span style={{ fontWeight: 300 }}> {yAxisUnit}</span>
-                        ) : (
-                            ''
-                        )}
+                        {withPrefixedUnit(displayValue)}
                     </Typography>
                 ) : (
                     <ChannelValue
                         value={payload.value}
                         units={yAxisUnit}
+                        prefix={yAxisUnitPrefix}
                         fontSize={channelFont}
                         unitSpace="auto"
                         sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
@@ -547,7 +542,6 @@ const HorizontalXValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     yAxisValueFormatter,
     channelFont,
     useSvgText,
@@ -555,14 +549,16 @@ const HorizontalXValueLabel = ({
     const numX = typeof x === 'number' ? x : Number(x);
     const numY = typeof y === 'number' ? y : Number(y);
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
+    const withPrefixedUnit = (value: string | number): string => {
+        if (!yAxisUnit) return `${value}`;
+        return yAxisUnitPrefix ? `${yAxisUnit} ${value}` : `${value} ${yAxisUnit}`;
+    };
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix
-                ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
-                : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+            yAxisValueFormatter || yAxisUnitPrefix
+                ? withPrefixedUnit(displayValue)
+                : withPrefixedUnit(payload.value);
         return (
             <text x={numX} y={numY + 15} textAnchor="middle" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -581,7 +577,7 @@ const HorizontalXValueLabel = ({
                     height: '100%',
                 }}
             >
-                {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                {yAxisValueFormatter ? (
                     <Typography
                         sx={{
                             fontSize: channelFont,
@@ -589,19 +585,13 @@ const HorizontalXValueLabel = ({
                             textAlign: 'center',
                         }}
                     >
-                        {prefix}
-                        {displayValue}
-                        {suffix}
-                        {yAxisUnit ? (
-                            <span style={{ fontWeight: 300 }}> {yAxisUnit}</span>
-                        ) : (
-                            ''
-                        )}
+                        {withPrefixedUnit(displayValue)}
                     </Typography>
                 ) : (
                     <ChannelValue
                         value={payload.value}
                         units={yAxisUnit}
+                        prefix={yAxisUnitPrefix}
                         fontSize={channelFont}
                         unitSpace="auto"
                         sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
@@ -663,6 +653,7 @@ const MultiPointTooltipWithHeading = ({
     payload,
     xAxisKey,
     yAxisUnit,
+    yAxisUnitPrefix,
     threshold,
     tooltipFormatter,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
@@ -740,6 +731,7 @@ const MultiPointTooltipWithHeading = ({
                                     <ChannelValue
                                         key={line.dataKey}
                                         value={value}
+                                        prefix={yAxisUnitPrefix}
                                         units={yAxisUnit}
                                         unitSpace="show"
                                         color={theme.palette.text.primary}
@@ -781,7 +773,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         barGap = 4,
         barSize = 24,
         yAxisUnitPrefix,
-        yAxisUnitSuffix,
         yAxisValueFormatter,
         yAxisDomain,
         xAxisValueFormatter,
@@ -932,6 +923,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         payload={[]}
                         xAxisKey={xAxisKey}
                         yAxisUnit={yAxisUnit || ''}
+                        yAxisUnitPrefix={yAxisUnitPrefix}
                         threshold={threshold}
                         thresholdColor={thresholdColor}
                         tooltipFormatter={tooltipFormatter}
@@ -1009,7 +1001,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
@@ -1060,7 +1051,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}

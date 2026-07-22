@@ -60,6 +60,8 @@ export type MultiPointTooltipWithHeadingProps = {
     payload: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    /** When true, displays the unit before the value in tooltip channel values. */
+    yAxisUnitPrefix?: boolean;
     /** Threshold value to display in tooltip */
     threshold?: number;
     /** Color for the threshold indicator */
@@ -73,10 +75,8 @@ export type YChannelValueLabelProps = {
     payload: any;
     yAxisUnit?: string;
     channelFont: number;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
@@ -104,10 +104,8 @@ export type HorizontalXValueLabelProps = {
     payload: any;
     yAxisUnit?: string;
     channelFont: number;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
@@ -202,10 +200,8 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Array of data objects. Each object should have keys matching xAxisKey and bars[].dataKey. */
     data: T[];
     yAxisUnit?: string;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Domain for Y-axis [min, max]. Use 'auto', 'dataMin', 'dataMax', or number values */

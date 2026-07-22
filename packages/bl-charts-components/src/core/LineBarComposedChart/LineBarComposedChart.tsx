@@ -321,8 +321,7 @@ type YChannelValueLabelProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
-    yAxisUnitPrefix?: string;
-    yAxisUnitSuffix?: string;
+    yAxisUnitPrefix?: boolean;
     channelFont: number;
 };
 
@@ -331,14 +330,11 @@ const YChannelValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     channelFont,
 }: YChannelValueLabelProps): JSX.Element => {
     const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
     const ypos = numY - labelHeight / 2;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
 
     return (
         <foreignObject x="0" y={ypos} width="80px" height={`${labelHeight}px`}>
@@ -351,31 +347,16 @@ const YChannelValueLabel = ({
                     height: '100%',
                 }}
             >
-                {yAxisUnitPrefix || yAxisUnitSuffix ? (
-                    <Typography
-                        sx={{
-                            fontSize: channelFont,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                        }}
-                    >
-                        {prefix}
-                        {payload.value}
-                        {suffix}
-                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
-                    </Typography>
-                ) : (
-                    <ChannelValue
-                        value={payload.value}
-                        units={yAxisUnit}
-                        fontSize={channelFont}
-                        unitSpace="auto"
-                        placeholder={undefined}
-                        onPointerEnterCapture={undefined}
-                        onPointerLeaveCapture={undefined}
-                    />
-                )}
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    prefix={yAxisUnitPrefix}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
             </Box>
         </foreignObject>
     );
@@ -386,8 +367,9 @@ type YChannelValueLabelRightProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
-    yAxisUnitPrefix?: string;
-    yAxisUnitSuffix?: string;
+    yAxisUnitPrefix?: boolean;
+    unitPrefix?: string;
+    unitSuffix?: string;
     channelFont: number;
 };
 
@@ -397,15 +379,16 @@ const YChannelValueLabelRight = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
+    unitPrefix,
+    unitSuffix,
     channelFont,
 }: YChannelValueLabelRightProps): JSX.Element => {
     const numX = typeof x === 'number' ? x : Number(x);
     const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
     const ypos = numY - labelHeight / 2;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
+    const prefix = unitPrefix || '';
+    const suffix = unitSuffix || '';
 
     return (
         <foreignObject x={numX + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
@@ -418,7 +401,7 @@ const YChannelValueLabelRight = ({
                     height: '100%',
                 }}
             >
-                {yAxisUnitPrefix || yAxisUnitSuffix ? (
+                {unitPrefix || unitSuffix ? (
                     <Typography
                         sx={{
                             fontSize: channelFont,
@@ -427,15 +410,13 @@ const YChannelValueLabelRight = ({
                             textOverflow: 'ellipsis',
                         }}
                     >
-                        {prefix}
-                        {payload.value}
-                        {suffix}
-                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                        {`${prefix}${payload.value}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
                     </Typography>
                 ) : (
                     <ChannelValue
                         value={payload.value}
                         units={yAxisUnit}
+                        prefix={yAxisUnitPrefix}
                         fontSize={channelFont}
                         unitSpace="auto"
                         placeholder={undefined}
@@ -453,8 +434,7 @@ type HorizontalXValueLabelProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
-    yAxisUnitPrefix?: string;
-    yAxisUnitSuffix?: string;
+    yAxisUnitPrefix?: boolean;
     channelFont: number;
 };
 
@@ -464,41 +444,23 @@ const HorizontalXValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     channelFont,
 }: HorizontalXValueLabelProps): JSX.Element => {
     const numX = typeof x === 'number' ? x : Number(x);
     const numY = typeof y === 'number' ? y : Number(y);
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
 
     return (
         <foreignObject x={numX - 30} y={numY} width="80px" height="30px">
-            {yAxisUnitPrefix || yAxisUnitSuffix ? (
-                <Typography
-                    sx={{
-                        fontSize: channelFont,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                >
-                    {prefix}
-                    {payload.value}
-                    {suffix}
-                    {yAxisUnit ? ` ${yAxisUnit}` : ''}
-                </Typography>
-            ) : (
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
-            )}
+            <ChannelValue
+                value={payload.value}
+                units={yAxisUnit}
+                prefix={yAxisUnitPrefix}
+                fontSize={channelFont}
+                unitSpace="auto"
+                placeholder={undefined}
+                onPointerEnterCapture={undefined}
+                onPointerLeaveCapture={undefined}
+            />
         </foreignObject>
     );
 };
@@ -543,8 +505,7 @@ type MultiPointTooltipProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    yAxisUnitPrefix?: string;
-    yAxisUnitSuffix?: string;
+    yAxisUnitPrefix?: boolean;
     showRightYAxis?: boolean;
     lines?: LineBarComposedChartLine[];
     bars?: LineBarComposedChartBar[];
@@ -556,7 +517,6 @@ const MultiPointTooltip = ({
     xAxisKey,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     lines = [],
     bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
@@ -595,27 +555,28 @@ const MultiPointTooltip = ({
 
                     // Determine unit and prefix/suffix: use per-line/bar values if available, otherwise use axis values
                     let unitForItem = yAxisUnit;
-                    let prefixForItem = yAxisUnitPrefix || '';
-                    let suffixForItem = yAxisUnitSuffix || '';
+                    let unitPrefixForItem = '';
+                    let suffixForItem = '';
                     const isRightAxis =
                         barMatch?.yAxisId?.toString().startsWith('right') ||
                         lineMatch?.yAxisId?.toString().startsWith('right');
 
                     if (isRightAxis) {
                         unitForItem = lineMatch?.unit || barMatch?.unit || yAxisUnit;
-                        prefixForItem = lineMatch?.unitPrefix || barMatch?.unitPrefix || yAxisUnitPrefix || '';
-                        suffixForItem = lineMatch?.unitSuffix || barMatch?.unitSuffix || yAxisUnitSuffix || '';
+                        unitPrefixForItem = lineMatch?.unitPrefix || barMatch?.unitPrefix || '';
+                        suffixForItem = lineMatch?.unitSuffix || barMatch?.unitSuffix || '';
                     } else if (lineMatch?.unit) {
                         unitForItem = lineMatch.unit;
-                        prefixForItem = lineMatch.unitPrefix || yAxisUnitPrefix || '';
-                        suffixForItem = lineMatch.unitSuffix || yAxisUnitSuffix || '';
+                        unitPrefixForItem = lineMatch.unitPrefix || '';
+                        suffixForItem = lineMatch.unitSuffix || '';
                     } else if (barMatch?.unit) {
                         unitForItem = barMatch.unit;
-                        prefixForItem = barMatch.unitPrefix || yAxisUnitPrefix || '';
-                        suffixForItem = barMatch.unitSuffix || yAxisUnitSuffix || '';
+                        unitPrefixForItem = barMatch.unitPrefix || '';
+                        suffixForItem = barMatch.unitSuffix || '';
                     }
 
-                    const formattedUnit = `${prefixForItem}${unitForItem || ''}${suffixForItem}`;
+                    const formattedUnit = `${unitPrefixForItem}${unitForItem || ''}${suffixForItem}`;
+                    const usePrefixForItem = !unitPrefixForItem && Boolean(yAxisUnitPrefix);
 
                     return (
                         <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
@@ -653,6 +614,7 @@ const MultiPointTooltip = ({
                             >
                                 <ChannelValue
                                     value={payload[0]?.payload?.[line.dataKey]}
+                                    prefix={usePrefixForItem}
                                     units={formattedUnit || undefined}
                                     unitSpace="show"
                                     color={theme.palette.text.primary}
@@ -832,7 +794,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         data,
         yAxisUnit,
         yAxisUnitPrefix,
-        yAxisUnitSuffix,
         tooltip,
         legend,
         size = 'medium',
@@ -927,7 +888,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                     xAxisKey={xAxisKey || ''}
                     yAxisUnit={yAxisUnit || ''}
                     yAxisUnitPrefix={yAxisUnitPrefix}
-                    yAxisUnitSuffix={yAxisUnitSuffix}
                     showRightYAxis={showRightYAxis}
                     lines={lines}
                     bars={bars}
@@ -1054,7 +1014,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             channelFont={channelFont}
                                         />
                                     )}
@@ -1095,7 +1054,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             channelFont={channelFont}
                                         />
                                     )}
@@ -1121,8 +1079,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                                 <YChannelValueLabelRight
                                                     {...tickProps}
                                                     yAxisUnit={unitForAxis}
-                                                    yAxisUnitPrefix={prefixForAxis}
-                                                    yAxisUnitSuffix={suffixForAxis}
+                                                    yAxisUnitPrefix={yAxisUnitPrefix}
+                                                    unitPrefix={prefixForAxis}
+                                                    unitSuffix={suffixForAxis}
                                                     channelFont={channelFont}
                                                 />
                                             )}
