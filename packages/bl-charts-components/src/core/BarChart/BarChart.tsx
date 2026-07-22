@@ -754,53 +754,6 @@ const MultiPointTooltipWithHeading = ({
                         </Box>
                     );
                 })}
-                {threshold !== undefined && !thresholdZones && (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            padding: '5px 0px',
-                        }}
-                    >
-                        <ThresholdIcon color={theme.palette.text.primary} />
-                        {!tooltipFormatter && (
-                            <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
-                        )}
-                        <Box
-                            sx={{
-                                paddingLeft: tooltipFormatter ? '10px' : '50px',
-                                position: 'relative',
-                                ...(!tooltipFormatter && {
-                                    float: 'right',
-                                    marginLeft: 'auto',
-                                    marginRight: 0,
-                                }),
-                            }}
-                        >
-                            {tooltipFormatter ? (
-                                <Typography
-                                    sx={{
-                                        color: theme.palette.text.primary,
-                                        fontSize: '16px',
-                                    }}
-                                >
-                                    {tooltipFormatter(threshold, 'threshold', payload[0]?.payload || {})}
-                                </Typography>
-                            ) : (
-                                <ChannelValue
-                                    value={threshold}
-                                    units={yAxisUnit}
-                                    unitSpace="show"
-                                    color={theme.palette.text.primary}
-                                    placeholder={undefined}
-                                    onPointerEnterCapture={undefined}
-                                    onPointerLeaveCapture={undefined}
-                                />
-                            )}
-                        </Box>
-                    </Box>
-                )}
             </Box>
         );
     }
