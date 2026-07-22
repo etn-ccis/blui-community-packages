@@ -37,7 +37,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of bar chart",
-    required: true,
+    required: false,
     initialValue: "large",
     options: [
       { label: "small", value: "small" },
@@ -52,7 +52,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
     description: "X reference line value",
-    required: true,
+    required: false,
     initialValue: "Wed",
     options: [
       { label: "Mon", value: "Mon" },
@@ -63,7 +63,7 @@ const inputConfig: InputConfig = [
       { label: "Sat", value: "Sat" },
       { label: "Sun", value: "Sun" },
     ],
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yReferenceLineValue",
@@ -76,7 +76,7 @@ const inputConfig: InputConfig = [
     valueStep: 1000,
     initialValue: 3000,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yReferenceLineLabel",
@@ -86,7 +86,7 @@ const inputConfig: InputConfig = [
     description: "The Y reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "xReferenceLineLabel",
@@ -96,33 +96,33 @@ const inputConfig: InputConfig = [
     description: "The X reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
     description: "The Y reference line label style",
-    required: true,
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "xReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
     description: "The X reference line label style",
-    required: true,
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yAxisUnitPrefix",
@@ -173,7 +173,7 @@ const inputConfig: InputConfig = [
     maxValue: 10000,
     valueStep: 500,
     initialValue: 2000,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "thresholdColor",
@@ -182,7 +182,7 @@ const inputConfig: InputConfig = [
     typeLabel: "string",
     description: "Color to apply to bars that exceed the threshold value",
     required: false,
-    category: "Optional Props",
+    category: "Other Configuration",
     initialValue: "#CA3C3D",
   },
   {
@@ -195,7 +195,7 @@ const inputConfig: InputConfig = [
       { label: "horizontal", value: "horizontal" },
       { label: "vertical", value: "vertical" },
     ],
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "underlayThresholdOne",
@@ -203,7 +203,7 @@ const inputConfig: InputConfig = [
     typeLabel: "number | string",
     description: "First underlay threshold boundary",
     required: false,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "underlayThresholdTwo",
@@ -211,7 +211,7 @@ const inputConfig: InputConfig = [
     typeLabel: "number | string",
     description: "Second underlay threshold boundary",
     required: false,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "barGap",
@@ -261,7 +261,7 @@ const inputConfig: InputConfig = [
       "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
     defaultValue: false,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
 ];
 

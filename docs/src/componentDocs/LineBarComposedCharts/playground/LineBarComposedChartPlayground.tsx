@@ -131,7 +131,7 @@ const inputConfig: InputConfig = [
       { label: "large", value: "large" },
     ],
     defaultValue: "medium",
-    category: "Optional Props",
+    category: "Required Props",
   },
   {
     id: "showRightYAxis",
@@ -154,7 +154,7 @@ const inputConfig: InputConfig = [
     valueStep: 500,
     initialValue: 2500,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yReferenceLineLabel",
@@ -164,7 +164,7 @@ const inputConfig: InputConfig = [
     description: "The Y reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "xReferenceLineLabel",
@@ -174,33 +174,33 @@ const inputConfig: InputConfig = [
     description: "The X reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
     description: "The Y reference line label style",
-    required: true,
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "xReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
     description: "The X reference line label style",
-    required: true,
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "xReferenceLineValue",
@@ -218,7 +218,7 @@ const inputConfig: InputConfig = [
       { label: "Sat", value: "Sat" },
       { label: "Sun", value: "Sun" },
     ],
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "isThreshold",
@@ -228,7 +228,7 @@ const inputConfig: InputConfig = [
     description: "Enable threshold-based bar color switching",
     required: false,
     defaultValue: false,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "threshold",
@@ -241,7 +241,7 @@ const inputConfig: InputConfig = [
     valueStep: 500,
     initialValue: 0,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "barGap",
