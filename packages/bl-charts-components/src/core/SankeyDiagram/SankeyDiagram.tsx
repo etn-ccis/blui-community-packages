@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import ReactDOM from 'react-dom';
-import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
+import { Box, useTheme, unstable_composeClasses as composeClasses, ThemeProvider } from '@mui/material';
+import { useColorScheme } from '@mui/material/styles';
 import {
     SankeyDiagramProps,
     SankeyNode,
@@ -290,7 +291,7 @@ const SankeyTooltip = ({
         fontSize: '16px',
         lineHeight: '100%',
         letterSpacing: 0,
-        color: theme.palette.text.primary,
+        color: 'text.primary',
     };
     const renderRow = (
         label: string,
@@ -312,7 +313,7 @@ const SankeyTooltip = ({
                         fontSize: '16px',
                         lineHeight: '100%',
                         letterSpacing: 0,
-                        color: theme.palette.text.primary,
+                        color: 'text.primary',
                     }}
                 >
                     {label}
@@ -327,7 +328,7 @@ const SankeyTooltip = ({
                             fontSize: '16px',
                             lineHeight: '100%',
                             letterSpacing: 0,
-                            color: theme.palette.text.primary,
+                            color: 'text.primary',
                         }}
                     >
                         {value.toLocaleString()}
@@ -355,46 +356,55 @@ const SankeyTooltip = ({
     return (
         <>
             {ReactDOM.createPortal(
-                <Box
-                    className={className}
-                    sx={{
-                        position: 'fixed',
-                        left: safeLeft,
-                        top: safeTop,
-                        pointerEvents: 'none',
-                        zIndex: 9999,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        padding: '16px 24px',
-                        gap: '12px',
-                        background: theme.palette.background.paper,
-                        border: `1px solid rgba(77, 92, 106, 0.12)`,
-                        boxShadow,
-                        borderRadius: '8px',
-                        fontFamily,
-                        minWidth: '180px',
-                        width: '300px',
-                    }}
-                >
-                    <>
-                        <Box
-                            sx={{
-                                fontFamily,
-                                fontWeight: 600,
-                                fontSize: '16px',
-                                lineHeight: '100%',
-                                letterSpacing: 0,
-                                color: theme.palette.text.primary,
-                            }}
-                        >
-                            {heading}
-                        </Box>
-                        {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
-                        {secondaryValue !== undefined &&
-                            secondaryValueLabel &&
-                            renderRow(secondaryValueLabel, secondaryValue, secondaryValueUnit, secondaryValueUnitType)}
-                    </>
-                </Box>,
+                // Re-provide the current theme for the portal content so `sx` palette tokens
+                // (e.g. "text.primary", "background.paper") resolve against the active theme.
+                <ThemeProvider theme={base}>
+                    <Box
+                        className={className}
+                        sx={{
+                            position: 'fixed',
+                            left: safeLeft,
+                            top: safeTop,
+                            pointerEvents: 'none',
+                            zIndex: 9999,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            padding: '16px 24px',
+                            gap: '12px',
+                            bgcolor: 'background.paper',
+                            border: `1px solid rgba(77, 92, 106, 0.12)`,
+                            boxShadow,
+                            borderRadius: '8px',
+                            fontFamily,
+                            minWidth: '180px',
+                            width: '300px',
+                        }}
+                    >
+                        <>
+                            <Box
+                                sx={{
+                                    fontFamily,
+                                    fontWeight: 600,
+                                    fontSize: '16px',
+                                    lineHeight: '100%',
+                                    letterSpacing: 0,
+                                    color: 'text.primary',
+                                }}
+                            >
+                                {heading}
+                            </Box>
+                            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
+                            {secondaryValue !== undefined &&
+                                secondaryValueLabel &&
+                                renderRow(
+                                    secondaryValueLabel,
+                                    secondaryValue,
+                                    secondaryValueUnit,
+                                    secondaryValueUnitType
+                                )}
+                        </>
+                    </Box>
+                </ThemeProvider>,
                 document.body
             )}
         </>
@@ -430,7 +440,7 @@ const SankeyNodeShape = ({
             <>
                 <text
                     x={node.x + nodeWidth + 8}
-                    y={node.y + node.height / 2}
+                    y={node.y + node.height / 2 + (showNodeValues ? -10 : 0)}
                     dominantBaseline="middle"
                     style={{
                         fontFamily,
@@ -447,7 +457,7 @@ const SankeyNodeShape = ({
                 {showNodeValues && (
                     <text
                         x={node.x + nodeWidth + 8}
-                        y={node.y + node.height / 2 + 20}
+                        y={node.y + node.height / 2 + 10}
                         dominantBaseline="middle"
                         style={{
                             fontFamily,
@@ -782,8 +792,14 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
 
     const composedClasses = useUtilityClasses({ classes });
     const base = useTheme();
-    const theme = base;
-    const isDarkMode = base.palette.mode === 'dark';
+    // On a CSS-variables theme, `base.palette` always reflects the light color scheme.
+    // `base.vars.palette` exposes `var(--mui-palette-*)` references that resolve to the
+    // active (light/dark) scheme in CSS/SVG — this is what makes the SVG label `fill`
+    // follow the theme. `useColorScheme` reports the active mode so we can select the
+    // correct data-vis color palette for the nodes/flows.
+    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+    const { mode, systemMode } = useColorScheme();
+    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
     const colorPalette = isDarkMode ? dataVisDarkColors : dataVisLightColors;
     // Clamp props to valid ranges at runtime to guard against JS callers passing invalid values
     const clampedFlowOpacity = Math.min(0.3, Math.max(0.1, flowOpacity));

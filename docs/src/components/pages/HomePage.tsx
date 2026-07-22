@@ -11,7 +11,7 @@ import { SharedAppBar } from "../layout";
 import { Theme } from "@mui/material";
 import { PADDING } from "../../utils";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { listOfAllBluiReactPackages } from "../../__configuration__/listOfAllBluiReactPackages";
+import { listOfAllBluiCommunityPackages } from "../../__configuration__/listOfAllBluiCommunityPackages";
 import CirclesImage from "../../assets/circles.svg";
 
 // Vite 8 / oxc resolves react-countup's CJS default import to the module
@@ -92,7 +92,7 @@ export const HomePage = (): JSX.Element => {
 
   React.useEffect(() => {
     setTotalDownloadCount(0);
-    listOfAllBluiReactPackages.forEach((packageName) => {
+    listOfAllBluiCommunityPackages.forEach((packageName) => {
       void fetch(
         `https://api.npmjs.org/downloads/point/last-month/${packageName}`,
       )
@@ -117,9 +117,9 @@ export const HomePage = (): JSX.Element => {
             <Typewriter
               options={{
                 strings: [
-                  // "Brightlayer UI",
-                  "React Native Developer Documentation",
-                  // "Components, Themes, Workflows",
+                  "Brightlayer UI Community",
+                  "React Developer Documentation",
+                  "Components, Templates, Guidelines",
                 ],
                 autoStart: true,
                 loop: true,
@@ -134,11 +134,9 @@ export const HomePage = (): JSX.Element => {
           sx={{ flexWrap: "wrap", marginTop: 5 }}
         >
           <Stack sx={styles.packageStats}>
-            <Typography variant={"body1"}>
-              Total React Native Packages
-            </Typography>
+            <Typography variant={"body1"}>Total React Packages</Typography>
             <Typography variant={"h4"}>
-              <CountUp end={listOfAllBluiReactPackages.length} />
+              <CountUp end={listOfAllBluiCommunityPackages.length} />
             </Typography>
           </Stack>
           <Stack sx={styles.packageStats}>
@@ -158,10 +156,12 @@ export const HomePage = (): JSX.Element => {
             Get Started
           </Button>
           <Button
-            href="https://github.com/etn-ccis?q=blui"
+            href="https://github.com/etn-ccis?q=blui-community"
             variant={"outlined"}
             startIcon={<Github />}
             sx={styles.buttons.outlined}
+            target="_blank"
+            rel="noopener noreferrer"
           >
             Find Us on GitHub
           </Button>

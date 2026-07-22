@@ -76,7 +76,8 @@ const inputConfig: InputConfig = [
     id: "legendValuesPosition",
     type: "select",
     typeLabel: `'horizontal' | 'vertical'`,
-    description: "Show value and unit next to each legend label. Omit prop to hide values.",
+    description:
+      "Show value and unit next to each legend label. Omit prop to hide values.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -114,7 +115,8 @@ const inputConfig: InputConfig = [
     id: "maxLegendItems",
     type: "number",
     typeLabel: "number",
-    description: "Maximum number of legend items to display from the visible slices. Extra items are hidden.",
+    description:
+      "Maximum number of legend items to display from the visible slices. Extra items are hidden.",
     required: false,
     minValue: 0,
     maxValue: 10,
@@ -297,14 +299,18 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
         variant={variant as "pie" | "ring"}
         legendPosition={legendPosition as "left" | "right" | "none"}
         legendValuesPosition={
-          legendValuesPosition === "none" ? undefined : (legendValuesPosition as "horizontal" | "vertical")
+          legendValuesPosition === "none"
+            ? undefined
+            : (legendValuesPosition as "horizontal" | "vertical")
         }
         showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
         hideCentralValue={hideCentralValue as boolean}
         tooltip={tooltip as boolean}
         maxLegendItems={Math.max(0, Number(maxLegendItems))}
         maxSlices={Math.max(0, Number(maxSlices))}
-        centralValue={centralValue !== "" ? (centralValue as string) : undefined}
+        centralValue={
+          centralValue !== "" ? (centralValue as string) : undefined
+        }
         centralUnit={centralUnit !== "" ? (centralUnit as string) : undefined}
         centralUnitPrefix={centralUnitPrefix as boolean}
         formatLegendLabel={formatLegendLabelFn}

@@ -8,6 +8,10 @@ const codeSnippet = `import { SankeyDiagram, LayoutNode, LayoutFlow } from '@blu
 // Minimal sub-components for node and flow hover states.
 // They receive the pre-computed viewport-safe position from the context
 // and are responsible for their own sizing, background, and layout.
+// Use MUI sx string tokens (e.g. 'background.paper', 'text.primary') instead
+// of interpolating theme.palette.* values — with CssVarsProvider, the latter
+// always returns the light-mode hex, while sx tokens resolve to CSS variables
+// that follow the active color scheme automatically.
 
 const NodeTooltipContent = ({ node, position }) => (
     <Box
@@ -46,14 +50,17 @@ const FlowTooltipContent = ({ flow, position }) => (
             zIndex: 9999,
             minWidth: 240,
             bgcolor: 'background.paper',
-            border: '1px dashed divider',
+            border: '1px dashed',
+            borderColor: 'divider',
             borderRadius: '6px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
             p: '12px 16px',
         }}
     >
-        <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-            {flow.source.label} → {flow.target.label}
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+            {flow.source.label}
+            <Box component="span" sx={{ mx: 0.75, color: 'text.disabled' }}>→</Box>
+            {flow.target.label}
         </Typography>
         <Divider sx={{ my: 1 }} />
         <Row label="Energy transferred" value={flow.value} unit="kWh" />
@@ -91,20 +98,6 @@ const FlowTooltipContent = ({ flow, position }) => (
 export const CustomTooltipSankeyDiagram = (): JSX.Element => (
   <Box>
     <CustomTooltipSankeyDiagramExample />
-    <Box sx={{ pb: 2 }}>
-      The <b>tooltipContent</b> render prop gives complete control over the
-      hover tooltip. When provided, the component renders{" "}
-      <em>only what you return</em> — no wrapper, no fixed dimensions. The
-      context object is a discriminated union:{" "}
-      <code>{"{ type: 'node', node, position }"}</code> when hovering a node
-      and <code>{"{ type: 'flow', flow, position }"}</code> when hovering a
-      flow band. The pre-computed <code>position</code> object holds
-      viewport-safe <code>left</code> and <code>top</code> coordinates you can
-      apply directly to a <code>position: fixed</code> element. Because you own
-      the full render, you can show derived metrics (e.g. carbon intensity),
-      apply brand-specific styling, or render completely different content for
-      node vs. flow hovers.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="82-92" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}

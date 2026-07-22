@@ -1,6 +1,5 @@
 import React from "react";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import {
   InputConfig,
   PreviewComponent,
@@ -76,7 +75,7 @@ const inputConfig: InputConfig = [
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
-    initialValue: 2000,
+    initialValue: 3000,
     defaultValue: "inherit",
     category: "Optional Props",
   },
@@ -177,17 +176,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showCursor",
-    type: "boolean",
-    initialValue: false,
-    typeLabel: "boolean",
-    description:
-      "Show a vertical dashed cursor line when hovering over the chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "threshold",
     type: "number",
     typeLabel: "number",
@@ -224,7 +212,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "barWidth",
+    id: "barSize",
     type: "number",
     typeLabel: "number",
     description:
@@ -250,45 +238,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "emptyStateContent",
-    type: "select",
-    typeLabel: "ReactNode",
-    description: "Content to display when data array is empty",
+    id: "showEmptyState",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
-    options: [
-      { label: "None", value: "none" },
-      { label: "Simple Text", value: "text" },
-      { label: "Styled Box", value: "box" },
-    ],
-    initialValue: "none",
+    defaultValue: false,
     category: "Optional Props",
   },
 ];
-
-const getEmptyStateContent = (value: string): React.ReactNode => {
-  switch (value) {
-    case "text":
-      return <Typography color="text.secondary">No data available</Typography>;
-    case "box":
-      return (
-        <Box
-          sx={{
-            p: 4,
-            textAlign: "center",
-            bgcolor: "action.hover",
-            borderRadius: 1,
-          }}
-        >
-          <Typography variant="h6">No Data</Typography>
-          <Typography color="text.secondary">
-            Please provide data to display the chart
-          </Typography>
-        </Box>
-      );
-    default:
-      return undefined;
-  }
-};
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
   const {
@@ -305,20 +264,19 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitSuffix,
     orientation,
     legendType,
-    showCursor,
     threshold,
     thresholdColor,
     barGap,
-    barWidth,
+    barSize,
     gridLineCount,
-    emptyStateContent,
+    showEmptyState,
     ...rest
   } = data;
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
-        data={chartData}
-        bars={[{ dataKey: "Battery" }]}
+        data={showEmptyState ? [] : chartData}
+        bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
         legend={legend}
@@ -334,13 +292,11 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
         legendType={legendType}
-        showCursor={showCursor}
         threshold={threshold}
         thresholdColor={thresholdColor}
         barGap={barGap}
-        barWidth={barWidth}
+        barSize={barSize}
         gridLineCount={gridLineCount}
-        emptyStateContent={getEmptyStateContent(emptyStateContent)}
         {...removeEmptyProps(rest)}
       />
     </Box>
@@ -349,7 +305,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
-    bars={[{ dataKey: "Battery" }]}
+    bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
     {
         name: "Mon",
@@ -404,7 +360,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisKey="name"
     yAxisUnit="W"
     size="${data.size}"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: ["showEmptyState"] })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

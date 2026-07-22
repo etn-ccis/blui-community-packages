@@ -101,7 +101,7 @@ const inputConfig: InputConfig = [
     typeLabel: "number",
     description: "Vertical gap between nodes in the same column (px)",
     required: false,
-    minValue: 4,
+    minValue: 16,
     maxValue: 40,
     valueStep: 4,
     initialValue: 20,

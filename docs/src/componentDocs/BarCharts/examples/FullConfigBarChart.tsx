@@ -7,8 +7,8 @@ const codeSnippet = `<BarChart
     // Data configuration
     data={data}
     bars={[
-        { dataKey: 'Battery', stackId: 'a', label: 'Battery Usage' },
-        { dataKey: 'EV Charger', stackId: 'a', label: 'EV Charger Usage' },
+        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
+        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
     ]}
     xAxisKey="name"
     // Y-axis formatting
@@ -22,7 +22,7 @@ const codeSnippet = `<BarChart
     size="large"
     chartWidth={800}
     chartHeight={450}
-    barWidth={28}
+    barSize={28}
     barGap={6}
     gridLineCount={6}
     // Legend & tooltip
@@ -30,17 +30,18 @@ const codeSnippet = `<BarChart
     legendType="checkbox"
     tooltip={true}
     tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
-    showCursor={true}
-    // Reference lines
-    referenceLines={[
-        { axis: 'y', value: 600, label: 'Target', stroke: '#007bc1', strokeDasharray: '5 5' },
-        { axis: 'y', value: 800, label: 'Max', stroke: '#ca3c3d', labelStyle: 'chip' },
-    ]}
+    // Reference lines (using deprecated props)
+    yRefLineValue={600}
+    yRefLabelText="Target"
+    yRefLineStyle="chip"
+    xRefLineValue="Thu"
+    xRefLabelText="Midweek"
+    xRefLineStyle="chip"
     // Threshold
     threshold={700}
     thresholdColor="#ca3c3d"
     // Accessibility
-    ariaLabel="Weekly energy usage bar chart"
+    ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
 />`;
 
 export const FullConfigBarChart = (): JSX.Element => (

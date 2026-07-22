@@ -8,6 +8,7 @@ import { FullConfigBarChart } from '../examples/FullConfigBarChart';
 import { DataBarChart } from '../examples/DataBarChart';
 import { BarChartWithThreshold } from '../examples/BarChartWithThreshold';
 import { BarChartWithThresholdZones } from '../examples/BarChartWithThresholdZones';
+import { EmptyStateBarChart } from '../examples/EmptyStateBarChart';
 
 export const BarChartExamples = ({ section }) => {
 
@@ -61,6 +62,10 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Bar_Chart_with_Threshold_Zones">Bar Chart with Threshold Zones</h2>
       <p>Threshold zones allow you to define multiple colored background regions on the chart. Each zone has a min and max value, a color for the background, and an optional icon. This is useful for visualizing data ranges like good, warning, and critical levels.</p>
       <BarChartWithThresholdZones />
+
+      <h2 id="Empty_State_Bar_Chart">Empty State Bar Chart</h2>
+      <p>When no data is available, you can display custom content using the <code>emptyStateContent</code> prop. This provides a better user experience by showing a meaningful message instead of a blank chart.</p>
+      <EmptyStateBarChart />
 
       <h2 id="Bar_Chart_with_Full_Configuration">Bar Chart with Full Configuration</h2>
       <p>The fully configured bar chart includes all the features available for bar graphs in BrightLayer Charts. Reference lines are present on the x and y axes, but not on the underlay segments.</p>
