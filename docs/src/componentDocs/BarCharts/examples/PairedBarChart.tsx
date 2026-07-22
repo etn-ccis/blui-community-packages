@@ -21,7 +21,7 @@ export const PairedBarChart = (): JSX.Element => (
   <Box>
     <PairedBarChartExample />
     <Box sx={{ pb: 2 }}>
-      In this version, it's crucial to highlight that each bar in the barchart
+      In this version, it's crucial to highlight that each bar in the Bar Chart
       has a <b>unique stackId</b>. For instance, the Battery bar is assigned the
       stackId 'a', while the EV Charger bar is assigned the stackId 'b':
     </Box>
