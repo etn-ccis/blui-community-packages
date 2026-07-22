@@ -23,5 +23,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../packages/bl-charts-components/src/**/*"]
+  "include": ["src", "../packages/bl-charts-components/src/**/*"],
+  "exclude": ["dist"]
 }
