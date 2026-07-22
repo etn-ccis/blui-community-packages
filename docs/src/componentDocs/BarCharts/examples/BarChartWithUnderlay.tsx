@@ -4,20 +4,20 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BarChartWithUnderlayExample } from "./BarChartWithUnderlayExample";
 
 const codeSnippet = `<BarChart
+    size="large"
     data={data}
     xAxisKey="name"
     yAxisUnit="W"
-    size="large"
     bars={[{ dataKey: "Battery" }]}
-  underlay={
-    <ChartUnderlay
-      orientation="horizontal"
-      thresholds={[2000, 3000]}
-      lowerIcon={<CheckCircleIcon fontSize="small" />}
-      middleIcon={<WarningIcon fontSize="small" />}
-      upperIcon={<NotificationImportantIcon fontSize="small" />}
-    />
-  }
+    underlay={
+      <ChartUnderlay
+        orientation="horizontal"
+        thresholds={[2000, 3000]}
+        lowerIcon={<CheckCircleIcon fontSize="small" />}
+        middleIcon={<WarningIcon fontSize="small" />}
+        upperIcon={<NotificationImportantIcon fontSize="small" />}
+      />
+    }
     tooltip
     legend
 />`;

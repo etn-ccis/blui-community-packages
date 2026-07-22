@@ -29,7 +29,6 @@ const codeSnippet = `<BarChart
     legend={true}
     legendType="checkbox"
     tooltip={true}
-    tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
     // Reference lines
     xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
     yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}

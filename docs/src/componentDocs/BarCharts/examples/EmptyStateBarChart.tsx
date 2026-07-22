@@ -5,17 +5,19 @@ import { EmptyStateBarChartExample } from "./EmptyStateBarChartExample";
 
 const codeSnippet = `<BarChart
     data={[]}
-    xAxisKey='name'
-    bars={[{ dataKey: 'Battery' }]}
+    xAxisKey="name"
+    yAxisUnit="W"
+    size="large"
+    bars={[{ dataKey: "Battery" }]}
     emptyStateContent={
-        <Box sx={{ p: 4, textAlign: 'center', bgcolor: 'action.hover', borderRadius: 1 }}>
-            <Typography variant="h6" color="text.secondary">
-                No Data Available
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-                Data will appear here once available
-            </Typography>
-        </Box>
+      <Box sx={{ p: 4, textAlign: "center", bgcolor: "action.hover", borderRadius: 1 }}>
+        <Typography variant="h6" color="text.secondary">
+          No Data Available
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Data will appear here once available
+        </Typography>
+      </Box>
     }
 />`;
 
