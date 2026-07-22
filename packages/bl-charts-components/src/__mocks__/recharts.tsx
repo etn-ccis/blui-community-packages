@@ -328,9 +328,39 @@ export const Bar = ({
     );
 };
 
-export const ReferenceArea = ({ y1, y2, fill }: { y1?: number; y2?: number; fill?: string }): JSX.Element => (
-    <rect data-testid="recharts-reference-area" data-y1={y1} data-y2={y2} data-fill={fill} />
+export const ReferenceArea = ({
+    y1,
+    y2,
+    x1,
+    x2,
+    fill,
+}: {
+    y1?: number;
+    y2?: number;
+    x1?: number;
+    x2?: number;
+    fill?: string;
+}): JSX.Element => (
+    <rect data-testid="recharts-reference-area" data-y1={y1} data-y2={y2} data-x1={x1} data-x2={x2} data-fill={fill} />
 );
 
 // Note: CartesianAxis is used internally by recharts but not directly by our components
 export const CartesianAxis = (): JSX.Element => <g data-testid="recharts-cartesian-axis" />;
+
+// -------------------------------------------------------------------------
+// Minimal stubs for recharts components used by BarChart.
+// -------------------------------------------------------------------------
+
+export const BarChart = ({
+    children,
+    data,
+    layout,
+}: {
+    children?: React.ReactNode;
+    data?: unknown[];
+    layout?: string;
+}): JSX.Element => (
+    <svg data-testid="recharts-bar-chart" data-items={(data as any[])?.length ?? 0} data-layout={layout}>
+        {children}
+    </svg>
+);
