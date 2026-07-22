@@ -513,8 +513,6 @@ const YChannelValueLabel = ({
                         sx={{
                             fontSize: channelFont,
                             whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
                         }}
                     >
                         {prefix}
@@ -588,8 +586,6 @@ const HorizontalXValueLabel = ({
                         sx={{
                             fontSize: channelFont,
                             whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
                             textAlign: 'center',
                         }}
                     >
