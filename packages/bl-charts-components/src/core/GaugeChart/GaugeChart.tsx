@@ -45,6 +45,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         tooltipText,
         thresholds,
         thresholdLabelVariant = 'scale',
+        emptyStateContent,
         classes = {},
         sx,
         className,
@@ -227,6 +228,48 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             cos: Math.cos(angleRad),
         };
     };
+
+    // Empty state: when no finite value is available (undefined/null/NaN/Infinity), render a
+    // placeholder instead of drawing a misleading gauge pinned at `min`. Adopters can override the
+    // default placeholder via `emptyStateContent`.
+    if (!Number.isFinite(value)) {
+        return (
+            <Box
+                ref={ref}
+                className={clsx(defaultClasses.root, classes.root, className)}
+                data-testid="blui-gauge-chart-root"
+                role="img"
+                aria-label="Gauge chart - no data"
+                sx={sx}
+                {...otherProps}
+            >
+                {emptyStateContent ?? (
+                    <Box
+                        sx={{
+                            width,
+                            height: resolvedHeight,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            border: `1px dashed ${theme.palette.divider}`,
+                            borderRadius: 1,
+                            backgroundColor: theme.palette.action.hover,
+                        }}
+                    >
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: theme.palette.text.secondary,
+                                fontStyle: 'italic',
+                            }}
+                        >
+                            No data available
+                        </Typography>
+                    </Box>
+                )}
+            </Box>
+        );
+    }
 
     return (
         <Box
