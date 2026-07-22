@@ -1,6 +1,6 @@
 import { ExampleShowcase } from "../../../shared";
 import {
-  LineBarChart,
+  LineBarComposedChart,
   dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
 
@@ -15,9 +15,9 @@ const lineBarData = [
   { name: "Sun", Consumption: 3490, Temperature: 22, Humidity: 78 },
 ];
 
-export const SimpleLineBarChartExample = () => (
+export const SimpleLineBarComposedChartExample = () => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineBarChart
+    <LineBarComposedChart
       data={lineBarData}
       xAxisKey="name"
       bars={[
@@ -43,7 +43,6 @@ export const SimpleLineBarChartExample = () => (
       ]}
       yAxisUnit="kWh"
       showRightYAxis={true}
-      // yAxisRightUnit="℃"
       tooltip={true}
       legend={true}
       size="large"

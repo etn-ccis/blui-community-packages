@@ -16,7 +16,7 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarChartProps, LineBarChartLine, LineBarChartBar } from './types';
+import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 
@@ -293,6 +293,37 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
     </Box>
 );
 
+/**
+ * Helper component for rendering threshold zone icons in ReferenceLine labels.
+ * Extracted to avoid eslint no-misused-promises false positive.
+ */
+const ThresholdZoneIconLabel = ({
+    viewBox,
+    color,
+    icon,
+}: {
+    viewBox?: { x?: number; y?: number };
+    color: string;
+    icon: React.ReactNode;
+}): JSX.Element => (
+    <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
+        <Box
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: color,
+                '& svg': {
+                    width: 14,
+                    height: 14,
+                },
+            }}
+        >
+            {icon}
+        </Box>
+    </foreignObject>
+);
+
 //----------------------------------------------------------------------------------------------------
 //                                       Axis Label Components
 //----------------------------------------------------------------------------------------------------
@@ -321,12 +352,25 @@ type YChannelValueLabelProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
+    yAxisUnitPrefix?: string;
+    yAxisUnitSuffix?: string;
     channelFont: number;
 };
 
-const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValueLabelProps): JSX.Element => {
+const YChannelValueLabel = ({
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    channelFont,
+}: YChannelValueLabelProps): JSX.Element => {
+    const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
-    const ypos = y - labelHeight / 2;
+    const ypos = numY - labelHeight / 2;
+    const prefix = yAxisUnitPrefix || '';
+    const suffix = yAxisUnitSuffix || '';
+
     return (
         <foreignObject x="0" y={ypos} width="80px" height={`${labelHeight}px`}>
             <Box
@@ -338,15 +382,31 @@ const YChannelValueLabel = ({ y, payload, yAxisUnit, channelFont }: YChannelValu
                     height: '100%',
                 }}
             >
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
+                {yAxisUnitPrefix || yAxisUnitSuffix ? (
+                    <Typography
+                        sx={{
+                            fontSize: channelFont,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }}
+                    >
+                        {prefix}
+                        {payload.value}
+                        {suffix}
+                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                    </Typography>
+                ) : (
+                    <ChannelValue
+                        value={payload.value}
+                        units={yAxisUnit}
+                        fontSize={channelFont}
+                        unitSpace="auto"
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                )}
             </Box>
         </foreignObject>
     );
@@ -357,6 +417,8 @@ type YChannelValueLabelRightProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
+    yAxisUnitPrefix?: string;
+    yAxisUnitSuffix?: string;
     channelFont: number;
 };
 
@@ -365,12 +427,19 @@ const YChannelValueLabelRight = ({
     y,
     payload,
     yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
     channelFont,
 }: YChannelValueLabelRightProps): JSX.Element => {
+    const numX = typeof x === 'number' ? x : Number(x);
+    const numY = typeof y === 'number' ? y : Number(y);
     const labelHeight = 20;
-    const ypos = y - labelHeight / 2;
+    const ypos = numY - labelHeight / 2;
+    const prefix = yAxisUnitPrefix || '';
+    const suffix = yAxisUnitSuffix || '';
+
     return (
-        <foreignObject x={x + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
+        <foreignObject x={numX + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
@@ -380,15 +449,31 @@ const YChannelValueLabelRight = ({
                     height: '100%',
                 }}
             >
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
+                {yAxisUnitPrefix || yAxisUnitSuffix ? (
+                    <Typography
+                        sx={{
+                            fontSize: channelFont,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }}
+                    >
+                        {prefix}
+                        {payload.value}
+                        {suffix}
+                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                    </Typography>
+                ) : (
+                    <ChannelValue
+                        value={payload.value}
+                        units={yAxisUnit}
+                        fontSize={channelFont}
+                        unitSpace="auto"
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                )}
             </Box>
         </foreignObject>
     );
@@ -399,22 +484,55 @@ type HorizontalXValueLabelProps = {
     y: number;
     payload: { value: string | number };
     yAxisUnit?: string;
+    yAxisUnitPrefix?: string;
+    yAxisUnitSuffix?: string;
     channelFont: number;
 };
 
-const HorizontalXValueLabel = ({ x, y, payload, yAxisUnit, channelFont }: HorizontalXValueLabelProps): JSX.Element => (
-    <foreignObject x={x - 30} y={y} width="80px" height="30px">
-        <ChannelValue
-            value={payload.value}
-            units={yAxisUnit}
-            fontSize={channelFont}
-            unitSpace="auto"
-            placeholder={undefined}
-            onPointerEnterCapture={undefined}
-            onPointerLeaveCapture={undefined}
-        />
-    </foreignObject>
-);
+const HorizontalXValueLabel = ({
+    x,
+    y,
+    payload,
+    yAxisUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
+    channelFont,
+}: HorizontalXValueLabelProps): JSX.Element => {
+    const numX = typeof x === 'number' ? x : Number(x);
+    const numY = typeof y === 'number' ? y : Number(y);
+    const prefix = yAxisUnitPrefix || '';
+    const suffix = yAxisUnitSuffix || '';
+
+    return (
+        <foreignObject x={numX - 30} y={numY} width="80px" height="30px">
+            {yAxisUnitPrefix || yAxisUnitSuffix ? (
+                <Typography
+                    sx={{
+                        fontSize: channelFont,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                    }}
+                >
+                    {prefix}
+                    {payload.value}
+                    {suffix}
+                    {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                </Typography>
+            ) : (
+                <ChannelValue
+                    value={payload.value}
+                    units={yAxisUnit}
+                    fontSize={channelFont}
+                    unitSpace="auto"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            )}
+        </foreignObject>
+    );
+};
 
 type HorizontalYCategoryLabelProps = {
     x: number;
@@ -456,10 +574,11 @@ type MultiPointTooltipProps = {
     payload?: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    yAxisRightUnit?: string;
+    yAxisUnitPrefix?: string;
+    yAxisUnitSuffix?: string;
     showRightYAxis?: boolean;
-    lines?: LineBarChartLine[];
-    bars?: LineBarChartBar[];
+    lines?: LineBarComposedChartLine[];
+    bars?: LineBarComposedChartBar[];
 };
 
 const MultiPointTooltip = ({
@@ -467,7 +586,8 @@ const MultiPointTooltip = ({
     payload,
     xAxisKey,
     yAxisUnit,
-    yAxisRightUnit,
+    yAxisUnitPrefix,
+    yAxisUnitSuffix,
     lines = [],
     bars = [],
 }: MultiPointTooltipProps): JSX.Element | null => {
@@ -504,31 +624,45 @@ const MultiPointTooltip = ({
                     const barMatch = bars.find((b) => b.dataKey === line.dataKey);
                     const lineMatch = lines.find((l) => l.dataKey === line.dataKey);
 
-                    // Determine unit: use per-line/bar unit if available, otherwise use axis unit
+                    // Determine unit and prefix/suffix: use per-line/bar values if available, otherwise use axis values
                     let unitForItem = yAxisUnit;
+                    let prefixForItem = yAxisUnitPrefix || '';
+                    let suffixForItem = yAxisUnitSuffix || '';
                     const isRightAxis =
                         barMatch?.yAxisId?.toString().startsWith('right') ||
                         lineMatch?.yAxisId?.toString().startsWith('right');
 
                     if (isRightAxis) {
-                        unitForItem = lineMatch?.unit || barMatch?.unit || yAxisRightUnit || yAxisUnit;
+                        unitForItem = lineMatch?.unit || barMatch?.unit || yAxisUnit;
+                        prefixForItem = lineMatch?.unitPrefix || barMatch?.unitPrefix || yAxisUnitPrefix || '';
+                        suffixForItem = lineMatch?.unitSuffix || barMatch?.unitSuffix || yAxisUnitSuffix || '';
                     } else if (lineMatch?.unit) {
                         unitForItem = lineMatch.unit;
+                        prefixForItem = lineMatch.unitPrefix || yAxisUnitPrefix || '';
+                        suffixForItem = lineMatch.unitSuffix || yAxisUnitSuffix || '';
                     } else if (barMatch?.unit) {
                         unitForItem = barMatch.unit;
+                        prefixForItem = barMatch.unitPrefix || yAxisUnitPrefix || '';
+                        suffixForItem = barMatch.unitSuffix || yAxisUnitSuffix || '';
                     }
+
+                    const formattedUnit = `${prefixForItem}${unitForItem || ''}${suffixForItem}`;
 
                     return (
                         <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    width: '14px',
-                                    height: '14px',
-                                    backgroundColor: line.color || theme.palette.text.primary,
-                                    borderRadius: '50%',
-                                }}
-                            />
+                            {lineMatch ? (
+                                <ThresholdIcon color={line.color || theme.palette.text.primary} />
+                            ) : (
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        width: '14px',
+                                        height: '14px',
+                                        backgroundColor: line.color || theme.palette.text.primary,
+                                        borderRadius: '50%',
+                                    }}
+                                />
+                            )}
                             <Box
                                 sx={{
                                     left: '10px',
@@ -550,7 +684,7 @@ const MultiPointTooltip = ({
                             >
                                 <ChannelValue
                                     value={payload[0]?.payload?.[line.dataKey]}
-                                    units={unitForItem}
+                                    units={formattedUnit || undefined}
                                     unitSpace="show"
                                     color={theme.palette.text.primary}
                                     placeholder={undefined}
@@ -579,34 +713,91 @@ type CustomRefLabelProps = {
     xRefLabelText?: string;
     isOutside?: boolean;
     size?: 'small' | 'medium' | 'large';
+    labelStyle?: React.CSSProperties;
+    backgroundStyle?: {
+        fill?: string;
+        fillOpacity?: number;
+        stroke?: string;
+        strokeWidth?: number;
+        strokeOpacity?: number;
+        rx?: number;
+        ry?: number;
+        width?: number;
+        height?: number;
+    };
 };
 
 const CustomRefLabel = ({
     refLineStyle,
     pos,
-    viewBox = { x: 0, y: 0, width: 0, height: 0 },
+    viewBox,
     yRefLabelText,
     xRefLabelText,
     isOutside,
+    labelStyle,
+    backgroundStyle,
 }: CustomRefLabelProps): JSX.Element => {
     const base = useTheme();
     // `theme.vars.palette` resolves colors to the active color scheme via
     // `var(--mui-palette-*)`; `theme.palette` is always the default (light) scheme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
+
+    // Default viewBox values if not provided
+    const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    // Calculate yLabelX position based on viewBox width and isOutside flag
+    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+
     const positionRef = (): number => {
         if (isOutside) {
-            return viewBox.width + 60;
+            return vb.width + 60;
         }
-        return viewBox.width - 10;
+        return vb.width - 10;
+    };
+
+    // Calculate dynamic chip width based on text length
+    const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
+    const textLength = labelText?.length || 0;
+    // Max characters before truncation (approximately 100 chars fits in ~612px)
+    const maxChars = 100;
+    const maxChipWidth = 612;
+    // Truncate text with ellipsis if too long
+    const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
+    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
+    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
+
+    const defaultTextStyle: React.CSSProperties = {
+        fontFamily: theme.typography.fontFamily as string,
+        fontStyle: 'normal',
+        fontWeight: '600',
+        fontSize: '12px',
+        lineHeight: '16px',
+        textAlign: 'center',
     };
 
     return !refLineStyle || refLineStyle === 'text' ? (
         <g>
+            {backgroundStyle && (
+                <rect
+                    x={pos === 'y' ? positionRef() - (backgroundStyle.width ?? 60) : vb.x - 30}
+                    y={pos === 'y' ? vb.y - 8 : vb.y + 20}
+                    width={backgroundStyle.width ?? 60}
+                    height={backgroundStyle.height ?? 20}
+                    fill={backgroundStyle.fill ?? '#ffffff'}
+                    fillOpacity={backgroundStyle.fillOpacity ?? 1}
+                    stroke={backgroundStyle.stroke}
+                    strokeWidth={backgroundStyle.strokeWidth}
+                    strokeOpacity={backgroundStyle.strokeOpacity}
+                    rx={backgroundStyle.rx}
+                    ry={backgroundStyle.ry}
+                />
+            )}
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
-                dy={pos === 'y' ? 3 : 3}
-                dx={pos === 'y' ? 0 : -25}
+                x={pos === 'y' ? yLabelX : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                dy={pos === 'y' ? 3 : 0}
+                dx={pos === 'y' ? 0 : 0}
+                textAnchor={pos === 'y' ? 'end' : 'middle'}
                 fill={theme.palette.text.primary}
                 stroke={theme.palette.background.paper}
                 strokeWidth={3}
@@ -614,59 +805,65 @@ const CustomRefLabel = ({
                 strokeLinecap="round"
                 paintOrder="stroke fill"
                 style={{
-                    fontFamily: 'Open Sans',
+                    fontFamily: theme.typography.fontFamily as string,
                     fontSize: '14px',
                     fontStyle: 'normal',
                     fontWeight: 700,
                     lineHeight: '16px',
                     letterSpacing: '0.2px',
+                    ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     ) : (
         <g>
             <rect
-                x={pos === 'y' ? positionRef() : viewBox.x - 35}
-                y={pos === 'y' ? viewBox.y - 15 : viewBox.y + 20}
-                width={70}
-                height={30}
-                rx={15}
-                fill="#424e54"
+                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
+                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
+                width={backgroundStyle?.width ?? calculatedChipWidth}
+                height={backgroundStyle?.height ?? 18}
+                rx={backgroundStyle?.rx ?? 0}
+                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
+                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                stroke={backgroundStyle?.stroke}
+                strokeWidth={backgroundStyle?.strokeWidth}
+                strokeOpacity={backgroundStyle?.strokeOpacity}
             />
             <text
-                x={pos === 'y' ? positionRef() : viewBox.x}
-                y={pos === 'y' ? viewBox.y : viewBox.y + 30}
-                fill="#ffffff"
-                dy={pos === 'y' ? 4 : 10}
-                dx={pos === 'y' ? 11 : -23}
+                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
+                y={pos === 'y' ? vb.y : vb.y + 20}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill={theme.palette.background.paper}
+                dy={0}
+                dx={0}
                 style={{
-                    fontFamily: 'Open Sans',
-                    fontStyle: 'normal',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    lineHeight: '16px',
-                    textAlign: 'center',
+                    ...defaultTextStyle,
+                    fill: theme.palette.background.paper,
+                    ...labelStyle,
                 }}
             >
-                {pos === 'y' ? yRefLabelText : xRefLabelText}
+                {displayText}
             </text>
         </g>
     );
 };
 
 //----------------------------------------------------------------------------------------------------
-//                                       Main LineBarChart Component
+//                                       Main LineBarComposedChart Component
 //----------------------------------------------------------------------------------------------------
 
-export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
+export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props) => {
     const {
         bars,
         lines,
         xAxisKey,
         data,
         yAxisUnit,
+        yAxisUnitPrefix,
+        yAxisUnitSuffix,
         tooltip,
         legend,
         size = 'medium',
@@ -682,8 +879,11 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
         thresholdColor = dataVisUnderlay.danger,
         thresholdZones,
         barGap = 4,
+        barSize = 24,
         showRightYAxis = true,
-        yAxisRightUnit,
+        sx,
+        style,
+        classes,
     } = props;
 
     const base = useTheme();
@@ -709,6 +909,49 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
 
+    // Compute threshold zones from ifBelow pattern to min/max ranges
+    const computedThresholdZones = React.useMemo(() => {
+        if (!thresholdZones) return [];
+
+        const zonesWithBounds = thresholdZones.filter((z) => z.ifBelow !== undefined);
+        const catchAllZone = thresholdZones.find((z) => z.ifBelow === undefined);
+        const sortedZones = [...zonesWithBounds].sort((a, b) => (a.ifBelow ?? 0) - (b.ifBelow ?? 0));
+
+        const result: Array<{ min: number; max: number; color: string; icon?: React.ReactNode }> = [];
+        let prevBound = 0;
+
+        for (const zone of sortedZones) {
+            result.push({
+                min: prevBound,
+                max: zone.ifBelow!,
+                color: zone.color,
+                icon: zone.icon,
+            });
+            prevBound = zone.ifBelow!;
+        }
+
+        // Add catch-all zone if present (extends to a large value)
+        if (catchAllZone) {
+            result.push({
+                min: prevBound,
+                max: Number.MAX_SAFE_INTEGER,
+                color: catchAllZone.color,
+                icon: catchAllZone.icon,
+            });
+        }
+
+        return result;
+    }, [thresholdZones]);
+
+    // Pre-filter zones with icons to avoid filter callback in JSX (avoids eslint no-misused-promises false positive)
+    const zonesWithIcons = React.useMemo(
+        () =>
+            computedThresholdZones
+                .map((zone, index) => ({ ...zone, index }))
+                .filter((zone): zone is typeof zone & { icon: React.ReactNode } => Boolean(zone.icon)),
+        [computedThresholdZones]
+    );
+
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
             const newStateCheck = [...prevChecked];
@@ -733,7 +976,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                     payload={[]}
                     xAxisKey={xAxisKey || ''}
                     yAxisUnit={yAxisUnit || ''}
-                    yAxisRightUnit={yAxisRightUnit}
+                    yAxisUnitPrefix={yAxisUnitPrefix}
+                    yAxisUnitSuffix={yAxisUnitSuffix}
                     showRightYAxis={showRightYAxis}
                     lines={lines}
                     bars={bars}
@@ -744,6 +988,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
     // Build legend payload from both bars and lines
+    // Only include ThresholdIcon for lines when using circle legend type
     const legendPayload = [
         ...bars.map((bar, index) => ({
             dataKey: bar.dataKey,
@@ -756,7 +1001,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                 dataKey: line.dataKey,
                 color: lineColor,
                 value: line.dataKey,
-                icon: <ThresholdIcon color={lineColor} />,
+                icon: legendType === 'circle' ? <ThresholdIcon color={lineColor} /> : undefined,
             };
         }),
     ];
@@ -785,8 +1030,16 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
     const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
-        <Box data-testid="line-bar-chart">
-            <Box className={`${size}Axis`} sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}>
+        <Box
+            data-testid="line-bar-chart"
+            className={`blui-LineBarComposedChart-root ${classes?.root || ''}`}
+            sx={sx}
+            style={style}
+        >
+            <Box
+                className={`blui-LineBarComposedChart-chartContainer ${size}Axis ${classes?.chartContainer || ''}`}
+                sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}
+            >
                 {showLegend &&
                     (legendType === 'circle' ? (
                         <CircleLegend payload={legendPayload} />
@@ -804,7 +1057,7 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
                         barCategoryGap="20%"
                         barGap={barGap}
-                        barSize={24}
+                        barSize={barSize}
                         height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
                         data={data}
                         style={{ cursor: mouseLeave ? 'default' : 'pointer' }}
@@ -830,8 +1083,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                             setIsHoveringBar(false);
                         }}
                     >
-                        {/* Threshold zone backgrounds */}
-                        {thresholdZones?.map((zone, index) => (
+                        {/* Threshold zone backgrounds - rendered before grid so grid lines appear on top */}
+                        {computedThresholdZones.map((zone, index) => (
                             <ReferenceArea
                                 key={`threshold-zone-${index}`}
                                 yAxisId="left"
@@ -844,43 +1097,17 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                 stroke="none"
                             />
                         ))}
-
-                        {/* Threshold zone icons */}
-                        {thresholdZones?.map(
-                            (zone, index) =>
-                                zone.icon && (
-                                    <ReferenceLine
-                                        key={`threshold-zone-icon-${index}`}
-                                        yAxisId="left"
-                                        y={isHorizontal ? undefined : zone.max}
-                                        x={isHorizontal ? zone.max : undefined}
-                                        stroke="none"
-                                        label={({ viewBox }) => (
-                                            <foreignObject
-                                                x={(viewBox.x || 0) + 4}
-                                                y={(viewBox.y || 0) + 4}
-                                                width={16}
-                                                height={16}
-                                            >
-                                                <Box
-                                                    sx={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        color: zone.color,
-                                                        '& svg': {
-                                                            width: 14,
-                                                            height: 14,
-                                                        },
-                                                    }}
-                                                >
-                                                    {zone.icon}
-                                                </Box>
-                                            </foreignObject>
-                                        )}
-                                    />
-                                )
-                        )}
+                        {/* Threshold zone icons - positioned at top of each zone */}
+                        {zonesWithIcons.map((zone) => (
+                            <ReferenceLine
+                                key={`threshold-zone-icon-${zone.index}`}
+                                yAxisId="left"
+                                y={isHorizontal ? undefined : zone.max}
+                                x={isHorizontal ? zone.max : undefined}
+                                stroke="none"
+                                label={<ThresholdZoneIconLabel color={zone.color} icon={zone.icon} />}
+                            />
+                        ))}
 
                         <CartesianGrid
                             yAxisId="left"
@@ -900,6 +1127,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                         <HorizontalXValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             channelFont={channelFont}
                                         />
                                     )}
@@ -939,6 +1168,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                         <YChannelValueLabel
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
+                                            yAxisUnitPrefix={yAxisUnitPrefix}
+                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             channelFont={channelFont}
                                         />
                                     )}
@@ -950,7 +1181,9 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                         ...bars.filter((b) => b.yAxisId === axisId),
                                         ...lines.filter((l) => l.yAxisId === axisId),
                                     ];
-                                    const unitForAxis = seriesForAxis[0]?.unit || yAxisRightUnit;
+                                    const unitForAxis = seriesForAxis[0]?.unit;
+                                    const prefixForAxis = seriesForAxis[0]?.unitPrefix;
+                                    const suffixForAxis = seriesForAxis[0]?.unitSuffix;
 
                                     return (
                                         <YAxis
@@ -962,6 +1195,8 @@ export const LineBarChart: React.FC<LineBarChartProps> = (props) => {
                                                 <YChannelValueLabelRight
                                                     {...tickProps}
                                                     yAxisUnit={unitForAxis}
+                                                    yAxisUnitPrefix={prefixForAxis}
+                                                    yAxisUnitSuffix={suffixForAxis}
                                                     channelFont={channelFont}
                                                 />
                                             )}
