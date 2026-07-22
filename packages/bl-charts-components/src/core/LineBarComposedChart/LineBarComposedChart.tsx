@@ -836,12 +836,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         tooltip,
         legend,
         size = 'medium',
-        xRefLineValue,
-        yRefLineValue,
-        yRefLabelText,
-        xRefLabelText,
-        yRefLineStyle,
-        xRefLineStyle,
+        xReferenceLines: xReferenceLinesProp,
+        yReferenceLines: yReferenceLinesProp,
         isThreshold = false,
         legendType = 'circle',
         threshold,
@@ -877,6 +873,34 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const [focusBar, setFocusBar] = useState<number | null>(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
+
+    type NormalizedReferenceLine = {
+        value: string | number;
+        label?: string;
+        style?: 'text' | 'chip';
+    };
+
+    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(xReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+            })) ?? []),
+        ],
+        [xReferenceLinesProp]
+    );
+
+    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(yReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+            })) ?? []),
+        ],
+        [yReferenceLinesProp]
+    );
 
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
@@ -1205,41 +1229,47 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 })}
 
                         {/* Reference lines */}
-                        {xRefLineValue !== undefined && (
+                        {xReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                x={xRefLineValue}
+                                key={`x-ref-line-${String(refLine.value)}-${index}`}
+                                x={isHorizontal ? undefined : refLine.value}
+                                y={isHorizontal ? refLine.value : undefined}
                                 yAxisId="left"
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        refLineStyle={xRefLineStyle || 'text'}
-                                        pos="x"
-                                        xRefLabelText={xRefLabelText}
+                                        refLineStyle={refLine.style ?? 'text'}
+                                        pos={isHorizontal ? 'y' : 'x'}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         isOutside={false}
                                         size={size}
                                     />
                                 }
                             />
-                        )}
+                        ))}
 
-                        {yRefLineValue !== undefined && (
+                        {yReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                y={yRefLineValue}
+                                key={`y-ref-line-${String(refLine.value)}-${index}`}
+                                y={isHorizontal ? undefined : refLine.value}
+                                x={isHorizontal ? refLine.value : undefined}
                                 yAxisId="left"
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        refLineStyle={yRefLineStyle || 'text'}
-                                        pos="y"
-                                        yRefLabelText={yRefLabelText}
+                                        refLineStyle={refLine.style ?? 'text'}
+                                        pos={isHorizontal ? 'x' : 'y'}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         isOutside={false}
                                         size={size}
                                     />
                                 }
                             />
-                        )}
+                        ))}
 
                         {/* Threshold reference line */}
                         {threshold !== undefined && (

@@ -73,18 +73,24 @@ export type LineBarComposedChartProps = {
     legendType?: 'checkbox' | 'circle';
     /** Size of the chart */
     size?: 'small' | 'medium' | 'large';
-    /** Value for x-axis reference line */
-    xRefLineValue?: string;
-    /** Value for y-axis reference line */
-    yRefLineValue?: number;
-    /** Label text for y-axis reference line */
-    yRefLabelText?: string;
-    /** Label text for x-axis reference line */
-    xRefLabelText?: string;
-    /** Style for y-axis reference line label */
-    yRefLineStyle?: 'text' | 'chip';
-    /** Style for x-axis reference line label */
-    xRefLineStyle?: 'text' | 'chip';
+    /** X-axis reference lines (BarChart-compatible API). */
+    xReferenceLines?: Array<{
+        /** Value where the X-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
+    /** Y-axis reference lines (BarChart-compatible API). */
+    yReferenceLines?: Array<{
+        /** Value where the Y-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
     /** Whether to enable threshold-based bar color switching */
     isThreshold?: boolean;
     /** Threshold value - bars exceeding this will use thresholdColor */

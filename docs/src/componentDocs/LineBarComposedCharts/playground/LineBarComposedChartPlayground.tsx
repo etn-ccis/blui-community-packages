@@ -72,12 +72,12 @@ type LineBarComposedChartPlaygroundData = {
   tooltip?: boolean;
   size?: "small" | "medium" | "large";
   showRightYAxis?: boolean;
-  yRefLineValue?: number;
-  yRefLabelText?: string;
-  xRefLabelText?: string;
-  yRefLineStyle?: "text" | "chip";
-  xRefLineStyle?: "text" | "chip";
-  xRefLineValue?: string;
+  yReferenceLineValue?: number;
+  yReferenceLineLabel?: string;
+  xReferenceLineLabel?: string;
+  yReferenceLineStyle?: "text" | "chip";
+  xReferenceLineStyle?: "text" | "chip";
+  xReferenceLineValue?: string;
   isThreshold?: boolean;
   barGap?: number;
   threshold?: number;
@@ -150,10 +150,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "yRefLineValue",
+    id: "yReferenceLineValue",
     type: "number",
     typeLabel: `number`,
-    description: "y ref line value",
+    description: "First Y reference line value",
     required: false,
     minValue: 0,
     maxValue: 5000,
@@ -163,30 +163,30 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "yRefLabelText",
-    label: "yRefLabelText",
+    id: "yReferenceLineLabel",
+    label: "yReferenceLines[0].label",
     type: "string",
     typeLabel: "string",
-    description: "The y Ref Label Text",
+    description: "The Y reference line label",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
   },
   {
-    id: "xRefLabelText",
-    label: "xRefLabelText",
+    id: "xReferenceLineLabel",
+    label: "xReferenceLines[0].label",
     type: "string",
     typeLabel: "string",
-    description: "The x Ref Label Text",
+    description: "The X reference line label",
     required: false,
     defaultValue: "inherit",
     category: "Optional Props",
   },
   {
-    id: "yRefLineStyle",
+    id: "yReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The y Ref line style",
+    description: "The Y reference line label style",
     required: true,
     options: [
       { label: "text", value: "text" },
@@ -196,10 +196,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineStyle",
+    id: "xReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The x Ref line style",
+    description: "The X reference line label style",
     required: true,
     options: [
       { label: "text", value: "text" },
@@ -209,7 +209,7 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineValue",
+    id: "xReferenceLineValue",
     type: "select",
     typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
     description: "The x-axis reference line value",
@@ -342,12 +342,12 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     legend,
     tooltip,
     size,
-    yRefLabelText,
-    xRefLabelText,
-    yRefLineValue,
-    yRefLineStyle,
-    xRefLineValue,
-    xRefLineStyle,
+    yReferenceLineLabel,
+    xReferenceLineLabel,
+    yReferenceLineValue,
+    yReferenceLineStyle,
+    xReferenceLineValue,
+    xReferenceLineStyle,
     showRightYAxis,
     barGap,
     threshold,
@@ -376,6 +376,30 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         }
       />
     ) : undefined;
+
+  const yReferenceLines =
+    yReferenceLineValue !== "" &&
+    yReferenceLineValue !== undefined &&
+    Number(yReferenceLineValue) !== 0
+      ? [
+          {
+            value: Number(yReferenceLineValue),
+            label: yReferenceLineLabel || undefined,
+            style: (yReferenceLineStyle as "text" | "chip") || "text",
+          },
+        ]
+      : undefined;
+
+  const xReferenceLines =
+    xReferenceLineValue !== "" && xReferenceLineValue !== undefined
+      ? [
+          {
+            value: String(xReferenceLineValue),
+            label: xReferenceLineLabel || undefined,
+            style: (xReferenceLineStyle as "text" | "chip") || "text",
+          },
+        ]
+      : undefined;
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
@@ -411,15 +435,11 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
           },
         ]}
         yAxisUnit="kWh"
-        yRefLabelText={yRefLabelText}
-        xRefLabelText={xRefLabelText}
-        xRefLineValue={xRefLineValue}
-        xRefLineStyle={xRefLineStyle}
+        xReferenceLines={xReferenceLines}
+        yReferenceLines={yReferenceLines}
         legend={legend}
         tooltip={tooltip}
         size={size}
-        yRefLineValue={yRefLineValue}
-        yRefLineStyle={yRefLineStyle}
         showRightYAxis={showRightYAxis}
         barGap={barGap}
         threshold={threshold}
@@ -455,11 +475,35 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       : "";
 
   const skipProps = [
+    "yReferenceLineValue",
+    "yReferenceLineLabel",
+    "yReferenceLineStyle",
+    "xReferenceLineValue",
+    "xReferenceLineLabel",
+    "xReferenceLineStyle",
     "showUnderlay",
     "underlayOrientation",
     "underlayThresholdOne",
     "underlayThresholdTwo",
   ];
+
+  const yReferenceLinesSnippet =
+    playgroundData.yReferenceLineValue !== "" &&
+    playgroundData.yReferenceLineValue !== undefined &&
+    Number(playgroundData.yReferenceLineValue) !== 0
+      ? `
+    yReferenceLines={[
+      { value: ${Number(playgroundData.yReferenceLineValue)}, label: "${playgroundData.yReferenceLineLabel ?? ""}", style: "${playgroundData.yReferenceLineStyle ?? "text"}" }
+    ]}`
+      : "";
+
+  const xReferenceLinesSnippet =
+    playgroundData.xReferenceLineValue !== "" && playgroundData.xReferenceLineValue !== undefined
+      ? `
+    xReferenceLines={[
+      { value: "${playgroundData.xReferenceLineValue}", label: "${playgroundData.xReferenceLineLabel ?? ""}", style: "${playgroundData.xReferenceLineStyle ?? "text"}" }
+    ]}`
+      : "";
 
   return `<LineBarComposedChart 
     data={[
@@ -481,7 +525,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${underlaySnippet}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${xReferenceLinesSnippet}${yReferenceLinesSnippet}${underlaySnippet}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

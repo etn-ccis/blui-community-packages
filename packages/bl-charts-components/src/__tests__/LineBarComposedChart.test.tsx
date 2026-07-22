@@ -220,14 +220,14 @@ describe('LineBarComposedChart — tooltip', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — reference lines', () => {
-    it('renders x reference line when xRefLineValue is provided', () => {
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText="Target" />);
+    it('renders x reference line when xReferenceLines is provided', () => {
+        wrap(<LineBarComposedChart {...barAndLine} xReferenceLines={[{ value: 'Feb', label: 'Target' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders y reference line when yRefLineValue is provided', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" />);
+    it('renders y reference line when yReferenceLines is provided', () => {
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
@@ -236,10 +236,8 @@ describe('LineBarComposedChart — reference lines', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="Target"
-                yRefLineValue={50}
-                yRefLabelText="Limit"
+                xReferenceLines={[{ value: 'Feb', label: 'Target' }]}
+                yReferenceLines={[{ value: 50, label: 'Limit' }]}
             />
         );
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
@@ -249,10 +247,8 @@ describe('LineBarComposedChart — reference lines', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="Target"
-                yRefLineValue={50}
-                yRefLabelText="Limit"
+                xReferenceLines={[{ value: 'Feb', label: 'Target' }]}
+                yReferenceLines={[{ value: 50, label: 'Limit' }]}
             />
         );
         expect(screen.getByText('Target')).toBeInTheDocument();
@@ -441,12 +437,22 @@ describe('LineBarComposedChart — bar and line styling', () => {
 
 describe('LineBarComposedChart — reference line styles', () => {
     it('renders text style reference line', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="text" />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                yReferenceLines={[{ value: 50, label: 'Limit', style: 'text' }]}
+            />
+        );
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 
     it('renders chip style reference line', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="chip" />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]}
+            />
+        );
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 });
@@ -732,12 +738,8 @@ describe('LineBarComposedChart — complex configurations', () => {
             legend: true,
             legendType: 'checkbox',
             size: 'large',
-            xRefLineValue: 'Feb',
-            xRefLabelText: 'X Ref',
-            xRefLineStyle: 'chip',
-            yRefLineValue: 50,
-            yRefLabelText: 'Y Ref',
-            yRefLineStyle: 'text',
+            xReferenceLines: [{ value: 'Feb', label: 'X Ref', style: 'chip' }],
+            yReferenceLines: [{ value: 50, label: 'Y Ref', style: 'text' }],
             isThreshold: true,
             threshold: 60,
             thresholdColor: '#dc3545',
@@ -759,7 +761,12 @@ describe('LineBarComposedChart — complex configurations', () => {
 
 describe('LineBarComposedChart — reference line chip style', () => {
     it('renders x reference line with chip style', () => {
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText="Target" xRefLineStyle="chip" />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'chip' }]}
+            />
+        );
         expect(screen.getByText('Target')).toBeInTheDocument();
     });
 });
@@ -894,13 +901,13 @@ describe('LineBarComposedChart — empty arrays', () => {
 describe('LineBarComposedChart — long reference labels', () => {
     it('renders long y reference line label', () => {
         const longLabel = 'This is a very long reference line label that might need truncation';
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText={longLabel} />);
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: longLabel }]} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 
     it('renders long x reference line label', () => {
         const longLabel = 'Long X axis reference label';
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText={longLabel} />);
+        wrap(<LineBarComposedChart {...barAndLine} xReferenceLines={[{ value: 'Feb', label: longLabel }]} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 });
@@ -976,7 +983,7 @@ describe('LineBarComposedChart — thresholdColor', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 36. xRefLineStyle and yRefLineStyle combinations
+// 36. xReferenceLines/yReferenceLines style combinations
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — reference line style combinations', () => {
@@ -984,12 +991,8 @@ describe('LineBarComposedChart — reference line style combinations', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="X Label"
-                xRefLineStyle="chip"
-                yRefLineValue={50}
-                yRefLabelText="Y Label"
-                yRefLineStyle="text"
+                xReferenceLines={[{ value: 'Feb', label: 'X Label', style: 'chip' }]}
+                yReferenceLines={[{ value: 50, label: 'Y Label', style: 'text' }]}
             />
         );
         expect(screen.getByText('X Label')).toBeInTheDocument();
@@ -1000,12 +1003,8 @@ describe('LineBarComposedChart — reference line style combinations', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Mar"
-                xRefLabelText="March"
-                xRefLineStyle="text"
-                yRefLineValue={75}
-                yRefLabelText="75 units"
-                yRefLineStyle="chip"
+                xReferenceLines={[{ value: 'Mar', label: 'March', style: 'text' }]}
+                yReferenceLines={[{ value: 75, label: '75 units', style: 'chip' }]}
             />
         );
         expect(screen.getByText('March')).toBeInTheDocument();
@@ -1259,7 +1258,12 @@ describe('LineBarComposedChart — threshold bar shape variations', () => {
 
 describe('LineBarComposedChart — reference line label rendering', () => {
     it('renders y reference line with text style at specific position', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={25} yRefLabelText="25 units" yRefLineStyle="text" />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                yReferenceLines={[{ value: 25, label: '25 units', style: 'text' }]}
+            />
+        );
         expect(screen.getByText('25 units')).toBeInTheDocument();
     });
 
@@ -1267,9 +1271,7 @@ describe('LineBarComposedChart — reference line label rendering', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Mar"
-                xRefLabelText="March Target"
-                xRefLineStyle="text"
+                xReferenceLines={[{ value: 'Mar', label: 'March Target', style: 'text' }]}
             />
         );
         expect(screen.getByText('March Target')).toBeInTheDocument();

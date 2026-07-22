@@ -21,12 +21,8 @@
 | `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
 | `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
-| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | No      |             |
-| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No      |             |
-| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No      |             |
-| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No      |             |
-| `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
-| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
+| `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
+| `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
 | `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
@@ -67,6 +63,16 @@ Configuration for each line series.
 | `unit`   | Unit label for this specific line (overrides axis unit in tooltip)          | `string` |         |
 | `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
 | `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
+
+## X/Y Reference Line Configuration
+
+Configuration for each reference line in the `xReferenceLines` and `yReferenceLines` arrays.
+
+| Property | Description                                                                 | Type               | Default  |
+|----------|-----------------------------------------------------------------------------|--------------------|----------|
+| `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |          |
+| `label`  | Custom label text for the reference line                                   | `string`           |          |
+| `style`  | Style of the label (`'text'` or `'chip'`)                                  | `string`           | `'text'` |
 
 ## Chart Underlay
 
