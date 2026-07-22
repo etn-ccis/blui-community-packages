@@ -7,7 +7,7 @@ import { RefLineBarChart } from '../examples/RefLineBarChart';
 import { FullConfigBarChart } from '../examples/FullConfigBarChart';
 import { DataBarChart } from '../examples/DataBarChart';
 import { BarChartWithThreshold } from '../examples/BarChartWithThreshold';
-import { BarChartWithThresholdZones } from '../examples/BarChartWithThresholdZones';
+import { BarChartWithUnderlay } from '../examples/BarChartWithUnderlay';
 import { EmptyStateBarChart } from '../examples/EmptyStateBarChart';
 
 export const BarChartExamples = ({ section }) => {
@@ -61,7 +61,7 @@ export const BarChartExamples = ({ section }) => {
 
       <h2 id="Bar_Chart_with_Underlay">Bar Chart with Underlay</h2>
       <p>This variant demonstrates a Bar Chart with <code>underlay</code>. Colored background bands represent predefined operating ranges, allowing users to quickly understand whether values fall within normal, warning, or critical thresholds.</p>
-      <BarChartWithThresholdZones />
+      <BarChartWithUnderlay />
 
       <h2 id="Empty_State_Bar_Chart">Empty State Bar Chart</h2>
       <p>When no data is available, you can display custom content using the <code>emptyStateContent</code> prop. This provides a better user experience by showing a meaningful message instead of a blank chart.</p>

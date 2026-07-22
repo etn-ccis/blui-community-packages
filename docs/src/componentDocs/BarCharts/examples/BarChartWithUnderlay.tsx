@@ -1,7 +1,7 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
-import { BarChartWithThresholdZonesExample } from "./BarChartWithThresholdZonesExample";
+import { BarChartWithUnderlayExample } from "./BarChartWithUnderlayExample";
 
 const codeSnippet = `<BarChart
     data={data}
@@ -22,9 +22,9 @@ const codeSnippet = `<BarChart
     legend
 />`;
 
-export const BarChartWithThresholdZones = (): JSX.Element => (
+export const BarChartWithUnderlay = (): JSX.Element => (
   <Box>
-    <BarChartWithThresholdZonesExample />
+    <BarChartWithUnderlayExample />
     <Box sx={{ pb: 2 }}>
       The Bar Chart supports a shared <b>underlay</b> configuration (same shape
       as Line Chart) to define threshold bands. Use <b>ChartUnderlay</b> with
@@ -34,7 +34,7 @@ export const BarChartWithThresholdZones = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="7-15" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/BarCharts/examples/BarChartWithThresholdZonesExample.tsx"
+      url="componentDocs/BarCharts/examples/BarChartWithUnderlayExample.tsx"
     />
   </Box>
 );

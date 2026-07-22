@@ -6,7 +6,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import WarningIcon from "@mui/icons-material/Warning";
 import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
 
-export const BarChartWithThresholdZonesExample = (): JSX.Element => (
+export const BarChartWithUnderlayExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
       size="large"
