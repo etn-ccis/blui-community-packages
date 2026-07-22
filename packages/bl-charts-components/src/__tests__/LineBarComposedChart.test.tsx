@@ -443,26 +443,12 @@ describe('LineBarComposedChart — bar and line styling', () => {
 
 describe('LineBarComposedChart — reference line styles', () => {
     it('renders text style reference line', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yRefLineValue={50}
-                yRefLabelText="Limit"
-                yRefLineStyle="text"
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="text" />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 
     it('renders chip style reference line', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yRefLineValue={50}
-                yRefLabelText="Limit"
-                yRefLineStyle="chip"
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="chip" />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 });
@@ -595,9 +581,7 @@ describe('LineBarComposedChart — series-level units', () => {
         const propsWithBarRightAxis: LineBarComposedChartProps = {
             xAxisKey: 'month',
             data,
-            bars: [
-                { dataKey: 'usage', fill: '#007bc1', yAxisId: 'right', unit: '%', unitPrefix: '+', unitSuffix: '' },
-            ],
+            bars: [{ dataKey: 'usage', fill: '#007bc1', yAxisId: 'right', unit: '%', unitPrefix: '+', unitSuffix: '' }],
             lines: [],
             showRightYAxis: true,
         };
@@ -719,9 +703,7 @@ describe('LineBarComposedChart — complex configurations', () => {
                 { dataKey: 'usage', fill: '#007bc1' },
                 { dataKey: 'cost', fill: '#28a745' },
             ],
-            lines: [
-                { dataKey: 'temperature', stroke: '#f0ad4e', yAxisId: 'right' },
-            ],
+            lines: [{ dataKey: 'temperature', stroke: '#f0ad4e', yAxisId: 'right' }],
             showRightYAxis: true,
             tooltip: true,
             legend: true,
@@ -774,14 +756,7 @@ describe('LineBarComposedChart — complex configurations', () => {
 
 describe('LineBarComposedChart — reference line chip style', () => {
     it('renders x reference line with chip style', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="Target"
-                xRefLineStyle="chip"
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText="Target" xRefLineStyle="chip" />);
         expect(screen.getByText('Target')).toBeInTheDocument();
     });
 });
@@ -916,25 +891,13 @@ describe('LineBarComposedChart — empty arrays', () => {
 describe('LineBarComposedChart — long reference labels', () => {
     it('renders long y reference line label', () => {
         const longLabel = 'This is a very long reference line label that might need truncation';
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yRefLineValue={50}
-                yRefLabelText={longLabel}
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText={longLabel} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 
     it('renders long x reference line label', () => {
         const longLabel = 'Long X axis reference label';
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText={longLabel}
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText={longLabel} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 });
@@ -999,25 +962,12 @@ describe('LineBarComposedChart — undefined props', () => {
 
 describe('LineBarComposedChart — thresholdColor', () => {
     it('renders with custom thresholdColor', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                isThreshold={true}
-                threshold={50}
-                thresholdColor="#ff5722"
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} isThreshold={true} threshold={50} thresholdColor="#ff5722" />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 
     it('uses default thresholdColor when not specified', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                isThreshold={true}
-                threshold={50}
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} isThreshold={true} threshold={50} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 });
@@ -1178,9 +1128,7 @@ describe('LineBarComposedChart — tooltip unit formatting', () => {
             xAxisKey: 'month',
             data,
             bars: [],
-            lines: [
-                { dataKey: 'temperature', stroke: '#f0ad4e', unit: '°C', unitPrefix: '~', unitSuffix: '!' },
-            ],
+            lines: [{ dataKey: 'temperature', stroke: '#f0ad4e', unit: '°C', unitPrefix: '~', unitSuffix: '!' }],
             tooltip: true,
             showRightYAxis: false, // Keep line on left axis
         };
@@ -1308,14 +1256,7 @@ describe('LineBarComposedChart — threshold bar shape variations', () => {
 
 describe('LineBarComposedChart — reference line label rendering', () => {
     it('renders y reference line with text style at specific position', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yRefLineValue={25}
-                yRefLabelText="25 units"
-                yRefLineStyle="text"
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={25} yRefLabelText="25 units" yRefLineStyle="text" />);
         expect(screen.getByText('25 units')).toBeInTheDocument();
     });
 

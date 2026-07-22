@@ -97,7 +97,9 @@ export const Line = ({
     name?: string;
     stroke?: string;
     data?: Array<Record<string, unknown>>;
-    activeDot?: React.SVGProps<SVGCircleElement> & { onMouseEnter?: () => void; onMouseLeave?: () => void } | ((props: Record<string, unknown>) => React.ReactElement | null);
+    activeDot?:
+        | (React.SVGProps<SVGCircleElement> & { onMouseEnter?: () => void; onMouseLeave?: () => void })
+        | ((props: Record<string, unknown>) => React.ReactElement | null);
 }): JSX.Element => {
     let activeDotNode: React.ReactNode = null;
 
@@ -176,7 +178,9 @@ export const ReferenceLine = ({
 }: {
     x?: unknown;
     y?: unknown;
-    label?: React.ReactElement | ((props: { viewBox: { x?: number; y?: number; width?: number; height?: number } }) => React.ReactNode);
+    label?:
+        | React.ReactElement
+        | ((props: { viewBox: { x?: number; y?: number; width?: number; height?: number } }) => React.ReactNode);
 }): JSX.Element => {
     let labelNode: React.ReactNode = null;
     const viewBox = { x: 10, y: 20, width: 100, height: 50 };
@@ -311,22 +315,22 @@ export const Bar = ({
     }
 
     return (
-        <g data-testid="recharts-bar" data-datakey={dataKey} data-fill={fill} data-stackid={stackId} data-yaxisid={yAxisId}>
+        <g
+            data-testid="recharts-bar"
+            data-datakey={dataKey}
+            data-fill={fill}
+            data-stackid={stackId}
+            data-yaxisid={yAxisId}
+        >
             {shapeNodes}
             {children}
         </g>
     );
 };
 
-export const ReferenceArea = ({
-    y1,
-    y2,
-    fill,
-}: {
-    y1?: number;
-    y2?: number;
-    fill?: string;
-}): JSX.Element => <rect data-testid="recharts-reference-area" data-y1={y1} data-y2={y2} data-fill={fill} />;
+export const ReferenceArea = ({ y1, y2, fill }: { y1?: number; y2?: number; fill?: string }): JSX.Element => (
+    <rect data-testid="recharts-reference-area" data-y1={y1} data-y2={y2} data-fill={fill} />
+);
 
 // Note: CartesianAxis is used internally by recharts but not directly by our components
 export const CartesianAxis = (): JSX.Element => <g data-testid="recharts-cartesian-axis" />;
