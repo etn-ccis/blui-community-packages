@@ -27,8 +27,8 @@ import {
     getLineBarComposedChartUtilityClass,
 } from './LineBarComposedChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
-import { ThresholdIcon } from '../BarChart/ThresholdIcon';
-import { renderChartUnderlay } from '../LineChart/ChartUnderlay';
+import { ThresholdIcon } from '../../components/ThresholdIcon/ThresholdIcon';
+import { renderChartUnderlay } from '../../components';
 
 const useUtilityClasses = (ownerState: {
     classes?: LineBarComposedChartClasses;

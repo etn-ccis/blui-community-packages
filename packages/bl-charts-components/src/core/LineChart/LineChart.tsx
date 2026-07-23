@@ -25,7 +25,7 @@ import {
     LineChartCustomLegendProps,
     SinglePointTooltipWithHeadingProps,
 } from './types';
-import { renderChartUnderlay } from './ChartUnderlay';
+import { renderChartUnderlay } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
 import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
 

@@ -28,7 +28,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { LineBarComposedChart } from '../core/LineBarComposedChart/LineBarComposedChart';
 import { LineBarComposedChartProps } from '../core/LineBarComposedChart/types';
-import { ChartUnderlay } from '../core/LineChart/ChartUnderlay';
+import { ChartUnderlay } from '../components/ChartUnderlay/ChartUnderlay';
 
 const theme = createTheme();
 

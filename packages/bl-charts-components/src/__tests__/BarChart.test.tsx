@@ -37,7 +37,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { BarChart } from '../core/BarChart/BarChart';
 import { BarChartProps } from '../core/BarChart/types';
-import { ChartUnderlay } from '../core/LineChart/ChartUnderlay';
+import { ChartUnderlay } from '../components/ChartUnderlay/ChartUnderlay';
 
 const theme = createTheme();
 
