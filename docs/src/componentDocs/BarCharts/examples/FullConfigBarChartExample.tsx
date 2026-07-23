@@ -1,5 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import { BarChart } from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Mon", Battery: 200, "EV Charger": 120 },
@@ -35,6 +35,8 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       legend={true}
       legendType="interactive"
       tooltip={true}
+      // Underlay
+      underlay={<ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />}
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
       yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
