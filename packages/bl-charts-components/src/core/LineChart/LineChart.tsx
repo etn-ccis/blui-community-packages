@@ -838,9 +838,16 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    flexDirection: 'column',
+                    margin: '0 auto',
                 }}
             >
-                <Typography sx={{ color: theme.palette.text.secondary }}>No data available</Typography>
+                <Typography variant="h6" color="text.secondary">
+                    No Data Available
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                    Data will appear here once available
+                </Typography>
             </Box>
         );
     }
