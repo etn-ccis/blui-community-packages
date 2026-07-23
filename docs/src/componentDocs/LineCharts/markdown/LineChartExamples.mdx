@@ -1,5 +1,5 @@
 import React from 'react';
-import { DataLineChart, LineChart, LineChartWithThreshold1, LineChartWithThreshold2, LineChartWithThreshold3, LineChartWithPrediction } from '../examples';
+import { DataLineChart, LineChart, EmptyStateLineChart, LineChartWithThreshold1, LineChartWithThreshold2, LineChartWithThreshold3, LineChartWithPrediction } from '../examples';
 
 ## Data Setup and Structure
 
@@ -50,3 +50,8 @@ This Line Chart includes checkbox controls that allow users to dynamically filte
 This `'predictive'` variant combines several features into a single real-world energy dashboard view. Setting `type` to `'predictive'` renders each series as a solid `'measured'` segment that transitions into a dashed `'forecast'` segment, with every line mapping its `dataKey1` and `dataKey2` to the measured and predicted values. It plots five series from the Brightlayer UI data visualization palette with an interactive checkbox legend (`legendType` set to `'interactive'`) so users can toggle each series. A vertical `underlay` highlights the daytime range between `'06:00'` and `'18:00'`, a chip-styled `xReferenceLine` marks the `'current time'` and a `'multiple'` item tooltip compares every series at the hovered point along the 24-hour timeline.
 
 <LineChartWithPrediction />
+
+## Line Chart Empty State
+
+This variant demonstrates how the `LineChart` behaves when `data` is empty. Instead of rendering axes and series, it displays a default empty-state message to communicate that no data is currently available. When no data is available, the Line Chart renders a built-in empty state message instead of a blank chart.
+<EmptyStateLineChart />

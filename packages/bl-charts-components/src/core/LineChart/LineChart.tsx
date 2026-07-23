@@ -834,7 +834,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 ref={wrapperRef}
                 sx={{
                     maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
-                    height: maxHeight,
+                    height: 100,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
