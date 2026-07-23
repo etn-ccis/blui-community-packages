@@ -57,6 +57,11 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     thresholds?: GaugeThreshold[];
     /** Display mode for threshold gauges: 'scale' shows boundary value labels around the arc, 'info' shows an info icon with tooltip (default: 'scale') */
     thresholdLabelVariant?: 'scale' | 'info';
+    /**
+     * Custom content to display when `value` is missing or not a finite number.
+     * If not provided, renders a placeholder box with "No data available" text.
+     */
+    emptyStateContent?: React.ReactNode;
     /** Custom classes for default style overrides */
     classes?: GaugeChartClasses;
 };
