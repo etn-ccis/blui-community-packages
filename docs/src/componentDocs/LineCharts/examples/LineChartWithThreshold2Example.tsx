@@ -45,7 +45,7 @@ export const LineChartWithThreshold2Example = (): JSX.Element => (
       legendType="none"
       tooltipType="single"
       yAxisUnit="kW"
-      lines={[{ dataKey: "Power", stroke: "#005EB8" }]}
+      lines={[{ dataKey: "Power" }]}
       thresholds={[
         { ifAbove: 110, color: "#F0CB2F" },
         { ifAbove: 215, color: "#CA3C3D" },

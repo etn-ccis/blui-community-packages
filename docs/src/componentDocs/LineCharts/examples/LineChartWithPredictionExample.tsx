@@ -20,7 +20,6 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
           dataKey2: "forecast",
           dataLabel1: "ElectricGridMeasured",
           dataLabel2: "ElectricGridPredicted",
-          stroke: "#0088f2",
         },
         {
           dataKey: "EV Chargers",
@@ -28,7 +27,6 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
           dataKey2: "forecast",
           dataLabel1: "EVChargersMeasured",
           dataLabel2: "EVChargersPredicted",
-          stroke: "#E2721A",
         },
         {
           dataKey: "Solar Panels",
@@ -36,7 +34,6 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
           dataKey2: "forecast",
           dataLabel1: "SolarPanelsMeasured",
           dataLabel2: "SolarPanelsPredicted",
-          stroke: "#F0C808",
         },
         {
           dataKey: "xStorage",
@@ -44,7 +41,6 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
           dataKey2: "forecast",
           dataLabel1: "StorageMeasured",
           dataLabel2: "StoragePredicted",
-          stroke: "#39A0AB",
         },
         {
           dataKey: "Other Loads",
@@ -52,7 +48,6 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
           dataKey2: "forecast",
           dataLabel1: "OtherLoadsMeasured",
           dataLabel2: "OtherLoadsPredicted",
-          stroke: "#9B59B6",
         },
       ]}
       underlay={

@@ -53,7 +53,6 @@ const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<L
 //----------------------------------------------------------------------------------------------------
 //                                       Common Custom functions
 //----------------------------------------------------------------------------------------------------
-
 // function for label of reference line both text and chip style
 // The reference line is drawn here (the recharts ReferenceLine stroke is set to transparent) so that
 // for the "text" style we can leave a real transparent gap in the line behind the label. This matches
@@ -598,11 +597,12 @@ const CheckboxLegend = ({
                             name={dataKey}
                             sx={{
                                 color,
-                                '&.Mui-checked': {
+                                padding: '4px',
+                                '& .MuiSvgIcon-root': {
                                     color,
                                 },
-                                '&:hover': {
-                                    backgroundColor: 'transparent',
+                                '&.Mui-checked': {
+                                    color,
                                 },
                             }}
                             onClick={() => {
@@ -745,6 +745,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
+    // Reset checked/disable state when the number of lines changes (e.g. switching between
+    // standard and predictive in the playground reuses the same component instance, so the
+    // checked array from the previous line count would leave indices beyond its length as
+    // undefined — causing inverted checkbox behaviour for the new lines).
+    useEffect(() => {
+        setChecked(lines.map(() => true));
+        setDisable([]);
+    }, [lines.length]);
+
     // Compute the y-axis min/max once (only when needed) instead of calling FindMinAndMaxYAxisValues
     // twice per render. Returns null when auto min/max isn't requested or there's no data.
     const yAxisMinMaxDomain = useMemo(
@@ -821,17 +830,32 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     if (!data || data.length === 0) {
         return (
             <Box
-                className={`${generatedClasses.emptyState} ${size}Axis`}
+                data-testid="blui-line-chart-root"
                 ref={wrapperRef}
-                sx={{
-                    maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
-                    height: maxHeight,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
+                className={generatedClasses.emptyState}
+                role="img"
+                aria-label={'Line chart - no data'}
             >
-                <Typography sx={{ color: theme.palette.text.secondary }}>No data available</Typography>
+                <Box
+                    sx={{
+                        width: '100%',
+                        height: 100,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexDirection: 'column',
+                        borderRadius: 1,
+                        backgroundColor: theme.palette.action.hover,
+                        border: `1px dashed ${theme.palette.divider}`,
+                    }}
+                >
+                    <Typography variant="h6" color="text.secondary">
+                        No Data Available
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Data will appear here once available
+                    </Typography>
+                </Box>
             </Box>
         );
     }

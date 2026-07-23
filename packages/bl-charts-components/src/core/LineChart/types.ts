@@ -39,6 +39,9 @@ type CommonLineChartProps = {
     // Legend type
     legendType?: 'standard' | 'interactive' | 'none';
 
+    // Line type for the chart
+    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
+
     // Width of the chart
     chartWidth?: string | number;
 
@@ -50,6 +53,9 @@ type CommonLineChartProps = {
 
     // thresholds for lines, reference lines and labels
     thresholds?: Array<{ ifAbove: number | string; color?: string }>;
+
+    // Tooltip type
+    tooltipType?: 'single' | 'multiple' | 'none';
 
     // xReferenceLines for lines, reference lines and labels
     xReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
@@ -80,16 +86,12 @@ type PredictiveLine = {
 type StandardLineChartProps = CommonLineChartProps & {
     type: 'standard';
     lines: StandardLine[];
-    tooltipType?: 'single' | 'multiple' | 'none';
-    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 type PredictiveLineChartProps = CommonLineChartProps & {
     type: 'predictive';
     lines: PredictiveLine[];
-    tooltipType?: 'single' | 'multiple' | 'none';
     yAxisKey: string;
-    lineType?: 'linear' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter';
 };
 
 export type LineChartProps = StandardLineChartProps | PredictiveLineChartProps;
