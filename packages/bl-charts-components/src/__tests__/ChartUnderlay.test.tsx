@@ -2,13 +2,33 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
-jest.mock('recharts', () => ({
-    ReferenceArea: ({ y1, y2, x1, x2, fill, label }: { y1?: number; y2?: number; x1?: number; x2?: number; fill?: string; label?: (props: { viewBox: { x: number; y: number } }) => React.ReactNode }) => {
-        const React = require('react') as typeof import('react');
+jest.mock('recharts', (): Record<string, unknown> => ({
+    ReferenceArea: ({
+        y1,
+        y2,
+        x1,
+        x2,
+        fill,
+        label,
+    }: {
+        y1?: number;
+        y2?: number;
+        x1?: number;
+        x2?: number;
+        fill?: string;
+        label?: (props: { viewBox: { x: number; y: number } }) => React.ReactNode;
+    }): JSX.Element => {
         const labelNode = typeof label === 'function' ? label({ viewBox: { x: 10, y: 20 } }) : null;
 
         return (
-            <g data-testid="recharts-reference-area" data-y1={y1} data-y2={y2} data-x1={x1} data-x2={x2} data-fill={fill}>
+            <g
+                data-testid="recharts-reference-area"
+                data-y1={y1}
+                data-y2={y2}
+                data-x1={x1}
+                data-x2={x2}
+                data-fill={fill}
+            >
                 {labelNode}
             </g>
         );
@@ -52,7 +72,7 @@ describe('ChartUnderlay', () => {
     });
 
     it('renders vertical bands with default icons', () => {
-        render(<ChartUnderlay orientation="vertical" thresholds={["Feb", "Apr"]} />);
+        render(<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />);
 
         const referenceAreas = screen.getAllByTestId('recharts-reference-area');
 
