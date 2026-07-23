@@ -36,7 +36,9 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       legendType="interactive"
       tooltip={true}
       // Underlay
-      underlay={<ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />}
+      underlay={
+        <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+      }
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
       yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
