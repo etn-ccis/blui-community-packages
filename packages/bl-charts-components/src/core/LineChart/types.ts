@@ -53,7 +53,7 @@ type CommonLineChartProps = {
 
     // thresholds for lines, reference lines and labels
     thresholds?: Array<{ ifAbove: number | string; color?: string }>;
-    
+
     // Tooltip type
     tooltipType?: 'single' | 'multiple' | 'none';
 

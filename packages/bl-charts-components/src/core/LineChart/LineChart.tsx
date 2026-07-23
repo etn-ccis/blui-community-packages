@@ -830,24 +830,32 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     if (!data || data.length === 0) {
         return (
             <Box
-                className={`${generatedClasses.emptyState} ${size}Axis`}
+                data-testid="blui-line-chart-root"
                 ref={wrapperRef}
-                sx={{
-                    maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
-                    height: 100,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexDirection: 'column',
-                    margin: '0 auto',
-                }}
+                className={generatedClasses.emptyState}
+                role="img"
+                aria-label={'Line chart - no data'}
             >
-                <Typography variant="h6" color="text.secondary">
-                    No Data Available
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    Data will appear here once available
-                </Typography>
+                <Box
+                    sx={{
+                        width: '100%',
+                        height: 100,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexDirection: 'column',
+                        borderRadius: 1,
+                        backgroundColor: theme.palette.action.hover,
+                        border: `1px dashed ${theme.palette.divider}`,
+                    }}
+                >
+                    <Typography variant="h6" color="text.secondary">
+                        No Data Available
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Data will appear here once available
+                    </Typography>
+                </Box>
             </Box>
         );
     }
