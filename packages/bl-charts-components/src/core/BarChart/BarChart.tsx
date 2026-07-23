@@ -400,7 +400,7 @@ const CustomRefLabel = ({
         </g>
     ) : (
         // Chip/tag style: a dark rounded tag with a white uppercase label (matching LineChart).
-        (() => {
+        ((): JSX.Element => {
             const chipText = (displayText ?? '').toUpperCase();
             const chipTextX = pos === 'y' ? yLabelX - 6 : vb.x;
             const chipTextY = pos === 'y' ? vb.y : vb.y + 12;
