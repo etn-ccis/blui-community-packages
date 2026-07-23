@@ -1,9 +1,3 @@
-# Line Bar Chart API Documentation
-
-## Overview
-
-The `LineBarChart` component combines bars and lines using Recharts' `ComposedChart`. It supports dual Y-axes, stacked bars, threshold zones, and reference lines. Each bar and line series can have its own unit, allowing flexible multi-unit visualization.
-
 ## Data
 
 | Key             | Description                                                                 | Type     | Example  |
@@ -11,7 +5,7 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 | `name`          | The name or label for the data point.                                       | `string` | `'Mon'`  |
 | `dataKey`     | The value for a specific data series (e.g., `Consumption`, `Temperature`). The value can be positive or negative. | `number` | `4000`   |
 
-## Line Bar Chart API
+## Line Bar Composed Chart API
 
 | Prop Name       | Description                                                                 | Type     | Required | Default     |
 |-----------------|-----------------------------------------------------------------------------|----------|----------|-------------|
@@ -21,7 +15,8 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 | `lines`         | An array of objects defining the lines to be displayed. Each object should contain a `dataKey` and optional styling properties. | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
 | `yAxisUnit`     | The unit to be displayed on the left y-axis.                                | `string` | No      |             |
-| `yAxisRightUnit`| The unit to be displayed on the right y-axis.                               | `string` | No      |             |
+| `yAxisUnitPrefix`| Prefix to display before the left Y axis unit (e.g., '$' for currency).    | `string` | No      |             |
+| `yAxisUnitSuffix`| Suffix to display after the left Y axis unit.                              | `string` | No      |             |
 | `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
 | `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
@@ -35,12 +30,15 @@ The `LineBarChart` component combines bars and lines using Recharts' `ComposedCh
 | `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
 | `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
 | `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
-| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Each zone has `min`, `max`, `color`, and optional `icon`. | `Array`  | No      |             |
+| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Uses the `ifBelow` pattern where each entry colors values below its boundary. | `Array`  | No      |             |
 | `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
+| `sx`            | The system prop that allows defining system overrides as well as additional CSS styles. | `SxProps<Theme>` | No |       |
+| `style`         | Inline styles applied to the root element.                                  | `CSSProperties` | No |            |
+| `classes`       | Override or extend the styles applied to the component. See CSS classes below. | `LineBarComposedChartClasses` | No | |
 
 ## Bar Series Configuration
 
-### `LineBarChartBar`
+### `LineBarComposedChartBar`
 
 Configuration for each bar series.
 
@@ -52,8 +50,10 @@ Configuration for each bar series.
 | `stroke` | Stroke color for the bar                                                    | `string` |         |
 | `yAxisId`| Which Y-axis this bar should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'left'` |
 | `unit`   | Unit label for this specific bar (overrides axis unit in tooltip)           | `string` |         |
+| `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
+| `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
 
-### `LineBarChartLine`
+### `LineBarComposedChartLine`
 
 Configuration for each line series.
 
@@ -65,3 +65,28 @@ Configuration for each line series.
 | `dot`    | Whether to show dots on the line (default: true)                            | `boolean`| `true`  |
 | `yAxisId`| Which Y-axis this line should use (e.g., `'left'`, `'right'`, `'right2'`, `'right3'`). | `string` | `'right'` |
 | `unit`   | Unit label for this specific line (overrides axis unit in tooltip)          | `string` |         |
+| `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
+| `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
+
+## Threshold Zone Configuration
+
+Configuration for each threshold zone in the `thresholdZones` array. Uses the `ifBelow` pattern where each entry colors values below its boundary. The final entry (without `ifBelow`) is the catch-all for the remaining range.
+
+| Property | Description                                                                 | Type     | Default |
+|----------|-----------------------------------------------------------------------------|----------|---------|
+| `ifBelow`| Upper boundary for this zone. Values below this number use this color. Omit on the final (catch-all) entry. | `number` |         |
+| `color`  | Background color for this zone                                              | `string` |         |
+| `icon`   | Icon element to display for this zone                                       | `ReactNode` |      |
+
+### Style Overrides
+
+You can override the default styles using the `sx` prop, passing a `classes` prop with keys from the Name column below, or using the Global CSS Class in your main stylesheet. The component also automatically applies a class based on the `size` prop.
+
+| Name           | Global CSS Class | Description                                              |
+| :------------- | :--------------- | :------------------------------------------------------- |
+| root           | .blui-LineBarComposedChart-root | Styles applied to the root element |
+| chartContainer | .blui-LineBarComposedChart-chartContainer | Styles applied to the chart container element |
+| smallAxis      | .smallAxis       | Styles applied to the chart container when size='small'  |
+| mediumAxis     | .mediumAxis      | Styles applied to the chart container when size='medium' |
+| largeAxis      | .largeAxis       | Styles applied to the chart container when size='large'  |
+

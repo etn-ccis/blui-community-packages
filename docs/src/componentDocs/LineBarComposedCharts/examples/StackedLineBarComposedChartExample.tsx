@@ -1,7 +1,7 @@
 import { ExampleShowcase } from "../../../shared";
 import {
   dataVisLightPalette,
-  LineBarChart,
+  LineBarComposedChart,
 } from "@blui-community/bl-charts-components";
 
 const data = [
@@ -13,9 +13,9 @@ const data = [
   { name: "Jun", Legend1: 239, Legend2: 380, Legend3: 250 },
 ];
 
-export const StackedLineBarChartExample = (): JSX.Element => (
+export const StackedLineBarComposedChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
-    <LineBarChart
+    <LineBarComposedChart
       data={data}
       xAxisKey="name"
       bars={[
@@ -36,7 +36,6 @@ export const StackedLineBarChartExample = (): JSX.Element => (
         { dataKey: "Legend3", stroke: dataVisLightPalette.sunset, unit: "W" },
       ]}
       yAxisUnit="kWh"
-      yAxisRightUnit="W"
       tooltip={true}
       legend={true}
       legendType="circle"

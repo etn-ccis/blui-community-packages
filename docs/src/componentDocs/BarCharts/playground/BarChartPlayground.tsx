@@ -242,7 +242,8 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "Toggle to show the chart with empty data (for testing empty state)",
+    description:
+      "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
     defaultValue: false,
     category: "Optional Props",

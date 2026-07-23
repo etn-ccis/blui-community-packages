@@ -1,5 +1,5 @@
 import React from "react"
-import { LineBarChart } from "../src/core/LineBarChart"
+import { LineBarComposedChart } from "../src/core/LineBarComposedChart"
 import figma from "@figma/code-connect"
 
 /**
@@ -11,7 +11,7 @@ import figma from "@figma/code-connect"
  */
 
 figma.connect(
-  LineBarChart,
+  LineBarComposedChart,
   "https://www.figma.com/design/ZwJ3feoFnLiV3JNYqI7A3c/-Limited-Support--Brightlayer-UI-Component-Sticker-Sheet?node-id=33410-30264&m=dev",
   {
     props: {},
@@ -32,7 +32,6 @@ figma.connect(
         lines={[{ dataKey: 'Legend 3', stroke: '#E2721A', yAxisId: 'right', unit: '%' }]}
         xAxisKey="name"
         yAxisUnit="kWh"
-        yAxisRightUnit="%"
         showRightYAxis
         legend
         tooltip
