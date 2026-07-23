@@ -29,7 +29,7 @@
 | `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`, optional stroke props). | `Array`  | No      | `[]`        |
 | `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
 | `negative`      | Enables support for negative bar values.                                   | `boolean` | No     |             |
-| `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
+| `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `string` | No      | `'standard'`  |
 | `thresholds`    | Array of threshold configurations that color the portion of each bar at or above the matching threshold. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. | `Array`  | No      | `[]`        |
 | `underlay`      | A custom underlay element rendered behind bars. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |

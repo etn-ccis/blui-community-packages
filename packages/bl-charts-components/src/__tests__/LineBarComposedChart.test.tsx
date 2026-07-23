@@ -5,7 +5,7 @@
  *  1. Basic rendering    — component mounts, renders bars and lines
  *  2. Empty / missing data — chart still renders (no empty state like BarChart)
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className
- *  4. Legend types       — none / circle / checkbox render properly
+ *  4. Legend types       — none / standard / interactive render properly
  *  5. Interactive legend — unchecking a series hides its bar/line
  *  6. Tooltip            — tooltip renders when enabled
  *  7. Reference lines    — x / y reference lines render
@@ -155,16 +155,22 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.queryByText('temperature')).not.toBeInTheDocument();
     });
 
-    it('legend=true with legendType=circle renders legend labels', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="circle" />);
+    it('legend=true with legendType=standard renders legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="standard" />);
         expect(screen.getByText('usage')).toBeInTheDocument();
         expect(screen.getByText('cost')).toBeInTheDocument();
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
-    it('legend=true with legendType=checkbox renders a checkbox per series', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+    it('legend=true with legendType=interactive renders a checkbox per series', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    });
+
+    it('legendType=none does not render legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="none" />);
+        expect(screen.queryByText('usage')).not.toBeInTheDocument();
+        expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 });
 
@@ -174,12 +180,12 @@ describe('LineBarComposedChart — legend types', () => {
 
 describe('LineBarComposedChart — interactive legend', () => {
     it('checkboxes are checked by default', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         screen.getAllByRole('checkbox').forEach((cb) => expect(cb).toBeChecked());
     });
 
     it('unchecking a bar series removes its bar from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getAllByTestId('recharts-bar')).toHaveLength(2);
 
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -189,7 +195,7 @@ describe('LineBarComposedChart — interactive legend', () => {
     });
 
     it('unchecking a line series removes its line from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getByTestId('recharts-line')).toBeInTheDocument();
 
         // The line checkbox is the third one (after 2 bars)
@@ -498,7 +504,7 @@ describe('LineBarComposedChart — sx and style props', () => {
 
 describe('LineBarComposedChart — re-enabling series', () => {
     it('re-checking a bar series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
 
         // Uncheck first bar
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -510,7 +516,7 @@ describe('LineBarComposedChart — re-enabling series', () => {
     });
 
     it('re-checking a line series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
 
         // Uncheck the line
         fireEvent.click(screen.getAllByRole('checkbox')[2]);
@@ -737,7 +743,7 @@ describe('LineBarComposedChart — complex configurations', () => {
             yAxisUnitPrefix: true,
             tooltip: true,
             legend: true,
-            legendType: 'checkbox',
+            legendType: 'interactive',
             size: 'large',
             xReferenceLines: [{ value: 'Feb', label: 'X Ref', style: 'chip' }],
             yReferenceLines: [{ value: 50, label: 'Y Ref', style: 'text' }],

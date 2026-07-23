@@ -151,15 +151,16 @@ const inputConfig: InputConfig = [
   {
     id: "legendType",
     type: "select",
-    typeLabel: `'circle', 'checkbox'`,
+    typeLabel: `'standard', 'interactive', 'none'`,
     description: "The type of legend to display",
     required: false,
     options: [
-      { label: "circle", value: "circle" },
-      { label: "checkbox", value: "checkbox" },
+      { label: "standard", value: "standard" },
+      { label: "interactive", value: "interactive" },
+      { label: "none", value: "none" },
     ],
-    initialValue: "circle",
-    defaultValue: "circle",
+    initialValue: "standard",
+    defaultValue: "standard",
     category: "Optional Props",
   },
   {

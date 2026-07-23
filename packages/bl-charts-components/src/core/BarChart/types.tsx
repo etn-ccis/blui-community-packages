@@ -227,7 +227,7 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Show the chart legend. Note: Legend only appears when there are 2 or more bars. */
     legend?: boolean;
     /** Type of legend to display. Only applies when legend is shown (2+ bars). */
-    legendType?: 'checkbox' | 'circle';
+    legendType?: 'standard' | 'interactive' | 'none';
     size?: 'small' | 'medium' | 'large';
     /** Custom chart height in pixels. Overrides the default height based on size. */
     chartHeight?: number;

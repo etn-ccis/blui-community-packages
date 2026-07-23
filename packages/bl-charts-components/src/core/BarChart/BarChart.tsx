@@ -897,7 +897,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         chartWidth,
         useSvgText = false,
         orientation = 'vertical',
-        legendType = 'circle',
+        legendType = 'standard',
         thresholds: thresholdsProp,
         threshold,
         thresholdColor = dataVisUnderlay.danger,
@@ -1093,7 +1093,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     }));
 
     // Only show legend when there are 2 or more bars
-    const showLegend = legend && bars.length > 1;
+    const showLegend = legend && bars.length > 1 && legendType !== 'none';
 
     return (
         <Box
@@ -1107,7 +1107,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         >
             <Box className={`${size}Axis ${generatedClasses.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
-                    (legendType === 'circle' ? (
+                    (legendType === 'standard' ? (
                         <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                     ) : (
                         <CheckboxLegend

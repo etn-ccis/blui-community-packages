@@ -66,7 +66,7 @@ export type LineBarComposedChartProps = {
     /** Whether to display legend */
     legend?: boolean;
     /** Type of legend to display */
-    legendType?: 'checkbox' | 'circle';
+    legendType?: 'standard' | 'interactive' | 'none';
     /** Size of the chart */
     size?: 'small' | 'medium' | 'large';
     /** X-axis reference lines (BarChart-compatible API). */

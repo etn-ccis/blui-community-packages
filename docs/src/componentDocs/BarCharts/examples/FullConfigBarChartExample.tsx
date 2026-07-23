@@ -33,7 +33,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       gridLineCount={6}
       // Legend & tooltip
       legend={true}
-      legendType="checkbox"
+      legendType="interactive"
       tooltip={true}
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}

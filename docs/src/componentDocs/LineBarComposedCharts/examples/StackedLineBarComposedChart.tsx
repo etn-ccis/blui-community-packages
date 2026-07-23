@@ -13,7 +13,7 @@ const codeSnippet = `<LineBarComposedChart
     yAxisUnit="kWh"
     tooltip={true}
     legend={true}
-    legendType="circle"
+    legendType="standard"
     size="large"
 />`;
 

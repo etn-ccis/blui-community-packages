@@ -949,7 +949,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         yReferenceLines: yReferenceLinesProp,
         thresholds: thresholdsProp,
         isThreshold = false,
-        legendType = 'circle',
+        legendType = 'standard',
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         underlay,
@@ -1086,13 +1086,13 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                 dataKey: line.dataKey,
                 color: lineColor,
                 value: line.dataKey,
-                icon: legendType === 'circle' ? <ThresholdIcon color={lineColor} /> : undefined,
+                icon: legendType === 'standard' ? <ThresholdIcon color={lineColor} /> : undefined,
             };
         }),
     ];
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
-    const showLegend = legend && bars.length + lines.length > 1;
+    const showLegend = legend && bars.length + lines.length > 1 && legendType !== 'none';
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
@@ -1128,7 +1128,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                 sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}
             >
                 {showLegend &&
-                    (legendType === 'circle' ? (
+                    (legendType === 'standard' ? (
                         <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                     ) : (
                         <CheckboxLegend

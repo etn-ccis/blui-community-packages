@@ -67,7 +67,7 @@ const chartData = [
 
 type LineBarComposedChartPlaygroundData = {
   legend?: boolean;
-  legendType?: "circle" | "checkbox";
+  legendType?: "standard" | "interactive" | "none";
   tooltip?: boolean;
   size?: "small" | "medium" | "large";
   showRightYAxis?: boolean;
@@ -97,15 +97,16 @@ const inputConfig: InputConfig = [
   {
     id: "legendType",
     type: "select",
-    typeLabel: `'circle', 'checkbox'`,
+    typeLabel: `'standard', 'interactive', 'none'`,
     description: "Type of legend to display",
     required: false,
-    initialValue: "circle",
+    initialValue: "standard",
     options: [
-      { label: "Circle", value: "circle" },
-      { label: "Checkbox", value: "checkbox" },
+      { label: "Standard", value: "standard" },
+      { label: "Interactive", value: "interactive" },
+      { label: "None", value: "none" },
     ],
-    defaultValue: "circle",
+    defaultValue: "standard",
     category: "Optional Props",
   },
   {
