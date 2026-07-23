@@ -30,9 +30,9 @@ import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../to
 import { ThresholdIcon } from '../BarChart/ThresholdIcon';
 import { renderChartUnderlay } from '../LineChart/ChartUnderlay';
 
-const useUtilityClasses = (
-    ownerState: { classes?: LineBarComposedChartClasses }
-): Record<LineBarComposedChartClassKey, string> => {
+const useUtilityClasses = (ownerState: {
+    classes?: LineBarComposedChartClasses;
+}): Record<LineBarComposedChartClassKey, string> => {
     const { classes } = ownerState;
 
     const slots = {
@@ -172,7 +172,16 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const totalSpan = barEnd - barStart;
 
     if (totalSpan <= 0) {
-        return <rect x={x} y={adjustedY} width={adjustedWidth} height={adjustedHeight} fill={fill} style={{ cursor: 'pointer' }} />;
+        return (
+            <rect
+                x={x}
+                y={adjustedY}
+                width={adjustedWidth}
+                height={adjustedHeight}
+                fill={fill}
+                style={{ cursor: 'pointer' }}
+            />
+        );
     }
 
     const boundaries = [
@@ -1113,15 +1122,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
             style={style}
         >
             <Box
-                className={
-                    [
-                        'blui-LineBarComposedChart-chartContainer',
-                        `${size}Axis`,
-                        generatedClasses.chartContainer,
-                    ]
-                        .filter(Boolean)
-                        .join(' ')
-                }
+                className={['blui-LineBarComposedChart-chartContainer', `${size}Axis`, generatedClasses.chartContainer]
+                    .filter(Boolean)
+                    .join(' ')}
                 sx={{ maxWidth: size === 'large' ? 1000 : size === 'medium' ? 600 : 400 }}
             >
                 {showLegend &&
@@ -1284,7 +1287,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                     const barFill =
                                         bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
 
-                                    const getStackOffsets = (payload: Record<string, unknown> | undefined): {
+                                    const getStackOffsets = (
+                                        payload: Record<string, unknown> | undefined
+                                    ): {
                                         stackStartValue: number;
                                         stackEndValue: number;
                                     } => {
@@ -1297,19 +1302,22 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             };
                                         }
 
-                                        const priorStackTotal = filteredBars.slice(0, barIndex).reduce((sum, stackedBar) => {
-                                            if (stackedBar.stackId !== bar.stackId) {
-                                                return sum;
-                                            }
+                                        const priorStackTotal = filteredBars
+                                            .slice(0, barIndex)
+                                            .reduce((sum, stackedBar) => {
+                                                if (stackedBar.stackId !== bar.stackId) {
+                                                    return sum;
+                                                }
 
-                                            const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
-                                            if (Number.isNaN(stackedValue)) {
-                                                return sum;
-                                            }
+                                                const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
+                                                if (Number.isNaN(stackedValue)) {
+                                                    return sum;
+                                                }
 
-                                            const sameSign = resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
-                                            return sameSign ? sum + stackedValue : sum;
-                                        }, 0);
+                                                const sameSign =
+                                                    resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
+                                                return sameSign ? sum + stackedValue : sum;
+                                            }, 0);
 
                                         return {
                                             stackStartValue: priorStackTotal,
@@ -1330,8 +1338,12 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             onMouseEnter={() => setIsHoveringBar(true)}
                                             onMouseLeave={() => setIsHoveringBar(false)}
                                             shape={(shapeProps: any) => {
-                                                const resolvedValue = Number(shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0);
-                                                const { stackStartValue, stackEndValue } = getStackOffsets(shapeProps.payload);
+                                                const resolvedValue = Number(
+                                                    shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
+                                                );
+                                                const { stackStartValue, stackEndValue } = getStackOffsets(
+                                                    shapeProps.payload
+                                                );
 
                                                 return (
                                                     <ThresholdBarShape
@@ -1451,25 +1463,25 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                             const thresholdLabel = `${thresholdItem.ifAbove}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
 
                             return (
-                            <ReferenceLine
-                                key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
-                                y={isHorizontal ? undefined : thresholdValue}
-                                x={isHorizontal ? thresholdValue : undefined}
-                                yAxisId="left"
-                                stroke={theme.palette.text.primary}
-                                strokeWidth={1}
-                                ifOverflow="visible"
-                                label={
-                                    <CustomRefLabel
-                                        refLineStyle="text"
-                                        pos={isHorizontal ? 'x' : 'y'}
-                                        isOutside={false}
-                                        yRefLabelText={thresholdLabel}
-                                        xRefLabelText={thresholdLabel}
-                                        size={size}
-                                    />
-                                }
-                            />
+                                <ReferenceLine
+                                    key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
+                                    y={isHorizontal ? undefined : thresholdValue}
+                                    x={isHorizontal ? thresholdValue : undefined}
+                                    yAxisId="left"
+                                    stroke={theme.palette.text.primary}
+                                    strokeWidth={1}
+                                    ifOverflow="visible"
+                                    label={
+                                        <CustomRefLabel
+                                            refLineStyle="text"
+                                            pos={isHorizontal ? 'x' : 'y'}
+                                            isOutside={false}
+                                            yRefLabelText={thresholdLabel}
+                                            xRefLabelText={thresholdLabel}
+                                            size={size}
+                                        />
+                                    }
+                                />
                             );
                         })}
 

@@ -449,22 +449,12 @@ describe('LineBarComposedChart — bar and line styling', () => {
 
 describe('LineBarComposedChart — reference line styles', () => {
     it('renders text style reference line', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yReferenceLines={[{ value: 50, label: 'Limit', style: 'text' }]}
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'text' }]} />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 
     it('renders chip style reference line', () => {
-        wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]}
-            />
-        );
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]} />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 });
@@ -1270,10 +1260,7 @@ describe('LineBarComposedChart — threshold bar shape variations', () => {
 describe('LineBarComposedChart — reference line label rendering', () => {
     it('renders y reference line with text style at specific position', () => {
         wrap(
-            <LineBarComposedChart
-                {...barAndLine}
-                yReferenceLines={[{ value: 25, label: '25 units', style: 'text' }]}
-            />
+            <LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 25, label: '25 units', style: 'text' }]} />
         );
         expect(screen.getByText('25 units')).toBeInTheDocument();
     });

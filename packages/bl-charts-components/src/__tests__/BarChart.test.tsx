@@ -306,12 +306,7 @@ describe('BarChart — threshold', () => {
 
 describe('BarChart — underlay', () => {
     it('renders underlay reference areas', () => {
-        wrap(
-            <BarChart
-                {...singleBar}
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
-            />
-        );
+        wrap(<BarChart {...singleBar} underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />} />);
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 
@@ -658,13 +653,7 @@ describe('BarChart — multiple reference lines', () => {
 
 describe('BarChart — threshold with horizontal', () => {
     it('renders thresholds in horizontal orientation', () => {
-        wrap(
-            <BarChart
-                {...singleBar}
-                orientation="horizontal"
-                thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
-            />
-        );
+        wrap(<BarChart {...singleBar} orientation="horizontal" thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 

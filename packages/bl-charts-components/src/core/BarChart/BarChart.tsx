@@ -159,7 +159,14 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
 
     if (totalSpan <= 0) {
         return (
-            <rect x={x} y={adjustedY} width={adjustedWidth} height={adjustedHeight} fill={fill} style={{ cursor: 'pointer' }} />
+            <rect
+                x={x}
+                y={adjustedY}
+                width={adjustedWidth}
+                height={adjustedHeight}
+                fill={fill}
+                style={{ cursor: 'pointer' }}
+            />
         );
     }
 
@@ -407,8 +414,20 @@ const CustomRefLabel = ({
                 <g>
                     {textBox && (
                         <rect
-                            x={backgroundStyle?.width ? (pos === 'y' ? chipTextX - backgroundStyle.width : vb.x - backgroundStyle.width / 2) : rectX}
-                            y={backgroundStyle?.height ? (pos === 'y' ? vb.y - backgroundStyle.height / 2 : vb.y + 12 - backgroundStyle.height / 2) : rectY}
+                            x={
+                                backgroundStyle?.width
+                                    ? pos === 'y'
+                                        ? chipTextX - backgroundStyle.width
+                                        : vb.x - backgroundStyle.width / 2
+                                    : rectX
+                            }
+                            y={
+                                backgroundStyle?.height
+                                    ? pos === 'y'
+                                        ? vb.y - backgroundStyle.height / 2
+                                        : vb.y + 12 - backgroundStyle.height / 2
+                                    : rectY
+                            }
                             width={backgroundStyle?.width ?? rectW}
                             height={backgroundStyle?.height ?? rectH}
                             rx={backgroundStyle?.rx ?? 2}
@@ -605,9 +624,7 @@ const YChannelValueLabel = ({
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix
-                ? withPrefixedUnit(displayValue)
-                : withPrefixedUnit(payload.value);
+            yAxisValueFormatter || yAxisUnitPrefix ? withPrefixedUnit(displayValue) : withPrefixedUnit(payload.value);
         return (
             <text x={55} y={numY + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -673,9 +690,7 @@ const HorizontalXValueLabel = ({
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix
-                ? withPrefixedUnit(displayValue)
-                : withPrefixedUnit(payload.value);
+            yAxisValueFormatter || yAxisUnitPrefix ? withPrefixedUnit(displayValue) : withPrefixedUnit(payload.value);
         return (
             <text x={numX} y={numY + 15} textAnchor="middle" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -974,9 +989,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
 
     const thresholdReferenceLines = React.useMemo(
         () =>
-            !underlay
-                ? resolvedThresholds.filter((thresholdItem) => !Number.isNaN(Number(thresholdItem.ifAbove)))
-                : [],
+            !underlay ? resolvedThresholds.filter((thresholdItem) => !Number.isNaN(Number(thresholdItem.ifAbove))) : [],
         [resolvedThresholds, underlay]
     );
 
@@ -1221,7 +1234,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     const barFill =
                                         bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
 
-                                    const getStackOffsets = (payload: Record<string, unknown> | undefined): {
+                                    const getStackOffsets = (
+                                        payload: Record<string, unknown> | undefined
+                                    ): {
                                         stackStartValue: number;
                                         stackEndValue: number;
                                     } => {
@@ -1234,19 +1249,22 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             };
                                         }
 
-                                        const priorStackTotal = filteredBars.slice(0, index).reduce((sum, stackedBar) => {
-                                            if (stackedBar.stackId !== bar.stackId) {
-                                                return sum;
-                                            }
+                                        const priorStackTotal = filteredBars
+                                            .slice(0, index)
+                                            .reduce((sum, stackedBar) => {
+                                                if (stackedBar.stackId !== bar.stackId) {
+                                                    return sum;
+                                                }
 
-                                            const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
-                                            if (Number.isNaN(stackedValue)) {
-                                                return sum;
-                                            }
+                                                const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
+                                                if (Number.isNaN(stackedValue)) {
+                                                    return sum;
+                                                }
 
-                                            const sameSign = resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
-                                            return sameSign ? sum + stackedValue : sum;
-                                        }, 0);
+                                                const sameSign =
+                                                    resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
+                                                return sameSign ? sum + stackedValue : sum;
+                                            }, 0);
 
                                         return {
                                             stackStartValue: priorStackTotal,
@@ -1266,8 +1284,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             onMouseEnter={() => setIsHoveringBar(true)}
                                             onMouseLeave={() => setIsHoveringBar(false)}
                                             shape={(shapeProps: any) => {
-                                                const resolvedValue = Number(shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0);
-                                                const { stackStartValue, stackEndValue } = getStackOffsets(shapeProps.payload);
+                                                const resolvedValue = Number(
+                                                    shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
+                                                );
+                                                const { stackStartValue, stackEndValue } = getStackOffsets(
+                                                    shapeProps.payload
+                                                );
 
                                                 return (
                                                     <ThresholdBarShape
@@ -1337,31 +1359,31 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             const thresholdLabel = `${thresholdItem.ifAbove}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
 
                             return (
-                            <ReferenceLine
-                                key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
-                                y={isHorizontal ? undefined : thresholdValue}
-                                x={isHorizontal ? thresholdValue : undefined}
-                                stroke={theme.palette.text.primary}
-                                strokeWidth={1}
-                                ifOverflow="visible"
-                                label={
-                                    <CustomRefLabel
-                                        refLineStyle="text"
-                                        pos={isHorizontal ? 'x' : 'y'}
-                                        isOutside={false}
-                                        yRefLabelText={thresholdLabel}
-                                        xRefLabelText={thresholdLabel}
-                                        width="100%"
-                                        size={size}
-                                        backgroundStyle={{
-                                            fill: theme.palette.background.paper,
-                                            fillOpacity: 1,
-                                            width: 40,
-                                            height: 12,
-                                        }}
-                                    />
-                                }
-                            />
+                                <ReferenceLine
+                                    key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
+                                    y={isHorizontal ? undefined : thresholdValue}
+                                    x={isHorizontal ? thresholdValue : undefined}
+                                    stroke={theme.palette.text.primary}
+                                    strokeWidth={1}
+                                    ifOverflow="visible"
+                                    label={
+                                        <CustomRefLabel
+                                            refLineStyle="text"
+                                            pos={isHorizontal ? 'x' : 'y'}
+                                            isOutside={false}
+                                            yRefLabelText={thresholdLabel}
+                                            xRefLabelText={thresholdLabel}
+                                            width="100%"
+                                            size={size}
+                                            backgroundStyle={{
+                                                fill: theme.palette.background.paper,
+                                                fillOpacity: 1,
+                                                width: 40,
+                                                height: 12,
+                                            }}
+                                        />
+                                    }
+                                />
                             );
                         })}
                     </RechartsBarChart>
