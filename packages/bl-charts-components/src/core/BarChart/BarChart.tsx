@@ -104,16 +104,25 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         strokeWidth,
     } = props;
 
+    const numericValue = Number(value);
+    const isNegativeValue = numericValue < 0;
+
+    // Recharts can provide negative width/height for bars below/left of baseline.
+    // Normalize geometry so SVG shapes always receive non-negative dimensions.
+    const normalizedX = width < 0 ? x + width : x;
+    const normalizedY = height < 0 ? y + height : y;
+    const normalizedWidth = Math.abs(width);
+    const normalizedHeight = Math.abs(height);
+
     // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
-    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
+    const topRadius = isNegativeValue ? 0 : isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
-    const adjustedHeight = isHorizontal ? height : Math.max(0, height - gap);
-    const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
-    const adjustedY = isHorizontal ? y : y + gap;
+    const adjustedHeight = isHorizontal ? normalizedHeight : Math.max(0, normalizedHeight - gap);
+    const adjustedWidth = isHorizontal ? Math.max(0, normalizedWidth - gap) : normalizedWidth;
+    const adjustedY = isHorizontal ? normalizedY : normalizedY + (isNegativeValue ? 0 : gap);
 
-    const numericValue = Number(value);
     const sortedThresholds = [...(thresholds ?? [])]
         .filter((item) => !Number.isNaN(Number(item.ifAbove)))
         .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
@@ -123,7 +132,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         if (topRadius === 0) {
             return (
                 <rect
-                    x={x}
+                    x={normalizedX}
                     y={adjustedY}
                     width={adjustedWidth}
                     height={adjustedHeight}
@@ -134,7 +143,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
@@ -160,7 +169,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     if (totalSpan <= 0) {
         return (
             <rect
-                x={x}
+                x={normalizedX}
                 y={adjustedY}
                 width={adjustedWidth}
                 height={adjustedHeight}
@@ -204,7 +213,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         if (topRadius === 0) {
             return (
                 <rect
-                    x={x}
+                    x={normalizedX}
                     y={adjustedY}
                     width={adjustedWidth}
                     height={adjustedHeight}
@@ -215,7 +224,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
@@ -226,7 +235,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         return (
             <g style={{ cursor: 'pointer' }}>
                 {mergedSegments.map((segment, index) => {
-                    const segmentX = x + ((segment.start - barStart) / totalSpan) * adjustedWidth;
+                    const segmentX = normalizedX + ((segment.start - barStart) / totalSpan) * adjustedWidth;
                     const segmentWidth = ((segment.end - segment.start) / totalSpan) * adjustedWidth;
                     const isTerminalSegment = index === mergedSegments.length - 1;
 
@@ -234,7 +243,14 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                         return (
                             <path
                                 key={`segment-${index}`}
-                                d={getRoundedRectPath(segmentX, y, segmentWidth, height, topRadius, true)}
+                                d={getRoundedRectPath(
+                                    segmentX,
+                                    normalizedY,
+                                    segmentWidth,
+                                    adjustedHeight,
+                                    topRadius,
+                                    true
+                                )}
                                 fill={segment.color}
                             />
                         );
@@ -244,9 +260,9 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                         <rect
                             key={`segment-${index}`}
                             x={segmentX}
-                            y={y}
+                            y={normalizedY}
                             width={segmentWidth}
-                            height={height}
+                            height={adjustedHeight}
                             fill={segment.color}
                         />
                     );
@@ -266,7 +282,14 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                     return (
                         <path
                             key={`segment-${index}`}
-                            d={getRoundedRectPath(x, segmentY, width, segmentHeight, topRadius, false)}
+                            d={getRoundedRectPath(
+                                normalizedX,
+                                segmentY,
+                                adjustedWidth,
+                                segmentHeight,
+                                topRadius,
+                                false
+                            )}
                             fill={segment.color}
                         />
                     );
@@ -275,9 +298,9 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                 return (
                     <rect
                         key={`segment-${index}`}
-                        x={x}
+                        x={normalizedX}
                         y={segmentY}
-                        width={width}
+                        width={adjustedWidth}
                         height={segmentHeight}
                         fill={segment.color}
                     />

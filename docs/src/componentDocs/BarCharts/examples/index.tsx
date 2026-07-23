@@ -8,3 +8,4 @@ export * from "./FullConfigBarChart";
 export * from "./BarChartWithThreshold";
 export * from "./BarChartWithUnderlay";
 export * from "./EmptyStateBarChart";
+export * from "./NegativeBarChart";

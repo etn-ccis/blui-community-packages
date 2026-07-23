@@ -9,6 +9,7 @@ import { DataBarChart } from '../examples/DataBarChart';
 import { BarChartWithThreshold } from '../examples/BarChartWithThreshold';
 import { BarChartWithUnderlay } from '../examples/BarChartWithUnderlay';
 import { EmptyStateBarChart } from '../examples/EmptyStateBarChart';
+import { NegativeBarChart } from '../examples/NegativeBarChart';
 
 export const BarChartExamples = ({ section }) => {
 
@@ -42,6 +43,10 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Horizontal_Bar_Chart">Horizontal Bar Chart</h2>
       <p>The Horizontal Bar Chart displays bars extending horizontally, with categories on the Y-axis and values on the X-axis. This layout is useful when you have long category labels or want to emphasize comparison across categories.</p>
       <HorizontalBarChart />
+
+      <h2 id="Negative_Bar_Chart">Negative Bar Chart</h2>
+      <p>This variant demonstrates a dataset with both positive and negative values. Bars automatically render above or below the zero baseline based on each value.</p>
+      <NegativeBarChart />
 
       <h2 id="Paired_Bar_Chart">Paired Bar Chart</h2>
       <p>This variant features two sets of data with no negative values, with the <code>bars</code> placed side by side, emphasizing category-by-category contrast. It retains all the features of the Simple Bar.</p>
