@@ -1,6 +1,5 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { BarChart } from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Mon", Battery: 200, "EV Charger": 120 },
@@ -17,16 +16,12 @@ export const FullConfigBarChartExample = (): JSX.Element => (
     <BarChart
       // Data configuration
       data={data}
-      bars={[
-        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
-        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
-      ]}
+      bars={[{ dataKey: "Battery", label: "Battery Usage" }]}
       xAxisKey="name"
       // Y-axis formatting
       yAxisUnit="kWh"
-      yAxisUnitPrefix="$"
       yAxisValueFormatter={(value) => value.toLocaleString()}
-      yAxisDomain={[0, 1000]}
+      yAxisDomain={[0, 800]}
       // X-axis formatting
       xAxisValueFormatter={(value) => String(value).substring(0, 3)}
       // Chart dimensions & appearance
@@ -38,21 +33,17 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       gridLineCount={6}
       // Legend & tooltip
       legend={true}
-      legendType="checkbox"
+      legendType="interactive"
       tooltip={true}
-      tooltipFormatter={(value, dataKey) =>
-        `${dataKey}: ${value.toLocaleString()} kWh`
+      // Underlay
+      underlay={
+        <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
       }
-      // Reference lines (using deprecated props)
-      yRefLineValue={600}
-      yRefLabelText="Target"
-      yRefLineStyle="chip"
-      xRefLineValue="Thu"
-      xRefLabelText="Midweek"
-      xRefLineStyle="chip"
-      // Threshold
-      threshold={700}
-      thresholdColor="#ca3c3d"
+      // Reference lines
+      xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
+      yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
+      // Thresholds
+      thresholds={[{ ifAbove: 500 }]}
       // Accessibility
       ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
     />

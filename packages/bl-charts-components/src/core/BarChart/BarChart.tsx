@@ -1,6 +1,6 @@
-import React, { useState, forwardRef } from 'react';
+import React, { useState, forwardRef, useRef, useEffect } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox, useTheme } from '@mui/material';
+import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     BarChart as RechartsBarChart,
@@ -12,7 +12,6 @@ import {
     Tooltip,
     CartesianAxis,
     ReferenceLine,
-    ReferenceArea,
     ResponsiveContainer,
 } from 'recharts';
 import {
@@ -27,8 +26,23 @@ import {
     YChannelValueLabelProps,
     ThresholdBarShapeProps,
 } from './types';
-import { ThresholdIcon } from './ThresholdIcon';
+import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
+import { renderChartUnderlay } from '../../components';
+
+const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
+    const { classes } = ownerState;
+
+    const slots = {
+        root: ['root'],
+        chartContainer: ['chartContainer'],
+        legend: ['legend'],
+        legendItem: ['legendItem'],
+        legendLabel: ['legendLabel'],
+    };
+
+    return composeClasses(slots, getBarChartUtilityClass, classes);
+};
 
 /**
  * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
@@ -75,23 +89,50 @@ const getRoundedRectPath = (
  * above threshold uses the thresholdColor.
  */
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
-    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
+    const {
+        x,
+        y,
+        width,
+        height,
+        fill,
+        thresholds,
+        value,
+        stackStartValue,
+        stackEndValue,
+        radius,
+        isHorizontal,
+        strokeWidth,
+    } = props;
+
+    const numericValue = Number(value);
+    const isNegativeValue = numericValue < 0;
+
+    // Recharts can provide negative width/height for bars below/left of baseline.
+    // Normalize geometry so SVG shapes always receive non-negative dimensions.
+    const normalizedX = width < 0 ? x + width : x;
+    const normalizedY = height < 0 ? y + height : y;
+    const normalizedWidth = Math.abs(width);
+    const normalizedHeight = Math.abs(height);
 
     // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
-    const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
+    const topRadius = isNegativeValue ? 0 : isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
-    const adjustedHeight = isHorizontal ? height : Math.max(0, height - gap);
-    const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
-    const adjustedY = isHorizontal ? y : y + gap;
+    const adjustedHeight = isHorizontal ? normalizedHeight : Math.max(0, normalizedHeight - gap);
+    const adjustedWidth = isHorizontal ? Math.max(0, normalizedWidth - gap) : normalizedWidth;
+    const adjustedY = isHorizontal ? normalizedY : normalizedY + (isNegativeValue ? 0 : gap);
+
+    const sortedThresholds = [...(thresholds ?? [])]
+        .filter((item) => !Number.isNaN(Number(item.ifAbove)))
+        .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
 
     // If no threshold defined, render normal bar with top-only rounded corners
-    if (threshold === undefined) {
+    if (sortedThresholds.length === 0 || Number.isNaN(numericValue)) {
         if (topRadius === 0) {
             return (
                 <rect
-                    x={x}
+                    x={normalizedX}
                     y={adjustedY}
                     width={adjustedWidth}
                     height={adjustedHeight}
@@ -102,23 +143,77 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
         );
     }
 
-    // Determine if value exceeds threshold
-    // For positive threshold: value must be positive and > threshold
-    // For negative threshold: value must be negative and < threshold (more negative)
-    const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+    const getColorAtValue = (numericPoint: number): string => {
+        let currentColor = fill;
+        sortedThresholds.forEach((item) => {
+            if (numericPoint >= Number(item.ifAbove)) {
+                currentColor = item.color ?? currentColor;
+            }
+        });
+        return currentColor;
+    };
 
-    if (!exceedsThreshold) {
+    const segmentStartValue = stackStartValue ?? (numericValue >= 0 ? 0 : numericValue);
+    const segmentEndValue = stackEndValue ?? (numericValue >= 0 ? numericValue : 0);
+    const barStart = Math.min(segmentStartValue, segmentEndValue);
+    const barEnd = Math.max(segmentStartValue, segmentEndValue);
+    const totalSpan = barEnd - barStart;
+
+    if (totalSpan <= 0) {
+        return (
+            <rect
+                x={normalizedX}
+                y={adjustedY}
+                width={adjustedWidth}
+                height={adjustedHeight}
+                fill={fill}
+                style={{ cursor: 'pointer' }}
+            />
+        );
+    }
+
+    const boundaries = [
+        barStart,
+        ...sortedThresholds
+            .map((item) => Number(item.ifAbove))
+            .filter((numericThreshold) => numericThreshold > barStart && numericThreshold < barEnd),
+        barEnd,
+    ];
+
+    const mergedSegments = boundaries
+        .slice(0, -1)
+        .map((segmentStart, index) => {
+            const segmentEnd = boundaries[index + 1];
+            const sampleValue = (segmentStart + segmentEnd) / 2;
+            return {
+                start: segmentStart,
+                end: segmentEnd,
+                color: getColorAtValue(sampleValue),
+            };
+        })
+        .filter((segment) => segment.end > segment.start)
+        .reduce<Array<{ start: number; end: number; color: string }>>((acc, segment) => {
+            const last = acc[acc.length - 1];
+            if (last && last.color === segment.color) {
+                last.end = segment.end;
+                return acc;
+            }
+            acc.push(segment);
+            return acc;
+        }, []);
+
+    if (mergedSegments.length === 1 && mergedSegments[0].color === fill) {
         if (topRadius === 0) {
             return (
                 <rect
-                    x={x}
+                    x={normalizedX}
                     y={adjustedY}
                     width={adjustedWidth}
                     height={adjustedHeight}
@@ -129,55 +224,88 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(x, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
         );
     }
-
-    // Calculate the ratio of the threshold portion using absolute values
-    // Clamp to [0, 1] to handle edge cases
-    const thresholdRatio = Math.min(1, Math.max(0, Math.abs(threshold) / Math.abs(value)));
 
     if (isHorizontal) {
-        // Horizontal bar: grows from left to right (or right to left for negative)
-        const thresholdWidth = adjustedWidth * thresholdRatio;
-        const overflowWidth = adjustedWidth - thresholdWidth;
-
         return (
             <g style={{ cursor: 'pointer' }}>
-                {/* Portion up to threshold */}
-                <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
-                {/* Portion above threshold - only right corners rounded */}
-                {topRadius === 0 ? (
-                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
-                ) : (
-                    <path
-                        d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
-                        fill={thresholdColor}
-                    />
-                )}
+                {mergedSegments.map((segment, index) => {
+                    const segmentX = normalizedX + ((segment.start - barStart) / totalSpan) * adjustedWidth;
+                    const segmentWidth = ((segment.end - segment.start) / totalSpan) * adjustedWidth;
+                    const isTerminalSegment = index === mergedSegments.length - 1;
+
+                    if (isTerminalSegment && topRadius !== 0) {
+                        return (
+                            <path
+                                key={`segment-${index}`}
+                                d={getRoundedRectPath(
+                                    segmentX,
+                                    normalizedY,
+                                    segmentWidth,
+                                    adjustedHeight,
+                                    topRadius,
+                                    true
+                                )}
+                                fill={segment.color}
+                            />
+                        );
+                    }
+
+                    return (
+                        <rect
+                            key={`segment-${index}`}
+                            x={segmentX}
+                            y={normalizedY}
+                            width={segmentWidth}
+                            height={adjustedHeight}
+                            fill={segment.color}
+                        />
+                    );
+                })}
             </g>
         );
     }
-    // Vertical bar: grows from bottom to top (or top to bottom for negative)
-    const thresholdHeight = adjustedHeight * thresholdRatio;
-    const overflowHeight = adjustedHeight - thresholdHeight;
 
     return (
         <g style={{ cursor: 'pointer' }}>
-            {/* Portion up to threshold (bottom part for positive, top part for negative) */}
-            <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-            {/* Portion above threshold (top part for positive) - only top corners rounded */}
-            {topRadius === 0 ? (
-                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
-            ) : (
-                <path
-                    d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
-                    fill={thresholdColor}
-                />
-            )}
+            {mergedSegments.map((segment, index) => {
+                const segmentY = adjustedY + ((barEnd - segment.end) / totalSpan) * adjustedHeight;
+                const segmentHeight = ((segment.end - segment.start) / totalSpan) * adjustedHeight;
+                const isTerminalSegment = index === mergedSegments.length - 1;
+
+                if (isTerminalSegment && topRadius !== 0) {
+                    return (
+                        <path
+                            key={`segment-${index}`}
+                            d={getRoundedRectPath(
+                                normalizedX,
+                                segmentY,
+                                adjustedWidth,
+                                segmentHeight,
+                                topRadius,
+                                false
+                            )}
+                            fill={segment.color}
+                        />
+                    );
+                }
+
+                return (
+                    <rect
+                        key={`segment-${index}`}
+                        x={normalizedX}
+                        y={segmentY}
+                        width={adjustedWidth}
+                        height={segmentHeight}
+                        fill={segment.color}
+                    />
+                );
+            })}
         </g>
     );
 };
@@ -199,17 +327,20 @@ const CustomRefLabel = ({
     // for consumers not using a CSS-variables theme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
 
+    const textRef = useRef<SVGTextElement | null>(null);
+    const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
     // Default viewBox values if not provided
     const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
 
     // Calculate yLabelX position based on viewBox width and isOutside flag
-    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+    const yLabelX = isOutside ? vb.width + 60 : vb.width + 30;
 
     const positionRef = (): number => {
         if (isOutside) {
             return vb.width + 60;
         }
-        return vb.width - 10;
+        return vb.width + 30;
     };
 
     // Calculate dynamic chip width based on text length
@@ -217,20 +348,36 @@ const CustomRefLabel = ({
     const textLength = labelText?.length || 0;
     // Max characters before truncation (approximately 100 chars fits in ~612px)
     const maxChars = 100;
-    const maxChipWidth = 612;
     // Truncate text with ellipsis if too long
     const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
-    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
-    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
-    const defaultTextStyle: React.CSSProperties = {
-        fontFamily: theme.typography.fontFamily as string,
+    // Measure text bounding box for chip variant (matching LineChart behavior)
+    useEffect(() => {
+        const node = textRef.current as unknown as {
+            getBBox?: () => { x: number; y: number; width: number; height: number };
+        } | null;
+        if (node?.getBBox) {
+            const box = node.getBBox();
+            setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+    }, [labelText, vb.x, vb.y, vb.width, vb.height, refLineStyle]);
+
+    // Tag/chip style label: Open Sans Bold 10px, uppercase, 1px letter-spacing (Figma "Label tag").
+    // The label sits on an inverted pill (background = text.primary), so its text uses the surface
+    // color (background.paper) to stay legible and theme-aware in both light and dark modes.
+    const chipTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
         fontStyle: 'normal',
-        fontWeight: '600',
-        fontSize: '12px',
+        fontWeight: 700,
+        fontSize: '10px',
         lineHeight: '16px',
-        textAlign: 'center',
+        letterSpacing: '1px',
+        fill: theme.palette.background.paper,
     };
+
+    // Chip padding values (matching LineChart)
+    const chipPadX = 6;
+    const chipPadY = 3;
 
     return !refLineStyle || refLineStyle === 'text' ? (
         <g>
@@ -275,36 +422,61 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g>
-            <rect
-                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
-                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
-                width={backgroundStyle?.width ?? calculatedChipWidth}
-                height={backgroundStyle?.height ?? 18}
-                rx={backgroundStyle?.rx ?? 0}
-                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
-                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
-                stroke={backgroundStyle?.stroke}
-                strokeWidth={backgroundStyle?.strokeWidth}
-                strokeOpacity={backgroundStyle?.strokeOpacity}
-            />
-            <text
-                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
-                y={pos === 'y' ? vb.y : vb.y + 20}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill={theme.palette.background.paper}
-                dy={0}
-                dx={0}
-                style={{
-                    ...defaultTextStyle,
-                    fill: theme.palette.background.paper,
-                    ...labelStyle,
-                }}
-            >
-                {displayText}
-            </text>
-        </g>
+        // Chip/tag style: a dark rounded tag with a white uppercase label (matching LineChart).
+        ((): JSX.Element => {
+            const chipText = (displayText ?? '').toUpperCase();
+            const chipTextX = pos === 'y' ? yLabelX - 6 : vb.x;
+            const chipTextY = pos === 'y' ? vb.y : vb.y + 12;
+            const chipAnchor = pos === 'y' ? 'end' : 'middle';
+            const rectX = textBox ? textBox.x - chipPadX : 0;
+            const rectY = textBox ? textBox.y - chipPadY : 0;
+            const rectW = textBox ? textBox.width + chipPadX * 2 : 0;
+            const rectH = textBox ? textBox.height + chipPadY * 2 : 0;
+
+            return (
+                <g>
+                    {textBox && (
+                        <rect
+                            x={
+                                backgroundStyle?.width
+                                    ? pos === 'y'
+                                        ? chipTextX - backgroundStyle.width
+                                        : vb.x - backgroundStyle.width / 2
+                                    : rectX
+                            }
+                            y={
+                                backgroundStyle?.height
+                                    ? pos === 'y'
+                                        ? vb.y - backgroundStyle.height / 2
+                                        : vb.y + 12 - backgroundStyle.height / 2
+                                    : rectY
+                            }
+                            width={backgroundStyle?.width ?? rectW}
+                            height={backgroundStyle?.height ?? rectH}
+                            rx={backgroundStyle?.rx ?? 2}
+                            fill={backgroundStyle?.fill ?? theme.palette.text.primary}
+                            fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                            stroke={backgroundStyle?.stroke}
+                            strokeWidth={backgroundStyle?.strokeWidth}
+                            strokeOpacity={backgroundStyle?.strokeOpacity}
+                        />
+                    )}
+                    <text
+                        ref={textRef}
+                        x={chipTextX}
+                        y={chipTextY}
+                        dy={pos === 'y' ? 4 : 0}
+                        textAnchor={chipAnchor}
+                        style={{
+                            ...chipTextStyle,
+                            ...labelStyle,
+                        }}
+                    >
+                        {chipText}
+                    </text>
+                </g>
+            );
+        })()
     );
 };
 
@@ -326,11 +498,15 @@ const CheckboxLegend = ({
     checked,
     handleLegendChange,
     setDisable,
-}: CheckboxLegendProps): JSX.Element => (
+    generatedClasses,
+}: CheckboxLegendProps & {
+    generatedClasses: Record<BarChartClassKey, string>;
+}): JSX.Element => (
     <Box
         role="group"
         aria-label="Chart legend - toggle bar visibility"
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}
+        className={generatedClasses.legend}
     >
         {payload.map((entry, index) => {
             const { dataKey, color } = entry;
@@ -344,6 +520,7 @@ const CheckboxLegend = ({
                         height: '20px',
                         paddingRight: '30px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Checkbox
                         checked={checked ? checked[index] : false}
@@ -365,15 +542,25 @@ const CheckboxLegend = ({
                             }
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
     </Box>
 );
 
-const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
-    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}>
+const CircleLegend = ({
+    payload,
+    generatedClasses,
+}: CircleLegendProps & {
+    generatedClasses: Record<BarChartClassKey, string>;
+}): JSX.Element => (
+    <Box
+        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
+        className={generatedClasses.legend}
+    >
         {payload.map((entry) => {
             const { dataKey, color } = entry;
             return (
@@ -385,6 +572,7 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                         alignItems: 'center',
                         gap: '8px',
                     }}
+                    className={generatedClasses.legendItem}
                 >
                     <Box
                         sx={{
@@ -394,42 +582,13 @@ const CircleLegend = ({ payload }: CircleLegendProps): JSX.Element => (
                             backgroundColor: color,
                         }}
                     />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }}>{dataKey}</Typography>
+                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
+                        {dataKey}
+                    </Typography>
                 </Box>
             );
         })}
     </Box>
-);
-
-/**
- * Helper component for rendering threshold zone icons in ReferenceLine labels.
- * Extracted to avoid eslint no-misused-promises false positive.
- */
-const ThresholdZoneIconLabel = ({
-    viewBox,
-    color,
-    icon,
-}: {
-    viewBox?: { x?: number; y?: number };
-    color: string;
-    icon: React.ReactNode;
-}): JSX.Element => (
-    <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
-        <Box
-            sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: color,
-                '& svg': {
-                    width: 14,
-                    height: 14,
-                },
-            }}
-        >
-            {icon}
-        </Box>
-    </foreignObject>
 );
 
 const XChannelValueLabel = ({
@@ -473,7 +632,6 @@ const YChannelValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     yAxisValueFormatter,
     channelFont,
     useSvgText,
@@ -482,14 +640,14 @@ const YChannelValueLabel = ({
     const labelHeight = 20;
     const ypos = numY - labelHeight / 2;
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
+    const withPrefixedUnit = (value: string | number): string => {
+        if (!yAxisUnit) return `${value}`;
+        return yAxisUnitPrefix ? `${yAxisUnit} ${value}` : `${value} ${yAxisUnit}`;
+    };
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix
-                ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
-                : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+            yAxisValueFormatter || yAxisUnitPrefix ? withPrefixedUnit(displayValue) : withPrefixedUnit(payload.value);
         return (
             <text x={55} y={numY + 4} textAnchor="end" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -498,7 +656,7 @@ const YChannelValueLabel = ({
     }
 
     return (
-        <foreignObject x="0" y={ypos} width="60px" height={`${labelHeight}px`}>
+        <foreignObject x="0" y={ypos} width="65px" height={`${labelHeight}px`}>
             <Box
                 sx={{
                     display: 'flex',
@@ -508,26 +666,23 @@ const YChannelValueLabel = ({
                     height: '100%',
                 }}
             >
-                {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
+                {yAxisValueFormatter ? (
                     <Typography
                         sx={{
                             fontSize: channelFont,
                             whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
                         }}
                     >
-                        {prefix}
-                        {displayValue}
-                        {suffix}
-                        {yAxisUnit ? ` ${yAxisUnit}` : ''}
+                        {withPrefixedUnit(displayValue)}
                     </Typography>
                 ) : (
                     <ChannelValue
                         value={payload.value}
                         units={yAxisUnit}
+                        prefix={yAxisUnitPrefix}
                         fontSize={channelFont}
                         unitSpace="auto"
+                        sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
                         placeholder={undefined}
                         onPointerEnterCapture={undefined}
                         onPointerLeaveCapture={undefined}
@@ -544,7 +699,6 @@ const HorizontalXValueLabel = ({
     payload,
     yAxisUnit,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     yAxisValueFormatter,
     channelFont,
     useSvgText,
@@ -552,14 +706,14 @@ const HorizontalXValueLabel = ({
     const numX = typeof x === 'number' ? x : Number(x);
     const numY = typeof y === 'number' ? y : Number(y);
     const displayValue = yAxisValueFormatter ? yAxisValueFormatter(payload.value) : payload.value;
-    const prefix = yAxisUnitPrefix || '';
-    const suffix = yAxisUnitSuffix || '';
+    const withPrefixedUnit = (value: string | number): string => {
+        if (!yAxisUnit) return `${value}`;
+        return yAxisUnitPrefix ? `${yAxisUnit} ${value}` : `${value} ${yAxisUnit}`;
+    };
 
     if (useSvgText) {
         const formattedText =
-            yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix
-                ? `${prefix}${displayValue}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`
-                : `${payload.value}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+            yAxisValueFormatter || yAxisUnitPrefix ? withPrefixedUnit(displayValue) : withPrefixedUnit(payload.value);
         return (
             <text x={numX} y={numY + 15} textAnchor="middle" fontSize={channelFont} fill="currentColor">
                 {formattedText}
@@ -568,32 +722,40 @@ const HorizontalXValueLabel = ({
     }
 
     return (
-        <foreignObject x={numX - 30} y={numY} width="80px" height="30px">
-            {yAxisValueFormatter || yAxisUnitPrefix || yAxisUnitSuffix ? (
-                <Typography
-                    sx={{
-                        fontSize: channelFont,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                >
-                    {prefix}
-                    {displayValue}
-                    {suffix}
-                    {yAxisUnit ? ` ${yAxisUnit}` : ''}
-                </Typography>
-            ) : (
-                <ChannelValue
-                    value={payload.value}
-                    units={yAxisUnit}
-                    fontSize={channelFont}
-                    unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
-                />
-            )}
+        <foreignObject x={numX - 40} y={numY} width="80px" height="30px">
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'flex-start',
+                    width: '100%',
+                    height: '100%',
+                }}
+            >
+                {yAxisValueFormatter ? (
+                    <Typography
+                        sx={{
+                            fontSize: channelFont,
+                            whiteSpace: 'nowrap',
+                            textAlign: 'center',
+                        }}
+                    >
+                        {withPrefixedUnit(displayValue)}
+                    </Typography>
+                ) : (
+                    <ChannelValue
+                        value={payload.value}
+                        units={yAxisUnit}
+                        prefix={yAxisUnitPrefix}
+                        fontSize={channelFont}
+                        unitSpace="auto"
+                        sx={{ '& .BluiChannelValue-units': { fontWeight: 300 } }}
+                        placeholder={undefined}
+                        onPointerEnterCapture={undefined}
+                        onPointerLeaveCapture={undefined}
+                    />
+                )}
+            </Box>
         </foreignObject>
     );
 };
@@ -646,8 +808,7 @@ const MultiPointTooltipWithHeading = ({
     payload,
     xAxisKey,
     yAxisUnit,
-    threshold,
-    thresholdZones,
+    yAxisUnitPrefix,
     tooltipFormatter,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const base = useTheme();
@@ -724,6 +885,7 @@ const MultiPointTooltipWithHeading = ({
                                     <ChannelValue
                                         key={line.dataKey}
                                         value={value}
+                                        prefix={yAxisUnitPrefix}
                                         units={yAxisUnit}
                                         unitSpace="show"
                                         color={theme.palette.text.primary}
@@ -737,53 +899,6 @@ const MultiPointTooltipWithHeading = ({
                         </Box>
                     );
                 })}
-                {threshold !== undefined && !thresholdZones && (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            padding: '5px 0px',
-                        }}
-                    >
-                        <ThresholdIcon color={theme.palette.text.primary} />
-                        {!tooltipFormatter && (
-                            <Box sx={{ left: '10px', bottom: '0px', position: 'relative' }}>Threshold</Box>
-                        )}
-                        <Box
-                            sx={{
-                                paddingLeft: tooltipFormatter ? '10px' : '50px',
-                                position: 'relative',
-                                ...(!tooltipFormatter && {
-                                    float: 'right',
-                                    marginLeft: 'auto',
-                                    marginRight: 0,
-                                }),
-                            }}
-                        >
-                            {tooltipFormatter ? (
-                                <Typography
-                                    sx={{
-                                        color: theme.palette.text.primary,
-                                        fontSize: '16px',
-                                    }}
-                                >
-                                    {tooltipFormatter(threshold, 'threshold', payload[0]?.payload || {})}
-                                </Typography>
-                            ) : (
-                                <ChannelValue
-                                    value={threshold}
-                                    units={yAxisUnit}
-                                    unitSpace="show"
-                                    color={theme.palette.text.primary}
-                                    placeholder={undefined}
-                                    onPointerEnterCapture={undefined}
-                                    onPointerLeaveCapture={undefined}
-                                />
-                            )}
-                        </Box>
-                    </Box>
-                )}
             </Box>
         );
     }
@@ -804,32 +919,29 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         chartHeight,
         chartWidth,
         useSvgText = false,
-        xRefLineValue,
-        yRefLineValue,
-        yRefLabelText,
-        xRefLabelText,
-        yRefLineStyle,
-        xRefLineStyle,
         orientation = 'vertical',
-        legendType = 'circle',
+        legendType = 'standard',
+        thresholds: thresholdsProp,
         threshold,
         thresholdColor = dataVisUnderlay.danger,
-        thresholdZones,
+        underlay,
         barGap = 4,
         barSize = 24,
         yAxisUnitPrefix,
-        yAxisUnitSuffix,
         yAxisValueFormatter,
         yAxisDomain,
         xAxisValueFormatter,
         gridLineCount,
-        // referenceLines - reserved for future multi-reference-line support (currently unused)
+        xReferenceLines: xReferenceLinesProp,
+        yReferenceLines: yReferenceLinesProp,
         sx,
         className,
+        classes,
         style,
         ariaLabel,
         emptyStateContent,
     } = props;
+    const generatedClasses = useUtilityClasses({ classes });
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
     const { mode, systemMode } = useColorScheme();
@@ -857,47 +969,51 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const defaultWidth = size === 'large' ? 960 : size === 'medium' ? 420 : 320;
     const maxWidth = chartWidth ?? defaultWidth;
 
-    // Compute threshold zones from ifBelow pattern to min/max ranges
-    const computedThresholdZones = React.useMemo(() => {
-        if (!thresholdZones) return [];
+    type NormalizedReferenceLine = {
+        value: string | number;
+        label?: string;
+        style?: 'text' | 'chip';
+    };
 
-        const zonesWithBounds = thresholdZones.filter((z) => z.ifBelow !== undefined);
-        const catchAllZone = thresholdZones.find((z) => z.ifBelow === undefined);
-        const sortedZones = [...zonesWithBounds].sort((a, b) => (a.ifBelow ?? 0) - (b.ifBelow ?? 0));
+    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(xReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+            })) ?? []),
+        ],
+        [xReferenceLinesProp]
+    );
 
-        const result: Array<{ min: number; max: number; color: string; icon?: React.ReactNode }> = [];
-        let prevBound = 0;
+    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
+        () => [
+            ...(yReferenceLinesProp?.map((refLine) => ({
+                value: refLine.value,
+                label: refLine.label,
+                style: refLine.style,
+            })) ?? []),
+        ],
+        [yReferenceLinesProp]
+    );
 
-        for (const zone of sortedZones) {
-            result.push({
-                min: prevBound,
-                max: zone.ifBelow!,
-                color: zone.color,
-                icon: zone.icon,
-            });
-            prevBound = zone.ifBelow!;
+    const resolvedThresholds = React.useMemo(() => {
+        if (thresholdsProp && thresholdsProp.length > 0) {
+            return thresholdsProp.map((thresholdItem) => ({
+                ...thresholdItem,
+                color: thresholdItem.color ?? thresholdColor,
+            }));
         }
-
-        // Add catch-all zone if present (extends to a large value)
-        if (catchAllZone) {
-            result.push({
-                min: prevBound,
-                max: Number.MAX_SAFE_INTEGER,
-                color: catchAllZone.color,
-                icon: catchAllZone.icon,
-            });
+        if (threshold !== undefined) {
+            return [{ ifAbove: threshold, color: thresholdColor }];
         }
+        return [];
+    }, [thresholdsProp, threshold, thresholdColor]);
 
-        return result;
-    }, [thresholdZones]);
-
-    // Pre-filter zones with icons to avoid filter callback in JSX (avoids eslint no-misused-promises false positive)
-    const zonesWithIcons = React.useMemo(
+    const thresholdReferenceLines = React.useMemo(
         () =>
-            computedThresholdZones
-                .map((zone, index) => ({ ...zone, index }))
-                .filter((zone): zone is typeof zone & { icon: React.ReactNode } => Boolean(zone.icon)),
-        [computedThresholdZones]
+            !underlay ? resolvedThresholds.filter((thresholdItem) => !Number.isNaN(Number(thresholdItem.ifAbove))) : [],
+        [resolvedThresholds, underlay]
     );
 
     // Early return for empty data (after hooks to satisfy rules of hooks)
@@ -907,7 +1023,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                 data-testid="blui-bar-chart-root"
                 ref={ref}
                 sx={sx}
-                className={className}
+                className={[className, generatedClasses.root].filter(Boolean).join(' ')}
                 style={style}
                 role="img"
                 aria-label={ariaLabel || 'Bar chart - no data'}
@@ -972,6 +1088,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 label={label}
                                 xAxisKey={xAxisKey}
                                 yAxisUnit={yAxisUnit || ''}
+                                thresholds={resolvedThresholds}
                                 threshold={threshold}
                                 thresholdColor={thresholdColor}
                             />
@@ -983,9 +1100,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         payload={[]}
                         xAxisKey={xAxisKey}
                         yAxisUnit={yAxisUnit || ''}
-                        threshold={threshold}
-                        thresholdColor={thresholdColor}
-                        thresholdZones={thresholdZones}
+                        yAxisUnitPrefix={yAxisUnitPrefix}
+                        thresholds={resolvedThresholds}
                         tooltipFormatter={tooltipFormatter}
                     />
                 )
@@ -1000,22 +1116,22 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     }));
 
     // Only show legend when there are 2 or more bars
-    const showLegend = legend && bars.length > 1;
+    const showLegend = legend && bars.length > 1 && legendType !== 'none';
 
     return (
         <Box
             data-testid="blui-bar-chart-root"
             ref={ref}
             sx={sx}
-            className={className}
+            className={[className, generatedClasses.root].filter(Boolean).join(' ')}
             style={style}
             role="img"
             aria-label={ariaLabel || 'Bar chart'}
         >
-            <Box className={`${size}Axis`} sx={{ maxWidth }}>
+            <Box className={`${size}Axis ${generatedClasses.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
-                    (legendType === 'circle' ? (
-                        <CircleLegend payload={legendPayload} />
+                    (legendType === 'standard' ? (
+                        <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -1023,6 +1139,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             setDisable={setDisable}
                             checked={checked}
                             handleLegendChange={handleLegendChange}
+                            generatedClasses={generatedClasses}
                         />
                     ))}
                 <ResponsiveContainer height={maxHeight}>
@@ -1041,29 +1158,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        {/* Threshold zone backgrounds - rendered before grid so grid lines appear on top */}
-                        {computedThresholdZones.map((zone, index) => (
-                            <ReferenceArea
-                                key={`threshold-zone-${index}`}
-                                y1={isHorizontal ? undefined : zone.min}
-                                y2={isHorizontal ? undefined : zone.max}
-                                x1={isHorizontal ? zone.min : undefined}
-                                x2={isHorizontal ? zone.max : undefined}
-                                fill={zone.color}
-                                fillOpacity={0.15}
-                                stroke="none"
-                            />
-                        ))}
-                        {/* Threshold zone icons - positioned at top of each zone */}
-                        {zonesWithIcons.map((zone) => (
-                            <ReferenceLine
-                                key={`threshold-zone-icon-${zone.index}`}
-                                y={isHorizontal ? undefined : zone.max}
-                                x={isHorizontal ? zone.max : undefined}
-                                stroke="none"
-                                label={<ThresholdZoneIconLabel color={zone.color} icon={zone.icon} />}
-                            />
-                        ))}
+                        {underlay && renderChartUnderlay(underlay.props)}
                         <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}
@@ -1083,7 +1178,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
@@ -1134,7 +1228,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             {...tickProps}
                                             yAxisUnit={yAxisUnit}
                                             yAxisUnitPrefix={yAxisUnitPrefix}
-                                            yAxisUnitSuffix={yAxisUnitSuffix}
                                             yAxisValueFormatter={yAxisValueFormatter}
                                             channelFont={channelFont}
                                             useSvgText={useSvgText}
@@ -1164,6 +1257,44 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     const barFill =
                                         bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
 
+                                    const getStackOffsets = (
+                                        payload: Record<string, unknown> | undefined
+                                    ): {
+                                        stackStartValue: number;
+                                        stackEndValue: number;
+                                    } => {
+                                        const resolvedBarValue = Number(payload?.[bar.dataKey] ?? 0);
+
+                                        if (!bar.stackId || Number.isNaN(resolvedBarValue)) {
+                                            return {
+                                                stackStartValue: resolvedBarValue >= 0 ? 0 : resolvedBarValue,
+                                                stackEndValue: resolvedBarValue >= 0 ? resolvedBarValue : 0,
+                                            };
+                                        }
+
+                                        const priorStackTotal = filteredBars
+                                            .slice(0, index)
+                                            .reduce((sum, stackedBar) => {
+                                                if (stackedBar.stackId !== bar.stackId) {
+                                                    return sum;
+                                                }
+
+                                                const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
+                                                if (Number.isNaN(stackedValue)) {
+                                                    return sum;
+                                                }
+
+                                                const sameSign =
+                                                    resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
+                                                return sameSign ? sum + stackedValue : sum;
+                                            }, 0);
+
+                                        return {
+                                            stackStartValue: priorStackTotal,
+                                            stackEndValue: priorStackTotal + resolvedBarValue,
+                                        };
+                                    };
+
                                     return (
                                         <Bar
                                             type="monotone"
@@ -1175,18 +1306,28 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             style={{ cursor: 'pointer' }}
                                             onMouseEnter={() => setIsHoveringBar(true)}
                                             onMouseLeave={() => setIsHoveringBar(false)}
-                                            shape={(shapeProps: any) => (
-                                                <ThresholdBarShape
-                                                    {...shapeProps}
-                                                    fill={barFill}
-                                                    threshold={threshold}
-                                                    thresholdColor={thresholdColor}
-                                                    value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
-                                                    radius={barRadius}
-                                                    isHorizontal={isHorizontal}
-                                                    strokeWidth={bar.stackId ? 2 : 0}
-                                                />
-                                            )}
+                                            shape={(shapeProps: any) => {
+                                                const resolvedValue = Number(
+                                                    shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
+                                                );
+                                                const { stackStartValue, stackEndValue } = getStackOffsets(
+                                                    shapeProps.payload
+                                                );
+
+                                                return (
+                                                    <ThresholdBarShape
+                                                        {...shapeProps}
+                                                        fill={barFill}
+                                                        thresholds={resolvedThresholds}
+                                                        value={resolvedValue}
+                                                        stackStartValue={stackStartValue}
+                                                        stackEndValue={stackEndValue}
+                                                        radius={barRadius}
+                                                        isHorizontal={isHorizontal}
+                                                        strokeWidth={bar.stackId ? 2 : 0}
+                                                    />
+                                                );
+                                            }}
                                         >
                                             {data.map((entry) => (
                                                 <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
@@ -1194,70 +1335,80 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                         </Bar>
                                     );
                                 })}
-                        {xRefLineValue !== undefined && (
+                        {/* Reference lines */}
+                        {xReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                x={isHorizontal ? undefined : xRefLineValue}
-                                y={isHorizontal ? xRefLineValue : undefined}
+                                key={`x-ref-line-${String(refLine.value)}-${index}`}
+                                x={isHorizontal ? undefined : refLine.value}
+                                y={isHorizontal ? refLine.value : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
-                                        refLineStyle={xRefLineStyle || 'text'}
+                                        refLineStyle={refLine.style ?? 'text'}
                                         pos={isHorizontal ? 'y' : 'x'}
-                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
-                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         width="100%"
                                         isOutside={false}
                                         size={size}
                                     />
                                 }
                             />
-                        )}
-                        {yRefLineValue !== undefined && (
+                        ))}
+                        {yReferenceLines.map((refLine, index) => (
                             <ReferenceLine
-                                y={isHorizontal ? undefined : yRefLineValue}
-                                x={isHorizontal ? yRefLineValue : undefined}
+                                key={`y-ref-line-${String(refLine.value)}-${index}`}
+                                y={isHorizontal ? undefined : refLine.value}
+                                x={isHorizontal ? refLine.value : undefined}
                                 stroke={theme.palette.text.primary}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
-                                        refLineStyle={yRefLineStyle || 'text'}
+                                        refLineStyle={refLine.style ?? 'text'}
                                         size={size}
-                                        yRefLabelText={isHorizontal ? xRefLabelText : yRefLabelText}
-                                        xRefLabelText={isHorizontal ? yRefLabelText : xRefLabelText}
+                                        yRefLabelText={refLine.label}
+                                        xRefLabelText={refLine.label}
                                         width="100%"
                                     />
                                 }
                             />
-                        )}
-                        {/* Threshold reference line */}
-                        {threshold !== undefined && (
-                            <ReferenceLine
-                                y={isHorizontal ? undefined : threshold}
-                                x={isHorizontal ? threshold : undefined}
-                                stroke={theme.palette.text.primary}
-                                strokeWidth={1}
-                                ifOverflow="visible"
-                                label={
-                                    <CustomRefLabel
-                                        refLineStyle="text"
-                                        pos="y"
-                                        isOutside={false}
-                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
-                                        width="100%"
-                                        size={size}
-                                        backgroundStyle={{
-                                            fill: theme.palette.background.paper,
-                                            fillOpacity: 1,
-                                            width: 40,
-                                            height: 12,
-                                        }}
-                                    />
-                                }
-                            />
-                        )}
+                        ))}
+                        {/* Threshold reference lines */}
+                        {thresholdReferenceLines.map((thresholdItem, index) => {
+                            const thresholdValue = Number(thresholdItem.ifAbove);
+                            const thresholdLabel = `${thresholdItem.ifAbove}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+
+                            return (
+                                <ReferenceLine
+                                    key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
+                                    y={isHorizontal ? undefined : thresholdValue}
+                                    x={isHorizontal ? thresholdValue : undefined}
+                                    stroke={theme.palette.text.primary}
+                                    strokeWidth={1}
+                                    ifOverflow="visible"
+                                    label={
+                                        <CustomRefLabel
+                                            refLineStyle="text"
+                                            pos={isHorizontal ? 'x' : 'y'}
+                                            isOutside={false}
+                                            yRefLabelText={thresholdLabel}
+                                            xRefLabelText={thresholdLabel}
+                                            width="100%"
+                                            size={size}
+                                            backgroundStyle={{
+                                                fill: theme.palette.background.paper,
+                                                fillOpacity: 1,
+                                                width: 40,
+                                                height: 12,
+                                            }}
+                                        />
+                                    }
+                                />
+                            );
+                        })}
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </Box>

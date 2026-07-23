@@ -1,6 +1,6 @@
 import { AxisInterval } from 'recharts/types/util/types';
-import { ChartUnderlayProps } from './ChartUnderlay';
 import { LineChartClasses } from './LineChartClasses';
+import { ChartUnderlayProps } from '../../components';
 
 type CommonLineChartProps = {
     // Dataset for the chart

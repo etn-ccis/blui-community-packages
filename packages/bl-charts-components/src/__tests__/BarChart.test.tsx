@@ -5,13 +5,13 @@
  *  1. Basic rendering    — component mounts, renders bars
  *  2. Empty / missing data — empty state renders
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className
- *  4. Legend types       — none / circle / checkbox render properly
+ *  4. Legend types       — none / standard / interactive render properly
  *  5. Interactive legend — unchecking a series hides its bar
  *  6. Tooltip            — tooltip renders when enabled
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
- *  9. Threshold zones    — threshold zone reference areas render
- * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
+ *  9. Underlay           — shared underlay reference areas render
+ * 10. Y-axis units       — yAxisUnit and yAxisUnitPrefix render
  * 11. Horizontal layout  — orientation='horizontal' renders correctly
  * 12. Stacked bars       — bars with stackId render correctly
  * 13. Custom classes     — classes prop applies custom class names
@@ -37,6 +37,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { BarChart } from '../core/BarChart/BarChart';
 import { BarChartProps } from '../core/BarChart/types';
+import { ChartUnderlay } from '../components/ChartUnderlay/ChartUnderlay';
 
 const theme = createTheme();
 
@@ -168,26 +169,32 @@ describe('BarChart — legend types', () => {
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=circle renders circle legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="circle" />);
+    it('legend=true with two bars and legendType=standard renders standard legend', () => {
+        wrap(<BarChart {...twoBars} legend legendType="standard" />);
         expect(screen.getByText('Battery')).toBeInTheDocument();
         expect(screen.getByText('Solar')).toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=checkbox renders checkbox legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="checkbox" />);
+    it('legend=true with two bars and legendType=interactive renders checkbox legend', () => {
+        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
         expect(screen.getByRole('group')).toBeInTheDocument();
         expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    });
+
+    it('legendType=none does not render legend', () => {
+        wrap(<BarChart {...twoBars} legend legendType="none" />);
+        expect(screen.queryByText('Battery')).not.toBeInTheDocument();
+        expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 });
 
 // ---------------------------------------------------------------------------
-// 5. Interactive legend (checkbox)
+// 5. Interactive legend
 // ---------------------------------------------------------------------------
 
 describe('BarChart — interactive legend', () => {
     it('clicking a checkbox toggles the bar visibility', () => {
-        wrap(<BarChart {...twoBars} legend legendType="checkbox" />);
+        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
         const checkboxes = screen.getAllByRole('checkbox');
         expect(checkboxes[0]).toBeChecked();
 
@@ -214,8 +221,8 @@ describe('BarChart — tooltip', () => {
         expect(screen.queryByTestId('recharts-tooltip')).not.toBeInTheDocument();
     });
 
-    it('renders threshold in tooltip when threshold is set', () => {
-        wrap(<BarChart {...singleBar} tooltip threshold={50} />);
+    it('renders threshold in tooltip when thresholds are set', () => {
+        wrap(<BarChart {...singleBar} tooltip thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
     });
 
@@ -242,25 +249,25 @@ describe('BarChart — tooltip', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — reference lines', () => {
-    it('renders y reference line when yRefLineValue is set', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" />);
+    it('renders y reference line when yReferenceLines is set', () => {
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders x reference line when xRefLineValue is set', () => {
-        wrap(<BarChart {...singleBar} xRefLineValue="Tue" xRefLabelText="Peak" />);
+    it('renders x reference line when xReferenceLines is set', () => {
+        wrap(<BarChart {...singleBar} xReferenceLines={[{ value: 'Tue', label: 'Peak' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
     it('renders reference line with chip style', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" yRefLineStyle="chip" />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target', style: 'chip' }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 
     it('renders reference line with text style (default)', () => {
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText="Target" yRefLineStyle="text" />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: 'Target', style: 'text' }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 });
@@ -270,52 +277,77 @@ describe('BarChart — reference lines', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — threshold', () => {
-    it('renders threshold reference line when threshold is set', () => {
-        wrap(<BarChart {...singleBar} threshold={50} />);
-        const refLines = screen.getAllByTestId('recharts-reference-line');
-        expect(refLines.length).toBeGreaterThanOrEqual(1);
+    it('renders with thresholds prop', () => {
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+    });
+
+    it('uses danger as the default threshold color when color is not provided', () => {
+        const { container } = wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50 }]} />);
+        expect(container.querySelector('[fill="#CA3C3D"]')).toBeInTheDocument();
+    });
+
+    it('renders threshold reference lines for thresholds when underlay is not provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                thresholds={[
+                    { ifAbove: 30, color: '#f0cb2f' },
+                    { ifAbove: 50, color: '#dc3545' },
+                ]}
+            />
+        );
+        expect(screen.getAllByTestId('recharts-reference-line')).toHaveLength(2);
     });
 
     it('applies thresholdColor to bars exceeding threshold', () => {
-        wrap(<BarChart {...singleBar} threshold={50} thresholdColor="#dc3545" />);
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 });
 
 // ---------------------------------------------------------------------------
-// 9. Threshold zones
+// 9. Underlay
 // ---------------------------------------------------------------------------
 
-describe('BarChart — threshold zones', () => {
-    const zonesProps: Partial<BarChartProps> = {
-        thresholdZones: [
-            { ifBelow: 30, color: '#28a745' },
-            { ifBelow: 60, color: '#ffc107' },
-            { color: '#dc3545' }, // catch-all for 60+
-        ],
-    };
-
-    it('renders threshold zone reference areas', () => {
-        wrap(<BarChart {...singleBar} {...zonesProps} />);
+describe('BarChart — underlay', () => {
+    it('renders underlay reference areas', () => {
+        wrap(<BarChart {...singleBar} underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />} />);
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 
-    it('renders threshold zones with icons', () => {
-        const WarningIcon = (): JSX.Element => <svg data-testid="warning-icon" />;
-        const DangerIcon = (): JSX.Element => <svg data-testid="danger-icon" />;
+    it('renders underlay icons via shared ChartUnderlay', () => {
+        const LowerIcon = (): JSX.Element => <svg data-testid="lower-icon" />;
+        const MiddleIcon = (): JSX.Element => <svg data-testid="middle-icon" />;
+        const UpperIcon = (): JSX.Element => <svg data-testid="upper-icon" />;
 
-        const zonesWithIcons: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> },
-            ],
-        };
-
-        wrap(<BarChart {...singleBar} {...zonesWithIcons} />);
+        wrap(
+            <BarChart
+                {...singleBar}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[30, 60]}
+                        lowerIcon={<LowerIcon />}
+                        middleIcon={<MiddleIcon />}
+                        upperIcon={<UpperIcon />}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
-        // Icons are rendered via ReferenceLine labels
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+    });
+
+    it('does not render threshold reference lines when underlay is provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
+        expect(screen.queryAllByTestId('recharts-reference-line')).toHaveLength(0);
     });
 });
 
@@ -330,12 +362,7 @@ describe('BarChart — Y-axis units', () => {
     });
 
     it('renders yAxisUnitPrefix', () => {
-        wrap(<BarChart {...singleBar} yAxisUnitPrefix="$" />);
-        expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
-    });
-
-    it('renders yAxisUnitSuffix', () => {
-        wrap(<BarChart {...singleBar} yAxisUnitSuffix="%" />);
+        wrap(<BarChart {...singleBar} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
     });
 
@@ -361,10 +388,8 @@ describe('BarChart — horizontal layout', () => {
             <BarChart
                 {...singleBar}
                 orientation="horizontal"
-                yRefLineValue={50}
-                yRefLabelText="Target"
-                xRefLineValue="Tue"
-                xRefLabelText="Peak"
+                yReferenceLines={[{ value: 50, label: 'Target' }]}
+                xReferenceLines={[{ value: 'Tue', label: 'Peak' }]}
             />
         );
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
@@ -393,6 +418,33 @@ describe('BarChart — custom classes and styles', () => {
     it('applies className to root element', () => {
         wrap(<BarChart {...singleBar} className="my-custom-class" />);
         expect(screen.getByTestId('blui-bar-chart-root')).toHaveClass('my-custom-class');
+    });
+
+    it('applies classes.root to root element', () => {
+        wrap(<BarChart {...singleBar} classes={{ root: 'custom-root' }} />);
+        expect(screen.getByTestId('blui-bar-chart-root')).toHaveClass('custom-root');
+    });
+
+    it('applies classes.chartContainer to chart container element', () => {
+        const { container } = wrap(<BarChart {...singleBar} classes={{ chartContainer: 'custom-container' }} />);
+        expect(container.querySelector('.custom-container')).toBeInTheDocument();
+    });
+
+    it('applies classes.legend to legend container', () => {
+        const { container } = wrap(<BarChart {...twoBars} legend={true} classes={{ legend: 'custom-legend' }} />);
+        expect(container.querySelector('.custom-legend')).toBeInTheDocument();
+    });
+
+    it('applies classes.legendItem and classes.legendLabel', () => {
+        const { container } = wrap(
+            <BarChart
+                {...twoBars}
+                legend={true}
+                classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }}
+            />
+        );
+        expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();
     });
 
     it('applies style to root element', () => {
@@ -448,9 +500,9 @@ describe('BarChart — custom formatters', () => {
         expect(screen.getByTestId('recharts-x-axis')).toBeInTheDocument();
     });
 
-    it('applies yAxisValueFormatter with prefix and suffix', () => {
+    it('applies yAxisValueFormatter with prefix', () => {
         const formatter = (value: number): string => value.toLocaleString();
-        wrap(<BarChart {...singleBar} yAxisValueFormatter={formatter} yAxisUnitPrefix="$" yAxisUnitSuffix="M" />);
+        wrap(<BarChart {...singleBar} yAxisValueFormatter={formatter} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-y-axis')).toBeInTheDocument();
     });
 });
@@ -580,12 +632,20 @@ describe('BarChart — multiple reference lines', () => {
         wrap(
             <BarChart
                 {...singleBar}
-                xRefLineValue="Wed"
-                xRefLabelText="Midweek"
-                xRefLineStyle="chip"
-                yRefLineValue={45}
-                yRefLabelText="Average"
-                yRefLineStyle="chip"
+                xReferenceLines={[{ value: 'Wed', label: 'Midweek', style: 'chip' }]}
+                yReferenceLines={[{ value: 45, label: 'Average', style: 'chip' }]}
+            />
+        );
+        const refLines = screen.getAllByTestId('recharts-reference-line');
+        expect(refLines.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('renders xReferenceLines and yReferenceLines props (LineChart-style API)', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                xReferenceLines={[{ value: 'Wed', label: 'Midweek', style: 'chip' }]}
+                yReferenceLines={[{ value: 45, label: 'Average', style: 'chip' }]}
             />
         );
         const refLines = screen.getAllByTestId('recharts-reference-line');
@@ -598,20 +658,19 @@ describe('BarChart — multiple reference lines', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — threshold with horizontal', () => {
-    it('renders threshold line in horizontal orientation', () => {
-        wrap(<BarChart {...singleBar} orientation="horizontal" threshold={50} />);
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
+    it('renders thresholds in horizontal orientation', () => {
+        wrap(<BarChart {...singleBar} orientation="horizontal" thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 
-    it('renders threshold zones in horizontal orientation', () => {
-        const zonesProps: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107' },
-                { color: '#dc3545' },
-            ],
-        };
-        wrap(<BarChart {...singleBar} orientation="horizontal" {...zonesProps} />);
+    it('renders underlay in horizontal orientation', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                orientation="horizontal"
+                underlay={<ChartUnderlay orientation="vertical" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
@@ -629,7 +688,7 @@ describe('BarChart — bar labels', () => {
                 { dataKey: 'Solar', fill: '#28a745', label: 'Solar Output' },
             ],
         };
-        wrap(<BarChart {...barsWithLabels} legend legendType="circle" />);
+        wrap(<BarChart {...barsWithLabels} legend legendType="standard" />);
         // Legend should display dataKey since our mock doesn't use labels
         expect(screen.getByText('Battery')).toBeInTheDocument();
     });
@@ -641,43 +700,30 @@ describe('BarChart — bar labels', () => {
 
 describe('BarChart — ThresholdBarShape edge cases', () => {
     it('handles negative threshold correctly', () => {
-        const negativeData = [
-            { name: 'A', value: -20 },
-            { name: 'B', value: -50 },
-            { name: 'C', value: -10 },
-        ];
-        wrap(
-            <BarChart
-                xAxisKey="name"
-                data={negativeData}
-                bars={[{ dataKey: 'value', fill: '#007bc1' }]}
-                threshold={-30}
-                thresholdColor="#dc3545"
-            />
-        );
+        const { container } = wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: -30, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+        expect(container.querySelector('[fill="#dc3545"]')).toBeInTheDocument();
     });
 
     it('handles zero threshold', () => {
-        wrap(<BarChart {...singleBar} threshold={0} />);
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 0, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 });
 
 // ---------------------------------------------------------------------------
-// 27. Tooltip with threshold zones
+// 27. Tooltip with underlay
 // ---------------------------------------------------------------------------
 
-describe('BarChart — tooltip with threshold zones', () => {
-    it('renders tooltip with threshold zones info', () => {
-        const zonesProps: Partial<BarChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107' },
-                { color: '#dc3545' },
-            ],
-        };
-        wrap(<BarChart {...singleBar} tooltip {...zonesProps} />);
+describe('BarChart — tooltip with underlay', () => {
+    it('renders tooltip when underlay is provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                tooltip
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
     });
 });
@@ -689,7 +735,7 @@ describe('BarChart — tooltip with threshold zones', () => {
 describe('BarChart — reference line label truncation', () => {
     it('handles long label text', () => {
         const longLabel = 'A'.repeat(150); // Exceeds 100 char limit
-        wrap(<BarChart {...singleBar} yRefLineValue={50} yRefLabelText={longLabel} />);
+        wrap(<BarChart {...singleBar} yReferenceLines={[{ value: 50, label: longLabel }]} />);
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
     });
 });

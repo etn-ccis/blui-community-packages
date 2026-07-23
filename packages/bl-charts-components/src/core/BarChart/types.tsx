@@ -1,4 +1,6 @@
 import { SxProps, Theme } from '@mui/material';
+import { BarChartClasses } from './BarChartClasses';
+import { ChartUnderlayProps } from '../../components';
 
 /**
  * Base type for bar chart data items.
@@ -59,14 +61,19 @@ export type MultiPointTooltipWithHeadingProps = {
     payload: any[];
     xAxisKey: string;
     yAxisUnit: string;
-    /** Threshold value to display in tooltip */
-    threshold?: number;
-    /** Color for the threshold indicator */
-    thresholdColor?: string;
-    /** Threshold zones to display in tooltip */
-    thresholdZones?: ThresholdZone[];
+    /** When true, displays the unit before the value in tooltip channel values. */
+    yAxisUnitPrefix?: boolean;
+    /** Thresholds used for bar coloring. */
+    thresholds?: BarChartThreshold[];
     /** Custom formatter for tooltip values */
     tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
+};
+
+export type BarChartThreshold = {
+    /** Apply this color when the value is at or above the threshold */
+    ifAbove: number | string;
+    /** Color for the threshold band/value range */
+    color?: string;
 };
 
 export type YChannelValueLabelProps = {
@@ -74,10 +81,8 @@ export type YChannelValueLabelProps = {
     payload: any;
     yAxisUnit?: string;
     channelFont: number;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
@@ -105,10 +110,8 @@ export type HorizontalXValueLabelProps = {
     payload: any;
     yAxisUnit?: string;
     channelFont: number;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Use native SVG text instead of foreignObject for PDF export compatibility */
@@ -142,28 +145,6 @@ export type CircleLegendProps = {
 };
 
 /**
- * Threshold zone configuration using the ifBelow pattern.
- * Zones color the background based on value ranges. Each entry colors values below its
- * `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range.
- * The order you provide determines which value ranges get which colors.
- * @example
- * // Values 0-30 red, 30-70 yellow, 70+ green
- * thresholdZones={[
- *   { ifBelow: 30, color: 'red' },
- *   { ifBelow: 70, color: 'yellow' },
- *   { color: 'green' },  // catch-all for 70+
- * ]}
- */
-export type ThresholdZone = {
-    /** Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. */
-    ifBelow?: number;
-    /** Background color for this zone */
-    color: string;
-    /** Icon element to display for this zone */
-    icon?: React.ReactNode;
-};
-
-/**
  * Payload item passed to tooltip callbacks
  */
 export type TooltipPayloadItem = {
@@ -193,9 +174,11 @@ export type TooltipContentProps = {
     xAxisKey: string;
     /** The Y-axis unit */
     yAxisUnit: string;
-    /** Threshold value if set */
+    /** Thresholds used for bar coloring */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Threshold color if set */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
 };
 
@@ -225,10 +208,8 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Array of data objects. Each object should have keys matching xAxisKey and bars[].dataKey. */
     data: T[];
     yAxisUnit?: string;
-    /** Unit prefix displayed before the value (e.g., "$" for "$100") */
-    yAxisUnitPrefix?: string;
-    /** Unit suffix displayed after the value (e.g., "%" for "100%") */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Custom formatter function for Y-axis values */
     yAxisValueFormatter?: (value: number) => string;
     /** Domain for Y-axis [min, max]. Use 'auto', 'dataMin', 'dataMax', or number values */
@@ -246,7 +227,7 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Show the chart legend. Note: Legend only appears when there are 2 or more bars. */
     legend?: boolean;
     /** Type of legend to display. Only applies when legend is shown (2+ bars). */
-    legendType?: 'checkbox' | 'circle';
+    legendType?: 'standard' | 'interactive' | 'none';
     size?: 'small' | 'medium' | 'large';
     /** Custom chart height in pixels. Overrides the default height based on size. */
     chartHeight?: number;
@@ -259,69 +240,44 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
      * @default false
      */
     useSvgText?: boolean;
-    /**
-     * @deprecated Use `referenceLines` array instead for better flexibility.
-     * Value for a single X-axis reference line.
-     */
-    xRefLineValue?: string;
-    /**
-     * @deprecated Use `referenceLines` array instead for better flexibility.
-     * Value for a single Y-axis reference line.
-     */
-    yRefLineValue?: number;
-    /**
-     * @deprecated Use `referenceLines` array with `label` property instead.
-     * Label text for the Y-axis reference line.
-     */
-    yRefLabelText?: string;
-    /**
-     * @deprecated Use `referenceLines` array with `label` property instead.
-     * Label text for the X-axis reference line.
-     */
-    xRefLabelText?: string;
-    /**
-     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
-     * Style of the Y reference line label.
-     */
-    yRefLineStyle?: 'text' | 'chip';
-    /**
-     * @deprecated Use `referenceLines` array with `labelStyle` property instead.
-     * Style of the X reference line label.
-     */
-    xRefLineStyle?: 'text' | 'chip';
     negative?: boolean;
     orientation?: 'vertical' | 'horizontal';
-    /** Threshold value - bars exceeding this value will use the thresholdColor */
+    /** Thresholds for bar coloring, matching LineChart behavior. */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Color to apply to bars that exceed the threshold value */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
-    /** Array of threshold zones with color-coded backgrounds */
-    thresholdZones?: ThresholdZone[];
+    /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
+    underlay?: React.ReactElement<ChartUnderlayProps>;
     /** Gap between bars in a paired/grouped bar chart (default: 4) */
     barGap?: number;
     /** Width of each bar in pixels (default: 24) */
     barSize?: number;
-    /** Array of reference line configurations for multiple reference lines (reserved for future use) */
-    referenceLines?: Array<{
-        /** Value for X-axis reference line */
-        x?: string | number;
-        /** Value for Y-axis reference line */
-        y?: number;
+    /** X-axis reference lines (LineChart-compatible API). */
+    xReferenceLines?: Array<{
+        /** Value where the X-axis reference line should be placed */
+        value: string | number;
         /** Label text for the reference line */
         label?: string;
         /** Style of the label: 'text' or 'chip' */
-        labelStyle?: 'text' | 'chip';
-        /** Stroke color for the line */
-        stroke?: string;
-        /** Stroke width */
-        strokeWidth?: number;
-        /** Stroke dash array (e.g., '3 3' for dashed) */
-        strokeDasharray?: string;
+        style?: 'text' | 'chip';
+    }>;
+    /** Y-axis reference lines (LineChart-compatible API). */
+    yReferenceLines?: Array<{
+        /** Value where the Y-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
     }>;
     /** MUI sx prop for custom styling of the root element */
     sx?: SxProps<Theme>;
     /** CSS class name for the root element */
     className?: string;
+    /** Override or extend the styles applied to the component */
+    classes?: BarChartClasses;
     /** Inline styles for the root element */
     style?: React.CSSProperties;
     /** Accessible label for screen readers (used with role="img") */
@@ -340,9 +296,10 @@ export type ThresholdBarShapeProps = {
     width: number;
     height: number;
     fill: string;
-    threshold?: number;
-    thresholdColor?: string;
+    thresholds?: BarChartThreshold[];
     value: number;
+    stackStartValue?: number;
+    stackEndValue?: number;
     background?: { x: number; y: number; width: number; height: number };
     radius?: [number, number, number, number];
     isHorizontal?: boolean;

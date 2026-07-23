@@ -15,23 +15,20 @@
 | `lines`         | An array of objects defining the lines to be displayed. Each object should contain a `dataKey` and optional styling properties. | `Array`  | Yes      |             |
 | `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
 | `yAxisUnit`     | The unit to be displayed on the left y-axis.                                | `string` | No      |             |
-| `yAxisUnitPrefix`| Prefix to display before the left Y axis unit (e.g., '$' for currency).    | `string` | No      |             |
-| `yAxisUnitSuffix`| Suffix to display after the left Y axis unit.                              | `string` | No      |             |
+| `yAxisUnitPrefix`| When `true`, displays the left Y-axis unit before values (e.g., `kWh 100`). | `boolean` | No      | `false`     |
 | `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
 | `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
-| `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
+| `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `string` | No      | `'standard'`  |
 | `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
-| `xRefLabelText` | The label text for the x-axis reference line.                               | `string` | No      |             |
-| `yRefLabelText` | The label text for the y-axis reference line.                               | `string` | No      |             |
-| `xRefLineValue` | The value for the x-axis reference line.                                    | `string` | No      |             |
-| `yRefLineValue` | The value for the y-axis reference line.                                    | `number` | No      |             |
-| `xRefLineStyle` | The style of the X reference line label (`text` or `chip`).                 | `string` | No      |             |
-| `yRefLineStyle` | The style of the Y reference line label (`text` or `chip`).                 | `string` | No      | `'text'`    |
-| `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
-| `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
-| `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
-| `thresholdZones`| An array of threshold zone objects defining colored regions on the chart. Uses the `ifBelow` pattern where each entry colors values below its boundary. | `Array`  | No      |             |
+| `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
+| `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
+| `thresholds`    | Array of threshold configurations for bar coloring. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. See [Threshold Configuration](#threshold-configuration). | `Array` | No | `[]` |
+| `isThreshold`   | Deprecated compatibility flag for legacy threshold-based bar color switching. | `boolean`| No      | `false`     |
+| `threshold`     | Deprecated compatibility threshold value. Use `thresholds` instead.         | `number` | No      |             |
+| `thresholdColor`| Deprecated compatibility color for the legacy `threshold` prop.             | `string` | No      | `dataVisUnderlay.danger` |
+| `underlay`      | A custom underlay element rendered behind bars and lines. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
+| `barSize`       | Size of each bar in pixels.                                                 | `number` | No      |             |
 | `sx`            | The system prop that allows defining system overrides as well as additional CSS styles. | `SxProps<Theme>` | No |       |
 | `style`         | Inline styles applied to the root element.                                  | `CSSProperties` | No |            |
 | `classes`       | Override or extend the styles applied to the component. See CSS classes below. | `LineBarComposedChartClasses` | No | |
@@ -68,25 +65,55 @@ Configuration for each line series.
 | `unitPrefix` | Prefix to display before the unit (e.g., '$' for currency)             | `string` |         |
 | `unitSuffix` | Suffix to display after the unit                                       | `string` |         |
 
-## Threshold Zone Configuration
+## X/Y Reference Line Configuration
 
-Configuration for each threshold zone in the `thresholdZones` array. Uses the `ifBelow` pattern where each entry colors values below its boundary. The final entry (without `ifBelow`) is the catch-all for the remaining range.
+Configuration for each reference line in the `xReferenceLines` and `yReferenceLines` arrays.
 
-| Property | Description                                                                 | Type     | Default |
-|----------|-----------------------------------------------------------------------------|----------|---------|
-| `ifBelow`| Upper boundary for this zone. Values below this number use this color. Omit on the final (catch-all) entry. | `number` |         |
-| `color`  | Background color for this zone                                              | `string` |         |
-| `icon`   | Icon element to display for this zone                                       | `ReactNode` |      |
+| Property | Description                                                                 | Type               | Default  |
+|----------|-----------------------------------------------------------------------------|--------------------|----------|
+| `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |          |
+| `label`  | Custom label text for the reference line                                   | `string`           |          |
+| `style`  | Style of the label (`'text'` or `'chip'`)                                  | `string`           | `'text'` |
 
-### Style Overrides
+## Threshold Configuration
 
-You can override the default styles using the `sx` prop, passing a `classes` prop with keys from the Name column below, or using the Global CSS Class in your main stylesheet. The component also automatically applies a class based on the `size` prop.
+Configuration for each threshold in the `thresholds` array.
+
+| Property  | Description                                                                 | Type                 | Default |
+|-----------|-----------------------------------------------------------------------------|----------------------|---------|
+| `ifAbove` | Apply this threshold color when the bar value is at or above this value     | `number \| string` |         |
+| `color`   | Color to apply to the portion of the bar in this threshold range. Defaults to `dataVisUnderlay.danger` when omitted. | `string` | `dataVisUnderlay.danger` |
+
+## Chart Underlay
+
+The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
+
+| Prop Name     | Description                                           | Type                           | Required | Default           |
+|---------------|-------------------------------------------------------|--------------------------------|----------|-------------------|
+| `orientation` | The direction of the threshold bands.                | `'horizontal'` \| `'vertical'` | Yes      |                   |
+| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
+| `lowerIcon`   | Icon for the lowest/first (safe) zone.               | `JSX.Element`                  | No       | check-circle      |
+| `middleIcon`  | Icon for the middle (warning) zone.                  | `JSX.Element`                  | No       | warning triangle  |
+| `upperIcon`   | Icon for the highest/critical zone.                  | `JSX.Element`                  | No       | notification bell |
+
+## Style Overrides
+
+You can override the default styles used by Brightlayer UI by:
+
+- using the `sx` prop
+- passing a `classes` prop with keys from the Name column below
+- using the Global CSS Class in your main stylesheet
+
+For more details on styling options check out our [Styling Guide](https://github.com/etn-ccis/blui-react-component-library/blob/master/docs/src/shared/markdown/StyleOverridesGuide.md).
 
 | Name           | Global CSS Class | Description                                              |
 | :------------- | :--------------- | :------------------------------------------------------- |
-| root           | .blui-LineBarComposedChart-root | Styles applied to the root element |
-| chartContainer | .blui-LineBarComposedChart-chartContainer | Styles applied to the chart container element |
-| smallAxis      | .smallAxis       | Styles applied to the chart container when size='small'  |
-| mediumAxis     | .mediumAxis      | Styles applied to the chart container when size='medium' |
-| largeAxis      | .largeAxis       | Styles applied to the chart container when size='large'  |
+| `root`           | .BluiLineBarComposedChart-root | Styles applied to the root element. |
+| `chartContainer` | .BluiLineBarComposedChart-chartContainer | Styles applied to the chart container element. |
+| `legend`         | .BluiLineBarComposedChart-legend | Styles applied to the legend container. |
+| `legendItem`     | .BluiLineBarComposedChart-legendItem | Styles applied to each legend item. |
+| `legendLabel`    | .BluiLineBarComposedChart-legendLabel | Styles applied to each legend label. |
+| `smallAxis`      | .smallAxis       | Styles applied to the chart container when size='small'.  |
+| `mediumAxis`     | .mediumAxis      | Styles applied to the chart container when size='medium'. |
+| `largeAxis`      | .largeAxis       | Styles applied to the chart container when size='large'.  |
 

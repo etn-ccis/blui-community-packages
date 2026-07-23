@@ -1,14 +1,6 @@
 import { SxProps, Theme } from '@mui/material/styles';
-
-/**
- * Style class keys for the LineBarComposedChart component
- */
-export type LineBarComposedChartClasses = {
-    /** Styles applied to the root element */
-    root?: string;
-    /** Styles applied to the chart container element */
-    chartContainer?: string;
-};
+import { LineBarComposedChartClasses } from './LineBarComposedChartClasses';
+import { ChartUnderlayProps } from '../../components';
 
 /**
  * Configuration for a bar series in the LineBarComposedChart
@@ -46,26 +38,11 @@ export type LineBarComposedChartLine = {
     unitSuffix?: string;
 };
 
-/**
- * Threshold zone configuration using the ifBelow pattern.
- * Zones color the background based on value ranges. Each entry colors values below its
- * `ifBelow` boundary. The final entry (omit `ifBelow`) is the catch-all for the remaining range.
- * The order you provide determines which value ranges get which colors.
- * @example
- * // Values 0-30 red, 30-70 yellow, 70+ green
- * thresholdZones={[
- *   { ifBelow: 30, color: 'red' },
- *   { ifBelow: 70, color: 'yellow' },
- *   { color: 'green' },  // catch-all for 70+
- * ]}
- */
-export type LineBarComposedChartThresholdZone = {
-    /** Upper boundary for this zone. The color applies to values below this number. Omit on the final (catch-all) entry. */
-    ifBelow?: number;
-    /** Background color for this zone */
-    color: string;
-    /** Icon element to display for this zone */
-    icon?: React.ReactNode;
+export type LineBarComposedChartThreshold = {
+    /** Apply this color when the value is at or above the threshold */
+    ifAbove: number | string;
+    /** Color for the threshold band/value range */
+    color?: string;
 };
 
 /**
@@ -82,38 +59,44 @@ export type LineBarComposedChartProps = {
     data: any[];
     /** Unit for y-axis values */
     yAxisUnit?: string;
-    /** Prefix to display before the left Y axis unit (e.g., '$' for currency) */
-    yAxisUnitPrefix?: string;
-    /** Suffix to display after the left Y axis unit */
-    yAxisUnitSuffix?: string;
+    /** When true, displays the left-axis unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
     /** Whether to display tooltip on hover */
     tooltip?: boolean;
     /** Whether to display legend */
     legend?: boolean;
     /** Type of legend to display */
-    legendType?: 'checkbox' | 'circle';
+    legendType?: 'standard' | 'interactive' | 'none';
     /** Size of the chart */
     size?: 'small' | 'medium' | 'large';
-    /** Value for x-axis reference line */
-    xRefLineValue?: string;
-    /** Value for y-axis reference line */
-    yRefLineValue?: number;
-    /** Label text for y-axis reference line */
-    yRefLabelText?: string;
-    /** Label text for x-axis reference line */
-    xRefLabelText?: string;
-    /** Style for y-axis reference line label */
-    yRefLineStyle?: 'text' | 'chip';
-    /** Style for x-axis reference line label */
-    xRefLineStyle?: 'text' | 'chip';
-    /** Whether to enable threshold-based bar color switching */
+    /** X-axis reference lines (BarChart-compatible API). */
+    xReferenceLines?: Array<{
+        /** Value where the X-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
+    /** Y-axis reference lines (BarChart-compatible API). */
+    yReferenceLines?: Array<{
+        /** Value where the Y-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
+    /** Thresholds for bar coloring, matching BarChart and LineChart behavior. */
+    thresholds?: LineBarComposedChartThreshold[];
+    /** @deprecated Use thresholds instead */
     isThreshold?: boolean;
-    /** Threshold value - bars exceeding this will use thresholdColor */
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Color to apply to bars exceeding threshold */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
-    /** Array of threshold zones with colors and icons */
-    thresholdZones?: LineBarComposedChartThresholdZone[];
+    /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
+    underlay?: React.ReactElement<ChartUnderlayProps>;
     /** Gap between bars in grouped bar chart */
     barGap?: number;
     /** Size (width for vertical, height for horizontal) of each bar in pixels */

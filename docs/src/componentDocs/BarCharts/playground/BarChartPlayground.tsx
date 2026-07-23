@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -10,7 +9,7 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
-import { BarChart } from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
@@ -38,7 +37,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of bar chart",
-    required: true,
+    required: false,
     initialValue: "large",
     options: [
       { label: "small", value: "small" },
@@ -49,11 +48,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "xRefLineValue",
+    id: "xReferenceLineValue",
     type: "select",
     typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
-    description: "x ref line value",
-    required: true,
+    description: "X reference line value",
+    required: false,
     initialValue: "Wed",
     options: [
       { label: "Mon", value: "Mon" },
@@ -64,87 +63,75 @@ const inputConfig: InputConfig = [
       { label: "Sat", value: "Sat" },
       { label: "Sun", value: "Sun" },
     ],
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
-    id: "yRefLineValue",
+    id: "yReferenceLineValue",
     type: "number",
     typeLabel: `number`,
-    description: "y ref line value",
+    description: "Y reference line value",
     required: false,
     minValue: 0,
     maxValue: 4000,
     valueStep: 1000,
     initialValue: 3000,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
-    id: "yRefLabelText",
-    label: "yRefLabelText",
+    id: "yReferenceLineLabel",
+    label: "yReferenceLineLabel",
     type: "string",
     typeLabel: "string",
-    description: "The y Ref Label Text",
+    description: "The Y reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
-    id: "xRefLabelText",
-    label: "xRefLabelText",
+    id: "xReferenceLineLabel",
+    label: "xReferenceLineLabel",
     type: "string",
     typeLabel: "string",
-    description: "The x Ref Label Text",
+    description: "The X reference line label",
     required: false,
     defaultValue: "inherit",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
-    id: "yRefLineStyle",
+    id: "yReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The y Ref line style",
-    required: true,
+    description: "The Y reference line label style",
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
-    id: "xRefLineStyle",
+    id: "xReferenceLineStyle",
     type: "select",
     typeLabel: `'text', 'chip'`,
-    description: "The x Ref line style",
-    required: true,
+    description: "The X reference line label style",
+    required: false,
     options: [
       { label: "text", value: "text" },
       { label: "chip", value: "chip" },
     ],
     initialValue: "text",
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "yAxisUnitPrefix",
     label: "yAxisUnitPrefix",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Unit prefix displayed before the Y-axis value (e.g., '$' for '$100')",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "When true, renders the Y-axis unit before the value",
     required: false,
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
-  {
-    id: "yAxisUnitSuffix",
-    label: "yAxisUnitSuffix",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Unit suffix displayed after the Y-axis value (e.g., '%' for '100%')",
-    required: false,
-    defaultValue: "inherit",
+    initialValue: false,
     category: "Optional Props",
   },
   {
@@ -164,15 +151,16 @@ const inputConfig: InputConfig = [
   {
     id: "legendType",
     type: "select",
-    typeLabel: `'circle', 'checkbox'`,
+    typeLabel: `'standard', 'interactive', 'none'`,
     description: "The type of legend to display",
     required: false,
     options: [
-      { label: "circle", value: "circle" },
-      { label: "checkbox", value: "checkbox" },
+      { label: "standard", value: "standard" },
+      { label: "interactive", value: "interactive" },
+      { label: "none", value: "none" },
     ],
-    initialValue: "circle",
-    defaultValue: "circle",
+    initialValue: "standard",
+    defaultValue: "standard",
     category: "Optional Props",
   },
   {
@@ -180,23 +168,51 @@ const inputConfig: InputConfig = [
     type: "number",
     typeLabel: "number",
     description:
-      "Threshold value - bars exceeding this value will use the thresholdColor",
+      "Threshold value used to generate a thresholds entry for bar coloring",
     required: false,
     minValue: 0,
     maxValue: 10000,
     valueStep: 500,
     initialValue: 2000,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
   {
     id: "thresholdColor",
     label: "thresholdColor",
     type: "string",
     typeLabel: "string",
-    description: "Color to apply to bars that exceed the threshold value",
+    description: "Color used for the generated thresholds entry",
     required: false,
-    category: "Optional Props",
+    category: "Other Configuration",
     initialValue: "#CA3C3D",
+  },
+  {
+    id: "underlayOrientation",
+    type: "select",
+    typeLabel: `'horizontal', 'vertical'`,
+    description: "The orientation of underlay threshold bands",
+    required: false,
+    options: [
+      { label: "horizontal", value: "horizontal" },
+      { label: "vertical", value: "vertical" },
+    ],
+    category: "Other Configuration",
+  },
+  {
+    id: "underlayThresholdOne",
+    type: "string",
+    typeLabel: "number | string",
+    description: "First underlay threshold boundary",
+    required: false,
+    category: "Other Configuration",
+  },
+  {
+    id: "underlayThresholdTwo",
+    type: "string",
+    typeLabel: "number | string",
+    description: "Second underlay threshold boundary",
+    required: false,
+    category: "Other Configuration",
   },
   {
     id: "barGap",
@@ -246,33 +262,94 @@ const inputConfig: InputConfig = [
       "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
     defaultValue: false,
-    category: "Optional Props",
+    category: "Other Configuration",
   },
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
+  const typedData = data as Record<string, any>;
   const {
     legend,
     tooltip,
     size,
-    yRefLabelText,
-    xRefLabelText,
-    xRefLineValue,
-    yRefLineValue,
-    yRefLineStyle,
-    xRefLineStyle,
+    yReferenceLineLabel,
+    xReferenceLineLabel,
+    xReferenceLineValue,
+    yReferenceLineValue,
+    yReferenceLineStyle,
+    xReferenceLineStyle,
     yAxisUnitPrefix,
-    yAxisUnitSuffix,
     orientation,
     legendType,
     threshold,
     thresholdColor,
+    underlayOrientation,
+    underlayThresholdOne,
+    underlayThresholdTwo,
     barGap,
     barSize,
     gridLineCount,
     showEmptyState,
     ...rest
-  } = data;
+  } = typedData;
+
+  const xRefLabel =
+    typeof xReferenceLineLabel === "string" ? xReferenceLineLabel : undefined;
+  const yRefLabel =
+    typeof yReferenceLineLabel === "string" ? yReferenceLineLabel : undefined;
+  const xRefStyle =
+    xReferenceLineStyle === "chip" || xReferenceLineStyle === "text"
+      ? xReferenceLineStyle
+      : undefined;
+  const yRefStyle =
+    yReferenceLineStyle === "chip" || yReferenceLineStyle === "text"
+      ? yReferenceLineStyle
+      : undefined;
+
+  const xReferenceLines:
+    | Array<{ value: string | number; label?: string; style?: "text" | "chip" }>
+    | undefined =
+    xReferenceLineValue !== undefined && xReferenceLineValue !== ""
+      ? [
+          {
+            value: xReferenceLineValue as string | number,
+            label: xRefLabel,
+            style: xRefStyle,
+          },
+        ]
+      : undefined;
+
+  const yReferenceLines:
+    | Array<{ value: string | number; label?: string; style?: "text" | "chip" }>
+    | undefined =
+    yReferenceLineValue !== undefined &&
+    yReferenceLineValue !== null &&
+    yReferenceLineValue !== ""
+      ? [
+          {
+            value: Number(yReferenceLineValue),
+            label: yRefLabel,
+            style: yRefStyle,
+          },
+        ]
+      : undefined;
+
+  const underlay =
+    underlayOrientation &&
+    underlayThresholdOne !== "" &&
+    underlayThresholdOne !== undefined &&
+    underlayThresholdTwo !== "" &&
+    underlayThresholdTwo !== undefined ? (
+      <ChartUnderlay
+        orientation={underlayOrientation as "horizontal" | "vertical"}
+        thresholds={
+          underlayOrientation === "horizontal"
+            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+        }
+      />
+    ) : undefined;
+
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
       <BarChart
@@ -283,18 +360,22 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legend={legend}
         tooltip={tooltip}
         size={size}
-        yRefLabelText={yRefLabelText}
-        xRefLabelText={xRefLabelText}
-        xRefLineValue={xRefLineValue}
-        yRefLineValue={yRefLineValue}
-        yRefLineStyle={yRefLineStyle}
-        xRefLineStyle={xRefLineStyle}
+        xReferenceLines={xReferenceLines}
+        yReferenceLines={yReferenceLines}
         yAxisUnitPrefix={yAxisUnitPrefix}
-        yAxisUnitSuffix={yAxisUnitSuffix}
         orientation={orientation}
         legendType={legendType}
-        threshold={threshold}
-        thresholdColor={thresholdColor}
+        thresholds={
+          threshold !== undefined && threshold !== null && threshold !== ""
+            ? [
+                {
+                  ifAbove: Number(threshold),
+                  color: thresholdColor || undefined,
+                },
+              ]
+            : undefined
+        }
+        underlay={underlay}
         barGap={barGap}
         barSize={barSize}
         gridLineCount={gridLineCount}
@@ -361,7 +442,69 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisKey="name"
     yAxisUnit="W"
     size="${data.size}"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: ["showEmptyState"] })}
+    ${
+      data.xReferenceLineValue !== undefined && data.xReferenceLineValue !== ""
+        ? `xReferenceLines={[{ value: "${data.xReferenceLineValue}", label: ${
+            data.xReferenceLineLabel
+              ? `"${data.xReferenceLineLabel}"`
+              : "undefined"
+          }, style: "${data.xReferenceLineStyle || "text"}" }]}`
+        : ""
+    }
+    ${
+      data.underlayOrientation &&
+      data.underlayThresholdOne !== "" &&
+      data.underlayThresholdOne !== undefined &&
+      data.underlayThresholdTwo !== "" &&
+      data.underlayThresholdTwo !== undefined
+        ? `underlay={<ChartUnderlay orientation="${data.underlayOrientation}" thresholds={[${
+            data.underlayOrientation === "horizontal"
+              ? `${Number(data.underlayThresholdOne)}, ${Number(
+                  data.underlayThresholdTwo,
+                )}`
+              : `"${String(data.underlayThresholdOne)}", "${String(
+                  data.underlayThresholdTwo,
+                )}"`
+          }]} />}`
+        : ""
+    }
+    ${
+      data.yReferenceLineValue !== undefined &&
+      data.yReferenceLineValue !== null &&
+      data.yReferenceLineValue !== ""
+        ? `yReferenceLines={[{ value: ${Number(data.yReferenceLineValue)}, label: ${
+            data.yReferenceLineLabel
+              ? `"${data.yReferenceLineLabel}"`
+              : "undefined"
+          }, style: "${data.yReferenceLineStyle || "text"}" }]}`
+        : ""
+    }
+    ${
+      data.threshold !== undefined &&
+      data.threshold !== null &&
+      data.threshold !== ""
+        ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
+            data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
+          } }]}`
+        : ""
+    }
+    ${getPropsToString(getPropsMapping(data, inputConfig), {
+      join: "\n\t",
+      skip: [
+        "showEmptyState",
+        "xReferenceLineValue",
+        "yReferenceLineValue",
+        "xReferenceLineLabel",
+        "yReferenceLineLabel",
+        "xReferenceLineStyle",
+        "yReferenceLineStyle",
+        "threshold",
+        "thresholdColor",
+        "underlayOrientation",
+        "underlayThresholdOne",
+        "underlayThresholdTwo",
+      ],
+    })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

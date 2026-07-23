@@ -44,7 +44,7 @@ yarn figma:unpublish
 ```
 packages/bl-charts-components/figma-connect/
 ├── BarChartWithThreshold.figma.tsx
-├── BarChartWithThresholdZones.figma.tsx
+├── BarChartWithUnderlay.figma.tsx
 ├── GaugeChart.figma.tsx
 ├── GaugeChartWithInfoThreshold.figma.tsx
 ├── GaugeChartWithScaleThreshold.figma.tsx

@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BarChartWithThresholdExample } from "./BarChartWithThresholdExample";
@@ -9,7 +8,7 @@ const codeSnippet = `<BarChart
     yAxisUnit="W"
     size="large"
     bars={[{ dataKey: "Battery" }]}
-    threshold={3000}
+    thresholds={[{ ifAbove: 3000 }]}
     tooltip
     legend
 />`;
@@ -18,10 +17,12 @@ export const BarChartWithThreshold = (): JSX.Element => (
   <Box>
     <BarChartWithThresholdExample />
     <Box sx={{ pb: 2 }}>
-      The Bar Chart supports a <b>threshold</b> prop that displays a reference
-      line at the specified value. Bars that exceed this threshold value will be
-      colored with the <b>thresholdColor</b> (defaults to a danger/red color).
-      This is useful for highlighting values that exceed a target or limit.
+      The Bar Chart supports a <b>thresholds</b> prop for threshold-based
+      coloring. In this example, the portion of each bar at or above the
+      configured threshold is colored using the threshold entry&apos;s
+      <b>color</b>, or the default danger color when <b>color</b> is omitted.
+      This is useful for highlighting values relative to a target or limit,
+      including when only part of a bar extends above the threshold.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="7" />
     <CodeBlockActionButtonRow

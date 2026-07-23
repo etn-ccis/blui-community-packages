@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
@@ -7,15 +6,13 @@ const codeSnippet = `<BarChart
     // Data configuration
     data={data}
     bars={[
-        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
-        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
+        { dataKey: "Battery", label: "Battery Usage" },
     ]}
     xAxisKey="name"
     // Y-axis formatting
     yAxisUnit="kWh"
-    yAxisUnitPrefix="$"
     yAxisValueFormatter={(value) => value.toLocaleString()}
-    yAxisDomain={[0, 1000]}
+    yAxisDomain={[0, 800]}
     // X-axis formatting
     xAxisValueFormatter={(value) => String(value).substring(0, 3)}
     // Chart dimensions & appearance
@@ -27,19 +24,15 @@ const codeSnippet = `<BarChart
     gridLineCount={6}
     // Legend & tooltip
     legend={true}
-    legendType="checkbox"
+    legendType="interactive"
     tooltip={true}
-    tooltipFormatter={(value, dataKey) => \`\${dataKey}: \${value.toLocaleString()} kWh\`}
-    // Reference lines (using deprecated props)
-    yRefLineValue={600}
-    yRefLabelText="Target"
-    yRefLineStyle="chip"
-    xRefLineValue="Thu"
-    xRefLabelText="Midweek"
-    xRefLineStyle="chip"
-    // Threshold
-    threshold={700}
-    thresholdColor="#ca3c3d"
+    // Underlay
+    underlay={<ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />}
+    // Reference lines
+    xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
+    yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
+    // Thresholds
+    thresholds={[{ ifAbove: 500 }]}
     // Accessibility
     ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
 />`;
@@ -49,8 +42,9 @@ export const FullConfigBarChart = (): JSX.Element => (
     <FullConfigBarChartExample />
     <Box sx={{ pb: 2 }}>
       This example demonstrates comprehensive BarChart configuration including
-      axis formatting, reference lines, thresholds, custom dimensions, and
-      accessibility props.
+      axis formatting, reference lines, threshold-based coloring using the
+      <code>thresholds</code> prop, default threshold coloring, custom
+      dimensions, and accessibility props.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow

@@ -5,13 +5,13 @@
  *  1. Basic rendering    — component mounts, renders bars and lines
  *  2. Empty / missing data — chart still renders (no empty state like BarChart)
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className
- *  4. Legend types       — none / circle / checkbox render properly
+ *  4. Legend types       — none / standard / interactive render properly
  *  5. Interactive legend — unchecking a series hides its bar/line
  *  6. Tooltip            — tooltip renders when enabled
  *  7. Reference lines    — x / y reference lines render
  *  8. Threshold          — threshold reference line renders
- *  9. Threshold zones    — threshold zone reference areas render
- * 10. Y-axis units       — yAxisUnit, yAxisUnitPrefix, yAxisUnitSuffix render
+ *  9. Underlay           — shared underlay reference areas render
+ * 10. Y-axis units       — yAxisUnit and yAxisUnitPrefix render
  * 11. Multiple Y-axes    — right axis renders for lines
  * 12. Stacked bars       — bars with stackId render correctly
  * 13. Custom classes     — classes prop applies custom class names
@@ -28,6 +28,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 
 import { LineBarComposedChart } from '../core/LineBarComposedChart/LineBarComposedChart';
 import { LineBarComposedChartProps } from '../core/LineBarComposedChart/types';
+import { ChartUnderlay } from '../components/ChartUnderlay/ChartUnderlay';
 
 const theme = createTheme();
 
@@ -154,16 +155,22 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.queryByText('temperature')).not.toBeInTheDocument();
     });
 
-    it('legend=true with legendType=circle renders legend labels', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="circle" />);
+    it('legend=true with legendType=standard renders legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="standard" />);
         expect(screen.getByText('usage')).toBeInTheDocument();
         expect(screen.getByText('cost')).toBeInTheDocument();
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
-    it('legend=true with legendType=checkbox renders a checkbox per series', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+    it('legend=true with legendType=interactive renders a checkbox per series', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+    });
+
+    it('legendType=none does not render legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="none" />);
+        expect(screen.queryByText('usage')).not.toBeInTheDocument();
+        expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 });
 
@@ -173,12 +180,12 @@ describe('LineBarComposedChart — legend types', () => {
 
 describe('LineBarComposedChart — interactive legend', () => {
     it('checkboxes are checked by default', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         screen.getAllByRole('checkbox').forEach((cb) => expect(cb).toBeChecked());
     });
 
     it('unchecking a bar series removes its bar from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getAllByTestId('recharts-bar')).toHaveLength(2);
 
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -188,7 +195,7 @@ describe('LineBarComposedChart — interactive legend', () => {
     });
 
     it('unchecking a line series removes its line from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
         expect(screen.getByTestId('recharts-line')).toBeInTheDocument();
 
         // The line checkbox is the third one (after 2 bars)
@@ -219,14 +226,14 @@ describe('LineBarComposedChart — tooltip', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — reference lines', () => {
-    it('renders x reference line when xRefLineValue is provided', () => {
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText="Target" />);
+    it('renders x reference line when xReferenceLines is provided', () => {
+        wrap(<LineBarComposedChart {...barAndLine} xReferenceLines={[{ value: 'Feb', label: 'Target' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renders y reference line when yRefLineValue is provided', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" />);
+    it('renders y reference line when yReferenceLines is provided', () => {
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit' }]} />);
         const refLines = screen.getAllByTestId('recharts-reference-line');
         expect(refLines.length).toBeGreaterThanOrEqual(1);
     });
@@ -235,10 +242,8 @@ describe('LineBarComposedChart — reference lines', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="Target"
-                yRefLineValue={50}
-                yRefLabelText="Limit"
+                xReferenceLines={[{ value: 'Feb', label: 'Target' }]}
+                yReferenceLines={[{ value: 50, label: 'Limit' }]}
             />
         );
         expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
@@ -248,10 +253,8 @@ describe('LineBarComposedChart — reference lines', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="Target"
-                yRefLineValue={50}
-                yRefLabelText="Limit"
+                xReferenceLines={[{ value: 'Feb', label: 'Target' }]}
+                yReferenceLines={[{ value: 50, label: 'Limit' }]}
             />
         );
         expect(screen.getByText('Target')).toBeInTheDocument();
@@ -277,20 +280,17 @@ describe('LineBarComposedChart — threshold', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 9. Threshold zones
+// 9. Underlay
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zones', () => {
-    const zonesProps: Partial<LineBarComposedChartProps> = {
-        thresholdZones: [
-            { ifBelow: 30, color: '#28a745' },
-            { ifBelow: 60, color: '#ffc107' },
-            { color: '#dc3545' }, // catch-all for 60+
-        ],
-    };
-
-    it('renders threshold zone reference areas', () => {
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesProps} />);
+describe('LineBarComposedChart — underlay', () => {
+    it('renders underlay reference areas', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
@@ -306,17 +306,12 @@ describe('LineBarComposedChart — Y-axis units', () => {
     });
 
     it('renders with yAxisUnitPrefix', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitPrefix="$" />);
-        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
-    });
-
-    it('renders with yAxisUnitSuffix', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitSuffix="°" />);
+        wrap(<LineBarComposedChart {...barAndLine} yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 
     it('renders with all unit props', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yAxisUnit="C" yAxisUnitPrefix="~" yAxisUnitSuffix="°" />);
+        wrap(<LineBarComposedChart {...barAndLine} yAxisUnit="C" yAxisUnitPrefix={true} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 });
@@ -409,6 +404,23 @@ describe('LineBarComposedChart — custom classes', () => {
         expect(container.querySelector('.custom-root')).toBeInTheDocument();
         expect(container.querySelector('.custom-container')).toBeInTheDocument();
     });
+
+    it('applies custom legend classes', () => {
+        const { container } = wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                legend={true}
+                classes={{
+                    legend: 'custom-legend',
+                    legendItem: 'custom-legend-item',
+                    legendLabel: 'custom-legend-label',
+                }}
+            />
+        );
+        expect(container.querySelector('.custom-legend')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
+        expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();
+    });
 });
 
 // ---------------------------------------------------------------------------
@@ -443,12 +455,12 @@ describe('LineBarComposedChart — bar and line styling', () => {
 
 describe('LineBarComposedChart — reference line styles', () => {
     it('renders text style reference line', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="text" />);
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'text' }]} />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 
     it('renders chip style reference line', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText="Limit" yRefLineStyle="chip" />);
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]} />);
         expect(screen.getByText('Limit')).toBeInTheDocument();
     });
 });
@@ -492,7 +504,7 @@ describe('LineBarComposedChart — sx and style props', () => {
 
 describe('LineBarComposedChart — re-enabling series', () => {
     it('re-checking a bar series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
 
         // Uncheck first bar
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -504,7 +516,7 @@ describe('LineBarComposedChart — re-enabling series', () => {
     });
 
     it('re-checking a line series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="checkbox" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
 
         // Uncheck the line
         fireEvent.click(screen.getAllByRole('checkbox')[2]);
@@ -517,26 +529,31 @@ describe('LineBarComposedChart — re-enabling series', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 19. Threshold zones with icons
+// 19. Underlay with icons
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zones with icons', () => {
-    it('renders threshold zones with icons', () => {
-        const WarningIcon = (): JSX.Element => <svg data-testid="warning-icon" />;
-        const DangerIcon = (): JSX.Element => <svg data-testid="danger-icon" />;
+describe('LineBarComposedChart — underlay with icons', () => {
+    it('renders underlay icon reference lines', () => {
+        const LowerIcon = (): JSX.Element => <svg data-testid="lower-icon" />;
+        const MiddleIcon = (): JSX.Element => <svg data-testid="middle-icon" />;
+        const UpperIcon = (): JSX.Element => <svg data-testid="upper-icon" />;
 
-        const zonesWithIcons: Partial<LineBarComposedChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
-            ],
-        };
-
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesWithIcons} />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[30, 60]}
+                        lowerIcon={<LowerIcon />}
+                        middleIcon={<MiddleIcon />}
+                        upperIcon={<UpperIcon />}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
-        // Icons are rendered inside ReferenceLine labels
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
     });
 });
 
@@ -723,18 +740,13 @@ describe('LineBarComposedChart — complex configurations', () => {
             bars: [{ dataKey: 'usage', fill: '#007bc1', stackId: 'a' }],
             lines: [{ dataKey: 'temperature', stroke: '#f0ad4e', yAxisId: 'right', unit: '°C' }],
             yAxisUnit: 'kWh',
-            yAxisUnitPrefix: '$',
-            yAxisUnitSuffix: '!',
+            yAxisUnitPrefix: true,
             tooltip: true,
             legend: true,
-            legendType: 'checkbox',
+            legendType: 'interactive',
             size: 'large',
-            xRefLineValue: 'Feb',
-            xRefLabelText: 'X Ref',
-            xRefLineStyle: 'chip',
-            yRefLineValue: 50,
-            yRefLabelText: 'Y Ref',
-            yRefLineStyle: 'text',
+            xReferenceLines: [{ value: 'Feb', label: 'X Ref', style: 'chip' }],
+            yReferenceLines: [{ value: 50, label: 'Y Ref', style: 'text' }],
             isThreshold: true,
             threshold: 60,
             thresholdColor: '#dc3545',
@@ -756,7 +768,12 @@ describe('LineBarComposedChart — complex configurations', () => {
 
 describe('LineBarComposedChart — reference line chip style', () => {
     it('renders x reference line with chip style', () => {
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText="Target" xRefLineStyle="chip" />);
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'chip' }]}
+            />
+        );
         expect(screen.getByText('Target')).toBeInTheDocument();
     });
 });
@@ -891,13 +908,13 @@ describe('LineBarComposedChart — empty arrays', () => {
 describe('LineBarComposedChart — long reference labels', () => {
     it('renders long y reference line label', () => {
         const longLabel = 'This is a very long reference line label that might need truncation';
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={50} yRefLabelText={longLabel} />);
+        wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: longLabel }]} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 
     it('renders long x reference line label', () => {
         const longLabel = 'Long X axis reference label';
-        wrap(<LineBarComposedChart {...barAndLine} xRefLineValue="Feb" xRefLabelText={longLabel} />);
+        wrap(<LineBarComposedChart {...barAndLine} xReferenceLines={[{ value: 'Feb', label: longLabel }]} />);
         expect(screen.getByText(longLabel)).toBeInTheDocument();
     });
 });
@@ -973,7 +990,7 @@ describe('LineBarComposedChart — thresholdColor', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 36. xRefLineStyle and yRefLineStyle combinations
+// 36. xReferenceLines/yReferenceLines style combinations
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — reference line style combinations', () => {
@@ -981,12 +998,8 @@ describe('LineBarComposedChart — reference line style combinations', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Feb"
-                xRefLabelText="X Label"
-                xRefLineStyle="chip"
-                yRefLineValue={50}
-                yRefLabelText="Y Label"
-                yRefLineStyle="text"
+                xReferenceLines={[{ value: 'Feb', label: 'X Label', style: 'chip' }]}
+                yReferenceLines={[{ value: 50, label: 'Y Label', style: 'text' }]}
             />
         );
         expect(screen.getByText('X Label')).toBeInTheDocument();
@@ -997,12 +1010,8 @@ describe('LineBarComposedChart — reference line style combinations', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Mar"
-                xRefLabelText="March"
-                xRefLineStyle="text"
-                yRefLineValue={75}
-                yRefLabelText="75 units"
-                yRefLineStyle="chip"
+                xReferenceLines={[{ value: 'Mar', label: 'March', style: 'text' }]}
+                yReferenceLines={[{ value: 75, label: '75 units', style: 'chip' }]}
             />
         );
         expect(screen.getByText('March')).toBeInTheDocument();
@@ -1256,7 +1265,9 @@ describe('LineBarComposedChart — threshold bar shape variations', () => {
 
 describe('LineBarComposedChart — reference line label rendering', () => {
     it('renders y reference line with text style at specific position', () => {
-        wrap(<LineBarComposedChart {...barAndLine} yRefLineValue={25} yRefLabelText="25 units" yRefLineStyle="text" />);
+        wrap(
+            <LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 25, label: '25 units', style: 'text' }]} />
+        );
         expect(screen.getByText('25 units')).toBeInTheDocument();
     });
 
@@ -1264,9 +1275,7 @@ describe('LineBarComposedChart — reference line label rendering', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                xRefLineValue="Mar"
-                xRefLabelText="March Target"
-                xRefLineStyle="text"
+                xReferenceLines={[{ value: 'Mar', label: 'March Target', style: 'text' }]}
             />
         );
         expect(screen.getByText('March Target')).toBeInTheDocument();
@@ -1274,25 +1283,18 @@ describe('LineBarComposedChart — reference line label rendering', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 44. Threshold zones with icons
+// 44. Underlay with vertical orientation
 // ---------------------------------------------------------------------------
 
-describe('LineBarComposedChart — threshold zone icon rendering', () => {
-    it('renders threshold zone icons via ReferenceLine label callback', () => {
-        const WarningIcon = (): JSX.Element => <span data-testid="warning-icon">⚠️</span>;
-        const DangerIcon = (): JSX.Element => <span data-testid="danger-icon">🔴</span>;
-
-        const zonesWithIcons: Partial<LineBarComposedChartProps> = {
-            thresholdZones: [
-                { ifBelow: 30, color: '#28a745' },
-                { ifBelow: 60, color: '#ffc107', icon: <WarningIcon /> },
-                { color: '#dc3545', icon: <DangerIcon /> }, // catch-all for 60+
-            ],
-        };
-
-        wrap(<LineBarComposedChart {...barAndLine} {...zonesWithIcons} />);
-        // Icons are rendered via ReferenceLine label callback
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(2);
+describe('LineBarComposedChart — underlay vertical orientation', () => {
+    it('renders vertical underlay bands', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                underlay={<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />}
+            />
+        );
+        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 });
 
