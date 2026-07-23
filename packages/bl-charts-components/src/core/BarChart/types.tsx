@@ -1,6 +1,6 @@
 import { SxProps, Theme } from '@mui/material';
-import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
 import { BarChartClasses } from './BarChartClasses';
+import { ChartUnderlayProps } from '../../components';
 
 /**
  * Base type for bar chart data items.

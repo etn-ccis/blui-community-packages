@@ -1,6 +1,6 @@
 import { SxProps, Theme } from '@mui/material/styles';
-import { ChartUnderlayProps } from '../LineChart/ChartUnderlay';
 import { LineBarComposedChartClasses } from './LineBarComposedChartClasses';
+import { ChartUnderlayProps } from '../../components';
 
 /**
  * Configuration for a bar series in the LineBarComposedChart
