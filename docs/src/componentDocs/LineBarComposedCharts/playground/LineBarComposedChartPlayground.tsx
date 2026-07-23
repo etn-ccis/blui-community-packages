@@ -225,7 +225,7 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "Enable threshold-based bar color switching",
+    description: "Deprecated compatibility flag for legacy threshold-based bar color switching",
     required: false,
     defaultValue: false,
     category: "Other Configuration",
@@ -234,7 +234,7 @@ const inputConfig: InputConfig = [
     id: "threshold",
     type: "number",
     typeLabel: "number",
-    description: "Bars exceeding this value will use thresholdColor",
+    description: "Deprecated legacy threshold value. Use thresholds in the component API instead",
     required: false,
     minValue: 0,
     maxValue: 5000,
@@ -282,11 +282,17 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
     xReferenceLineValue,
     xReferenceLineStyle,
     showRightYAxis,
+    isThreshold,
     barGap,
     threshold,
     yAxisUnitPrefix,
     ...rest
   } = data;
+
+  const thresholds =
+    isThreshold && threshold !== undefined && threshold !== null && Number(threshold) !== 0
+      ? [{ ifAbove: Number(threshold) }]
+      : undefined;
 
   const yReferenceLines =
     yReferenceLineValue !== undefined &&
@@ -352,7 +358,7 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         size={size}
         showRightYAxis={showRightYAxis}
         barGap={barGap}
-        threshold={threshold}
+        thresholds={thresholds}
         yAxisUnitPrefix={yAxisUnitPrefix}
         {...removeEmptyProps(rest)}
       />
@@ -364,6 +370,8 @@ const generateSnippet: CodeSnippetFunction = (data) => {
   const playgroundData = data as unknown as LineBarComposedChartPlaygroundData;
 
   const skipProps = [
+    "isThreshold",
+    "threshold",
     "yReferenceLineValue",
     "yReferenceLineLabel",
     "yReferenceLineStyle",
@@ -371,6 +379,16 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     "xReferenceLineLabel",
     "xReferenceLineStyle",
   ];
+
+  const thresholdsSnippet =
+    playgroundData.isThreshold &&
+    playgroundData.threshold !== undefined &&
+    Number(playgroundData.threshold) !== 0
+      ? `
+    thresholds=[
+      { ifAbove: ${Number(playgroundData.threshold)} }
+    ]`
+      : "";
 
   const yReferenceLinesSnippet =
     playgroundData.yReferenceLineValue !== undefined &&
@@ -409,7 +427,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
     ]}
     yAxisUnit="kWh"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${xReferenceLinesSnippet}${yReferenceLinesSnippet}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${thresholdsSnippet}${xReferenceLinesSnippet}${yReferenceLinesSnippet}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");

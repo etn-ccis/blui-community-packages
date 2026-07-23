@@ -89,7 +89,20 @@ const getRoundedRectPath = (
  * above threshold uses the thresholdColor.
  */
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
-    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
+    const {
+        x,
+        y,
+        width,
+        height,
+        fill,
+        thresholds,
+        value,
+        stackStartValue,
+        stackEndValue,
+        radius,
+        isHorizontal,
+        strokeWidth,
+    } = props;
 
     // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
     const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
@@ -100,8 +113,13 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
     const adjustedY = isHorizontal ? y : y + gap;
 
+    const numericValue = Number(value);
+    const sortedThresholds = [...(thresholds ?? [])]
+        .filter((item) => !Number.isNaN(Number(item.ifAbove)))
+        .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
+
     // If no threshold defined, render normal bar with top-only rounded corners
-    if (threshold === undefined) {
+    if (sortedThresholds.length === 0 || Number.isNaN(numericValue)) {
         if (topRadius === 0) {
             return (
                 <rect
@@ -123,12 +141,59 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         );
     }
 
-    // Determine if value exceeds threshold
-    // For positive threshold: value must be positive and > threshold
-    // For negative threshold: value must be negative and < threshold (more negative)
-    const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+    const getColorAtValue = (numericPoint: number): string => {
+        let currentColor = fill;
+        sortedThresholds.forEach((item) => {
+            if (numericPoint >= Number(item.ifAbove)) {
+                currentColor = item.color ?? currentColor;
+            }
+        });
+        return currentColor;
+    };
 
-    if (!exceedsThreshold) {
+    const segmentStartValue = stackStartValue ?? (numericValue >= 0 ? 0 : numericValue);
+    const segmentEndValue = stackEndValue ?? (numericValue >= 0 ? numericValue : 0);
+    const barStart = Math.min(segmentStartValue, segmentEndValue);
+    const barEnd = Math.max(segmentStartValue, segmentEndValue);
+    const totalSpan = barEnd - barStart;
+
+    if (totalSpan <= 0) {
+        return (
+            <rect x={x} y={adjustedY} width={adjustedWidth} height={adjustedHeight} fill={fill} style={{ cursor: 'pointer' }} />
+        );
+    }
+
+    const boundaries = [
+        barStart,
+        ...sortedThresholds
+            .map((item) => Number(item.ifAbove))
+            .filter((numericThreshold) => numericThreshold > barStart && numericThreshold < barEnd),
+        barEnd,
+    ];
+
+    const mergedSegments = boundaries
+        .slice(0, -1)
+        .map((segmentStart, index) => {
+            const segmentEnd = boundaries[index + 1];
+            const sampleValue = (segmentStart + segmentEnd) / 2;
+            return {
+                start: segmentStart,
+                end: segmentEnd,
+                color: getColorAtValue(sampleValue),
+            };
+        })
+        .filter((segment) => segment.end > segment.start)
+        .reduce<Array<{ start: number; end: number; color: string }>>((acc, segment) => {
+            const last = acc[acc.length - 1];
+            if (last && last.color === segment.color) {
+                last.end = segment.end;
+                return acc;
+            }
+            acc.push(segment);
+            return acc;
+        }, []);
+
+    if (mergedSegments.length === 1 && mergedSegments[0].color === fill) {
         if (topRadius === 0) {
             return (
                 <rect
@@ -149,49 +214,68 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
             />
         );
     }
-
-    // Calculate the ratio of the threshold portion using absolute values
-    // Clamp to [0, 1] to handle edge cases
-    const thresholdRatio = Math.min(1, Math.max(0, Math.abs(threshold) / Math.abs(value)));
 
     if (isHorizontal) {
-        // Horizontal bar: grows from left to right (or right to left for negative)
-        const thresholdWidth = adjustedWidth * thresholdRatio;
-        const overflowWidth = adjustedWidth - thresholdWidth;
-
         return (
             <g style={{ cursor: 'pointer' }}>
-                {/* Portion up to threshold */}
-                <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
-                {/* Portion above threshold - only right corners rounded */}
-                {topRadius === 0 ? (
-                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
-                ) : (
-                    <path
-                        d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
-                        fill={thresholdColor}
-                    />
-                )}
+                {mergedSegments.map((segment, index) => {
+                    const segmentX = x + ((segment.start - barStart) / totalSpan) * adjustedWidth;
+                    const segmentWidth = ((segment.end - segment.start) / totalSpan) * adjustedWidth;
+                    const isTerminalSegment = index === mergedSegments.length - 1;
+
+                    if (isTerminalSegment && topRadius !== 0) {
+                        return (
+                            <path
+                                key={`segment-${index}`}
+                                d={getRoundedRectPath(segmentX, y, segmentWidth, height, topRadius, true)}
+                                fill={segment.color}
+                            />
+                        );
+                    }
+
+                    return (
+                        <rect
+                            key={`segment-${index}`}
+                            x={segmentX}
+                            y={y}
+                            width={segmentWidth}
+                            height={height}
+                            fill={segment.color}
+                        />
+                    );
+                })}
             </g>
         );
     }
-    // Vertical bar: grows from bottom to top (or top to bottom for negative)
-    const thresholdHeight = adjustedHeight * thresholdRatio;
-    const overflowHeight = adjustedHeight - thresholdHeight;
 
     return (
         <g style={{ cursor: 'pointer' }}>
-            {/* Portion up to threshold (bottom part for positive, top part for negative) */}
-            <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-            {/* Portion above threshold (top part for positive) - only top corners rounded */}
-            {topRadius === 0 ? (
-                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
-            ) : (
-                <path
-                    d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
-                    fill={thresholdColor}
-                />
-            )}
+            {mergedSegments.map((segment, index) => {
+                const segmentY = adjustedY + ((barEnd - segment.end) / totalSpan) * adjustedHeight;
+                const segmentHeight = ((segment.end - segment.start) / totalSpan) * adjustedHeight;
+                const isTerminalSegment = index === mergedSegments.length - 1;
+
+                if (isTerminalSegment && topRadius !== 0) {
+                    return (
+                        <path
+                            key={`segment-${index}`}
+                            d={getRoundedRectPath(x, segmentY, width, segmentHeight, topRadius, false)}
+                            fill={segment.color}
+                        />
+                    );
+                }
+
+                return (
+                    <rect
+                        key={`segment-${index}`}
+                        x={x}
+                        y={segmentY}
+                        width={width}
+                        height={segmentHeight}
+                        fill={segment.color}
+                    />
+                );
+            })}
         </g>
     );
 };
@@ -687,7 +771,6 @@ const MultiPointTooltipWithHeading = ({
     xAxisKey,
     yAxisUnit,
     yAxisUnitPrefix,
-    threshold,
     tooltipFormatter,
 }: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
     const base = useTheme();
@@ -800,6 +883,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         useSvgText = false,
         orientation = 'vertical',
         legendType = 'circle',
+        thresholds: thresholdsProp,
         threshold,
         thresholdColor = dataVisUnderlay.danger,
         underlay,
@@ -875,6 +959,27 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         [yReferenceLinesProp]
     );
 
+    const resolvedThresholds = React.useMemo(() => {
+        if (thresholdsProp && thresholdsProp.length > 0) {
+            return thresholdsProp.map((thresholdItem) => ({
+                ...thresholdItem,
+                color: thresholdItem.color ?? thresholdColor,
+            }));
+        }
+        if (threshold !== undefined) {
+            return [{ ifAbove: threshold, color: thresholdColor }];
+        }
+        return [];
+    }, [thresholdsProp, threshold, thresholdColor]);
+
+    const thresholdReferenceLines = React.useMemo(
+        () =>
+            !underlay
+                ? resolvedThresholds.filter((thresholdItem) => !Number.isNaN(Number(thresholdItem.ifAbove)))
+                : [],
+        [resolvedThresholds, underlay]
+    );
+
     // Early return for empty data (after hooks to satisfy rules of hooks)
     if (!data || data.length === 0) {
         return (
@@ -947,6 +1052,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 label={label}
                                 xAxisKey={xAxisKey}
                                 yAxisUnit={yAxisUnit || ''}
+                                thresholds={resolvedThresholds}
                                 threshold={threshold}
                                 thresholdColor={thresholdColor}
                             />
@@ -959,8 +1065,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         xAxisKey={xAxisKey}
                         yAxisUnit={yAxisUnit || ''}
                         yAxisUnitPrefix={yAxisUnitPrefix}
-                        threshold={threshold}
-                        thresholdColor={thresholdColor}
+                        thresholds={resolvedThresholds}
                         tooltipFormatter={tooltipFormatter}
                     />
                 )
@@ -1116,6 +1221,39 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     const barFill =
                                         bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
 
+                                    const getStackOffsets = (payload: Record<string, unknown> | undefined): {
+                                        stackStartValue: number;
+                                        stackEndValue: number;
+                                    } => {
+                                        const resolvedBarValue = Number(payload?.[bar.dataKey] ?? 0);
+
+                                        if (!bar.stackId || Number.isNaN(resolvedBarValue)) {
+                                            return {
+                                                stackStartValue: resolvedBarValue >= 0 ? 0 : resolvedBarValue,
+                                                stackEndValue: resolvedBarValue >= 0 ? resolvedBarValue : 0,
+                                            };
+                                        }
+
+                                        const priorStackTotal = filteredBars.slice(0, index).reduce((sum, stackedBar) => {
+                                            if (stackedBar.stackId !== bar.stackId) {
+                                                return sum;
+                                            }
+
+                                            const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
+                                            if (Number.isNaN(stackedValue)) {
+                                                return sum;
+                                            }
+
+                                            const sameSign = resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
+                                            return sameSign ? sum + stackedValue : sum;
+                                        }, 0);
+
+                                        return {
+                                            stackStartValue: priorStackTotal,
+                                            stackEndValue: priorStackTotal + resolvedBarValue,
+                                        };
+                                    };
+
                                     return (
                                         <Bar
                                             type="monotone"
@@ -1127,18 +1265,24 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             style={{ cursor: 'pointer' }}
                                             onMouseEnter={() => setIsHoveringBar(true)}
                                             onMouseLeave={() => setIsHoveringBar(false)}
-                                            shape={(shapeProps: any) => (
-                                                <ThresholdBarShape
-                                                    {...shapeProps}
-                                                    fill={barFill}
-                                                    threshold={threshold}
-                                                    thresholdColor={thresholdColor}
-                                                    value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
-                                                    radius={barRadius}
-                                                    isHorizontal={isHorizontal}
-                                                    strokeWidth={bar.stackId ? 2 : 0}
-                                                />
-                                            )}
+                                            shape={(shapeProps: any) => {
+                                                const resolvedValue = Number(shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0);
+                                                const { stackStartValue, stackEndValue } = getStackOffsets(shapeProps.payload);
+
+                                                return (
+                                                    <ThresholdBarShape
+                                                        {...shapeProps}
+                                                        fill={barFill}
+                                                        thresholds={resolvedThresholds}
+                                                        value={resolvedValue}
+                                                        stackStartValue={stackStartValue}
+                                                        stackEndValue={stackEndValue}
+                                                        radius={barRadius}
+                                                        isHorizontal={isHorizontal}
+                                                        strokeWidth={bar.stackId ? 2 : 0}
+                                                    />
+                                                );
+                                            }}
                                         >
                                             {data.map((entry) => (
                                                 <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
@@ -1187,20 +1331,26 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 }
                             />
                         ))}
-                        {/* Threshold reference line */}
-                        {threshold !== undefined && (
+                        {/* Threshold reference lines */}
+                        {thresholdReferenceLines.map((thresholdItem, index) => {
+                            const thresholdValue = Number(thresholdItem.ifAbove);
+                            const thresholdLabel = `${thresholdItem.ifAbove}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+
+                            return (
                             <ReferenceLine
-                                y={isHorizontal ? undefined : threshold}
-                                x={isHorizontal ? threshold : undefined}
+                                key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
+                                y={isHorizontal ? undefined : thresholdValue}
+                                x={isHorizontal ? thresholdValue : undefined}
                                 stroke={theme.palette.text.primary}
                                 strokeWidth={1}
                                 ifOverflow="visible"
                                 label={
                                     <CustomRefLabel
                                         refLineStyle="text"
-                                        pos="y"
+                                        pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
-                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                                        yRefLabelText={thresholdLabel}
+                                        xRefLabelText={thresholdLabel}
                                         width="100%"
                                         size={size}
                                         backgroundStyle={{
@@ -1212,7 +1362,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     />
                                 }
                             />
-                        )}
+                            );
+                        })}
                     </RechartsBarChart>
                 </ResponsiveContainer>
             </Box>

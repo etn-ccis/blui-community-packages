@@ -6,13 +6,13 @@ import StackedBarChartDescription from "./StackedBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
     data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
     bars={[
         { dataKey: "Battery", stackId: "a" },
         { dataKey: "EV Charger", stackId: "a" },
     ]}
+  size="large"
+  xAxisKey="name"
+  yAxisUnit="W"
     legend
     tooltip
 />`;

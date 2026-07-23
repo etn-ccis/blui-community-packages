@@ -38,6 +38,13 @@ export type LineBarComposedChartLine = {
     unitSuffix?: string;
 };
 
+export type LineBarComposedChartThreshold = {
+    /** Apply this color when the value is at or above the threshold */
+    ifAbove: number | string;
+    /** Color for the threshold band/value range */
+    color?: string;
+};
+
 /**
  * Props for the LineBarComposedChart component which combines bars and lines
  */
@@ -80,11 +87,13 @@ export type LineBarComposedChartProps = {
         /** Style of the label: 'text' or 'chip' */
         style?: 'text' | 'chip';
     }>;
-    /** Whether to enable threshold-based bar color switching */
+    /** Thresholds for bar coloring, matching BarChart and LineChart behavior. */
+    thresholds?: LineBarComposedChartThreshold[];
+    /** @deprecated Use thresholds instead */
     isThreshold?: boolean;
-    /** Threshold value - bars exceeding this will use thresholdColor */
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Color to apply to bars exceeding threshold */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
     /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
     underlay?: React.ReactElement<ChartUnderlayProps>;

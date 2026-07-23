@@ -215,8 +215,8 @@ describe('BarChart — tooltip', () => {
         expect(screen.queryByTestId('recharts-tooltip')).not.toBeInTheDocument();
     });
 
-    it('renders threshold in tooltip when threshold is set', () => {
-        wrap(<BarChart {...singleBar} tooltip threshold={50} />);
+    it('renders threshold in tooltip when thresholds are set', () => {
+        wrap(<BarChart {...singleBar} tooltip thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
     });
 
@@ -271,14 +271,31 @@ describe('BarChart — reference lines', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — threshold', () => {
-    it('renders threshold reference line when threshold is set', () => {
-        wrap(<BarChart {...singleBar} threshold={50} />);
-        const refLines = screen.getAllByTestId('recharts-reference-line');
-        expect(refLines.length).toBeGreaterThanOrEqual(1);
+    it('renders with thresholds prop', () => {
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+    });
+
+    it('uses danger as the default threshold color when color is not provided', () => {
+        const { container } = wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50 }]} />);
+        expect(container.querySelector('[fill="#CA3C3D"]')).toBeInTheDocument();
+    });
+
+    it('renders threshold reference lines for thresholds when underlay is not provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                thresholds={[
+                    { ifAbove: 30, color: '#f0cb2f' },
+                    { ifAbove: 50, color: '#dc3545' },
+                ]}
+            />
+        );
+        expect(screen.getAllByTestId('recharts-reference-line')).toHaveLength(2);
     });
 
     it('applies thresholdColor to bars exceeding threshold', () => {
-        wrap(<BarChart {...singleBar} threshold={50} thresholdColor="#dc3545" />);
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 50, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 });
@@ -319,6 +336,17 @@ describe('BarChart — underlay', () => {
         );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+    });
+
+    it('does not render threshold reference lines when underlay is provided', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
+                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+            />
+        );
+        expect(screen.queryAllByTestId('recharts-reference-line')).toHaveLength(0);
     });
 });
 
@@ -629,9 +657,15 @@ describe('BarChart — multiple reference lines', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — threshold with horizontal', () => {
-    it('renders threshold line in horizontal orientation', () => {
-        wrap(<BarChart {...singleBar} orientation="horizontal" threshold={50} />);
-        expect(screen.getAllByTestId('recharts-reference-line').length).toBeGreaterThanOrEqual(1);
+    it('renders thresholds in horizontal orientation', () => {
+        wrap(
+            <BarChart
+                {...singleBar}
+                orientation="horizontal"
+                thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
+            />
+        );
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 
     it('renders underlay in horizontal orientation', () => {
@@ -671,25 +705,13 @@ describe('BarChart — bar labels', () => {
 
 describe('BarChart — ThresholdBarShape edge cases', () => {
     it('handles negative threshold correctly', () => {
-        const negativeData = [
-            { name: 'A', value: -20 },
-            { name: 'B', value: -50 },
-            { name: 'C', value: -10 },
-        ];
-        wrap(
-            <BarChart
-                xAxisKey="name"
-                data={negativeData}
-                bars={[{ dataKey: 'value', fill: '#007bc1' }]}
-                threshold={-30}
-                thresholdColor="#dc3545"
-            />
-        );
+        const { container } = wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: -30, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+        expect(container.querySelector('[fill="#dc3545"]')).toBeInTheDocument();
     });
 
     it('handles zero threshold', () => {
-        wrap(<BarChart {...singleBar} threshold={0} />);
+        wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 0, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
     });
 });

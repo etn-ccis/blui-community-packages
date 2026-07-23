@@ -56,7 +56,7 @@ export const BarChartExamples = ({ section }) => {
       <RefLineBarChart />
 
       <h2 id="Bar_Chart_with_Threshold">Bar Chart with Threshold</h2>
-      <p>The Threshold variant evaluates whether each bar category meets, exceeds, or falls below a target value. In the example, <code>bars</code> that exceed the <code>threshold</code> are automatically colored with the specified <code>thresholdColor</code>, making it easy to highlight values that exceed a target or limit.</p>
+      <p>The Threshold variant evaluates whether each bar category meets, exceeds, or falls below a target value. In the example, the portion of each <code>bar</code> at or above the configured <code>thresholds</code> entry is automatically colored with that entry&apos;s <code>color</code>, or with the default danger color when <code>color</code> is omitted. When <code>underlay</code> is not provided, each numeric threshold also renders a threshold reference line.</p>
       <BarChartWithThreshold />
 
       <h2 id="Bar_Chart_with_Underlay">Bar Chart with Underlay</h2>

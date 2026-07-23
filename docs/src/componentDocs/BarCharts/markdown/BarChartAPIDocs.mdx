@@ -23,12 +23,14 @@
 | `gridLineCount` | Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. | `number` | No |  |
 | `legend`        | Whether to display the legend. **Note:** Legend only appears when there are 2 or more bars. | `boolean`| No      |             |
 | `tooltip`       | Whether to display tooltips on hover. **Note:** Tooltip only appears when directly hovering over a bar, not in the gaps between bars. | `boolean`| No      |             |
+| `tooltipContent` | Custom tooltip content component. Receives `TooltipContentProps`. | `React.ComponentType<TooltipContentProps>` | No | |
+| `tooltipFormatter` | Custom formatter for tooltip values. Receives `(value, dataKey, payload)` and returns a formatted string. | `(value: number, dataKey: string, payload: Record<string, unknown>) => string` | No | |
 | `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`, optional stroke props). | `Array`  | No      | `[]`        |
 | `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`, optional stroke props). | `Array`  | No      | `[]`        |
 | `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
+| `negative`      | Enables support for negative bar values.                                   | `boolean` | No     |             |
 | `legendType`    | The type of legend to display (`circle` or `checkbox`).                     | `string` | No      | `'circle'`  |
-| `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
-| `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
+| `thresholds`    | Array of threshold configurations that color the portion of each bar at or above the matching threshold. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. | `Array`  | No      | `[]`        |
 | `underlay`      | A custom underlay element rendered behind bars. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
 | `barSize`       | Width of each bar in pixels.                                                | `number` | No      | `24`        |
@@ -61,6 +63,28 @@ Configuration for each reference line in the `xReferenceLines` and `yReferenceLi
 | `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |         |
 | `label`  | Custom label text for the reference line                                    | `string` |         |
 | `style`  | Style of the label (`'text'` or `'chip'`)                                   | `string` | `'text'`|
+
+## Threshold Configuration
+
+Configuration for each threshold in the `thresholds` array.
+
+| Property  | Description                                                                 | Type                 | Default |
+|-----------|-----------------------------------------------------------------------------|----------------------|---------|
+| `ifAbove` | Apply this threshold color when the bar value is at or above this value     | `number \| string` |         |
+| `color`   | Color to apply to the portion of the bar in this threshold range. Defaults to `dataVisUnderlay.danger` when omitted. | `string` | `dataVisUnderlay.danger` |
+
+## Custom Tooltip Content
+
+Props passed to a component supplied via `tooltipContent`.
+
+| Property | Description | Type |
+|----------|-------------|------|
+| `active` | Whether the tooltip is active/visible | `boolean` |
+| `payload` | Array of data items for the hovered point | `TooltipPayloadItem[]` |
+| `label` | The X-axis category label | `string` |
+| `xAxisKey` | The X-axis key used in the data | `string` |
+| `yAxisUnit` | The Y-axis unit | `string` |
+| `thresholds` | Thresholds used for bar coloring | `BarChartThreshold[]` |
 
 ## Chart Underlay
 

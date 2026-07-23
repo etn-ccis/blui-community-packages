@@ -63,12 +63,17 @@ export type MultiPointTooltipWithHeadingProps = {
     yAxisUnit: string;
     /** When true, displays the unit before the value in tooltip channel values. */
     yAxisUnitPrefix?: boolean;
-    /** Threshold value to display in tooltip */
-    threshold?: number;
-    /** Color for the threshold indicator */
-    thresholdColor?: string;
+    /** Thresholds used for bar coloring. */
+    thresholds?: BarChartThreshold[];
     /** Custom formatter for tooltip values */
     tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
+};
+
+export type BarChartThreshold = {
+    /** Apply this color when the value is at or above the threshold */
+    ifAbove: number | string;
+    /** Color for the threshold band/value range */
+    color?: string;
 };
 
 export type YChannelValueLabelProps = {
@@ -169,9 +174,11 @@ export type TooltipContentProps = {
     xAxisKey: string;
     /** The Y-axis unit */
     yAxisUnit: string;
-    /** Threshold value if set */
+    /** Thresholds used for bar coloring */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Threshold color if set */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
 };
 
@@ -235,9 +242,11 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     useSvgText?: boolean;
     negative?: boolean;
     orientation?: 'vertical' | 'horizontal';
-    /** Threshold value - bars exceeding this value will use the thresholdColor */
+    /** Thresholds for bar coloring, matching LineChart behavior. */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
     threshold?: number;
-    /** Color to apply to bars that exceed the threshold value */
+    /** @deprecated Use thresholds instead */
     thresholdColor?: string;
     /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
     underlay?: React.ReactElement<ChartUnderlayProps>;
@@ -287,9 +296,10 @@ export type ThresholdBarShapeProps = {
     width: number;
     height: number;
     fill: string;
-    threshold?: number;
-    thresholdColor?: string;
+    thresholds?: BarChartThreshold[];
     value: number;
+    stackStartValue?: number;
+    stackEndValue?: number;
     background?: { x: number; y: number; width: number; height: number };
     radius?: [number, number, number, number];
     isHorizontal?: boolean;

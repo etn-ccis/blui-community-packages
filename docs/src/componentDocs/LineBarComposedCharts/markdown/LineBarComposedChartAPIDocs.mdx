@@ -22,11 +22,13 @@
 | `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
 | `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
 | `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
-| `isThreshold`   | Whether to enable threshold-based bar color switching.                      | `boolean`| No      | `false`     |
-| `threshold`     | A threshold value to display as a reference line. Bars exceeding this value will be colored with `thresholdColor`. | `number` | No      |             |
-| `thresholdColor`| The color to apply to bars that exceed the threshold value.                 | `string` | No      | `dataVisUnderlay.danger` |
+| `thresholds`    | Array of threshold configurations for bar coloring. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. See [Threshold Configuration](#threshold-configuration). | `Array` | No | `[]` |
+| `isThreshold`   | Deprecated compatibility flag for legacy threshold-based bar color switching. | `boolean`| No      | `false`     |
+| `threshold`     | Deprecated compatibility threshold value. Use `thresholds` instead.         | `number` | No      |             |
+| `thresholdColor`| Deprecated compatibility color for the legacy `threshold` prop.             | `string` | No      | `dataVisUnderlay.danger` |
 | `underlay`      | A custom underlay element rendered behind bars and lines. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
+| `barSize`       | Size of each bar in pixels.                                                 | `number` | No      |             |
 | `sx`            | The system prop that allows defining system overrides as well as additional CSS styles. | `SxProps<Theme>` | No |       |
 | `style`         | Inline styles applied to the root element.                                  | `CSSProperties` | No |            |
 | `classes`       | Override or extend the styles applied to the component. See CSS classes below. | `LineBarComposedChartClasses` | No | |
@@ -72,6 +74,15 @@ Configuration for each reference line in the `xReferenceLines` and `yReferenceLi
 | `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |          |
 | `label`  | Custom label text for the reference line                                   | `string`           |          |
 | `style`  | Style of the label (`'text'` or `'chip'`)                                  | `string`           | `'text'` |
+
+## Threshold Configuration
+
+Configuration for each threshold in the `thresholds` array.
+
+| Property  | Description                                                                 | Type                 | Default |
+|-----------|-----------------------------------------------------------------------------|----------------------|---------|
+| `ifAbove` | Apply this threshold color when the bar value is at or above this value     | `number \| string` |         |
+| `color`   | Color to apply to the portion of the bar in this threshold range. Defaults to `dataVisUnderlay.danger` when omitted. | `string` | `dataVisUnderlay.danger` |
 
 ## Chart Underlay
 

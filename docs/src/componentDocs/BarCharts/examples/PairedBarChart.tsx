@@ -5,13 +5,13 @@ import { PairedBarChartExample } from "./PairedBarChartExample";
 
 const codeSnippet = `<BarChart
     data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
     bars={[
         { dataKey: "Battery", stackId: "a" },
         { dataKey: "EV Charger", stroke: dataVisLightPalette.citron, stackId: "b" },
     ]}
+  size="large"
+  xAxisKey="name"
+  yAxisUnit="W"
     barGap={4}
     tooltip
     legend

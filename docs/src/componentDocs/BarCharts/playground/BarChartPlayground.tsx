@@ -167,7 +167,7 @@ const inputConfig: InputConfig = [
     type: "number",
     typeLabel: "number",
     description:
-      "Threshold value - bars exceeding this value will use the thresholdColor",
+      "Threshold value used to generate a thresholds entry for bar coloring",
     required: false,
     minValue: 0,
     maxValue: 10000,
@@ -180,7 +180,7 @@ const inputConfig: InputConfig = [
     label: "thresholdColor",
     type: "string",
     typeLabel: "string",
-    description: "Color to apply to bars that exceed the threshold value",
+    description: "Color used for the generated thresholds entry",
     required: false,
     category: "Other Configuration",
     initialValue: "#CA3C3D",
@@ -364,8 +364,11 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitPrefix={yAxisUnitPrefix}
         orientation={orientation}
         legendType={legendType}
-        threshold={threshold}
-        thresholdColor={thresholdColor}
+        thresholds={
+          threshold !== undefined && threshold !== null && threshold !== ""
+            ? [{ ifAbove: Number(threshold), color: thresholdColor || undefined }]
+            : undefined
+        }
         underlay={underlay}
         barGap={barGap}
         barSize={barSize}
@@ -466,6 +469,13 @@ const generateSnippet: CodeSnippetFunction = (data) =>
           }, style: "${data.yReferenceLineStyle || "text"}" }]}`
         : ""
     }
+    ${
+      data.threshold !== undefined && data.threshold !== null && data.threshold !== ""
+        ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
+            data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
+          } }]}`
+        : ""
+    }
     ${getPropsToString(getPropsMapping(data, inputConfig), {
       join: "\n\t",
       skip: [
@@ -476,6 +486,8 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineLabel",
         "xReferenceLineStyle",
         "yReferenceLineStyle",
+        "threshold",
+        "thresholdColor",
         "underlayOrientation",
         "underlayThresholdOne",
         "underlayThresholdTwo",

@@ -15,7 +15,12 @@ import {
     ResponsiveContainer,
 } from 'recharts';
 import _ from 'lodash';
-import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
+import {
+    LineBarComposedChartProps,
+    LineBarComposedChartLine,
+    LineBarComposedChartBar,
+    LineBarComposedChartThreshold,
+} from './types';
 import {
     LineBarComposedChartClassKey,
     LineBarComposedChartClasses,
@@ -92,16 +97,30 @@ type ThresholdBarShapeProps = {
     width: number;
     height: number;
     fill: string;
-    threshold?: number;
-    thresholdColor?: string;
+    thresholds?: LineBarComposedChartThreshold[];
     value: number;
+    stackStartValue?: number;
+    stackEndValue?: number;
     radius?: [number, number, number, number];
     isHorizontal?: boolean;
     strokeWidth?: number;
 };
 
 const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
-    const { x, y, width, height, fill, threshold, thresholdColor, value, radius, isHorizontal, strokeWidth } = props;
+    const {
+        x,
+        y,
+        width,
+        height,
+        fill,
+        thresholds,
+        value,
+        stackStartValue,
+        stackEndValue,
+        radius,
+        isHorizontal,
+        strokeWidth,
+    } = props;
 
     const topRadius = isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
     const gap = strokeWidth || 0;
@@ -109,7 +128,12 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const adjustedWidth = isHorizontal ? Math.max(0, width - gap) : width;
     const adjustedY = isHorizontal ? y : y + gap;
 
-    if (threshold === undefined) {
+    const numericValue = Number(value);
+    const sortedThresholds = [...(thresholds ?? [])]
+        .filter((item) => !Number.isNaN(Number(item.ifAbove)))
+        .sort((a, b) => Number(a.ifAbove) - Number(b.ifAbove));
+
+    if (sortedThresholds.length === 0 || Number.isNaN(numericValue)) {
         if (topRadius === 0) {
             return (
                 <rect
@@ -131,9 +155,57 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         );
     }
 
-    const exceedsThreshold = threshold >= 0 ? value > 0 && value > threshold : value < 0 && value < threshold;
+    const getColorAtValue = (numericPoint: number): string => {
+        let currentColor = fill;
+        sortedThresholds.forEach((item) => {
+            if (numericPoint >= Number(item.ifAbove)) {
+                currentColor = item.color ?? currentColor;
+            }
+        });
+        return currentColor;
+    };
 
-    if (!exceedsThreshold) {
+    const segmentStartValue = stackStartValue ?? (numericValue >= 0 ? 0 : numericValue);
+    const segmentEndValue = stackEndValue ?? (numericValue >= 0 ? numericValue : 0);
+    const barStart = Math.min(segmentStartValue, segmentEndValue);
+    const barEnd = Math.max(segmentStartValue, segmentEndValue);
+    const totalSpan = barEnd - barStart;
+
+    if (totalSpan <= 0) {
+        return <rect x={x} y={adjustedY} width={adjustedWidth} height={adjustedHeight} fill={fill} style={{ cursor: 'pointer' }} />;
+    }
+
+    const boundaries = [
+        barStart,
+        ...sortedThresholds
+            .map((item) => Number(item.ifAbove))
+            .filter((numericThreshold) => numericThreshold > barStart && numericThreshold < barEnd),
+        barEnd,
+    ];
+
+    const mergedSegments = boundaries
+        .slice(0, -1)
+        .map((segmentStart, index) => {
+            const segmentEnd = boundaries[index + 1];
+            const sampleValue = (segmentStart + segmentEnd) / 2;
+            return {
+                start: segmentStart,
+                end: segmentEnd,
+                color: getColorAtValue(sampleValue),
+            };
+        })
+        .filter((segment) => segment.end > segment.start)
+        .reduce<Array<{ start: number; end: number; color: string }>>((acc, segment) => {
+            const last = acc[acc.length - 1];
+            if (last && last.color === segment.color) {
+                last.end = segment.end;
+                return acc;
+            }
+            acc.push(segment);
+            return acc;
+        }, []);
+
+    if (mergedSegments.length === 1 && mergedSegments[0].color === fill) {
         if (topRadius === 0) {
             return (
                 <rect
@@ -154,42 +226,68 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
             />
         );
     }
-
-    const thresholdRatio = Math.min(1, Math.max(0, Math.abs(threshold) / Math.abs(value)));
 
     if (isHorizontal) {
-        const thresholdWidth = adjustedWidth * thresholdRatio;
-        const overflowWidth = adjustedWidth - thresholdWidth;
-
         return (
             <g style={{ cursor: 'pointer' }}>
-                <rect x={x} y={y} width={thresholdWidth} height={height} fill={fill} />
-                {topRadius === 0 ? (
-                    <rect x={x + thresholdWidth} y={y} width={overflowWidth} height={height} fill={thresholdColor} />
-                ) : (
-                    <path
-                        d={getRoundedRectPath(x + thresholdWidth, y, overflowWidth, height, topRadius, true)}
-                        fill={thresholdColor}
-                    />
-                )}
+                {mergedSegments.map((segment, index) => {
+                    const segmentX = x + ((segment.start - barStart) / totalSpan) * adjustedWidth;
+                    const segmentWidth = ((segment.end - segment.start) / totalSpan) * adjustedWidth;
+                    const isTerminalSegment = index === mergedSegments.length - 1;
+
+                    if (isTerminalSegment && topRadius !== 0) {
+                        return (
+                            <path
+                                key={`segment-${index}`}
+                                d={getRoundedRectPath(segmentX, y, segmentWidth, height, topRadius, true)}
+                                fill={segment.color}
+                            />
+                        );
+                    }
+
+                    return (
+                        <rect
+                            key={`segment-${index}`}
+                            x={segmentX}
+                            y={y}
+                            width={segmentWidth}
+                            height={height}
+                            fill={segment.color}
+                        />
+                    );
+                })}
             </g>
         );
     }
 
-    const thresholdHeight = adjustedHeight * thresholdRatio;
-    const overflowHeight = adjustedHeight - thresholdHeight;
-
     return (
         <g style={{ cursor: 'pointer' }}>
-            <rect x={x} y={adjustedY + overflowHeight} width={width} height={thresholdHeight} fill={fill} />
-            {topRadius === 0 ? (
-                <rect x={x} y={adjustedY} width={width} height={overflowHeight} fill={thresholdColor} />
-            ) : (
-                <path
-                    d={getRoundedRectPath(x, adjustedY, width, overflowHeight, topRadius, false)}
-                    fill={thresholdColor}
-                />
-            )}
+            {mergedSegments.map((segment, index) => {
+                const segmentY = adjustedY + ((barEnd - segment.end) / totalSpan) * adjustedHeight;
+                const segmentHeight = ((segment.end - segment.start) / totalSpan) * adjustedHeight;
+                const isTerminalSegment = index === mergedSegments.length - 1;
+
+                if (isTerminalSegment && topRadius !== 0) {
+                    return (
+                        <path
+                            key={`segment-${index}`}
+                            d={getRoundedRectPath(x, segmentY, width, segmentHeight, topRadius, false)}
+                            fill={segment.color}
+                        />
+                    );
+                }
+
+                return (
+                    <rect
+                        key={`segment-${index}`}
+                        x={x}
+                        y={segmentY}
+                        width={width}
+                        height={segmentHeight}
+                        fill={segment.color}
+                    />
+                );
+            })}
         </g>
     );
 };
@@ -840,6 +938,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         size = 'medium',
         xReferenceLines: xReferenceLinesProp,
         yReferenceLines: yReferenceLinesProp,
+        thresholds: thresholdsProp,
         isThreshold = false,
         legendType = 'circle',
         threshold,
@@ -903,6 +1002,31 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
             })) ?? []),
         ],
         [yReferenceLinesProp]
+    );
+
+    const resolvedThresholds = React.useMemo(() => {
+        if (thresholdsProp && thresholdsProp.length > 0) {
+            return thresholdsProp.map((thresholdItem) => ({
+                ...thresholdItem,
+                color: thresholdItem.color ?? thresholdColor,
+            }));
+        }
+        if (isThreshold && threshold !== undefined) {
+            return [{ ifAbove: threshold, color: thresholdColor }];
+        }
+        return [];
+    }, [thresholdsProp, isThreshold, threshold, thresholdColor]);
+
+    const thresholdReferenceLines = React.useMemo(
+        () =>
+            !underlay
+                ? thresholdsProp && thresholdsProp.length > 0
+                    ? resolvedThresholds.filter((thresholdItem) => !Number.isNaN(Number(thresholdItem.ifAbove)))
+                    : threshold !== undefined
+                      ? [{ ifAbove: threshold, color: thresholdColor }]
+                      : []
+                : [],
+        [resolvedThresholds, thresholdsProp, threshold, thresholdColor, underlay]
     );
 
     const handleLegendChange = (index: number): void => {
@@ -1148,6 +1272,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                             bars
                                 .filter((bar) => !_.includes(disable, bar.dataKey))
                                 .map((bar, _barIndex, filteredBars) => {
+                                    const barIndex = _barIndex;
                                     const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
                                     const isTopOfStack = bar.stackId
                                         ? filteredBars.filter((b) => b.stackId === bar.stackId).pop()?.dataKey ===
@@ -1158,6 +1283,39 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                         : ([0, 0, 0, 0] as [number, number, number, number]);
                                     const barFill =
                                         bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+
+                                    const getStackOffsets = (payload: Record<string, unknown> | undefined): {
+                                        stackStartValue: number;
+                                        stackEndValue: number;
+                                    } => {
+                                        const resolvedBarValue = Number(payload?.[bar.dataKey] ?? 0);
+
+                                        if (!bar.stackId || Number.isNaN(resolvedBarValue)) {
+                                            return {
+                                                stackStartValue: resolvedBarValue >= 0 ? 0 : resolvedBarValue,
+                                                stackEndValue: resolvedBarValue >= 0 ? resolvedBarValue : 0,
+                                            };
+                                        }
+
+                                        const priorStackTotal = filteredBars.slice(0, barIndex).reduce((sum, stackedBar) => {
+                                            if (stackedBar.stackId !== bar.stackId) {
+                                                return sum;
+                                            }
+
+                                            const stackedValue = Number(payload?.[stackedBar.dataKey] ?? 0);
+                                            if (Number.isNaN(stackedValue)) {
+                                                return sum;
+                                            }
+
+                                            const sameSign = resolvedBarValue >= 0 ? stackedValue >= 0 : stackedValue < 0;
+                                            return sameSign ? sum + stackedValue : sum;
+                                        }, 0);
+
+                                        return {
+                                            stackStartValue: priorStackTotal,
+                                            stackEndValue: priorStackTotal + resolvedBarValue,
+                                        };
+                                    };
 
                                     return (
                                         <Bar
@@ -1171,18 +1329,24 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             style={{ cursor: 'pointer' }}
                                             onMouseEnter={() => setIsHoveringBar(true)}
                                             onMouseLeave={() => setIsHoveringBar(false)}
-                                            shape={(shapeProps: any) => (
-                                                <ThresholdBarShape
-                                                    {...shapeProps}
-                                                    fill={barFill}
-                                                    threshold={isThreshold ? threshold : undefined}
-                                                    thresholdColor={thresholdColor}
-                                                    value={shapeProps.payload?.[bar.dataKey] || shapeProps.value}
-                                                    radius={barRadius}
-                                                    isHorizontal={isHorizontal}
-                                                    strokeWidth={bar.stackId ? 2 : 0}
-                                                />
-                                            )}
+                                            shape={(shapeProps: any) => {
+                                                const resolvedValue = Number(shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0);
+                                                const { stackStartValue, stackEndValue } = getStackOffsets(shapeProps.payload);
+
+                                                return (
+                                                    <ThresholdBarShape
+                                                        {...shapeProps}
+                                                        fill={barFill}
+                                                        thresholds={resolvedThresholds}
+                                                        value={resolvedValue}
+                                                        stackStartValue={stackStartValue}
+                                                        stackEndValue={stackEndValue}
+                                                        radius={barRadius}
+                                                        isHorizontal={isHorizontal}
+                                                        strokeWidth={bar.stackId ? 2 : 0}
+                                                    />
+                                                );
+                                            }}
                                         >
                                             {data.map((entry, idx) => (
                                                 <Cell
@@ -1281,11 +1445,16 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                             />
                         ))}
 
-                        {/* Threshold reference line */}
-                        {threshold !== undefined && (
+                        {/* Threshold reference lines */}
+                        {thresholdReferenceLines.map((thresholdItem, index) => {
+                            const thresholdValue = Number(thresholdItem.ifAbove);
+                            const thresholdLabel = `${thresholdItem.ifAbove}${yAxisUnit ? ` ${yAxisUnit}` : ''}`;
+
+                            return (
                             <ReferenceLine
-                                y={isHorizontal ? undefined : threshold}
-                                x={isHorizontal ? threshold : undefined}
+                                key={`threshold-ref-line-${String(thresholdItem.ifAbove)}-${index}`}
+                                y={isHorizontal ? undefined : thresholdValue}
+                                x={isHorizontal ? thresholdValue : undefined}
                                 yAxisId="left"
                                 stroke={theme.palette.text.primary}
                                 strokeWidth={1}
@@ -1293,14 +1462,16 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 label={
                                     <CustomRefLabel
                                         refLineStyle="text"
-                                        pos="y"
+                                        pos={isHorizontal ? 'x' : 'y'}
                                         isOutside={false}
-                                        yRefLabelText={`${threshold}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                                        yRefLabelText={thresholdLabel}
+                                        xRefLabelText={thresholdLabel}
                                         size={size}
                                     />
                                 }
                             />
-                        )}
+                            );
+                        })}
 
                         {tooltipComponent}
                     </ComposedChart>

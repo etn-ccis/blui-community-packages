@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { BarChart } from "@blui-community/bl-charts-components";
 
@@ -18,15 +17,13 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       // Data configuration
       data={data}
       bars={[
-        { dataKey: "Battery", stackId: "a", label: "Battery Usage" },
-        { dataKey: "EV Charger", stackId: "a", label: "EV Charger Usage" },
+        { dataKey: "Battery", label: "Battery Usage" },
       ]}
       xAxisKey="name"
       // Y-axis formatting
       yAxisUnit="kWh"
-      yAxisUnitPrefix={true}
       yAxisValueFormatter={(value) => value.toLocaleString()}
-      yAxisDomain={[0, 1000]}
+      yAxisDomain={[0, 800]}
       // X-axis formatting
       xAxisValueFormatter={(value) => String(value).substring(0, 3)}
       // Chart dimensions & appearance
@@ -43,9 +40,8 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
       yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
-      // Threshold
-      threshold={700}
-      thresholdColor="#ca3c3d"
+      // Thresholds
+      thresholds={[{ ifAbove: 500 }]}
       // Accessibility
       ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
     />
