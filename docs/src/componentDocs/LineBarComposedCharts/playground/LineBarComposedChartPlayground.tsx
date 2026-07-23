@@ -225,7 +225,8 @@ const inputConfig: InputConfig = [
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
-    description: "Deprecated compatibility flag for legacy threshold-based bar color switching",
+    description:
+      "Deprecated compatibility flag for legacy threshold-based bar color switching",
     required: false,
     defaultValue: false,
     category: "Other Configuration",
@@ -234,7 +235,8 @@ const inputConfig: InputConfig = [
     id: "threshold",
     type: "number",
     typeLabel: "number",
-    description: "Deprecated legacy threshold value. Use thresholds in the component API instead",
+    description:
+      "Deprecated legacy threshold value. Use thresholds in the component API instead",
     required: false,
     minValue: 0,
     maxValue: 5000,
@@ -266,7 +268,6 @@ const inputConfig: InputConfig = [
     initialValue: false,
     category: "Optional Props",
   },
-
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
@@ -290,13 +291,15 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
   } = data;
 
   const thresholds =
-    isThreshold && threshold !== undefined && threshold !== null && Number(threshold) !== 0
+    isThreshold &&
+    threshold !== undefined &&
+    threshold !== null &&
+    Number(threshold) !== 0
       ? [{ ifAbove: Number(threshold) }]
       : undefined;
 
   const yReferenceLines =
-    yReferenceLineValue !== undefined &&
-    Number(yReferenceLineValue) !== 0
+    yReferenceLineValue !== undefined && Number(yReferenceLineValue) !== 0
       ? [
           {
             value: Number(yReferenceLineValue),
@@ -400,7 +403,8 @@ const generateSnippet: CodeSnippetFunction = (data) => {
       : "";
 
   const xReferenceLinesSnippet =
-    playgroundData.xReferenceLineValue !== "" && playgroundData.xReferenceLineValue !== undefined
+    playgroundData.xReferenceLineValue !== "" &&
+    playgroundData.xReferenceLineValue !== undefined
       ? `
     xReferenceLines={[
       { value: "${playgroundData.xReferenceLineValue}", label: "${playgroundData.xReferenceLineLabel ?? ""}", style: "${playgroundData.xReferenceLineStyle ?? "text"}" }

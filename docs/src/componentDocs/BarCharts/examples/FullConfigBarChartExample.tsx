@@ -16,9 +16,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
     <BarChart
       // Data configuration
       data={data}
-      bars={[
-        { dataKey: "Battery", label: "Battery Usage" },
-      ]}
+      bars={[{ dataKey: "Battery", label: "Battery Usage" }]}
       xAxisKey="name"
       // Y-axis formatting
       yAxisUnit="kWh"

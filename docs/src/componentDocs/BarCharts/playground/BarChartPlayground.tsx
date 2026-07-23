@@ -366,7 +366,12 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legendType={legendType}
         thresholds={
           threshold !== undefined && threshold !== null && threshold !== ""
-            ? [{ ifAbove: Number(threshold), color: thresholdColor || undefined }]
+            ? [
+                {
+                  ifAbove: Number(threshold),
+                  color: thresholdColor || undefined,
+                },
+              ]
             : undefined
         }
         underlay={underlay}
@@ -439,7 +444,9 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     ${
       data.xReferenceLineValue !== undefined && data.xReferenceLineValue !== ""
         ? `xReferenceLines={[{ value: "${data.xReferenceLineValue}", label: ${
-            data.xReferenceLineLabel ? `"${data.xReferenceLineLabel}"` : "undefined"
+            data.xReferenceLineLabel
+              ? `"${data.xReferenceLineLabel}"`
+              : "undefined"
           }, style: "${data.xReferenceLineStyle || "text"}" }]}`
         : ""
     }
@@ -465,12 +472,16 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       data.yReferenceLineValue !== null &&
       data.yReferenceLineValue !== ""
         ? `yReferenceLines={[{ value: ${Number(data.yReferenceLineValue)}, label: ${
-            data.yReferenceLineLabel ? `"${data.yReferenceLineLabel}"` : "undefined"
+            data.yReferenceLineLabel
+              ? `"${data.yReferenceLineLabel}"`
+              : "undefined"
           }, style: "${data.yReferenceLineStyle || "text"}" }]}`
         : ""
     }
     ${
-      data.threshold !== undefined && data.threshold !== null && data.threshold !== ""
+      data.threshold !== undefined &&
+      data.threshold !== null &&
+      data.threshold !== ""
         ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
             data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
           } }]}`
