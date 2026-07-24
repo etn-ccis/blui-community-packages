@@ -40,18 +40,18 @@ const inputConfig: InputConfig = [
   {
     id: "xReferenceLineValue",
     type: "select",
-    typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
+    typeLabel: `'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'`,
     description: "X reference line value",
     required: false,
     initialValue: "Wed",
     options: [
+      { label: "Sun", value: "Sun" },
       { label: "Mon", value: "Mon" },
       { label: "Tue", value: "Tue" },
       { label: "Wed", value: "Wed" },
       { label: "Thu", value: "Thu" },
       { label: "Fri", value: "Fri" },
       { label: "Sat", value: "Sat" },
-      { label: "Sun", value: "Sun" },
     ],
     category: "Other Configuration",
   },
@@ -378,6 +378,13 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
     {
+        name: "Sun",
+        Battery: 3490,
+        "EV Charger": 4300,
+        Battery1: 2100,
+        "EV Charger1": -2300,
+    },
+    {
         name: "Mon",
         Battery: 4000,
         "EV Charger": 2400,
@@ -418,13 +425,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "EV Charger": 3800,
         Battery1: 2500,
         "EV Charger1": -1235,
-    },
-    {
-        name: "Sun",
-        Battery: 3490,
-        "EV Charger": 4300,
-        Battery1: 2100,
-        "EV Charger1": -2300,
     },
     ]}
     xAxisKey="name"

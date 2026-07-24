@@ -4,13 +4,13 @@ import { NegativeBarChartExample } from "./NegativeBarChartExample";
 import NegativeBarChartDescription from "./NegativeBarChartDescription.mdx";
 
 const codeSnippet = `const data = [
+  { name: "Sun", "EV Charger": -1000 },
   { name: "Mon", "EV Charger": -900 },
   { name: "Tue", "EV Charger": -1200 },
   { name: "Wed", "EV Charger": -800 },
   { name: "Thu", "EV Charger": -1500 },
   { name: "Fri", "EV Charger": -1100 },
   { name: "Sat", "EV Charger": -700 },
-  { name: "Sun", "EV Charger": -1000 },
 ];
 
 <BarChart

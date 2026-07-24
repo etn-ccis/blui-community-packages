@@ -432,10 +432,7 @@ describe('BarChart — custom classes and styles', () => {
 
     it('applies classes.legendItem and classes.legendLabel', () => {
         const { container } = wrap(
-            <BarChart
-                {...twoBars}
-                classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }}
-            />
+            <BarChart {...twoBars} classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }} />
         );
         expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
         expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();

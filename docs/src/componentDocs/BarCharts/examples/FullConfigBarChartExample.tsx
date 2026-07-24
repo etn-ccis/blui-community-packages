@@ -2,13 +2,13 @@ import { ExampleShowcase } from "../../../shared";
 import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
+  { name: "Sun", Battery: 280, "EV Charger": 140 },
   { name: "Mon", Battery: 200, "EV Charger": 120 },
   { name: "Tue", Battery: 380, "EV Charger": 150 },
   { name: "Wed", Battery: 420, "EV Charger": 180 },
   { name: "Thu", Battery: 550, "EV Charger": 220 },
   { name: "Fri", Battery: 480, "EV Charger": 200 },
   { name: "Sat", Battery: 350, "EV Charger": 160 },
-  { name: "Sun", Battery: 280, "EV Charger": 140 },
 ];
 
 export const FullConfigBarChartExample = (): JSX.Element => (
