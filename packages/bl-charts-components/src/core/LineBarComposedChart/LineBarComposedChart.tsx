@@ -537,6 +537,11 @@ const YChannelValueLabelRight = ({
     const ypos = numY - labelHeight / 2;
     const prefix = unitPrefix || '';
     const suffix = unitSuffix || '';
+    const unitText = yAxisUnit || '';
+    const valueText = `${prefix}${payload.value}${suffix}`;
+    const formattedLabel = yAxisUnitPrefix
+        ? `${unitText ? `${unitText} ` : ''}${valueText}`
+        : `${valueText}${unitText ? ` ${unitText}` : ''}`;
 
     return (
         <foreignObject x={numX + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
@@ -558,7 +563,7 @@ const YChannelValueLabelRight = ({
                             textOverflow: 'ellipsis',
                         }}
                     >
-                        {`${prefix}${payload.value}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                        {formattedLabel}
                     </Typography>
                 ) : (
                     <ChannelValue
@@ -1083,6 +1088,24 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const getLineColor = (line: LineBarComposedChartLine, lineIndex: number): string =>
         line.stroke || getColorBySeriesIndex(bars.length + lineIndex);
 
+    const isRightAxisId = (axisId?: string): boolean => Boolean(axisId?.startsWith('right'));
+
+    const resolveBarYAxisId = (axisId?: string): string => {
+        if (isHorizontal) {
+            return 'left';
+        }
+
+        return axisId ?? 'left';
+    };
+
+    const resolveLineYAxisId = (axisId?: string): string => {
+        if (isHorizontal) {
+            return 'left';
+        }
+
+        return axisId ?? 'right';
+    };
+
     // Build legend payload from both bars and lines
     // Only include ThresholdIcon for lines when using circle legend type
     const legendPayload = [
@@ -1107,22 +1130,23 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
-    bars.forEach((bar) => {
-        if (bar.yAxisId?.startsWith('right')) {
-            rightAxisIds.add(bar.yAxisId);
-        }
-    });
-    lines.forEach((line) => {
-        if (line.yAxisId?.startsWith('right')) {
-            rightAxisIds.add(line.yAxisId);
-        }
-    });
-    // If showRightYAxis is true but no explicit right axes, add 'right'
-    if (showRightYAxis && rightAxisIds.size === 0) {
-        rightAxisIds.add('right');
+    if (!isHorizontal) {
+        bars.forEach((bar) => {
+            const resolvedAxisId = resolveBarYAxisId(bar.yAxisId);
+            if (isRightAxisId(resolvedAxisId)) {
+                rightAxisIds.add(resolvedAxisId);
+            }
+        });
+        lines.forEach((line) => {
+            const resolvedAxisId = resolveLineYAxisId(line.yAxisId);
+            if (isRightAxisId(resolvedAxisId)) {
+                rightAxisIds.add(resolvedAxisId);
+            }
+        });
     }
     const rightAxisArray = Array.from(rightAxisIds);
-    const chartRightMargin = 20 + rightAxisArray.length * 40;
+    const visibleRightAxisCount = showRightYAxis ? rightAxisArray.length : 0;
+    const chartRightMargin = 20 + visibleRightAxisCount * 40;
     const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
@@ -1251,8 +1275,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 {rightAxisArray.map((axisId) => {
                                     // Get unit for this axis from first line/bar that uses it
                                     const seriesForAxis = [
-                                        ...bars.filter((b) => b.yAxisId === axisId),
-                                        ...lines.filter((l) => l.yAxisId === axisId),
+                                        ...bars.filter((b) => resolveBarYAxisId(b.yAxisId) === axisId),
+                                        ...lines.filter((l) => resolveLineYAxisId(l.yAxisId) === axisId),
                                     ];
                                     const unitForAxis = seriesForAxis[0]?.unit;
                                     const prefixForAxis = seriesForAxis[0]?.unitPrefix;
@@ -1263,6 +1287,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             key={`${axisId}-axis`}
                                             yAxisId={axisId}
                                             orientation="right"
+                                            hide={!showRightYAxis}
                                             tickLine={false}
                                             tick={(tickProps: any) => (
                                                 <YChannelValueLabelRight
@@ -1341,7 +1366,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             type="monotone"
                                             dataKey={bar.dataKey}
                                             stackId={bar.stackId}
-                                            yAxisId={isHorizontal ? 'left' : bar.yAxisId || 'left'}
+                                            yAxisId={resolveBarYAxisId(bar.yAxisId)}
                                             fill={barFill}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
@@ -1393,11 +1418,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
-                                            yAxisId={
-                                                isHorizontal
-                                                    ? 'left'
-                                                    : line.yAxisId || (showRightYAxis ? 'right' : 'left')
-                                            }
+                                            yAxisId={resolveLineYAxisId(line.yAxisId)}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
                                             dot={
