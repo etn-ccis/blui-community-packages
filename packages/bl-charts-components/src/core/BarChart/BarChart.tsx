@@ -1443,12 +1443,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             xRefLabelText={thresholdLabel}
                                             width="100%"
                                             size={size}
-                                            backgroundStyle={{
-                                                fill: theme.palette.background.paper,
-                                                fillOpacity: 1,
-                                                width: 40,
-                                                height: 12,
-                                            }}
                                         />
                                     }
                                 />
