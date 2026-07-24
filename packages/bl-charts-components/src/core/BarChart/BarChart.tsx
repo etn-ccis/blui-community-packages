@@ -45,8 +45,9 @@ const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<Ba
 };
 
 /**
- * Helper function to create an SVG path for a rectangle with only top corners rounded (vertical)
- * or only right corners rounded (horizontal).
+ * Helper function to create an SVG path for a rectangle with rounded terminal corners.
+ * For vertical bars this rounds either the top or bottom edge; for horizontal bars this
+ * rounds either the right or left edge.
  */
 const getRoundedRectPath = (
     x: number,
@@ -54,10 +55,24 @@ const getRoundedRectPath = (
     width: number,
     height: number,
     radius: number,
-    isHorizontal = false
+    isHorizontal = false,
+    roundLeadingEdge = false
 ): string => {
     const r = Math.min(radius, width / 2, height / 2);
     if (isHorizontal) {
+        if (roundLeadingEdge) {
+            // Round only left corners (topLeft, bottomLeft)
+            return `
+                M ${x + width},${y}
+                L ${x + r},${y}
+                Q ${x},${y} ${x},${y + r}
+                L ${x},${y + height - r}
+                Q ${x},${y + height} ${x + r},${y + height}
+                L ${x + width},${y + height}
+                L ${x + width},${y}
+                Z
+            `;
+        }
         // Round only right corners (topRight, bottomRight)
         return `
             M ${x},${y}
@@ -66,6 +81,19 @@ const getRoundedRectPath = (
             L ${x + width},${y + height - r}
             Q ${x + width},${y + height} ${x + width - r},${y + height}
             L ${x},${y + height}
+            L ${x},${y}
+            Z
+        `;
+    }
+    if (roundLeadingEdge) {
+        // Round only bottom corners (bottomLeft, bottomRight)
+        return `
+            M ${x},${y}
+            L ${x},${y + height - r}
+            Q ${x},${y + height} ${x + r},${y + height}
+            L ${x + width - r},${y + height}
+            Q ${x + width},${y + height} ${x + width},${y + height - r}
+            L ${x + width},${y}
             L ${x},${y}
             Z
         `;
@@ -114,8 +142,8 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const normalizedWidth = Math.abs(width);
     const normalizedHeight = Math.abs(height);
 
-    // For vertical bars, use radius[0] (topLeft); for horizontal bars, use radius[1] (topRight)
-    const topRadius = isNegativeValue ? 0 : isHorizontal ? radius?.[1] || 0 : radius?.[0] || 0;
+    // Round the exposed terminal edge for both positive and negative bars.
+    const terminalRadius = isHorizontal ? (radius?.[1] ?? 0) : (radius?.[0] ?? 0);
 
     // Apply gap for stacked bars by adjusting dimensions
     const gap = strokeWidth || 0;
@@ -129,7 +157,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
 
     // If no threshold defined, render normal bar with top-only rounded corners
     if (sortedThresholds.length === 0 || Number.isNaN(numericValue)) {
-        if (topRadius === 0) {
+        if (terminalRadius === 0) {
             return (
                 <rect
                     x={normalizedX}
@@ -143,7 +171,15 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(
+                    normalizedX,
+                    adjustedY,
+                    adjustedWidth,
+                    adjustedHeight,
+                    terminalRadius,
+                    isHorizontal,
+                    isNegativeValue
+                )}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
@@ -210,7 +246,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }, []);
 
     if (mergedSegments.length === 1 && mergedSegments[0].color === fill) {
-        if (topRadius === 0) {
+        if (terminalRadius === 0) {
             return (
                 <rect
                     x={normalizedX}
@@ -224,7 +260,15 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         }
         return (
             <path
-                d={getRoundedRectPath(normalizedX, adjustedY, adjustedWidth, adjustedHeight, topRadius, isHorizontal)}
+                d={getRoundedRectPath(
+                    normalizedX,
+                    adjustedY,
+                    adjustedWidth,
+                    adjustedHeight,
+                    terminalRadius,
+                    isHorizontal,
+                    isNegativeValue
+                )}
                 fill={fill}
                 style={{ cursor: 'pointer' }}
             />
@@ -239,7 +283,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                     const segmentWidth = ((segment.end - segment.start) / totalSpan) * adjustedWidth;
                     const isTerminalSegment = index === mergedSegments.length - 1;
 
-                    if (isTerminalSegment && topRadius !== 0) {
+                    if (isTerminalSegment && terminalRadius !== 0) {
                         return (
                             <path
                                 key={`segment-${index}`}
@@ -248,8 +292,9 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                                     normalizedY,
                                     segmentWidth,
                                     adjustedHeight,
-                                    topRadius,
-                                    true
+                                    terminalRadius,
+                                    true,
+                                    isNegativeValue
                                 )}
                                 fill={segment.color}
                             />
@@ -278,7 +323,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                 const segmentHeight = ((segment.end - segment.start) / totalSpan) * adjustedHeight;
                 const isTerminalSegment = index === mergedSegments.length - 1;
 
-                if (isTerminalSegment && topRadius !== 0) {
+                if (isTerminalSegment && terminalRadius !== 0) {
                     return (
                         <path
                             key={`segment-${index}`}
@@ -287,8 +332,9 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                                 segmentY,
                                 adjustedWidth,
                                 segmentHeight,
-                                topRadius,
-                                false
+                                terminalRadius,
+                                false,
+                                isNegativeValue
                             )}
                             fill={segment.color}
                         />

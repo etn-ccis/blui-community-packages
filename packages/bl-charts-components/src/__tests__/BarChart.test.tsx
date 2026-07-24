@@ -696,6 +696,22 @@ describe('BarChart — ThresholdBarShape edge cases', () => {
         expect(container.querySelector('[fill="#dc3545"]')).toBeInTheDocument();
     });
 
+    it('renders rounded negative bars using svg paths', () => {
+        const negativeOnlyData = [{ name: 'Mon', Battery: -45 }];
+
+        const { container } = wrap(
+            <BarChart
+                xAxisKey="name"
+                data={negativeOnlyData}
+                bars={[{ dataKey: 'Battery' }]}
+                thresholds={[{ ifAbove: -30, color: '#dc3545' }]}
+            />
+        );
+
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+        expect(container.querySelector('path[fill="#dc3545"], path[fill="#007BC1"]')).toBeInTheDocument();
+    });
+
     it('handles zero threshold', () => {
         wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: 0, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
