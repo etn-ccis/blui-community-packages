@@ -1,4 +1,3 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
 import {
@@ -23,7 +22,6 @@ export const PairedBarChartExample = (): JSX.Element => (
       yAxisUnit="W"
       barGap={4}
       tooltip
-      legend
     />
   </ExampleShowcase>
 );

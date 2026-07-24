@@ -224,9 +224,7 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     tooltipContent?: React.ComponentType<TooltipContentProps>;
     /** Custom formatter for tooltip values. Receives (value, dataKey, payload) and returns formatted string. */
     tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
-    /** Show the chart legend. Note: Legend only appears when there are 2 or more bars. */
-    legend?: boolean;
-    /** Type of legend to display. Only applies when legend is shown (2+ bars). */
+    /** Type of legend to display. Legend appears only when there are 2 or more bars. */
     legendType?: 'standard' | 'interactive' | 'none';
     size?: 'small' | 'medium' | 'large';
     /** Custom chart height in pixels. Overrides the default height based on size. */

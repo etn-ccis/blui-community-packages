@@ -1,7 +1,7 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { PairedBarChartExample } from "./PairedBarChartExample";
+import PairedBarChartDescription from "./PairedBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
     data={data}
@@ -14,17 +14,12 @@ const codeSnippet = `<BarChart
   yAxisUnit="W"
     barGap={4}
     tooltip
-    legend
 />`;
 
 export const PairedBarChart = (): JSX.Element => (
   <Box>
     <PairedBarChartExample />
-    <Box sx={{ pb: 2 }}>
-      In this version, it's crucial to highlight that each bar in the Bar Chart
-      has a <b>unique stackId</b>. For instance, the Battery bar is assigned the
-      stackId 'a', while the EV Charger bar is assigned the stackId 'b':
-    </Box>
+    <PairedBarChartDescription />
     <CodeBlock code={codeSnippet} language="jsx" dataLine="6-9" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}

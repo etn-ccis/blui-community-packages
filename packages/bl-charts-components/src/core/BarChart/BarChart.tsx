@@ -914,7 +914,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         tooltip,
         tooltipContent: CustomTooltipContent,
         tooltipFormatter,
-        legend,
         size = 'medium',
         chartHeight,
         chartWidth,
@@ -1116,7 +1115,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     }));
 
     // Only show legend when there are 2 or more bars
-    const showLegend = legend && bars.length > 1 && legendType !== 'none';
+    const showLegend = bars.length > 1 && legendType !== 'none';
 
     return (
         <Box

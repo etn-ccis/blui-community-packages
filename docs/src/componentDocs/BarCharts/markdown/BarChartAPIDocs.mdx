@@ -21,7 +21,6 @@
 | `yAxisDomain`   | Domain for Y-axis [min, max]. Use `'auto'`, `'dataMin'`, `'dataMax'`, or number values. | `[number \| string, number \| string]` | No |  |
 | `xAxisValueFormatter` | Custom formatter function for X-axis labels (e.g., format dates, numbers, or custom text). | `(value: string \| number) => string` | No |  |
 | `gridLineCount` | Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. | `number` | No |  |
-| `legend`        | Whether to display the legend. **Note:** Legend only appears when there are 2 or more bars. | `boolean`| No      |             |
 | `tooltip`       | Whether to display tooltips on hover. **Note:** Tooltip only appears when directly hovering over a bar, not in the gaps between bars. | `boolean`| No      |             |
 | `tooltipContent` | Custom tooltip content component. Receives `TooltipContentProps`. | `React.ComponentType<TooltipContentProps>` | No | |
 | `tooltipFormatter` | Custom formatter for tooltip values. Receives `(value, dataKey, payload)` and returns a formatted string. | `(value: number, dataKey: string, payload: Record<string, unknown>) => string` | No | |
@@ -41,6 +40,8 @@
 | `style`         | Inline styles for the root element.                                         | `React.CSSProperties` | No |     |
 | `ariaLabel`     | Accessible label for screen readers (used with `role="img"`).               | `string` | No      | `'Bar chart'` |
 | `emptyStateContent` | Custom content to display when data array is empty. If not provided, renders a placeholder box with "No data available" text that preserves the chart dimensions. | `ReactNode` | No |           |
+
+Legend rendering is controlled by `legendType` and appears only when there are 2 or more bars.
 
 ## Bar Series Configuration
 
@@ -120,9 +121,9 @@ For more details on styling options check out our [Styling Guide](https://github
 | :--------- | :--------------- | :------------------------------------------------------- |
 | `root`       | .BluiBarChart-root | Styles applied to the root element.                    |
 | `chartContainer` | .BluiBarChart-chartContainer | Styles applied to the chart container element. |
-| `legend`     | .BluiBarChart-legend | Styles applied to the legend container.                |
-| `legendItem` | .BluiBarChart-legendItem | Styles applied to each legend item.                 |
-| `legendLabel` | .BluiBarChart-legendLabel | Styles applied to each legend label.               |
+| `legend`     | .BluiBarChart-legend | Styles applied to the legend container (when legend is rendered).                |
+| `legendItem` | .BluiBarChart-legendItem | Styles applied to each legend item (when legend is rendered).                 |
+| `legendLabel` | .BluiBarChart-legendLabel | Styles applied to each legend label (when legend is rendered).               |
 | `smallAxis`  | .smallAxis       | Styles applied to the chart container when size='small'.  |
 | `mediumAxis` | .mediumAxis      | Styles applied to the chart container when size='medium'. |
 | `largeAxis`  | .largeAxis       | Styles applied to the chart container when size='large'.  |

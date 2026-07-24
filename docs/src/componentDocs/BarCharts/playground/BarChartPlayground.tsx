@@ -13,16 +13,6 @@ import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
-    id: "legend",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
-  {
     id: "tooltip",
     type: "boolean",
     initialValue: true,
@@ -269,7 +259,6 @@ const inputConfig: InputConfig = [
 const BarChartPreview: PreviewComponent = ({ data }) => {
   const typedData = data as Record<string, any>;
   const {
-    legend,
     tooltip,
     size,
     yReferenceLineLabel,
@@ -357,7 +346,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
-        legend={legend}
         tooltip={tooltip}
         size={size}
         xReferenceLines={xReferenceLines}

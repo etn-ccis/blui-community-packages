@@ -23,7 +23,6 @@ const codeSnippet = `<BarChart
     barGap={6}
     gridLineCount={6}
     // Legend & tooltip
-    legend={true}
     legendType="interactive"
     tooltip={true}
     // Underlay

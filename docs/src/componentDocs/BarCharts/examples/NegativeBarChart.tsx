@@ -1,7 +1,7 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { NegativeBarChartExample } from "./NegativeBarChartExample";
+import NegativeBarChartDescription from "./NegativeBarChartDescription.mdx";
 
 const codeSnippet = `const data = [
   { name: "Mon", "EV Charger": -900 },
@@ -27,11 +27,7 @@ const codeSnippet = `const data = [
 export const NegativeBarChart = (): JSX.Element => (
   <Box>
     <NegativeBarChartExample />
-    <Box sx={{ pb: 2 }}>
-      This variant uses a dedicated dataset with one data key where all
-      <code> EV Charger </code>
-      values are negative.
-    </Box>
+    <NegativeBarChartDescription />
     <CodeBlock code={codeSnippet} language="jsx" dataLine="1-20" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}

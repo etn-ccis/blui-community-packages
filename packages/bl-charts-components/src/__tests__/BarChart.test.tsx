@@ -158,31 +158,26 @@ describe('BarChart — sizes', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — legend types', () => {
-    it('legend=false does not render legend', () => {
-        wrap(<BarChart {...twoBars} legend={false} />);
-        expect(screen.queryByText('Battery')).not.toBeInTheDocument();
-    });
-
-    it('legend=true with single bar does not render legend', () => {
-        wrap(<BarChart {...singleBar} legend />);
+    it('single bar does not render legend', () => {
+        wrap(<BarChart {...singleBar} />);
         // Legend only shows with 2+ bars
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=standard renders standard legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="standard" />);
+    it('two bars with legendType=standard renders standard legend', () => {
+        wrap(<BarChart {...twoBars} legendType="standard" />);
         expect(screen.getByText('Battery')).toBeInTheDocument();
         expect(screen.getByText('Solar')).toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=interactive renders checkbox legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
+    it('two bars with legendType=interactive renders checkbox legend', () => {
+        wrap(<BarChart {...twoBars} legendType="interactive" />);
         expect(screen.getByRole('group')).toBeInTheDocument();
         expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     });
 
     it('legendType=none does not render legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="none" />);
+        wrap(<BarChart {...twoBars} legendType="none" />);
         expect(screen.queryByText('Battery')).not.toBeInTheDocument();
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
@@ -194,7 +189,7 @@ describe('BarChart — legend types', () => {
 
 describe('BarChart — interactive legend', () => {
     it('clicking a checkbox toggles the bar visibility', () => {
-        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
+        wrap(<BarChart {...twoBars} legendType="interactive" />);
         const checkboxes = screen.getAllByRole('checkbox');
         expect(checkboxes[0]).toBeChecked();
 
@@ -431,7 +426,7 @@ describe('BarChart — custom classes and styles', () => {
     });
 
     it('applies classes.legend to legend container', () => {
-        const { container } = wrap(<BarChart {...twoBars} legend={true} classes={{ legend: 'custom-legend' }} />);
+        const { container } = wrap(<BarChart {...twoBars} classes={{ legend: 'custom-legend' }} />);
         expect(container.querySelector('.custom-legend')).toBeInTheDocument();
     });
 
@@ -439,7 +434,6 @@ describe('BarChart — custom classes and styles', () => {
         const { container } = wrap(
             <BarChart
                 {...twoBars}
-                legend={true}
                 classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }}
             />
         );
@@ -688,7 +682,7 @@ describe('BarChart — bar labels', () => {
                 { dataKey: 'Solar', fill: '#28a745', label: 'Solar Output' },
             ],
         };
-        wrap(<BarChart {...barsWithLabels} legend legendType="standard" />);
+        wrap(<BarChart {...barsWithLabels} legendType="standard" />);
         // Legend should display dataKey since our mock doesn't use labels
         expect(screen.getByText('Battery')).toBeInTheDocument();
     });

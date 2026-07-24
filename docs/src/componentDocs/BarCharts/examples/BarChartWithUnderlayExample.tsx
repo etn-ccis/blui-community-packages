@@ -24,7 +24,6 @@ export const BarChartWithUnderlayExample = (): JSX.Element => (
         />
       }
       tooltip
-      legend
     />
   </ExampleShowcase>
 );
