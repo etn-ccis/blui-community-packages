@@ -1,7 +1,6 @@
 import { ExampleShowcase } from "../../../shared";
 import {
   LineBarComposedChart,
-  dataVisLightPalette,
 } from "@blui-community/bl-charts-components";
 
 // Local data demonstrating dual Y-axis with different units per series
@@ -31,13 +30,11 @@ export const SimpleLineBarComposedChartExample = () => (
           dataKey: "Temperature",
           unit: "℃",
           yAxisId: "right",
-          stroke: dataVisLightPalette.sunset,
         },
         {
           dataKey: "Humidity",
           unit: "%",
           yAxisId: "right2",
-          stroke: dataVisLightPalette.citron,
         },
       ]}
       yAxisUnit="kWh"

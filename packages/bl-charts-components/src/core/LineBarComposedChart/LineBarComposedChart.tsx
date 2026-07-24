@@ -979,8 +979,10 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
           ? [2, 2, 0, 0]
           : [3, 3, 0, 0];
 
+    const totalSeriesCount = bars.length + lines.length;
+
     const [disable, setDisable] = useState<string[]>([]);
-    const [checked, setChecked] = useState(new Array(bars.length + lines.length).fill(true));
+    const [checked, setChecked] = useState(new Array(totalSeriesCount).fill(true));
     const [focusBar, setFocusBar] = useState<number | null>(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
@@ -1072,16 +1074,25 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     );
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
+
+    const getColorBySeriesIndex = (seriesIndex: number): string => colorPalette[seriesIndex % colorPalette.length];
+
+    const getBarColor = (bar: LineBarComposedChartBar, barIndex: number): string =>
+        bar.fill || bar.stroke || getColorBySeriesIndex(barIndex);
+
+    const getLineColor = (line: LineBarComposedChartLine, lineIndex: number): string =>
+        line.stroke || getColorBySeriesIndex(bars.length + lineIndex);
+
     // Build legend payload from both bars and lines
     // Only include ThresholdIcon for lines when using circle legend type
     const legendPayload = [
         ...bars.map((bar, index) => ({
             dataKey: bar.dataKey,
-            color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
+            color: getBarColor(bar, index),
             value: bar.dataKey,
         })),
         ...lines.map((line, index) => {
-            const lineColor = line.stroke || colorPalette[(bars.length + index) % colorPalette.length];
+            const lineColor = getLineColor(line, index);
             return {
                 dataKey: line.dataKey,
                 color: lineColor,
@@ -1092,7 +1103,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     ];
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
-    const showLegend = legend && bars.length + lines.length > 1 && legendType !== 'none';
+    const showLegend = legend && totalSeriesCount > 1 && legendType !== 'none';
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
@@ -1284,8 +1295,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                     const barRadius = isTopOfStack
                                         ? radiusArray
                                         : ([0, 0, 0, 0] as [number, number, number, number]);
-                                    const barFill =
-                                        bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+                                    const barFill = getBarColor(bar, originalIndex);
 
                                     const getStackOffsets = (
                                         payload: Record<string, unknown> | undefined
@@ -1376,9 +1386,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 .filter((line) => !_.includes(disable, line.dataKey))
                                 .map((line) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
-                                    const lineColor =
-                                        line.stroke ||
-                                        colorPalette[(bars.length + originalIndex) % colorPalette.length];
+                                    const lineColor = getLineColor(line, originalIndex);
 
                                     return (
                                         <Line

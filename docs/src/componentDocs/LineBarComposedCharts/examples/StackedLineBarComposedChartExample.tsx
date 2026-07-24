@@ -21,19 +21,17 @@ export const StackedLineBarComposedChartExample = (): JSX.Element => (
       bars={[
         {
           dataKey: "Legend1",
-          fill: dataVisLightPalette.primaryBlue,
           stackId: "stack1",
           unit: "kWh",
         },
         {
           dataKey: "Legend2",
-          fill: dataVisLightPalette.citron,
           stackId: "stack1",
           unit: "kWh",
         },
       ]}
       lines={[
-        { dataKey: "Legend3", stroke: dataVisLightPalette.sunset, unit: "W" , yAxisId: "right8" },
+        { dataKey: "Legend3", unit: "W" , yAxisId: "right8" },
       ]}
       tooltip={true}
       legend={true}
