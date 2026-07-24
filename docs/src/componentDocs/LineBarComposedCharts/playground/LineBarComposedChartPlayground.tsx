@@ -63,7 +63,6 @@ const chartData = [
 ];
 
 type LineBarComposedChartPlaygroundData = {
-  legend?: boolean;
   legendType?: "standard" | "interactive" | "none";
   tooltip?: boolean;
   size?: "small" | "medium" | "large";
@@ -95,16 +94,6 @@ const inputConfig: InputConfig = [
     ],
     defaultValue: "medium",
     category: "Required Props",
-  },
-  {
-    id: "legend",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
   },
   {
     id: "legendType",
@@ -271,7 +260,6 @@ const inputConfig: InputConfig = [
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
   const data = _data as unknown as LineBarComposedChartPlaygroundData;
   const {
-    legend,
     tooltip,
     size,
     yReferenceLineLabel,
@@ -349,7 +337,6 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         yAxisUnit="kWh"
         xReferenceLines={xReferenceLines}
         yReferenceLines={yReferenceLines}
-        legend={legend}
         tooltip={tooltip}
         size={size}
         showRightYAxis={showRightYAxis}

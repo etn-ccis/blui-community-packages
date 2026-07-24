@@ -7,16 +7,15 @@ const codeSnippet = `<LineBarComposedChart
     data={lineBarData}
     xAxisKey="name"
     bars={[
-      { dataKey: "Consumption", unit: "kWh", fill: "#005EB8" }
+      { dataKey: "Consumption", unit: "kWh" }
     ]}
     lines={[
-      { dataKey: "Temperature", unit: "℃", yAxisId: "right", stroke: "#E2721A" },
-      { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: "#00A651" }
+      { dataKey: "Temperature", unit: "℃", yAxisId: "right" },
+      { dataKey: "Humidity", unit: "%", yAxisId: "right2" }
     ]}
     yAxisUnit="kWh"
     showRightYAxis={true}
     tooltip={true}
-    legend={true}
     size="large"
 />`;
 

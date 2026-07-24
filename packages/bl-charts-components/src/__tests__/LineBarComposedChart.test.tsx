@@ -148,27 +148,27 @@ describe('LineBarComposedChart — sizes', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — legend types', () => {
-    it('legend=false does not render legend labels', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={false} />);
+    it('legendType=none does not render legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="none" />);
         expect(screen.queryByText('usage')).not.toBeInTheDocument();
         expect(screen.queryByText('cost')).not.toBeInTheDocument();
         expect(screen.queryByText('temperature')).not.toBeInTheDocument();
     });
 
-    it('legend=true with legendType=standard renders legend labels', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="standard" />);
+    it('legendType=standard renders legend labels', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="standard" />);
         expect(screen.getByText('usage')).toBeInTheDocument();
         expect(screen.getByText('cost')).toBeInTheDocument();
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
-    it('legend=true with legendType=interactive renders a checkbox per series', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+    it('legendType=interactive renders a checkbox per series', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
     });
 
     it('legendType=none does not render legend labels', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="none" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="none" />);
         expect(screen.queryByText('usage')).not.toBeInTheDocument();
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
@@ -180,12 +180,12 @@ describe('LineBarComposedChart — legend types', () => {
 
 describe('LineBarComposedChart — interactive legend', () => {
     it('checkboxes are checked by default', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         screen.getAllByRole('checkbox').forEach((cb) => expect(cb).toBeChecked());
     });
 
     it('unchecking a bar series removes its bar from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         expect(screen.getAllByTestId('recharts-bar')).toHaveLength(2);
 
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -195,7 +195,7 @@ describe('LineBarComposedChart — interactive legend', () => {
     });
 
     it('unchecking a line series removes its line from the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         expect(screen.getByTestId('recharts-line')).toBeInTheDocument();
 
         // The line checkbox is the third one (after 2 bars)
@@ -409,7 +409,6 @@ describe('LineBarComposedChart — custom classes', () => {
         const { container } = wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                legend={true}
                 classes={{
                     legend: 'custom-legend',
                     legendItem: 'custom-legend-item',
@@ -504,7 +503,7 @@ describe('LineBarComposedChart — sx and style props', () => {
 
 describe('LineBarComposedChart — re-enabling series', () => {
     it('re-checking a bar series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
 
         // Uncheck first bar
         fireEvent.click(screen.getAllByRole('checkbox')[0]);
@@ -516,7 +515,7 @@ describe('LineBarComposedChart — re-enabling series', () => {
     });
 
     it('re-checking a line series adds it back to the chart', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legend={true} legendType="interactive" />);
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
 
         // Uncheck the line
         fireEvent.click(screen.getAllByRole('checkbox')[2]);
@@ -723,7 +722,6 @@ describe('LineBarComposedChart — complex configurations', () => {
             lines: [{ dataKey: 'temperature', stroke: '#f0ad4e', yAxisId: 'right' }],
             showRightYAxis: true,
             tooltip: true,
-            legend: true,
             threshold: 50,
             yAxisUnit: 'kWh',
         };
@@ -742,7 +740,6 @@ describe('LineBarComposedChart — complex configurations', () => {
             yAxisUnit: 'kWh',
             yAxisUnitPrefix: true,
             tooltip: true,
-            legend: true,
             legendType: 'interactive',
             size: 'large',
             xReferenceLines: [{ value: 'Feb', label: 'X Ref', style: 'chip' }],
@@ -783,20 +780,20 @@ describe('LineBarComposedChart — reference line chip style', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — single series legend', () => {
-    it('does not show legend with single bar even if legend=true', () => {
-        wrap(<LineBarComposedChart {...singleBar} legend={true} />);
+    it('does not show legend with single bar', () => {
+        wrap(<LineBarComposedChart {...singleBar} />);
         // Legend should not show for single series
         expect(screen.queryByText('usage')).not.toBeInTheDocument();
     });
 
-    it('does not show legend with single line even if legend=true', () => {
-        wrap(<LineBarComposedChart {...singleLine} legend={true} />);
+    it('does not show legend with single line', () => {
+        wrap(<LineBarComposedChart {...singleLine} />);
         // Legend should not show for single series
         expect(screen.queryByText('temperature')).not.toBeInTheDocument();
     });
 
     it('shows legend when there is 1 bar and 1 line (2 total series)', () => {
-        wrap(<LineBarComposedChart {...barAndLine} legend={true} />);
+        wrap(<LineBarComposedChart {...barAndLine} />);
         expect(screen.getByText('usage')).toBeInTheDocument();
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
