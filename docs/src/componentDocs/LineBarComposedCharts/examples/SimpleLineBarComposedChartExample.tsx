@@ -24,7 +24,6 @@ export const SimpleLineBarComposedChartExample = () => (
         {
           dataKey: "Consumption",
           unit: "kWh",
-          fill: dataVisLightPalette.primaryBlue,
         },
       ]}
       lines={[

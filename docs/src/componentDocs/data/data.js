@@ -1,5 +1,12 @@
 export const data = [
   {
+    name: "Sun",
+    Battery: 3490,
+    "EV Charger": 4300,
+    Battery1: 2100,
+    "EV Charger1": -2300,
+  },
+  {
     name: "Mon",
     Battery: 4000,
     "EV Charger": 2400,
@@ -40,12 +47,5 @@ export const data = [
     "EV Charger": 3800,
     Battery1: 2500,
     "EV Charger1": -1235,
-  },
-  {
-    name: "Sun",
-    Battery: 3490,
-    "EV Charger": 4300,
-    Battery1: 2100,
-    "EV Charger1": -2300,
   },
 ];
