@@ -23,6 +23,26 @@ export type ChartUnderlayProps = {
     upperIcon?: JSX.Element;
 };
 
+export type BarChartUnderlayProps = {
+    // Orientation of the BarChart itself
+    chartOrientation?: 'horizontal' | 'vertical';
+
+    // Direction of the threshold bands
+    orientation: 'horizontal' | 'vertical';
+
+    // The two boundary values that define the three zones
+    thresholds: Array<number | string>;
+
+    // Icon for the first zone (below the first threshold / before the first boundary)
+    lowerIcon?: JSX.Element;
+
+    // Icon for the middle zone (between the two thresholds)
+    middleIcon?: JSX.Element;
+
+    // Icon for the last zone (above the second threshold / after the second boundary)
+    upperIcon?: JSX.Element;
+};
+
 // Builds the small icon shown in a zone's top-left corner
 const iconLabel =
     (color: string, icon: JSX.Element) =>
@@ -42,19 +62,24 @@ const iconLabel =
         </foreignObject>
     );
 
-// Builds the recharts <ReferenceArea> bands for a chart underlay
-export const renderChartUnderlay = ({
+const renderAreas = ({
+    axis,
     orientation,
-    thresholds,
+    first,
+    second,
     lowerIcon,
     middleIcon,
     upperIcon,
-}: ChartUnderlayProps): JSX.Element => {
-    const [first, second] = thresholds;
-
-    if (first === undefined || second === undefined) return <></>;
-
-    if (orientation === 'horizontal') {
+}: {
+    axis: 'x' | 'y';
+    orientation: 'horizontal' | 'vertical';
+    first: number | string;
+    second: number | string;
+    lowerIcon?: JSX.Element;
+    middleIcon?: JSX.Element;
+    upperIcon?: JSX.Element;
+}): JSX.Element => {
+    if (axis === 'y') {
         return (
             <>
                 <ReferenceArea
@@ -80,30 +105,107 @@ export const renderChartUnderlay = ({
         );
     }
 
+    const isVerticalUnderlay = orientation === 'vertical';
+
     return (
         <>
             <ReferenceArea
-                fill="rgba(85, 144, 239, 0.10)"
+                fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#CA3C3D1A'}
                 fillOpacity="1"
                 x2={first}
-                label={iconLabel('#005EB8', upperIcon ?? <NightlightRound fontSize="small" />)}
+                label={iconLabel(
+                    isVerticalUnderlay ? '#005EB8' : '#CA3C3D',
+                    upperIcon ??
+                        (isVerticalUnderlay ? (
+                            <NightlightRound fontSize="small" />
+                        ) : (
+                            <NotificationImportant fontSize="small" />
+                        ))
+                )}
             />
             <ReferenceArea
-                fill="rgba(242, 183, 65, 0.10)"
+                fill={isVerticalUnderlay ? 'rgba(242, 183, 65, 0.10)' : '#F0CB2F1A'}
                 fillOpacity="1"
                 x1={first}
                 x2={second}
-                label={iconLabel('#F0A920', middleIcon ?? <WbSunny fontSize="small" />)}
+                label={iconLabel(
+                    isVerticalUnderlay ? '#F0A920' : '#F0CB2F',
+                    middleIcon ?? (isVerticalUnderlay ? <WbSunny fontSize="small" /> : <Warning fontSize="small" />)
+                )}
             />
             <ReferenceArea
-                fill="rgba(85, 144, 239, 0.10)"
+                fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#39B6201A'}
                 fillOpacity="1"
                 x1={second}
-                label={iconLabel('#005EB8', lowerIcon ?? <NightlightRound fontSize="small" />)}
+                label={iconLabel(
+                    isVerticalUnderlay ? '#005EB8' : '#39B620',
+                    lowerIcon ??
+                        (isVerticalUnderlay ? <NightlightRound fontSize="small" /> : <CheckCircle fontSize="small" />)
+                )}
             />
         </>
     );
 };
 
-// Declarative configuration element for a LineChart underlay
+// Builds the recharts <ReferenceArea> bands for generic chart underlay usage.
+export const renderChartUnderlay = ({
+    orientation,
+    thresholds,
+    lowerIcon,
+    middleIcon,
+    upperIcon,
+}: ChartUnderlayProps): JSX.Element => {
+    const [first, second] = thresholds;
+
+    if (first === undefined || second === undefined) return <></>;
+
+    return renderAreas({
+        axis: orientation === 'horizontal' ? 'y' : 'x',
+        orientation,
+        first,
+        second,
+        lowerIcon,
+        middleIcon,
+        upperIcon,
+    });
+};
+
+// Builds underlay bands for BarChart by resolving axis from both chart and underlay orientation.
+// This avoids overlap in `orientation="horizontal"` charts using a vertical underlay.
+export const renderBarChartUnderlay = ({
+    chartOrientation = 'vertical',
+    orientation,
+    thresholds,
+    lowerIcon,
+    middleIcon,
+    upperIcon,
+}: BarChartUnderlayProps): JSX.Element => {
+    const [first, second] = thresholds;
+
+    if (first === undefined || second === undefined) return <></>;
+
+    const axis: 'x' | 'y' =
+        chartOrientation === 'vertical'
+            ? orientation === 'vertical'
+                ? 'x'
+                : 'y'
+            : orientation === 'vertical'
+              ? 'y'
+              : 'x';
+
+    return renderAreas({
+        axis,
+        orientation,
+        first,
+        second,
+        lowerIcon,
+        middleIcon,
+        upperIcon,
+    });
+};
+
+// Declarative configuration element for generic charts
 export const ChartUnderlay = (props: ChartUnderlayProps): JSX.Element => renderChartUnderlay(props);
+
+// Declarative configuration element specifically for BarChart
+export const BarChartUnderlay = (props: BarChartUnderlayProps): JSX.Element => renderBarChartUnderlay(props);

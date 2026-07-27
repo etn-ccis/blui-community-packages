@@ -28,7 +28,7 @@ import {
 } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
-import { renderChartUnderlay } from '../../components';
+import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
     const { classes } = ownerState;
@@ -1203,7 +1203,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        {underlay && renderChartUnderlay(underlay.props)}
+                        {underlay &&
+                            renderBarChartUnderlay({
+                                ...underlay.props,
+                                chartOrientation: underlay.props.chartOrientation ?? orientation,
+                            })}
                         <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}

@@ -1,6 +1,6 @@
 import { SxProps, Theme } from '@mui/material';
 import { BarChartClasses } from './BarChartClasses';
-import { ChartUnderlayProps } from '../../components';
+import type { BarChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
 
 /**
  * Base type for bar chart data items.
@@ -246,8 +246,8 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     threshold?: number;
     /** @deprecated Use thresholds instead */
     thresholdColor?: string;
-    /** Custom underlay element rendered behind chart data (LineChart-compatible API). */
-    underlay?: React.ReactElement<ChartUnderlayProps>;
+    /** Custom underlay element rendered behind chart data (BarChart-specific API). */
+    underlay?: React.ReactElement<BarChartUnderlayProps>;
     /** Gap between bars in a paired/grouped bar chart (default: 4) */
     barGap?: number;
     /** Width of each bar in pixels (default: 24) */
