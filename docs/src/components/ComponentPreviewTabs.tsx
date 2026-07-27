@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SxProps, Theme, useTheme } from "@mui/material/styles";
 import { TabPanel } from "./TabPanel";
+import { ChartSectionBanner } from "../shared";
 
 const hidePlaygroundTabs = ["test"];
 
@@ -59,6 +60,9 @@ const tabPanelContentStyles: SxProps<Theme> = {
 
 const outletContainerStyles = {
   pb: 6,
+  "& > :first-of-type": {
+    marginTop: "0 !important",
+  },
 };
 
 const playgroundContentStyles = {
@@ -76,7 +80,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
 
   const theme = useTheme();
   const handleChange = (
-    event: React.SyntheticEvent,
+    _event: React.SyntheticEvent,
     newValue: number,
   ): void => {
     navigate(
@@ -148,6 +152,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
             },
           }}
         >
+          <ChartSectionBanner />
           <Box sx={outletContainerStyles}>
             <Outlet />
           </Box>
@@ -163,14 +168,29 @@ export const ComponentPreviewTabs = (): JSX.Element => {
             },
           }}
         >
+          <ChartSectionBanner />
           <Box sx={outletContainerStyles}>
             <Outlet />
           </Box>
         </Box>
       </TabPanel>
       <TabPanel value={value} index={2}>
-        <Box sx={[playgroundContentStyles]}>
-          <Outlet />
+        <Box
+          sx={{
+            ...playgroundContentStyles,
+            flexDirection: "column",
+          }}
+        >
+          <Box
+            sx={{
+              flex: 1,
+              "& > :first-of-type": {
+                marginTop: "0 !important",
+              },
+            }}
+          >
+            <Outlet />
+          </Box>
         </Box>
       </TabPanel>
     </>
