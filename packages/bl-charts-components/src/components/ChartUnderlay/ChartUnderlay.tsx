@@ -144,6 +144,72 @@ const renderAreas = ({
     );
 };
 
+const renderBarChartAreas = ({
+    axis,
+    first,
+    second,
+    lowerIcon,
+    middleIcon,
+    upperIcon,
+}: {
+    axis: 'x' | 'y';
+    first: number | string;
+    second: number | string;
+    lowerIcon?: JSX.Element;
+    middleIcon?: JSX.Element;
+    upperIcon?: JSX.Element;
+}): JSX.Element => {
+    if (axis === 'y') {
+        return (
+            <>
+                <ReferenceArea
+                    fill="#CA3C3D1A"
+                    fillOpacity="1"
+                    y2={second}
+                    label={iconLabel('#CA3C3D', upperIcon ?? <NotificationImportant fontSize="small" />)}
+                />
+                <ReferenceArea
+                    fill="#F0CB2F1A"
+                    fillOpacity="1"
+                    y1={first}
+                    y2={second}
+                    label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
+                />
+                <ReferenceArea
+                    fill="#39B6201A"
+                    fillOpacity="1"
+                    y1={first}
+                    label={iconLabel('#39B620', lowerIcon ?? <CheckCircle fontSize="small" />)}
+                />
+            </>
+        );
+    }
+
+    return (
+        <>
+            <ReferenceArea
+                fill="#39B6201A"
+                fillOpacity="1"
+                x2={first}
+                label={iconLabel('#39B620', upperIcon ?? <CheckCircle fontSize="small" />)}
+            />
+            <ReferenceArea
+                fill="#F0CB2F1A"
+                fillOpacity="1"
+                x1={first}
+                x2={second}
+                label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
+            />
+            <ReferenceArea
+                fill="#CA3C3D1A"
+                fillOpacity="1"
+                x1={second}
+                label={iconLabel('#CA3C3D', lowerIcon ?? <NotificationImportant fontSize="small" />)}
+            />
+        </>
+    );
+};
+
 // Builds the recharts <ReferenceArea> bands for generic chart underlay usage.
 export const renderChartUnderlay = ({
     orientation,
@@ -179,9 +245,8 @@ export const renderBarChartUnderlay = ({
 
     if (first === undefined || second === undefined) return <></>;
 
-    return renderAreas({
+    return renderBarChartAreas({
         axis: orientation === 'horizontal' ? 'y' : 'x',
-        orientation,
         first,
         second,
         lowerIcon,
