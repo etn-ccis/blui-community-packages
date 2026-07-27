@@ -1,4 +1,4 @@
-export const DRAWER_WIDTH = 300;
+export const DRAWER_WIDTH = 332;
 
 export const DEMO_WIDTH = 700;
 
@@ -21,3 +21,6 @@ export const REGULAR_WIDTH_STYLE = {
 };
 
 export const DOCS_BRANCH = import.meta.env.REACT_APP_BRANCH || "master"; // default to master if there is no value
+
+export const BANNER_MESSAGE =
+  "Chart components and documentation in this section are currently under active development. Some features may be incomplete or subject to change during the Alpha/Beta phase.";
