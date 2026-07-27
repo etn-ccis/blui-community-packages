@@ -324,6 +324,16 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         ]
       : undefined;
 
+  // Give horizontal layouts extra vertical space so underlay icons are not obscured by top grouped bars.
+  const horizontalChartHeight =
+    orientation === "horizontal"
+      ? size === "large"
+        ? 700
+        : size === "medium"
+          ? 440
+          : 320
+      : undefined;
+
   const underlay =
     underlayOrientation &&
     underlayThresholdOne !== "" &&
@@ -353,7 +363,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     ) : undefined;
 
   return (
-    <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
+    <Box sx={{ alignItems: "center", ml: 4, mt: 4 }}>
       <BarChart
         data={showEmptyState ? [] : chartData}
         bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
@@ -366,6 +376,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitPrefix={yAxisUnitPrefix}
         orientation={orientation}
         legendType={legendType}
+        chartHeight={horizontalChartHeight}
         thresholds={
           threshold !== undefined && threshold !== null && threshold !== ""
             ? [
