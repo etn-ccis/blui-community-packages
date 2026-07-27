@@ -10,7 +10,10 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
-import { BarChart, BarChartUnderlay } from "@blui-community/bl-charts-components";
+import {
+  BarChart,
+  BarChartUnderlay,
+} from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
   {
@@ -325,30 +328,33 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     underlayThresholdOne !== "" &&
     underlayThresholdOne !== undefined &&
     underlayThresholdTwo !== "" &&
-    underlayThresholdTwo !== undefined ? (
-      (() => {
-        const resolvedOrientation =
-          orientation === "horizontal" || orientation === "vertical"
-            ? orientation
-            : "vertical";
-        const underlayOrientation =
-          resolvedOrientation === "horizontal" ? "vertical" : "horizontal";
+    underlayThresholdTwo !== undefined
+      ? (() => {
+          const resolvedOrientation =
+            orientation === "horizontal" || orientation === "vertical"
+              ? orientation
+              : "vertical";
+          const underlayOrientation =
+            resolvedOrientation === "horizontal" ? "vertical" : "horizontal";
 
-        const thresholds =
-          resolvedOrientation === "horizontal"
-            ? underlayOrientation === "vertical"
-              ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-              : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-            : underlayOrientation === "horizontal"
-              ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-              : [String(underlayThresholdOne), String(underlayThresholdTwo)];
+          const thresholds =
+            resolvedOrientation === "horizontal"
+              ? underlayOrientation === "vertical"
+                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+                : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+              : underlayOrientation === "horizontal"
+                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+                : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
-        return React.createElement(BarChartUnderlay as React.ComponentType<any>, {
-          orientation: underlayOrientation as "horizontal" | "vertical",
-          thresholds,
-        });
-      })()
-    ) : undefined;
+          return React.createElement(
+            BarChartUnderlay as React.ComponentType<any>,
+            {
+              orientation: underlayOrientation as "horizontal" | "vertical",
+              thresholds,
+            },
+          );
+        })()
+      : undefined;
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 4 }}>

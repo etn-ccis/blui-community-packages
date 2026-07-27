@@ -1,7 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import {
-  LineBarComposedChart,
-} from "@blui-community/bl-charts-components";
+import { LineBarComposedChart } from "@blui-community/bl-charts-components";
 
 // Local data demonstrating dual Y-axis with different units per series
 const lineBarData = [

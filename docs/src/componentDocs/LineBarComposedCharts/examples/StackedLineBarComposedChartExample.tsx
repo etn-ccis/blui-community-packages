@@ -30,14 +30,11 @@ export const StackedLineBarComposedChartExample = (): JSX.Element => (
           unit: "kWh",
         },
       ]}
-      lines={[
-        { dataKey: "Legend3", unit: "W" , yAxisId: "right8" },
-      ]}
+      lines={[{ dataKey: "Legend3", unit: "W", yAxisId: "right8" }]}
       tooltip={true}
       legendType="standard"
       size="large"
       showRightYAxis={true}
-
     />
   </ExampleShowcase>
 );

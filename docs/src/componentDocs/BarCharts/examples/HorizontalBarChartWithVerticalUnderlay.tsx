@@ -22,7 +22,8 @@ export const HorizontalBarChartWithVerticalUnderlay = (): JSX.Element => (
   <Box>
     <HorizontalBarChartWithVerticalUnderlayExample />
     <Box sx={{ pb: 2 }}>
-      This example uses <b>orientation</b>=<b>"horizontal"</b> on <b>BarChart</b>
+      This example uses <b>orientation</b>=<b>"horizontal"</b> on{" "}
+      <b>BarChart</b>
       and <b>orientation</b>=<b>"vertical"</b> on <b>BarChartUnderlay</b>.
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="8-11" />

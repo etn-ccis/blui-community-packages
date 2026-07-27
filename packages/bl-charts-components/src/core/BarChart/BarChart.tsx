@@ -28,8 +28,7 @@ import {
 } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
-import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
-import type { BarChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
+import { renderBarChartUnderlay, type BarChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
     const { classes } = ownerState;
