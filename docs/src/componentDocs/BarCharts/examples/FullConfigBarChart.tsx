@@ -5,9 +5,7 @@ import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
 const codeSnippet = `<BarChart
     // Data configuration
     data={data}
-    bars={[
-        { dataKey: "Battery", label: "Battery Usage" },
-    ]}
+    bars={[{ dataKey: "Battery", label: "Battery Usage" }]}
     xAxisKey="name"
     // Y-axis formatting
     yAxisUnit="kWh"
@@ -26,7 +24,9 @@ const codeSnippet = `<BarChart
     legendType="interactive"
     tooltip={true}
     // Underlay
-    underlay={<ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />}
+    underlay={
+      <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+    }
     // Reference lines
     xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
     yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}

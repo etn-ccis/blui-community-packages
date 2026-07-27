@@ -3,19 +3,20 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BarChartWithThresholdZonesExample } from "./BarChartWithThresholdZonesExample";
 
 const codeSnippet = `<BarChart
+    size="large"
     data={data}
     xAxisKey="name"
     yAxisUnit="W"
     bars={[{ dataKey: "Battery" }]}
-  underlay={
-    <BarChartUnderlay
-      orientation="horizontal"
-      thresholds={[2000, 3000]}
-      lowerIcon={<CheckCircleIcon />}
-      middleIcon={<WarningIcon />}
-      upperIcon={<NotificationImportantIcon />}
-    />
-  }
+    underlay={
+      <BarChartUnderlay
+        orientation="horizontal"
+        thresholds={[2000, 3000]}
+        lowerIcon={<CheckCircleIcon fontSize="small" />}
+        middleIcon={<WarningIcon fontSize="small" />}
+        upperIcon={<NotificationImportantIcon fontSize="small" />}
+      />
+    }
     tooltip
     legend
 />`;

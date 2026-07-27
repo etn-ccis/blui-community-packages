@@ -6,12 +6,16 @@ import PairedBarChartDescription from "./PairedBarChartDescription.mdx";
 const codeSnippet = `<BarChart
     data={data}
     bars={[
-        { dataKey: "Battery", stackId: "a" },
-        { dataKey: "EV Charger", stroke: dataVisLightPalette.citron, stackId: "b" },
+      { dataKey: "Battery", stackId: "a" },
+      {
+        dataKey: "EV Charger",
+        stroke: dataVisLightPalette.citron,
+        stackId: "b",
+      },
     ]}
-  size="large"
-  xAxisKey="name"
-  yAxisUnit="W"
+    size="large"
+    xAxisKey="name"
+    yAxisUnit="W"
     barGap={4}
     tooltip
 />`;

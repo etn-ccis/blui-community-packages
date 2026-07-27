@@ -10,7 +10,7 @@ const codeSnippet = `const data = [
   { name: "Wed", "EV Charger": -800 },
   { name: "Thu", "EV Charger": -1500 },
   { name: "Fri", "EV Charger": -1100 },
-  { name: "Sat", "EV Charger": -700 },
+  { name: "Sat", "EV Charger": -70 },
 ];
 
 <BarChart
@@ -18,9 +18,7 @@ const codeSnippet = `const data = [
   xAxisKey="name"
   yAxisUnit="W"
   size="large"
-  bars={[
-    { dataKey: "EV Charger", label: "EV Charger (Negative)" },
-  ]}
+  bars={[{ dataKey: "EV Charger", label: "EV Charger (Negative)" }]}
   tooltip
 />`;
 
