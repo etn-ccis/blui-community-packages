@@ -24,9 +24,6 @@ export type ChartUnderlayProps = {
 };
 
 export type BarChartUnderlayProps = {
-    // Orientation of the BarChart itself
-    chartOrientation?: 'horizontal' | 'vertical';
-
     // Direction of the threshold bands
     orientation: 'horizontal' | 'vertical';
 
@@ -170,10 +167,8 @@ export const renderChartUnderlay = ({
     });
 };
 
-// Builds underlay bands for BarChart by resolving axis from both chart and underlay orientation.
-// This avoids overlap in `orientation="horizontal"` charts using a vertical underlay.
+// Builds underlay bands for BarChart based on underlay orientation.
 export const renderBarChartUnderlay = ({
-    chartOrientation = 'vertical',
     orientation,
     thresholds,
     lowerIcon,
@@ -184,17 +179,8 @@ export const renderBarChartUnderlay = ({
 
     if (first === undefined || second === undefined) return <></>;
 
-    const axis: 'x' | 'y' =
-        chartOrientation === 'vertical'
-            ? orientation === 'vertical'
-                ? 'x'
-                : 'y'
-            : orientation === 'vertical'
-              ? 'y'
-              : 'x';
-
     return renderAreas({
-        axis,
+        axis: orientation === 'horizontal' ? 'y' : 'x',
         orientation,
         first,
         second,

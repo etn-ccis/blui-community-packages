@@ -190,22 +190,6 @@ const inputConfig: InputConfig = [
     category: "Other Configuration",
   },
   {
-    id: "underlayChartOrientation",
-    type: "select",
-    typeLabel: `'match', 'horizontal', 'vertical'`,
-    description:
-      "Override chartOrientation used by BarChartUnderlay (match uses chart orientation)",
-    required: false,
-    options: [
-      { label: "match chart", value: "match" },
-      { label: "horizontal", value: "horizontal" },
-      { label: "vertical", value: "vertical" },
-    ],
-    initialValue: "match",
-    defaultValue: "match",
-    category: "Other Configuration",
-  },
-  {
     id: "underlayThresholdOne",
     type: "string",
     typeLabel: "number | string",
@@ -290,7 +274,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     threshold,
     thresholdColor,
     underlayOrientation,
-    underlayChartOrientation,
     underlayThresholdOne,
     underlayThresholdTwo,
     barGap,
@@ -348,16 +331,13 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     underlayThresholdTwo !== "" &&
     underlayThresholdTwo !== undefined ? (
       (() => {
-        const resolvedChartOrientation =
-          underlayChartOrientation === "horizontal" ||
-          underlayChartOrientation === "vertical"
-            ? underlayChartOrientation
-            : orientation === "horizontal" || orientation === "vertical"
-              ? orientation
-              : "vertical";
+        const resolvedOrientation =
+          orientation === "horizontal" || orientation === "vertical"
+            ? orientation
+            : "vertical";
 
         const thresholds =
-          resolvedChartOrientation === "horizontal"
+          resolvedOrientation === "horizontal"
             ? underlayOrientation === "vertical"
               ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
               : [String(underlayThresholdOne), String(underlayThresholdTwo)]
@@ -366,7 +346,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
               : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
         return React.createElement(BarChartUnderlay as React.ComponentType<any>, {
-          chartOrientation: resolvedChartOrientation,
           orientation: underlayOrientation as "horizontal" | "vertical",
           thresholds,
         });
@@ -479,19 +458,8 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       data.underlayThresholdOne !== undefined &&
       data.underlayThresholdTwo !== "" &&
       data.underlayThresholdTwo !== undefined
-        ? `underlay={<BarChartUnderlay chartOrientation="${
-            data.underlayChartOrientation === "horizontal" ||
-            data.underlayChartOrientation === "vertical"
-              ? data.underlayChartOrientation
-              : data.orientation === "horizontal" ||
-                  data.orientation === "vertical"
-                ? data.orientation
-              : "vertical"
-          }" orientation="${data.underlayOrientation}" thresholds={[${
-            (data.underlayChartOrientation === "horizontal" ||
-              data.underlayChartOrientation === "vertical"
-              ? data.underlayChartOrientation
-              : data.orientation) === "horizontal"
+        ? `underlay={<BarChartUnderlay orientation="${data.underlayOrientation}" thresholds={[${
+            data.orientation === "horizontal"
               ? data.underlayOrientation === "vertical"
                 ? `${Number(data.underlayThresholdOne)}, ${Number(
                     data.underlayThresholdTwo,
@@ -542,7 +510,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "threshold",
         "thresholdColor",
         "underlayOrientation",
-        "underlayChartOrientation",
         "underlayThresholdOne",
         "underlayThresholdTwo",
       ],

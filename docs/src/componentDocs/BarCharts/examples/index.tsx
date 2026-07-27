@@ -7,6 +7,5 @@ export * from "./RefLineBarChart";
 export * from "./FullConfigBarChart";
 export * from "./BarChartWithThreshold";
 export * from "./BarChartWithUnderlay";
-export * from "./HorizontalBarChartWithVerticalChartOrientationUnderlay";
 export * from "./EmptyStateBarChart";
 export * from "./NegativeBarChart";
