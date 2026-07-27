@@ -1238,6 +1238,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 <YAxis
                                     type="category"
                                     dataKey={xAxisKey}
+                                    reversed
                                     axisLine={false}
                                     tickLine={false}
                                     interval={0}
