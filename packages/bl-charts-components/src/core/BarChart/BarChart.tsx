@@ -28,7 +28,7 @@ import {
 } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
-import { renderBarChartUnderlay, type BarChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
+import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
     const { classes } = ownerState;
@@ -1061,20 +1061,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
         [resolvedThresholds, underlay]
     );
 
-    const normalizedUnderlayProps = React.useMemo<BarChartUnderlayProps | undefined>(() => {
-        if (!underlay) {
-            return undefined;
-        }
-
-        const enforcedOrientation: 'horizontal' | 'vertical' = isHorizontal ? 'vertical' : 'horizontal';
-
-        return {
-            ...underlay.props,
-            // Keep underlay perpendicular to chart orientation for predictable axis mapping.
-            orientation: enforcedOrientation,
-        };
-    }, [underlay, isHorizontal]);
-
     // Early return for empty data (after hooks to satisfy rules of hooks)
     if (!data || data.length === 0) {
         return (
@@ -1217,7 +1203,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        {normalizedUnderlayProps && renderBarChartUnderlay(normalizedUnderlayProps)}
+                        {underlay && renderBarChartUnderlay({ ...underlay.props })}
                         <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}

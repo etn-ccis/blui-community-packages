@@ -181,6 +181,20 @@ const inputConfig: InputConfig = [
     initialValue: "#CA3C3D",
   },
   {
+    id: "underlayOrientation",
+    type: "select",
+    typeLabel: `'horizontal', 'vertical'`,
+    description: "The orientation of underlay threshold bands",
+    required: false,
+    options: [
+      { label: "horizontal", value: "horizontal" },
+      { label: "vertical", value: "vertical" },
+    ],
+    initialValue: "horizontal",
+    defaultValue: "horizontal",
+    category: "Other Configuration",
+  },
+  {
     id: "underlayThresholdOne",
     type: "string",
     typeLabel: "number | string",
@@ -264,6 +278,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     legendType,
     threshold,
     thresholdColor,
+    underlayOrientation,
     underlayThresholdOne,
     underlayThresholdTwo,
     barGap,
@@ -325,6 +340,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
       : undefined;
 
   const underlay =
+    (underlayOrientation === "horizontal" || underlayOrientation === "vertical") &&
     underlayThresholdOne !== "" &&
     underlayThresholdOne !== undefined &&
     underlayThresholdTwo !== "" &&
@@ -334,22 +350,25 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
             orientation === "horizontal" || orientation === "vertical"
               ? orientation
               : "vertical";
-          const underlayOrientation =
-            resolvedOrientation === "horizontal" ? "vertical" : "horizontal";
+          const resolvedUnderlayOrientation =
+            underlayOrientation === "horizontal" || underlayOrientation === "vertical"
+              ? underlayOrientation
+              : "horizontal";
 
           const thresholds =
             resolvedOrientation === "horizontal"
-              ? underlayOrientation === "vertical"
+              ? resolvedUnderlayOrientation === "vertical"
                 ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
                 : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-              : underlayOrientation === "horizontal"
+              : resolvedUnderlayOrientation === "horizontal"
                 ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
                 : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
           return React.createElement(
             BarChartUnderlay as React.ComponentType<any>,
             {
-              orientation: underlayOrientation as "horizontal" | "vertical",
+              orientation:
+                resolvedUnderlayOrientation as "horizontal" | "vertical",
               thresholds,
             },
           );
@@ -458,20 +477,30 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
+      (data.underlayOrientation === "horizontal" ||
+        data.underlayOrientation === "vertical") &&
       data.underlayThresholdOne !== "" &&
       data.underlayThresholdOne !== undefined &&
       data.underlayThresholdTwo !== "" &&
       data.underlayThresholdTwo !== undefined
         ? `underlay={<BarChartUnderlay orientation="${
-            data.orientation === "horizontal" ? "vertical" : "horizontal"
+            data.underlayOrientation
           }" thresholds={[${
             data.orientation === "horizontal"
-              ? `${Number(data.underlayThresholdOne)}, ${Number(
-                  data.underlayThresholdTwo,
-                )}`
-              : `"${String(data.underlayThresholdOne)}", "${String(
-                  data.underlayThresholdTwo,
-                )}"`
+              ? data.underlayOrientation === "vertical"
+                ? `${Number(data.underlayThresholdOne)}, ${Number(
+                    data.underlayThresholdTwo,
+                  )}`
+                : `"${String(data.underlayThresholdOne)}", "${String(
+                    data.underlayThresholdTwo,
+                  )}"`
+              : data.underlayOrientation === "horizontal"
+                ? `${Number(data.underlayThresholdOne)}, ${Number(
+                    data.underlayThresholdTwo,
+                  )}`
+                : `"${String(data.underlayThresholdOne)}", "${String(
+                    data.underlayThresholdTwo,
+                  )}"`
           }]} />}`
         : ""
     }
@@ -507,6 +536,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineStyle",
         "threshold",
         "thresholdColor",
+        "underlayOrientation",
         "underlayThresholdOne",
         "underlayThresholdTwo",
       ],
