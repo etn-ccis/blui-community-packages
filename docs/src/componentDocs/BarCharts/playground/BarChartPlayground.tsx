@@ -340,7 +340,8 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
       : undefined;
 
   const underlay =
-    (underlayOrientation === "horizontal" || underlayOrientation === "vertical") &&
+    (underlayOrientation === "horizontal" ||
+      underlayOrientation === "vertical") &&
     underlayThresholdOne !== "" &&
     underlayThresholdOne !== undefined &&
     underlayThresholdTwo !== "" &&
@@ -351,7 +352,8 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
               ? orientation
               : "vertical";
           const resolvedUnderlayOrientation =
-            underlayOrientation === "horizontal" || underlayOrientation === "vertical"
+            underlayOrientation === "horizontal" ||
+            underlayOrientation === "vertical"
               ? underlayOrientation
               : "horizontal";
 
@@ -367,8 +369,9 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
           return React.createElement(
             BarChartUnderlay as React.ComponentType<any>,
             {
-              orientation:
-                resolvedUnderlayOrientation as "horizontal" | "vertical",
+              orientation: resolvedUnderlayOrientation as
+                | "horizontal"
+                | "vertical",
               thresholds,
             },
           );
