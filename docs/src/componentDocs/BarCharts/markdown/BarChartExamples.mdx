@@ -9,6 +9,7 @@ import { DataBarChart } from '../examples/DataBarChart';
 import { BarChartWithThreshold } from '../examples/BarChartWithThreshold';
 import { BarChartWithUnderlay } from '../examples/BarChartWithUnderlay';
 import { HorizontalBarChartWithVerticalUnderlay } from '../examples/HorizontalBarChartWithVerticalUnderlay';
+import { VerticalBarChartWithVerticalUnderlay } from '../examples/VerticalBarChartWithVerticalUnderlay';
 import { EmptyStateBarChart } from '../examples/EmptyStateBarChart';
 import { NegativeBarChart } from '../examples/NegativeBarChart';
 
@@ -72,6 +73,10 @@ export const BarChartExamples = ({ section }) => {
       <h2 id="Horizontal_Bar_Chart_with_Vertical_Underlay">Horizontal Bar Chart with Vertical Underlay</h2>
       <p>This variant keeps the chart in <code>orientation=&quot;horizontal&quot;</code> while setting <code>BarChartUnderlay</code> to <code>orientation=&quot;vertical&quot;</code>.</p>
       <HorizontalBarChartWithVerticalUnderlay />
+
+      <h2 id="Vertical_Bar_Chart_with_Vertical_Underlay">Vertical Bar Chart with Vertical Underlay</h2>
+      <p>This variant sets both <code>BarChart</code> and <code>BarChartUnderlay</code> to <code>orientation=&quot;vertical&quot;</code> so underlay zones are divided by category thresholds.</p>
+      <VerticalBarChartWithVerticalUnderlay />
 
       <h2 id="Empty_State_Bar_Chart">Empty State Bar Chart</h2>
       <p>When no data is available, you can display custom content using the <code>emptyStateContent</code> prop. This provides a better user experience by showing a meaningful message instead of a blank chart.</p>

@@ -178,24 +178,33 @@ const BarChartCenteredZones = ({
     if (left === undefined || top === undefined || plotWidth === undefined || height === undefined) return null;
     const right = left + plotWidth;
 
+    const verticalBarFill = {
+        lower: 'rgba(85, 144, 239, 0.10)',
+        middle: 'rgba(242, 183, 65, 0.10)',
+        upper: 'rgba(85, 144, 239, 0.10)',
+    };
+
     const zones = [
         {
             key: 'lower',
-            color: dataVisUnderlay.normal,
+            iconColor: '#005EB8',
+            fillColor: verticalBarFill.lower,
             start: left,
             end: firstCenter,
             icon: upperIcon ?? <CheckCircle fontSize="small" />,
         },
         {
             key: 'middle',
-            color: dataVisUnderlay.warning,
+            iconColor: '#F0A920',
+            fillColor: verticalBarFill.middle,
             start: firstCenter,
             end: secondCenter,
             icon: middleIcon ?? <Warning fontSize="small" />,
         },
         {
             key: 'upper',
-            color: dataVisUnderlay.danger,
+            iconColor: '#005EB8',
+            fillColor: verticalBarFill.upper,
             start: secondCenter,
             end: right,
             icon: lowerIcon ?? <NotificationImportant fontSize="small" />,
@@ -214,10 +223,10 @@ const BarChartCenteredZones = ({
                             y={top}
                             width={width}
                             height={height}
-                            fill={zone.color}
-                            fillOpacity={0.1}
+                            fill={zone.fillColor}
+                            fillOpacity="1"
                         />
-                        {iconLabel(zone.color, zone.icon)({ viewBox: { x: zone.start, y: top } })}
+                        {iconLabel(zone.iconColor, zone.icon)({ viewBox: { x: zone.start, y: top } })}
                     </g>
                 );
             })}
@@ -275,6 +284,16 @@ const renderBarChartAreas = ({
     // <ReferenceLine> at that category renders. When a threshold does not resolve to
     // a category (e.g. numeric thresholds, or no category info) we fall back to the
     // original three <ReferenceArea> bands using the raw threshold values.
+    // For vertical BarChart underlay (axis 'x'), use the Night/Sun/Night defaults.
+    const resolvedLowerIcon = lowerIcon ?? <NightlightRound fontSize="small" />;
+    const resolvedMiddleIcon = middleIcon ?? <WbSunny fontSize="small" />;
+    const resolvedUpperIcon = upperIcon ?? <NightlightRound fontSize="small" />;
+    const verticalBarFill = {
+        lower: 'rgba(85, 144, 239, 0.10)',
+        middle: 'rgba(242, 183, 65, 0.10)',
+        upper: 'rgba(85, 144, 239, 0.10)',
+    };
+
     const normalize = (value: number | string): string => String(value).toLowerCase();
     const firstIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(first)) : -1;
     const secondIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(second)) : -1;
@@ -283,9 +302,9 @@ const renderBarChartAreas = ({
             <BarChartCenteredZones
                 firstCategory={categories[firstIndex]}
                 secondCategory={categories[secondIndex]}
-                lowerIcon={lowerIcon}
-                middleIcon={middleIcon}
-                upperIcon={upperIcon}
+                lowerIcon={resolvedLowerIcon}
+                middleIcon={resolvedMiddleIcon}
+                upperIcon={resolvedUpperIcon}
             />
         );
     }
@@ -302,23 +321,23 @@ const renderBarChartAreas = ({
     return (
         <>
             <ReferenceArea
-                fill={dataVisUnderlay.normal}
-                fillOpacity={0.1}
+                fill={verticalBarFill.lower}
+                fillOpacity="1"
                 x2={first}
-                label={iconLabel(dataVisUnderlay.normal, upperIcon ?? <CheckCircle fontSize="small" />)}
+                label={iconLabel('#005EB8', resolvedUpperIcon)}
             />
             <ReferenceArea
-                fill={dataVisUnderlay.warning}
-                fillOpacity={0.1}
+                fill={verticalBarFill.middle}
+                fillOpacity="1"
                 x1={first}
                 x2={second}
-                label={iconLabel(dataVisUnderlay.warning, middleIcon ?? <Warning fontSize="small" />)}
+                label={iconLabel('#F0A920', resolvedMiddleIcon)}
             />
             <ReferenceArea
-                fill={dataVisUnderlay.danger}
-                fillOpacity={0.1}
+                fill={verticalBarFill.upper}
+                fillOpacity="1"
                 x1={second}
-                label={iconLabel(dataVisUnderlay.danger, lowerIcon ?? <NotificationImportant fontSize="small" />)}
+                label={iconLabel('#005EB8', resolvedLowerIcon)}
             />
         </>
     );
