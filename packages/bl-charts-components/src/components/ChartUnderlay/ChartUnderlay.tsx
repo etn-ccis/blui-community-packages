@@ -174,10 +174,9 @@ const BarChartCenteredZones = ({
 
     if (firstCenter == null || secondCenter == null) return null;
 
-    const left = plotArea.x;
-    const right = plotArea.x + plotArea.width;
-    const top = plotArea.y;
-    const { height } = plotArea;
+    const { x: left, y: top, width: plotWidth, height } = plotArea;
+    if (left == null || top == null || plotWidth == null || height == null) return null;
+    const right = left + plotWidth;
 
     const zones = [
         {
@@ -279,13 +278,11 @@ const renderBarChartAreas = ({
     const normalize = (value: number | string): string => String(value).toLowerCase();
     const firstIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(first)) : -1;
     const secondIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(second)) : -1;
-    const useCategories = firstIndex >= 0 && secondIndex >= 0 && !!categories;
-
-    if (useCategories) {
+    if (categories && firstIndex >= 0 && secondIndex >= 0) {
         return (
             <BarChartCenteredZones
-                firstCategory={(categories as Array<number | string>)[firstIndex]}
-                secondCategory={(categories as Array<number | string>)[secondIndex]}
+                firstCategory={categories[firstIndex]}
+                secondCategory={categories[secondIndex]}
                 lowerIcon={lowerIcon}
                 middleIcon={middleIcon}
                 upperIcon={upperIcon}
