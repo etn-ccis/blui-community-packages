@@ -172,10 +172,10 @@ const BarChartCenteredZones = ({
     const firstCenter = mapX(firstCategory, { position: 'middle' });
     const secondCenter = mapX(secondCategory, { position: 'middle' });
 
-    if (firstCenter == null || secondCenter == null) return null;
+    if (firstCenter === undefined || secondCenter === undefined) return null;
 
     const { x: left, y: top, width: plotWidth, height } = plotArea;
-    if (left == null || top == null || plotWidth == null || height == null) return null;
+    if (left === undefined || top === undefined || plotWidth === undefined || height === undefined) return null;
     const right = left + plotWidth;
 
     const zones = [
@@ -288,6 +288,15 @@ const renderBarChartAreas = ({
                 upperIcon={upperIcon}
             />
         );
+    }
+
+    // At this point at least one threshold did not resolve to a category. If the
+    // thresholds are numeric they map to positions on a numeric x-axis (e.g. a
+    // horizontal bar chart), so the bands can still be drawn. Otherwise they are
+    // category values that do not match any band — treat that as invalid input and
+    // render nothing rather than drawing misplaced zones.
+    if (typeof first !== 'number' || typeof second !== 'number') {
+        return <></>;
     }
 
     return (
