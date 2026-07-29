@@ -1,7 +1,8 @@
 import React from 'react';
-import { ReferenceArea } from 'recharts';
+import { ReferenceArea, useXAxisScale, usePlotArea } from 'recharts';
 import { Box } from '@mui/material';
 import { CheckCircle, Warning, NotificationImportant, NightlightRound, WbSunny } from '@mui/icons-material';
+import { dataVisUnderlay } from '../../tokens';
 
 export type ChartUnderlayProps = {
     // Direction of the threshold bands
@@ -144,6 +145,87 @@ const renderAreas = ({
     );
 };
 
+// Renders the BarChart underlay zones so their boundaries sit at the CENTER of the
+// threshold categories — the same spot where a recharts <ReferenceLine> at that
+// category is drawn. recharts' <ReferenceArea> can only anchor to the left/right
+// edge of a band (it hardcodes position 'start'/'end'), so to get a centred edge we
+// read the band scale directly (`useXAxisScale` exposes `scale.map`, which supports
+// `{ position: 'middle' }`) and draw the zone rectangles ourselves.
+const BarChartCenteredZones = ({
+    firstCategory,
+    secondCategory,
+    lowerIcon,
+    middleIcon,
+    upperIcon,
+}: {
+    firstCategory: number | string;
+    secondCategory: number | string;
+    lowerIcon?: JSX.Element;
+    middleIcon?: JSX.Element;
+    upperIcon?: JSX.Element;
+}): JSX.Element | null => {
+    const mapX = useXAxisScale();
+    const plotArea = usePlotArea();
+
+    if (!mapX || !plotArea) return null;
+
+    const firstCenter = mapX(firstCategory, { position: 'middle' });
+    const secondCenter = mapX(secondCategory, { position: 'middle' });
+
+    if (firstCenter == null || secondCenter == null) return null;
+
+    const left = plotArea.x;
+    const right = plotArea.x + plotArea.width;
+    const top = plotArea.y;
+    const { height } = plotArea;
+
+    const zones = [
+        {
+            key: 'lower',
+            color: dataVisUnderlay.normal,
+            start: left,
+            end: firstCenter,
+            icon: upperIcon ?? <CheckCircle fontSize="small" />,
+        },
+        {
+            key: 'middle',
+            color: dataVisUnderlay.warning,
+            start: firstCenter,
+            end: secondCenter,
+            icon: middleIcon ?? <Warning fontSize="small" />,
+        },
+        {
+            key: 'upper',
+            color: dataVisUnderlay.danger,
+            start: secondCenter,
+            end: right,
+            icon: lowerIcon ?? <NotificationImportant fontSize="small" />,
+        },
+    ];
+
+    return (
+        <>
+            {zones.map((zone) => {
+                const width = zone.end - zone.start;
+                if (width <= 0) return null;
+                return (
+                    <g key={zone.key}>
+                        <rect
+                            x={zone.start}
+                            y={top}
+                            width={width}
+                            height={height}
+                            fill={zone.color}
+                            fillOpacity={0.1}
+                        />
+                        {iconLabel(zone.color, zone.icon)({ viewBox: { x: zone.start, y: top } })}
+                    </g>
+                );
+            })}
+        </>
+    );
+};
+
 const renderBarChartAreas = ({
     axis,
     first,
@@ -151,6 +233,7 @@ const renderBarChartAreas = ({
     lowerIcon,
     middleIcon,
     upperIcon,
+    categories,
 }: {
     axis: 'x' | 'y';
     first: number | string;
@@ -158,53 +241,78 @@ const renderBarChartAreas = ({
     lowerIcon?: JSX.Element;
     middleIcon?: JSX.Element;
     upperIcon?: JSX.Element;
+    categories?: Array<number | string>;
 }): JSX.Element => {
     if (axis === 'y') {
         return (
             <>
                 <ReferenceArea
-                    fill="#CA3C3D1A"
-                    fillOpacity="1"
+                    fill={dataVisUnderlay.danger}
+                    fillOpacity={0.1}
                     y2={second}
-                    label={iconLabel('#CA3C3D', upperIcon ?? <NotificationImportant fontSize="small" />)}
+                    label={iconLabel(dataVisUnderlay.danger, upperIcon ?? <NotificationImportant fontSize="small" />)}
                 />
                 <ReferenceArea
-                    fill="#F0CB2F1A"
-                    fillOpacity="1"
+                    fill={dataVisUnderlay.warning}
+                    fillOpacity={0.1}
                     y1={first}
                     y2={second}
-                    label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
+                    label={iconLabel(dataVisUnderlay.warning, middleIcon ?? <Warning fontSize="small" />)}
                 />
                 <ReferenceArea
-                    fill="#39B6201A"
-                    fillOpacity="1"
+                    fill={dataVisUnderlay.normal}
+                    fillOpacity={0.1}
                     y1={first}
-                    label={iconLabel('#39B620', lowerIcon ?? <CheckCircle fontSize="small" />)}
+                    label={iconLabel(dataVisUnderlay.normal, lowerIcon ?? <CheckCircle fontSize="small" />)}
                 />
             </>
+        );
+    }
+
+    // The x-axis of a bar chart is a band (category) axis. Threshold values are
+    // matched to the chart categories case-insensitively. When both thresholds
+    // resolve to real categories we draw the zones so their shared edges sit at the
+    // CENTRE of the threshold bands (see BarChartCenteredZones) — the same place a
+    // <ReferenceLine> at that category renders. When a threshold does not resolve to
+    // a category (e.g. numeric thresholds, or no category info) we fall back to the
+    // original three <ReferenceArea> bands using the raw threshold values.
+    const normalize = (value: number | string): string => String(value).toLowerCase();
+    const firstIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(first)) : -1;
+    const secondIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(second)) : -1;
+    const useCategories = firstIndex >= 0 && secondIndex >= 0 && !!categories;
+
+    if (useCategories) {
+        return (
+            <BarChartCenteredZones
+                firstCategory={(categories as Array<number | string>)[firstIndex]}
+                secondCategory={(categories as Array<number | string>)[secondIndex]}
+                lowerIcon={lowerIcon}
+                middleIcon={middleIcon}
+                upperIcon={upperIcon}
+            />
         );
     }
 
     return (
         <>
             <ReferenceArea
-                fill="#39B6201A"
-                fillOpacity="1"
+                fill={dataVisUnderlay.normal}
+                fillOpacity={0.1}
                 x2={first}
-                label={iconLabel('#39B620', upperIcon ?? <CheckCircle fontSize="small" />)}
+                label={iconLabel(dataVisUnderlay.normal, upperIcon ?? <CheckCircle fontSize="small" />)}
             />
             <ReferenceArea
-                fill="#F0CB2F1A"
-                fillOpacity="1"
+                fill={dataVisUnderlay.warning}
+                fillOpacity={0.1}
                 x1={first}
                 x2={second}
-                label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
+                label={iconLabel(dataVisUnderlay.warning, middleIcon ?? <Warning fontSize="small" />)}
             />
             <ReferenceArea
-                fill="#CA3C3D1A"
-                fillOpacity="1"
+                fill={dataVisUnderlay.danger}
+                fillOpacity={0.1}
                 x1={second}
-                label={iconLabel('#CA3C3D', lowerIcon ?? <NotificationImportant fontSize="small" />)}
+                label={iconLabel(dataVisUnderlay.danger, lowerIcon ?? <NotificationImportant fontSize="small" />)}
             />
         </>
     );
@@ -240,7 +348,8 @@ export const renderBarChartUnderlay = ({
     lowerIcon,
     middleIcon,
     upperIcon,
-}: BarChartUnderlayProps): JSX.Element => {
+    categories,
+}: BarChartUnderlayProps & { categories?: Array<number | string> }): JSX.Element => {
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
@@ -252,6 +361,7 @@ export const renderBarChartUnderlay = ({
         lowerIcon,
         middleIcon,
         upperIcon,
+        categories,
     });
 };
 

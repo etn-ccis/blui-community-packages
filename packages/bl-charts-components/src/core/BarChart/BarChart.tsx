@@ -1203,7 +1203,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
-                        {underlay && renderBarChartUnderlay({ ...underlay.props })}
+                        {underlay &&
+                            renderBarChartUnderlay({
+                                ...underlay.props,
+                                categories: data.map((item) => item[xAxisKey]),
+                            })}
                         <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}
