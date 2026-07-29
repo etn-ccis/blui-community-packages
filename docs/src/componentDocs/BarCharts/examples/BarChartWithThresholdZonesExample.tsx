@@ -1,12 +1,6 @@
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
-import {
-  BarChart,
-  BarChartUnderlay,
-} from "@blui-community/bl-charts-components";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import WarningIcon from "@mui/icons-material/Warning";
-import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
+import { BarChart } from "@blui-community/bl-charts-components";
 
 export const BarChartWithThresholdZonesExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
@@ -16,17 +10,8 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       bars={[{ dataKey: "Battery" }]}
-      underlay={
-        <BarChartUnderlay
-          orientation="horizontal"
-          thresholds={[2000, 3000]}
-          lowerIcon={<CheckCircleIcon fontSize="small" />}
-          middleIcon={<WarningIcon fontSize="small" />}
-          upperIcon={<NotificationImportantIcon fontSize="small" />}
-        />
-      }
+      threshold={3000}
       tooltip
-      legend
     />
   </ExampleShowcase>
 );
