@@ -10,7 +10,7 @@ export const BarChartWithThresholdZonesExample = (): JSX.Element => (
       xAxisKey="name"
       yAxisUnit="W"
       bars={[{ dataKey: "Battery" }]}
-      threshold={3000}
+      thresholds={[{ ifAbove: 2000 }, { ifAbove: 3000 }]}
       tooltip
     />
   </ExampleShowcase>

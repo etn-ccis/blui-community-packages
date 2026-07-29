@@ -9,7 +9,7 @@ const codeSnippet = `<BarChart
     yAxisUnit="W"
     bars={[{ dataKey: "Battery" }]}
     underlay={
-      <ChartUnderlay
+      <BarChartUnderlay
         orientation="horizontal"
         thresholds={[2000, 3000]}
         lowerIcon={<CheckCircleIcon fontSize="small" />}

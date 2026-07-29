@@ -1,7 +1,7 @@
 import React from "react";
 import { ExampleShowcase } from "../../../shared";
 import { data } from "../../data/data";
-import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
+import { BarChart, BarChartUnderlay } from "@blui-community/bl-charts-components";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import WarningIcon from "@mui/icons-material/Warning";
 import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
@@ -15,7 +15,7 @@ export const BarChartWithUnderlayExample = (): JSX.Element => (
       yAxisUnit="W"
       bars={[{ dataKey: "Battery" }]}
       underlay={
-        <ChartUnderlay
+        <BarChartUnderlay
           orientation="horizontal"
           thresholds={[2000, 3000]}
           lowerIcon={<CheckCircleIcon fontSize="small" />}
