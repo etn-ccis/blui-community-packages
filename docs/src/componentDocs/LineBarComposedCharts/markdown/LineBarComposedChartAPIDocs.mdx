@@ -17,7 +17,6 @@
 | `yAxisUnit`     | The unit to be displayed on the left y-axis.                                | `string` | No      |             |
 | `yAxisUnitPrefix`| When `true`, displays the left Y-axis unit before values (e.g., `kWh 100`). | `boolean` | No      | `false`     |
 | `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
-| `legend`        | Whether to display the legend.                                              | `boolean`| No      |             |
 | `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `string` | No      | `'standard'`  |
 | `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
 | `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
@@ -32,6 +31,8 @@
 | `sx`            | The system prop that allows defining system overrides as well as additional CSS styles. | `SxProps<Theme>` | No |       |
 | `style`         | Inline styles applied to the root element.                                  | `CSSProperties` | No |            |
 | `classes`       | Override or extend the styles applied to the component. See CSS classes below. | `LineBarComposedChartClasses` | No | |
+
+Legend rendering is controlled by `legendType` and appears only when there are 2 or more series.
 
 ## Bar Series Configuration
 
@@ -110,9 +111,9 @@ For more details on styling options check out our [Styling Guide](https://github
 | :------------- | :--------------- | :------------------------------------------------------- |
 | `root`           | .BluiLineBarComposedChart-root | Styles applied to the root element. |
 | `chartContainer` | .BluiLineBarComposedChart-chartContainer | Styles applied to the chart container element. |
-| `legend`         | .BluiLineBarComposedChart-legend | Styles applied to the legend container. |
-| `legendItem`     | .BluiLineBarComposedChart-legendItem | Styles applied to each legend item. |
-| `legendLabel`    | .BluiLineBarComposedChart-legendLabel | Styles applied to each legend label. |
+| `legend`         | .BluiLineBarComposedChart-legend | Styles applied to the legend container (when legend is rendered). |
+| `legendItem`     | .BluiLineBarComposedChart-legendItem | Styles applied to each legend item (when legend is rendered). |
+| `legendLabel`    | .BluiLineBarComposedChart-legendLabel | Styles applied to each legend label (when legend is rendered). |
 | `smallAxis`      | .smallAxis       | Styles applied to the chart container when size='small'.  |
 | `mediumAxis`     | .mediumAxis      | Styles applied to the chart container when size='medium'. |
 | `largeAxis`      | .largeAxis       | Styles applied to the chart container when size='large'.  |

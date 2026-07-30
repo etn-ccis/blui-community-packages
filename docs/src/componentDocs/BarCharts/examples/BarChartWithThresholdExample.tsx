@@ -12,7 +12,6 @@ export const BarChartWithThresholdExample = (): JSX.Element => (
       bars={[{ dataKey: "Battery" }]}
       thresholds={[{ ifAbove: 3000 }]}
       tooltip
-      legend
     />
   </ExampleShowcase>
 );

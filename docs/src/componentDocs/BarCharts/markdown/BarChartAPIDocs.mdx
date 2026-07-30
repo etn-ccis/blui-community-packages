@@ -12,7 +12,7 @@
 | `data`          | An array of objects representing the dataset to be displayed in the bar chart. Each object should contain a `name` and `dataKey`. | `Array`  | Yes      |             |
 | `xAxisKey`      | The key in the dataset that represents the x-axis values.                   | `string` | Yes      |             |
 | `bars`          | An array of objects defining the bars to be displayed. Each object should contain a `dataKey` and optional styling properties (`fill`, `stroke`, `stackId`, `label`). | `Array`  | Yes      |             |
-| `size`          | The size of the chart.                                                      | `string` | No      | `'medium'`  |
+| `size`          | The size of the chart.                                                      | `'small' \| 'medium' \| 'large'` | No      | `'medium'`  |
 | `chartHeight`   | Custom chart height in pixels. Overrides the default height based on size (small: 255, medium: 355, large: 520). | `number` | No      |             |
 | `chartWidth`    | Custom chart width in pixels. Overrides the default max width based on size (small: 320, medium: 420, large: 960). | `number` | No      |             |
 | `yAxisUnit`     | The unit to be displayed on the y-axis.                                     | `string` | No      |             |
@@ -21,17 +21,18 @@
 | `yAxisDomain`   | Domain for Y-axis [min, max]. Use `'auto'`, `'dataMin'`, `'dataMax'`, or number values. | `[number \| string, number \| string]` | No |  |
 | `xAxisValueFormatter` | Custom formatter function for X-axis labels (e.g., format dates, numbers, or custom text). | `(value: string \| number) => string` | No |  |
 | `gridLineCount` | Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. | `number` | No |  |
-| `legend`        | Whether to display the legend. **Note:** Legend only appears when there are 2 or more bars. | `boolean`| No      |             |
 | `tooltip`       | Whether to display tooltips on hover. **Note:** Tooltip only appears when directly hovering over a bar, not in the gaps between bars. | `boolean`| No      |             |
 | `tooltipContent` | Custom tooltip content component. Receives `TooltipContentProps`. | `React.ComponentType<TooltipContentProps>` | No | |
 | `tooltipFormatter` | Custom formatter for tooltip values. Receives `(value, dataKey, payload)` and returns a formatted string. | `(value: number, dataKey: string, payload: Record<string, unknown>) => string` | No | |
 | `xReferenceLines`| An array of vertical reference lines with optional labels. See [referenceLine](#referenceline). | `Array`  | No      | `[]`        |
 | `yReferenceLines`| An array of horizontal reference lines with optional labels. See [referenceLine](#referenceline). | `Array`  | No      | `[]`        |
-| `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `string` | No      | `'vertical'`|
+| `orientation`   | The orientation of the bar chart (`vertical` or `horizontal`).              | `'vertical' \| 'horizontal'` | No      | `'vertical'`|
 | `negative`      | Enables support for negative bar values.                                   | `boolean` | No     |             |
-| `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `string` | No      | `'standard'`  |
+| `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `'standard' \| 'interactive' \| 'none'` | No      | `'standard'`  |
 | `thresholds`    | Array of threshold configurations that color the portion of each bar at or above the matching threshold. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. | `Array`  | No      | `[]`        |
-| `underlay`      | A custom underlay element rendered behind bars. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
+| `threshold`     | **Deprecated.** Use `thresholds` instead. Equivalent to `thresholds={[{ ifAbove: threshold, color: thresholdColor }]}`. | `number` | No | |
+| `thresholdColor`| **Deprecated.** Use per-entry `color` on `thresholds` instead. Also used as the default `color` for any `thresholds` entry that omits one. | `string` | No | `dataVisUnderlay.danger` |
+| `underlay`      | A custom underlay element rendered behind bars, using the BarChart-specific `BarChartUnderlay` component. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
 | `barSize`       | Width of each bar in pixels.                                                | `number` | No      | `24`        |
 | `useSvgText`    | Use native SVG text elements instead of `foreignObject` for axis labels. Enable this when exporting charts to PDF or SVG, as `foreignObject` is not supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode). | `boolean`| No      | `false`     |
@@ -41,6 +42,8 @@
 | `style`         | Inline styles for the root element.                                         | `React.CSSProperties` | No |     |
 | `ariaLabel`     | Accessible label for screen readers (used with `role="img"`).               | `string` | No      | `'Bar chart'` |
 | `emptyStateContent` | Custom content to display when data array is empty. If not provided, renders a placeholder box with "No data available" text that preserves the chart dimensions. | `ReactNode` | No |           |
+
+Legend rendering is controlled by `legendType` and appears only when there are 2 or more bars.
 
 ## Bar Series Configuration
 
@@ -62,15 +65,7 @@ Shape of each object in the `xReferenceLines` and `yReferenceLines` arrays.
 |---------|-----------------------------------------------|----------------------|----------|----------|
 | `value` | The axis value where the reference line sits. | `string` \| `number` | Yes      | `110`    |
 | `label` | The label text for the reference line.        | `string`             | No       | `'50%'`  |
-| `style` | The style of the reference line label.        | `'text'` \| `'chip'` | No       | `'text'` |
-
-Configuration for each reference line in the `xReferenceLines` and `yReferenceLines` arrays.
-
-| Property | Description                                                                 | Type     | Default |
-|----------|-----------------------------------------------------------------------------|----------|---------|
-| `value`  | Reference line position value. Use category names for X, numeric values for Y. | `string \| number` |         |
-| `label`  | Custom label text for the reference line                                    | `string` |         |
-| `style`  | Style of the label (`'text'` or `'chip'`)                                   | `string` | `'text'`|
+| `style` | The style of the reference line label.        | `'text'` \| `'chip'` | No       | `'text'` |                             | `string` | `'text'`|
 
 ## Threshold Configuration
 
@@ -96,12 +91,12 @@ Props passed to a component supplied via `tooltipContent`.
 
 ## Chart Underlay
 
-The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
+The `BarChartUnderlay` element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart. When `orientation="vertical"` and the `thresholds` values match category labels from `xAxisKey`, the zone boundaries align to the center of each category band.
 
 | Prop Name     | Description                                          | Type                           | Required | Default           |
 |---------------|-----------------------------------------------------|--------------------------------|----------|-------------------|
 | `orientation` | The direction of the threshold bands.               | `'horizontal'` \| `'vertical'` | Yes      |                   |
-| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
+| `thresholds`  | The two boundary values that define the three zones. Accepts numeric values or category labels (matched case-insensitively against `xAxisKey` values). | `Array<number \| string>`      | Yes      |                   |
 | `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
 | `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
 | `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
@@ -120,9 +115,9 @@ For more details on styling options check out our [Styling Guide](https://github
 | :--------- | :--------------- | :------------------------------------------------------- |
 | `root`       | .BluiBarChart-root | Styles applied to the root element.                    |
 | `chartContainer` | .BluiBarChart-chartContainer | Styles applied to the chart container element. |
-| `legend`     | .BluiBarChart-legend | Styles applied to the legend container.                |
-| `legendItem` | .BluiBarChart-legendItem | Styles applied to each legend item.                 |
-| `legendLabel` | .BluiBarChart-legendLabel | Styles applied to each legend label.               |
+| `legend`     | .BluiBarChart-legend | Styles applied to the legend container (when legend is rendered).                |
+| `legendItem` | .BluiBarChart-legendItem | Styles applied to each legend item (when legend is rendered).                 |
+| `legendLabel` | .BluiBarChart-legendLabel | Styles applied to each legend label (when legend is rendered).               |
 | `smallAxis`  | .smallAxis       | Styles applied to the chart container when size='small'.  |
 | `mediumAxis` | .mediumAxis      | Styles applied to the chart container when size='medium'. |
 | `largeAxis`  | .largeAxis       | Styles applied to the chart container when size='large'.  |

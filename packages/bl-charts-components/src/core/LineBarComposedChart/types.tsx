@@ -63,8 +63,6 @@ export type LineBarComposedChartProps = {
     yAxisUnitPrefix?: boolean;
     /** Whether to display tooltip on hover */
     tooltip?: boolean;
-    /** Whether to display legend */
-    legend?: boolean;
     /** Type of legend to display */
     legendType?: 'standard' | 'interactive' | 'none';
     /** Size of the chart */

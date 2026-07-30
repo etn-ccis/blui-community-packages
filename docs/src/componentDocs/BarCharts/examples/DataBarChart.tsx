@@ -4,14 +4,14 @@ import { CodeBlock } from "../../../shared";
 
 const codeSnippet = `export const data = [
     {
-      name: 'Mon',
+      name: 'Sun',
       Battery: 4000,
       'EV Charger': 2400,
       Battery1: 2400,
       'EV Charger1': -1000,
     },
     {
-      name: 'Tue',
+      name: 'Mon',
       Battery: 3000,
       'EV Charger': 1398,
       Battery1: 2210,

@@ -1,3 +1,4 @@
+import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -9,19 +10,12 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
-import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
+import {
+  BarChart,
+  BarChartUnderlay,
+} from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
-  {
-    id: "legend",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
   {
     id: "tooltip",
     type: "boolean",
@@ -50,18 +44,18 @@ const inputConfig: InputConfig = [
   {
     id: "xReferenceLineValue",
     type: "select",
-    typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
+    typeLabel: `'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'`,
     description: "X reference line value",
     required: false,
     initialValue: "Wed",
     options: [
+      { label: "Sun", value: "Sun" },
       { label: "Mon", value: "Mon" },
       { label: "Tue", value: "Tue" },
       { label: "Wed", value: "Wed" },
       { label: "Thu", value: "Thu" },
       { label: "Fri", value: "Fri" },
       { label: "Sat", value: "Sat" },
-      { label: "Sun", value: "Sun" },
     ],
     category: "Other Configuration",
   },
@@ -196,6 +190,8 @@ const inputConfig: InputConfig = [
       { label: "horizontal", value: "horizontal" },
       { label: "vertical", value: "vertical" },
     ],
+    initialValue: "horizontal",
+    defaultValue: "horizontal",
     category: "Other Configuration",
   },
   {
@@ -269,7 +265,6 @@ const inputConfig: InputConfig = [
 const BarChartPreview: PreviewComponent = ({ data }) => {
   const typedData = data as Record<string, any>;
   const {
-    legend,
     tooltip,
     size,
     yReferenceLineLabel,
@@ -334,30 +329,62 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         ]
       : undefined;
 
+  // Give horizontal layouts extra vertical space so underlay icons are not obscured by top grouped bars.
+  const horizontalChartHeight =
+    orientation === "horizontal"
+      ? size === "large"
+        ? 700
+        : size === "medium"
+          ? 440
+          : 320
+      : undefined;
+
   const underlay =
-    underlayOrientation &&
+    (underlayOrientation === "horizontal" ||
+      underlayOrientation === "vertical") &&
     underlayThresholdOne !== "" &&
     underlayThresholdOne !== undefined &&
     underlayThresholdTwo !== "" &&
-    underlayThresholdTwo !== undefined ? (
-      <ChartUnderlay
-        orientation={underlayOrientation as "horizontal" | "vertical"}
-        thresholds={
-          underlayOrientation === "horizontal"
-            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-        }
-      />
-    ) : undefined;
+    underlayThresholdTwo !== undefined
+      ? (() => {
+          const resolvedOrientation =
+            orientation === "horizontal" || orientation === "vertical"
+              ? orientation
+              : "vertical";
+          const resolvedUnderlayOrientation =
+            underlayOrientation === "horizontal" ||
+            underlayOrientation === "vertical"
+              ? underlayOrientation
+              : "horizontal";
+
+          const thresholds =
+            resolvedOrientation === "horizontal"
+              ? resolvedUnderlayOrientation === "vertical"
+                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+                : [String(underlayThresholdOne), String(underlayThresholdTwo)]
+              : resolvedUnderlayOrientation === "horizontal"
+                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
+                : [String(underlayThresholdOne), String(underlayThresholdTwo)];
+
+          return React.createElement(
+            BarChartUnderlay as React.ComponentType<any>,
+            {
+              orientation: resolvedUnderlayOrientation as
+                | "horizontal"
+                | "vertical",
+              thresholds,
+            },
+          );
+        })()
+      : undefined;
 
   return (
-    <Box sx={{ alignItems: "center", ml: 4, mt: 2 }}>
+    <Box sx={{ alignItems: "center", ml: 4, mt: 4 }}>
       <BarChart
         data={showEmptyState ? [] : chartData}
         bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
         xAxisKey="name"
         yAxisUnit="W"
-        legend={legend}
         tooltip={tooltip}
         size={size}
         xReferenceLines={xReferenceLines}
@@ -365,6 +392,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         yAxisUnitPrefix={yAxisUnitPrefix}
         orientation={orientation}
         legendType={legendType}
+        chartHeight={horizontalChartHeight}
         thresholds={
           threshold !== undefined && threshold !== null && threshold !== ""
             ? [
@@ -389,6 +417,13 @@ const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarChart 
     bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
+    {
+        name: "Sun",
+        Battery: 3490,
+        "EV Charger": 4300,
+        Battery1: 2100,
+        "EV Charger1": -2300,
+    },
     {
         name: "Mon",
         Battery: 4000,
@@ -431,13 +466,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         Battery1: 2500,
         "EV Charger1": -1235,
     },
-    {
-        name: "Sun",
-        Battery: 3490,
-        "EV Charger": 4300,
-        Battery1: 2100,
-        "EV Charger1": -2300,
-    },
     ]}
     xAxisKey="name"
     yAxisUnit="W"
@@ -452,19 +480,30 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
-      data.underlayOrientation &&
+      (data.underlayOrientation === "horizontal" ||
+        data.underlayOrientation === "vertical") &&
       data.underlayThresholdOne !== "" &&
       data.underlayThresholdOne !== undefined &&
       data.underlayThresholdTwo !== "" &&
       data.underlayThresholdTwo !== undefined
-        ? `underlay={<ChartUnderlay orientation="${data.underlayOrientation}" thresholds={[${
-            data.underlayOrientation === "horizontal"
-              ? `${Number(data.underlayThresholdOne)}, ${Number(
-                  data.underlayThresholdTwo,
-                )}`
-              : `"${String(data.underlayThresholdOne)}", "${String(
-                  data.underlayThresholdTwo,
-                )}"`
+        ? `underlay={<BarChartUnderlay orientation="${
+            data.underlayOrientation
+          }" thresholds={[${
+            data.orientation === "horizontal"
+              ? data.underlayOrientation === "vertical"
+                ? `${Number(data.underlayThresholdOne)}, ${Number(
+                    data.underlayThresholdTwo,
+                  )}`
+                : `"${String(data.underlayThresholdOne)}", "${String(
+                    data.underlayThresholdTwo,
+                  )}"`
+              : data.underlayOrientation === "horizontal"
+                ? `${Number(data.underlayThresholdOne)}, ${Number(
+                    data.underlayThresholdTwo,
+                  )}`
+                : `"${String(data.underlayThresholdOne)}", "${String(
+                    data.underlayThresholdTwo,
+                  )}"`
           }]} />}`
         : ""
     }

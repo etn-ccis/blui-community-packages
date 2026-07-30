@@ -6,15 +6,14 @@ const codeSnippet = `<LineBarComposedChart
     data={data}
     xAxisKey="name"
     bars={[
-      { dataKey: "Legend1", fill: dataVisLightPalette.primaryBlue, stackId: "stack1", unit: "kWh" },
-      { dataKey: "Legend2", fill: dataVisLightPalette.citron, stackId: "stack1", unit: "kWh" },
+      { dataKey: "Legend1", stackId: "stack1", unit: "kWh" },
+      { dataKey: "Legend2", stackId: "stack1", unit: "kWh" },
     ]}
-    lines={[{ dataKey: "Legend3", stroke: dataVisLightPalette.sunset, unit: "W" }]}
-    yAxisUnit="kWh"
+    lines={[{ dataKey: "Legend3", unit: "W", yAxisId: "right8" }]}
     tooltip={true}
-    legend={true}
     legendType="standard"
     size="large"
+    showRightYAxis={true}
 />`;
 
 export const StackedLineBarComposedChart = (): JSX.Element => (
@@ -23,7 +22,7 @@ export const StackedLineBarComposedChart = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" dataLine="5-7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/LineBarCharts/examples/StackedLineBarChartExample.tsx"
+      url="componentDocs/LineBarComposedCharts/examples/StackedLineBarComposedChartExample.tsx"
     />
   </Box>
 );

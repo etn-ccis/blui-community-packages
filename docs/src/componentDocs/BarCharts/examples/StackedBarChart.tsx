@@ -13,7 +13,6 @@ const codeSnippet = `<BarChart
   size="large"
   xAxisKey="name"
   yAxisUnit="W"
-    legend
     tooltip
 />`;
 

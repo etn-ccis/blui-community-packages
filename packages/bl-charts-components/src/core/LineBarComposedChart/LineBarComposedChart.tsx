@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
@@ -537,6 +537,11 @@ const YChannelValueLabelRight = ({
     const ypos = numY - labelHeight / 2;
     const prefix = unitPrefix || '';
     const suffix = unitSuffix || '';
+    const unitText = yAxisUnit || '';
+    const valueText = `${prefix}${payload.value}${suffix}`;
+    const formattedLabel = yAxisUnitPrefix
+        ? `${unitText ? `${unitText} ` : ''}${valueText}`
+        : `${valueText}${unitText ? ` ${unitText}` : ''}`;
 
     return (
         <foreignObject x={numX + 5} y={ypos} width="60px" height={`${labelHeight}px`}>
@@ -558,7 +563,7 @@ const YChannelValueLabelRight = ({
                             textOverflow: 'ellipsis',
                         }}
                     >
-                        {`${prefix}${payload.value}${suffix}${yAxisUnit ? ` ${yAxisUnit}` : ''}`}
+                        {formattedLabel}
                     </Typography>
                 ) : (
                     <ChannelValue
@@ -821,17 +826,20 @@ const CustomRefLabel = ({
     // `var(--mui-palette-*)`; `theme.palette` is always the default (light) scheme.
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
 
+    const textRef = useRef<SVGTextElement | null>(null);
+    const [textBox, setTextBox] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+
     // Default viewBox values if not provided
     const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
 
-    // Calculate yLabelX position based on viewBox width and isOutside flag
-    const yLabelX = isOutside ? vb.width + 60 : vb.width - 10;
+    // Keep labels close to the chart edge with a tighter right-side offset.
+    const yLabelX = isOutside ? vb.width + 60 : vb.width + 70;
 
     const positionRef = (): number => {
         if (isOutside) {
             return vb.width + 60;
         }
-        return vb.width - 10;
+        return vb.width + 70;
     };
 
     // Calculate dynamic chip width based on text length
@@ -839,20 +847,32 @@ const CustomRefLabel = ({
     const textLength = labelText?.length || 0;
     // Max characters before truncation (approximately 100 chars fits in ~612px)
     const maxChars = 100;
-    const maxChipWidth = 612;
     // Truncate text with ellipsis if too long
     const displayText = labelText && textLength > maxChars ? `${labelText.slice(0, maxChars - 1)}…` : labelText;
-    // Approximate width: ~6px per character + 12px padding for chip style, capped at maxChipWidth
-    const calculatedChipWidth = Math.min(maxChipWidth, Math.max(40, textLength * 6 + 12));
 
-    const defaultTextStyle: React.CSSProperties = {
-        fontFamily: theme.typography.fontFamily as string,
+    // Measure text bounding box for chip variant (matching BarChart behavior)
+    useEffect(() => {
+        const node = textRef.current as unknown as {
+            getBBox?: () => { x: number; y: number; width: number; height: number };
+        } | null;
+        if (node?.getBBox) {
+            const box = node.getBBox();
+            setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+    }, [labelText, vb.x, vb.y, vb.width, vb.height, refLineStyle]);
+
+    const chipTextStyle: React.CSSProperties = {
+        fontFamily: 'Open Sans',
         fontStyle: 'normal',
-        fontWeight: '600',
-        fontSize: '12px',
+        fontWeight: 700,
+        fontSize: '10px',
         lineHeight: '16px',
-        textAlign: 'center',
+        letterSpacing: '1px',
+        fill: theme.palette.background.paper,
     };
+
+    const chipPadX = 6;
+    const chipPadY = 3;
 
     return !refLineStyle || refLineStyle === 'text' ? (
         <g>
@@ -897,36 +917,60 @@ const CustomRefLabel = ({
             </text>
         </g>
     ) : (
-        <g>
-            <rect
-                x={pos === 'y' ? yLabelX - calculatedChipWidth : vb.x - calculatedChipWidth / 2}
-                y={pos === 'y' ? vb.y - 9 : vb.y + 11}
-                width={backgroundStyle?.width ?? calculatedChipWidth}
-                height={backgroundStyle?.height ?? 18}
-                rx={backgroundStyle?.rx ?? 0}
-                fill={backgroundStyle?.fill ?? theme.palette.text.primary}
-                fillOpacity={backgroundStyle?.fillOpacity ?? 1}
-                stroke={backgroundStyle?.stroke}
-                strokeWidth={backgroundStyle?.strokeWidth}
-                strokeOpacity={backgroundStyle?.strokeOpacity}
-            />
-            <text
-                x={pos === 'y' ? yLabelX - calculatedChipWidth / 2 : vb.x}
-                y={pos === 'y' ? vb.y : vb.y + 20}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill={theme.palette.background.paper}
-                dy={0}
-                dx={0}
-                style={{
-                    ...defaultTextStyle,
-                    fill: theme.palette.background.paper,
-                    ...labelStyle,
-                }}
-            >
-                {displayText}
-            </text>
-        </g>
+        ((): JSX.Element => {
+            const chipText = (displayText ?? '').toUpperCase();
+            const chipTextX = pos === 'y' ? yLabelX - 6 : vb.x;
+            const chipTextY = pos === 'y' ? vb.y : vb.y + 12;
+            const chipAnchor = pos === 'y' ? 'end' : 'middle';
+            const rectX = textBox ? textBox.x - chipPadX : 0;
+            const rectY = textBox ? textBox.y - chipPadY : 0;
+            const rectW = textBox ? textBox.width + chipPadX * 2 : 0;
+            const rectH = textBox ? textBox.height + chipPadY * 2 : 0;
+
+            return (
+                <g>
+                    {textBox && (
+                        <rect
+                            x={
+                                backgroundStyle?.width
+                                    ? pos === 'y'
+                                        ? chipTextX - backgroundStyle.width
+                                        : vb.x - backgroundStyle.width / 2
+                                    : rectX
+                            }
+                            y={
+                                backgroundStyle?.height
+                                    ? pos === 'y'
+                                        ? vb.y - backgroundStyle.height / 2
+                                        : vb.y + 12 - backgroundStyle.height / 2
+                                    : rectY
+                            }
+                            width={backgroundStyle?.width ?? rectW}
+                            height={backgroundStyle?.height ?? rectH}
+                            rx={backgroundStyle?.rx ?? 2}
+                            fill={backgroundStyle?.fill ?? theme.palette.text.primary}
+                            fillOpacity={backgroundStyle?.fillOpacity ?? 1}
+                            stroke={backgroundStyle?.stroke}
+                            strokeWidth={backgroundStyle?.strokeWidth}
+                            strokeOpacity={backgroundStyle?.strokeOpacity}
+                        />
+                    )}
+                    <text
+                        ref={textRef}
+                        x={chipTextX}
+                        y={chipTextY}
+                        dy={pos === 'y' ? 4 : 0}
+                        textAnchor={chipAnchor}
+                        style={{
+                            ...chipTextStyle,
+                            ...labelStyle,
+                        }}
+                    >
+                        {chipText}
+                    </text>
+                </g>
+            );
+        })()
     );
 };
 
@@ -943,7 +987,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         yAxisUnit,
         yAxisUnitPrefix,
         tooltip,
-        legend,
         size = 'medium',
         xReferenceLines: xReferenceLinesProp,
         yReferenceLines: yReferenceLinesProp,
@@ -979,8 +1022,10 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
           ? [2, 2, 0, 0]
           : [3, 3, 0, 0];
 
+    const totalSeriesCount = bars.length + lines.length;
+
     const [disable, setDisable] = useState<string[]>([]);
-    const [checked, setChecked] = useState(new Array(bars.length + lines.length).fill(true));
+    const [checked, setChecked] = useState(new Array(totalSeriesCount).fill(true));
     const [focusBar, setFocusBar] = useState<number | null>(null);
     const [mouseLeave, setMouseLeave] = useState(true);
     const [isHoveringBar, setIsHoveringBar] = useState(false);
@@ -1072,16 +1117,43 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     );
 
     const tickInterval = Number(size === 'large' ? 0 : size === 'medium' ? 1 : 2);
+
+    const getColorBySeriesIndex = (seriesIndex: number): string => colorPalette[seriesIndex % colorPalette.length];
+
+    const getBarColor = (bar: LineBarComposedChartBar, barIndex: number): string =>
+        bar.fill || bar.stroke || getColorBySeriesIndex(barIndex);
+
+    const getLineColor = (line: LineBarComposedChartLine, lineIndex: number): string =>
+        line.stroke || getColorBySeriesIndex(bars.length + lineIndex);
+
+    const isRightAxisId = (axisId?: string): boolean => Boolean(axisId?.startsWith('right'));
+
+    const resolveBarYAxisId = (axisId?: string): string => {
+        if (isHorizontal) {
+            return 'left';
+        }
+
+        return axisId ?? 'left';
+    };
+
+    const resolveLineYAxisId = (axisId?: string): string => {
+        if (isHorizontal) {
+            return 'left';
+        }
+
+        return axisId ?? 'right';
+    };
+
     // Build legend payload from both bars and lines
     // Only include ThresholdIcon for lines when using circle legend type
     const legendPayload = [
         ...bars.map((bar, index) => ({
             dataKey: bar.dataKey,
-            color: bar.fill || bar.stroke || colorPalette[index % colorPalette.length],
+            color: getBarColor(bar, index),
             value: bar.dataKey,
         })),
         ...lines.map((line, index) => {
-            const lineColor = line.stroke || colorPalette[(bars.length + index) % colorPalette.length];
+            const lineColor = getLineColor(line, index);
             return {
                 dataKey: line.dataKey,
                 color: lineColor,
@@ -1092,26 +1164,27 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     ];
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
-    const showLegend = legend && bars.length + lines.length > 1 && legendType !== 'none';
+    const showLegend = totalSeriesCount > 1 && legendType !== 'none';
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
-    bars.forEach((bar) => {
-        if (bar.yAxisId?.startsWith('right')) {
-            rightAxisIds.add(bar.yAxisId);
-        }
-    });
-    lines.forEach((line) => {
-        if (line.yAxisId?.startsWith('right')) {
-            rightAxisIds.add(line.yAxisId);
-        }
-    });
-    // If showRightYAxis is true but no explicit right axes, add 'right'
-    if (showRightYAxis && rightAxisIds.size === 0) {
-        rightAxisIds.add('right');
+    if (!isHorizontal) {
+        bars.forEach((bar) => {
+            const resolvedAxisId = resolveBarYAxisId(bar.yAxisId);
+            if (isRightAxisId(resolvedAxisId)) {
+                rightAxisIds.add(resolvedAxisId);
+            }
+        });
+        lines.forEach((line) => {
+            const resolvedAxisId = resolveLineYAxisId(line.yAxisId);
+            if (isRightAxisId(resolvedAxisId)) {
+                rightAxisIds.add(resolvedAxisId);
+            }
+        });
     }
     const rightAxisArray = Array.from(rightAxisIds);
-    const chartRightMargin = 20 + rightAxisArray.length * 40;
+    const visibleRightAxisCount = showRightYAxis ? rightAxisArray.length : 0;
+    const chartRightMargin = 20 + visibleRightAxisCount * 40;
     const chartLeftMargin = isHorizontal ? 56 : 28;
 
     return (
@@ -1240,8 +1313,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 {rightAxisArray.map((axisId) => {
                                     // Get unit for this axis from first line/bar that uses it
                                     const seriesForAxis = [
-                                        ...bars.filter((b) => b.yAxisId === axisId),
-                                        ...lines.filter((l) => l.yAxisId === axisId),
+                                        ...bars.filter((b) => resolveBarYAxisId(b.yAxisId) === axisId),
+                                        ...lines.filter((l) => resolveLineYAxisId(l.yAxisId) === axisId),
                                     ];
                                     const unitForAxis = seriesForAxis[0]?.unit;
                                     const prefixForAxis = seriesForAxis[0]?.unitPrefix;
@@ -1252,6 +1325,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             key={`${axisId}-axis`}
                                             yAxisId={axisId}
                                             orientation="right"
+                                            hide={!showRightYAxis}
                                             tickLine={false}
                                             tick={(tickProps: any) => (
                                                 <YChannelValueLabelRight
@@ -1284,8 +1358,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                     const barRadius = isTopOfStack
                                         ? radiusArray
                                         : ([0, 0, 0, 0] as [number, number, number, number]);
-                                    const barFill =
-                                        bar.fill || bar.stroke || colorPalette[originalIndex % colorPalette.length];
+                                    const barFill = getBarColor(bar, originalIndex);
 
                                     const getStackOffsets = (
                                         payload: Record<string, unknown> | undefined
@@ -1331,7 +1404,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             type="monotone"
                                             dataKey={bar.dataKey}
                                             stackId={bar.stackId}
-                                            yAxisId={isHorizontal ? 'left' : bar.yAxisId || 'left'}
+                                            yAxisId={resolveBarYAxisId(bar.yAxisId)}
                                             fill={barFill}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
@@ -1376,20 +1449,14 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 .filter((line) => !_.includes(disable, line.dataKey))
                                 .map((line) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
-                                    const lineColor =
-                                        line.stroke ||
-                                        colorPalette[(bars.length + originalIndex) % colorPalette.length];
+                                    const lineColor = getLineColor(line, originalIndex);
 
                                     return (
                                         <Line
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
-                                            yAxisId={
-                                                isHorizontal
-                                                    ? 'left'
-                                                    : line.yAxisId || (showRightYAxis ? 'right' : 'left')
-                                            }
+                                            yAxisId={resolveLineYAxisId(line.yAxisId)}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
                                             dot={

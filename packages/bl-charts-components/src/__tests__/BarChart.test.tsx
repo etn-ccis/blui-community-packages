@@ -158,31 +158,26 @@ describe('BarChart — sizes', () => {
 // ---------------------------------------------------------------------------
 
 describe('BarChart — legend types', () => {
-    it('legend=false does not render legend', () => {
-        wrap(<BarChart {...twoBars} legend={false} />);
-        expect(screen.queryByText('Battery')).not.toBeInTheDocument();
-    });
-
-    it('legend=true with single bar does not render legend', () => {
-        wrap(<BarChart {...singleBar} legend />);
+    it('single bar does not render legend', () => {
+        wrap(<BarChart {...singleBar} />);
         // Legend only shows with 2+ bars
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=standard renders standard legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="standard" />);
+    it('two bars with legendType=standard renders standard legend', () => {
+        wrap(<BarChart {...twoBars} legendType="standard" />);
         expect(screen.getByText('Battery')).toBeInTheDocument();
         expect(screen.getByText('Solar')).toBeInTheDocument();
     });
 
-    it('legend=true with two bars and legendType=interactive renders checkbox legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
+    it('two bars with legendType=interactive renders checkbox legend', () => {
+        wrap(<BarChart {...twoBars} legendType="interactive" />);
         expect(screen.getByRole('group')).toBeInTheDocument();
         expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     });
 
     it('legendType=none does not render legend', () => {
-        wrap(<BarChart {...twoBars} legend legendType="none" />);
+        wrap(<BarChart {...twoBars} legendType="none" />);
         expect(screen.queryByText('Battery')).not.toBeInTheDocument();
         expect(screen.queryByRole('group')).not.toBeInTheDocument();
     });
@@ -194,7 +189,7 @@ describe('BarChart — legend types', () => {
 
 describe('BarChart — interactive legend', () => {
     it('clicking a checkbox toggles the bar visibility', () => {
-        wrap(<BarChart {...twoBars} legend legendType="interactive" />);
+        wrap(<BarChart {...twoBars} legendType="interactive" />);
         const checkboxes = screen.getAllByRole('checkbox');
         expect(checkboxes[0]).toBeChecked();
 
@@ -431,17 +426,13 @@ describe('BarChart — custom classes and styles', () => {
     });
 
     it('applies classes.legend to legend container', () => {
-        const { container } = wrap(<BarChart {...twoBars} legend={true} classes={{ legend: 'custom-legend' }} />);
+        const { container } = wrap(<BarChart {...twoBars} classes={{ legend: 'custom-legend' }} />);
         expect(container.querySelector('.custom-legend')).toBeInTheDocument();
     });
 
     it('applies classes.legendItem and classes.legendLabel', () => {
         const { container } = wrap(
-            <BarChart
-                {...twoBars}
-                legend={true}
-                classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }}
-            />
+            <BarChart {...twoBars} classes={{ legendItem: 'custom-legend-item', legendLabel: 'custom-legend-label' }} />
         );
         expect(container.querySelector('.custom-legend-item')).toBeInTheDocument();
         expect(container.querySelector('.custom-legend-label')).toBeInTheDocument();
@@ -688,7 +679,7 @@ describe('BarChart — bar labels', () => {
                 { dataKey: 'Solar', fill: '#28a745', label: 'Solar Output' },
             ],
         };
-        wrap(<BarChart {...barsWithLabels} legend legendType="standard" />);
+        wrap(<BarChart {...barsWithLabels} legendType="standard" />);
         // Legend should display dataKey since our mock doesn't use labels
         expect(screen.getByText('Battery')).toBeInTheDocument();
     });
@@ -703,6 +694,22 @@ describe('BarChart — ThresholdBarShape edge cases', () => {
         const { container } = wrap(<BarChart {...singleBar} thresholds={[{ ifAbove: -30, color: '#dc3545' }]} />);
         expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
         expect(container.querySelector('[fill="#dc3545"]')).toBeInTheDocument();
+    });
+
+    it('renders rounded negative bars using svg paths', () => {
+        const negativeOnlyData = [{ name: 'Mon', Battery: -45 }];
+
+        const { container } = wrap(
+            <BarChart
+                xAxisKey="name"
+                data={negativeOnlyData}
+                bars={[{ dataKey: 'Battery' }]}
+                thresholds={[{ ifAbove: -30, color: '#dc3545' }]}
+            />
+        );
+
+        expect(screen.getByTestId('recharts-bar-chart')).toBeInTheDocument();
+        expect(container.querySelector('path[fill="#dc3545"], path[fill="#007BC1"]')).toBeInTheDocument();
     });
 
     it('handles zero threshold', () => {

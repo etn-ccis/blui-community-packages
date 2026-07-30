@@ -8,12 +8,16 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import {
-  LineBarComposedChart,
-  dataVisLightPalette,
-} from "@blui-community/bl-charts-components";
+import { LineBarComposedChart } from "@blui-community/bl-charts-components";
 
 const chartData = [
+  {
+    name: "Sun",
+    Consumption: 3490,
+    Production: 3000,
+    Temperature: 22,
+    Humidity: 78,
+  },
   {
     name: "Mon",
     Consumption: 4000,
@@ -56,17 +60,9 @@ const chartData = [
     Temperature: 24,
     Humidity: 80,
   },
-  {
-    name: "Sun",
-    Consumption: 3490,
-    Production: 3000,
-    Temperature: 22,
-    Humidity: 78,
-  },
 ];
 
 type LineBarComposedChartPlaygroundData = {
-  legend?: boolean;
   legendType?: "standard" | "interactive" | "none";
   tooltip?: boolean;
   size?: "small" | "medium" | "large";
@@ -85,14 +81,19 @@ type LineBarComposedChartPlaygroundData = {
 
 const inputConfig: InputConfig = [
   {
-    id: "legend",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the legend of chart",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
+    id: "size",
+    type: "select",
+    typeLabel: `'small', 'medium', 'large'`,
+    description: "Size of line bar chart",
+    required: true,
+    initialValue: "large",
+    options: [
+      { label: "small", value: "small" },
+      { label: "medium", value: "medium" },
+      { label: "large", value: "large" },
+    ],
+    defaultValue: "medium",
+    category: "Required Props",
   },
   {
     id: "legendType",
@@ -120,21 +121,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "size",
-    type: "select",
-    typeLabel: `'small', 'medium', 'large'`,
-    description: "Size of line bar chart",
-    required: true,
-    initialValue: "large",
-    options: [
-      { label: "small", value: "small" },
-      { label: "medium", value: "medium" },
-      { label: "large", value: "large" },
-    ],
-    defaultValue: "medium",
-    category: "Required Props",
-  },
-  {
     id: "showRightYAxis",
     type: "boolean",
     initialValue: true,
@@ -142,6 +128,29 @@ const inputConfig: InputConfig = [
     description: "Show secondary Y-axis on the right",
     required: false,
     defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "barGap",
+    type: "number",
+    typeLabel: "number",
+    description: "Gap between bars in a grouped bar chart",
+    required: false,
+    minValue: 0,
+    maxValue: 20,
+    valueStep: 2,
+    initialValue: 4,
+    defaultValue: "inherit",
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisUnitPrefix",
+    label: "yAxisUnitPrefix",
+    type: "boolean",
+    typeLabel: "boolean",
+    description: "When true, displays the left Y-axis unit before values",
+    required: false,
+    initialValue: false,
     category: "Optional Props",
   },
   {
@@ -206,18 +215,18 @@ const inputConfig: InputConfig = [
   {
     id: "xReferenceLineValue",
     type: "select",
-    typeLabel: `'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'`,
+    typeLabel: `'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'`,
     description: "The x-axis reference line value",
     required: false,
     initialValue: "Wed",
     options: [
+      { label: "Sun", value: "Sun" },
       { label: "Mon", value: "Mon" },
       { label: "Tue", value: "Tue" },
       { label: "Wed", value: "Wed" },
       { label: "Thu", value: "Thu" },
       { label: "Fri", value: "Fri" },
       { label: "Sat", value: "Sat" },
-      { label: "Sun", value: "Sun" },
     ],
     category: "Other Configuration",
   },
@@ -246,35 +255,11 @@ const inputConfig: InputConfig = [
     defaultValue: "inherit",
     category: "Other Configuration",
   },
-  {
-    id: "barGap",
-    type: "number",
-    typeLabel: "number",
-    description: "Gap between bars in a grouped bar chart",
-    required: false,
-    minValue: 0,
-    maxValue: 20,
-    valueStep: 2,
-    initialValue: 4,
-    defaultValue: "inherit",
-    category: "Optional Props",
-  },
-  {
-    id: "yAxisUnitPrefix",
-    label: "yAxisUnitPrefix",
-    type: "boolean",
-    typeLabel: "boolean",
-    description: "When true, displays the left Y-axis unit before values",
-    required: false,
-    initialValue: false,
-    category: "Optional Props",
-  },
 ];
 
 const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
   const data = _data as unknown as LineBarComposedChartPlaygroundData;
   const {
-    legend,
     tooltip,
     size,
     yReferenceLineLabel,
@@ -330,34 +315,28 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
           {
             dataKey: "Consumption",
             unit: "kWh",
-            fill: dataVisLightPalette.primaryBlue,
           },
           {
             dataKey: "Production",
             unit: "kWh",
-            fill: dataVisLightPalette.teal,
           },
         ]}
         lines={[
           {
             dataKey: "Temperature",
             unit: "C",
-            unitPrefix: "~",
             unitSuffix: "°",
             yAxisId: "right",
-            stroke: dataVisLightPalette.sunset,
           },
           {
             dataKey: "Humidity",
             unit: "%",
             yAxisId: "right2",
-            stroke: dataVisLightPalette.citron,
           },
         ]}
         yAxisUnit="kWh"
         xReferenceLines={xReferenceLines}
         yReferenceLines={yReferenceLines}
-        legend={legend}
         tooltip={tooltip}
         size={size}
         showRightYAxis={showRightYAxis}
@@ -414,22 +393,22 @@ const generateSnippet: CodeSnippetFunction = (data) => {
 
   return `<LineBarComposedChart 
     data={[
+      { name: "Sun", Consumption: 3490, Production: 3000, Temperature: 22, Humidity: 78 },
       { name: "Mon", Consumption: 4000, Production: 3200, Temperature: 22, Humidity: 65 },
       { name: "Tue", Consumption: 3000, Production: 2800, Temperature: 24, Humidity: 72 },
       { name: "Wed", Consumption: 2000, Production: 2400, Temperature: 23, Humidity: 68 },
       { name: "Thu", Consumption: 2780, Production: 3100, Temperature: 25, Humidity: 70 },
       { name: "Fri", Consumption: 1890, Production: 2200, Temperature: 26, Humidity: 75 },
       { name: "Sat", Consumption: 2390, Production: 2600, Temperature: 24, Humidity: 80 },
-      { name: "Sun", Consumption: 3490, Production: 3000, Temperature: 22, Humidity: 78 },
     ]}
     xAxisKey="name"
     bars={[
-      { dataKey: "Consumption", unit: "kWh", fill: dataVisLightPalette.primaryBlue },
-      { dataKey: "Production", unit: "kWh", fill: dataVisLightPalette.teal }
+      { dataKey: "Consumption", unit: "kWh" },
+      { dataKey: "Production", unit: "kWh" }
     ]}
     lines={[
-      { dataKey: "Temperature", yAxisId: "right", stroke: dataVisLightPalette.sunset },
-      { dataKey: "Humidity", unit: "%", yAxisId: "right2", stroke: dataVisLightPalette.citron }
+      { dataKey: "Temperature", yAxisId: "right" },
+      { dataKey: "Humidity", unit: "%", yAxisId: "right2" }
     ]}
     yAxisUnit="kWh"
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t", skip: skipProps })}${thresholdsSnippet}${xReferenceLinesSnippet}${yReferenceLinesSnippet}
