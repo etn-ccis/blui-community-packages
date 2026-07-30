@@ -24,23 +24,6 @@ export type ChartUnderlayProps = {
     upperIcon?: JSX.Element;
 };
 
-export type BarChartUnderlayProps = {
-    // Direction of the threshold bands
-    orientation: 'horizontal' | 'vertical';
-
-    // The two boundary values that define the three zones
-    thresholds: Array<number | string>;
-
-    // Icon for the first zone (below the first threshold / before the first boundary)
-    lowerIcon?: JSX.Element;
-
-    // Icon for the middle zone (between the two thresholds)
-    middleIcon?: JSX.Element;
-
-    // Icon for the last zone (above the second threshold / after the second boundary)
-    upperIcon?: JSX.Element;
-};
-
 // Builds the small icon shown in a zone's top-left corner
 const iconLabel =
     (color: string, icon: JSX.Element) =>
@@ -374,7 +357,7 @@ export const renderBarChartUnderlay = ({
     middleIcon,
     upperIcon,
     categories,
-}: BarChartUnderlayProps & { categories?: Array<number | string> }): JSX.Element => {
+}: ChartUnderlayProps & { categories?: Array<number | string> }): JSX.Element => {
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
@@ -394,4 +377,4 @@ export const renderBarChartUnderlay = ({
 export const ChartUnderlay = (props: ChartUnderlayProps): JSX.Element => renderChartUnderlay(props);
 
 // Declarative configuration element specifically for BarChart
-export const BarChartUnderlay = (props: BarChartUnderlayProps): JSX.Element => renderBarChartUnderlay(props);
+export const BarChartUnderlay = (props: ChartUnderlayProps): JSX.Element => renderBarChartUnderlay(props);

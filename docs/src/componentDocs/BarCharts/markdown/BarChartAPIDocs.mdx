@@ -32,7 +32,7 @@
 | `thresholds`    | Array of threshold configurations that color the portion of each bar at or above the matching threshold. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. | `Array`  | No      | `[]`        |
 | `threshold`     | **Deprecated.** Use `thresholds` instead. Equivalent to `thresholds={[{ ifAbove: threshold, color: thresholdColor }]}`. | `number` | No | |
 | `thresholdColor`| **Deprecated.** Use per-entry `color` on `thresholds` instead. Also used as the default `color` for any `thresholds` entry that omits one. | `string` | No | `dataVisUnderlay.danger` |
-| `underlay`      | A custom underlay element rendered behind bars, using the BarChart-specific `BarChartUnderlay` component. See [Chart Underlay](#chart-underlay). | `React.ReactElement<BarChartUnderlayProps>` | No | |
+| `underlay`      | A custom underlay element rendered behind bars, using the BarChart-specific `BarChartUnderlay` component. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | Gap between bars in a grouped bar chart.                                    | `number` | No      | `4`         |
 | `barSize`       | Width of each bar in pixels.                                                | `number` | No      | `24`        |
 | `useSvgText`    | Use native SVG text elements instead of `foreignObject` for axis labels. Enable this when exporting charts to PDF or SVG, as `foreignObject` is not supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode). | `boolean`| No      | `false`     |
