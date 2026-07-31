@@ -12,7 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@blui-community/bl-charts-components": "2.0.0-alpha.1",
+    "@blui-community/bl-charts-components": "1.0.0",
     "@brightlayer-ui/eslint-config": "^4.0.0",
     "@brightlayer-ui/icons": "^2.3.0",
     "@brightlayer-ui/icons-mui": "^3.6.0",
