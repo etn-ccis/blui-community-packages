@@ -12,6 +12,27 @@ npm install @blui-community/bl-charts-components
 yarn add @blui-community/bl-charts-components
 ```
 
+## Peer Dependencies
+
+This package relies on the following peer dependencies. Make sure they are installed in your project:
+
+| Package                          | Version    |
+| -------------------------------- | ---------- |
+| `@brightlayer-ui/react-components` | `^8.0.4`   |
+| `@mui/icons-material`            | `^9.1.0`   |
+| `@mui/material`                  | `^9.1.0`   |
+| `react`                          | `^19.0.0`  |
+| `react-dom`                      | `^19.0.0`  |
+| `recharts`                       | `^3.8.1`   |
+
+You can install them all at once by running:
+
+```bash
+npm install @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts
+# or with yarn
+yarn add @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts
+```
+
 ## Using the Components
 
 In order to utilize these components in your application, simply import them as follows:
