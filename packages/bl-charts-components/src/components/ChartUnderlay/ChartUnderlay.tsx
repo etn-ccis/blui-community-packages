@@ -337,8 +337,11 @@ const renderBarChartAreas = ({
     // For vertical BarChart underlay (axis 'x') on a vertical BarChart, use the
     // Night/Sun/Night defaults; on a horizontal BarChart, use the
     // CheckCircle/Warning/NotificationImportant (normal/warning/danger) defaults.
-    const resolvedLowerIcon = lowerIcon ?? (chartIsHorizontal ? <NotificationImportant fontSize="small" /> : <NightlightRound fontSize="small" />);
-    const resolvedMiddleIcon = middleIcon ?? (chartIsHorizontal ? <Warning fontSize="small" /> : <WbSunny fontSize="small" />);
+    const resolvedLowerIcon =
+        lowerIcon ??
+        (chartIsHorizontal ? <NotificationImportant fontSize="small" /> : <NightlightRound fontSize="small" />);
+    const resolvedMiddleIcon =
+        middleIcon ?? (chartIsHorizontal ? <Warning fontSize="small" /> : <WbSunny fontSize="small" />);
     const resolvedUpperIcon =
         upperIcon ?? (chartIsHorizontal ? <CheckCircle fontSize="small" /> : <NightlightRound fontSize="small" />);
     const verticalBarFill = chartIsHorizontal

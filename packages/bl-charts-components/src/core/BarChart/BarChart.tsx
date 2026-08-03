@@ -385,12 +385,10 @@ const CustomRefLabel = ({
     // Calculate yLabelX position based on viewBox width and isOutside flag
     const yLabelX = vb.width + rightOffset;
 
-    const positionRef = (): number => {
-        return vb.width + rightOffset;
-    };
+    const positionRef = (): number => vb.width + rightOffset;
 
     // Calculate dynamic chip width based on text length
-    const labelText = pos === 'y' ? yRefLabelText ?? xRefLabelText : xRefLabelText;
+    const labelText = pos === 'y' ? (yRefLabelText ?? xRefLabelText) : xRefLabelText;
     const textLength = labelText?.length || 0;
     // Max characters before truncation (approximately 100 chars fits in ~612px)
     const maxChars = 100;

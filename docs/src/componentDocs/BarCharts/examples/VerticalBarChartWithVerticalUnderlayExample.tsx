@@ -24,7 +24,10 @@ export const VerticalBarChartWithVerticalUnderlayExample = (): JSX.Element => (
       orientation="vertical"
       bars={[{ dataKey: "Battery" }]}
       underlay={
-        <BarChartUnderlay orientation="vertical" thresholds={["08:00", "20:00"]} />
+        <BarChartUnderlay
+          orientation="vertical"
+          thresholds={["08:00", "20:00"]}
+        />
       }
       tooltip
     />
