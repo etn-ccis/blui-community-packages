@@ -379,18 +379,18 @@ const CustomRefLabel = ({
     // Default viewBox values if not provided
     const vb = viewBox ?? { x: 0, y: 0, width: 0, height: 0 };
 
+    const isHorizontalXRefLabel = pos === 'y' && !yRefLabelText && !!xRefLabelText;
+    const rightOffset = (isOutside ? 60 : 30) + (isHorizontalXRefLabel ? 100 : 0);
+
     // Calculate yLabelX position based on viewBox width and isOutside flag
-    const yLabelX = isOutside ? vb.width + 60 : vb.width + 30;
+    const yLabelX = vb.width + rightOffset;
 
     const positionRef = (): number => {
-        if (isOutside) {
-            return vb.width + 60;
-        }
-        return vb.width + 30;
+        return vb.width + rightOffset;
     };
 
     // Calculate dynamic chip width based on text length
-    const labelText = pos === 'y' ? yRefLabelText : xRefLabelText;
+    const labelText = pos === 'y' ? yRefLabelText ?? xRefLabelText : xRefLabelText;
     const textLength = labelText?.length || 0;
     // Max characters before truncation (approximately 100 chars fits in ~612px)
     const maxChars = 100;
@@ -1398,7 +1398,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                     <CustomRefLabel
                                         refLineStyle={refLine.style ?? 'text'}
                                         pos={isHorizontal ? 'y' : 'x'}
-                                        yRefLabelText={refLine.label}
+                                        yRefLabelText={isHorizontal ? undefined : refLine.label}
                                         xRefLabelText={refLine.label}
                                         width="100%"
                                         isOutside={false}
