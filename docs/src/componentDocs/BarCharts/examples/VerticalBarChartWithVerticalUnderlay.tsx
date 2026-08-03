@@ -18,10 +18,6 @@ const codeSnippet = `<BarChart
 export const VerticalBarChartWithVerticalUnderlay = (): JSX.Element => (
   <Box>
     <VerticalBarChartWithVerticalUnderlayExample />
-    <Box sx={{ pb: 2 }}>
-      This example uses <b>orientation</b>=<b>"vertical"</b> on <b>BarChart</b>
-      and <b>orientation</b>=<b>"vertical"</b> on <b>BarChartUnderlay</b>.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="8" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
