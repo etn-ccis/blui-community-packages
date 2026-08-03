@@ -10,7 +10,7 @@ const codeSnippet = `<BarChart
       orientation="vertical"
       bars={[{ dataKey: "Battery" }]}
       underlay={
-        <BarChartUnderlay orientation="vertical" thresholds={["Tue", "Thu"]} />
+        <BarChartUnderlay orientation="vertical" thresholds={["08:00", "20:00"]} />
       }
       tooltip
     />`;
