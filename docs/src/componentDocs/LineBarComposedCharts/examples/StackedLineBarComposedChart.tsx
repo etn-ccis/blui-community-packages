@@ -13,7 +13,7 @@ const codeSnippet = `<LineBarComposedChart
     tooltip={true}
     legendType="standard"
     size="large"
-    showRightYAxis={true}
+    yAxisUnit="W"
 />`;
 
 export const StackedLineBarComposedChart = (): JSX.Element => (

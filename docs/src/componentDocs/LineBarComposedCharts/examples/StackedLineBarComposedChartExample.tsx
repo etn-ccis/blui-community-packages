@@ -34,7 +34,7 @@ export const StackedLineBarComposedChartExample = (): JSX.Element => (
       tooltip={true}
       legendType="standard"
       size="large"
-      showRightYAxis={true}
+      yAxisUnit="W"
     />
   </ExampleShowcase>
 );

@@ -137,7 +137,7 @@ const inputConfig: InputConfig = [
     description: "Gap between bars in a grouped bar chart",
     required: false,
     minValue: 0,
-    maxValue: 20,
+    maxValue: 16,
     valueStep: 2,
     initialValue: 4,
     defaultValue: "inherit",
@@ -324,8 +324,7 @@ const LineBarComposedChartPreview: PreviewComponent = ({ data: _data }) => {
         lines={[
           {
             dataKey: "Temperature",
-            unit: "C",
-            unitSuffix: "°",
+            unit: "℃",
             yAxisId: "right",
           },
           {
