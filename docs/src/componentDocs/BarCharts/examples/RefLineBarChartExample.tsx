@@ -7,15 +7,13 @@ export const RefLineBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
       data={data}
-      bars={[{ dataKey: "Battery", stroke: "#0088f2" }]}
+      bars={[{ dataKey: "Battery" }]}
       xAxisKey="name"
       yAxisUnit="W"
-      yRefLabelText="YrefLine"
-      xRefLabelText="XrefLine"
-      xRefLineValue="Fri"
-      yRefLineValue={500}
-      yRefLineStyle="text"
-      xRefLineStyle="text"
+      size="large"
+      xReferenceLines={[{ value: "Fri", label: "XrefLine", style: "text" }]}
+      yReferenceLines={[{ value: 500, label: "YrefLine", style: "text" }]}
+      tooltip
     />
   </ExampleShowcase>
 );

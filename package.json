@@ -26,13 +26,16 @@
     "@commitlint/config-conventional": "^17.7.0",
     "husky": "^8.0.0"
   },
+  "resolutions": {
+    "lodash": "4.18.1"
+  },
   "scripts": {
     "prepare": "husky install",
     "commit:checks": "yarn prettier:check:all && yarn lint:all",
     "build:all": "yarn workspaces foreach -v --topological-dev run build",
     "start:all": "yarn workspaces foreach -v run start",
     "start:docs": "yarn install && cd docs && yarn install && yarn dev",
-    "start:storybook": "yarn install && cd demos/react-storybook && yarn install && yarn dev",
+    "start:storybook": "yarn install && cd demos/react-storybook && yarn install && yarn storybook",
     "prettier:all": "yarn workspaces foreach -v run prettier",
     "prettier:check:all": "yarn workspaces foreach -v run prettier:check",
     "lint:all": "yarn workspaces foreach -v run lint",

@@ -37,6 +37,25 @@ jobs:
       - run: yarn lint
         working-directory: packages/bl-charts-components
 
+  security_audit:
+    name: Security Audit (High/Critical)
+    runs-on: ubuntu-latest
+    strategy:
+        matrix:
+            node-version: [20.x]
+    steps:
+        - name: Checkout
+          uses: actions/checkout@v4
+        - name: Use Node.js ${{ matrix.node-version }}
+          uses: actions/setup-node@v4
+          with:
+              node-version: ${{ matrix.node-version }}
+              cache: "yarn"
+        - run: yarn --immutable
+        - name: Audit for high/critical vulnerabilities
+          run: yarn npm audit --severity high
+          working-directory: packages/bl-charts-components
+
   build_bl_charts:
     runs-on: ubuntu-latest
 
@@ -65,7 +84,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/package(bl-charts-components)/development') }}
-    needs: [prettier_lint, build_bl_charts]
+    needs: [prettier_lint, security_audit, build_bl_charts]
     strategy:
       matrix:
         node-version: [20.x]
@@ -96,7 +115,7 @@ jobs:
         node-version: [20.x]
     env:
       REACT_APP_BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'dev' }}
-      PUBLIC_URL: ${{ github.ref == 'refs/heads/main' }}
+      PUBLIC_URL: '/'
 
     steps:
       - name: Checkout Workspace
@@ -135,10 +154,11 @@ jobs:
 
   deploy_community_docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/package(bl-charts-components)/development') }}
     needs: build_community_docs
     env:
       DEV_DEPLOY_TOKEN: ${{secrets.DEV_DEPLOY_TOKEN}}
+      DOCS_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'brightlayer-ui-community/brightlayer-ui-community.github.io' || 'brightlayer-ui-community-dev/brightlayer-ui-community-dev.github.io' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -152,7 +172,7 @@ jobs:
         with:
           folder: docs/dist
           token: ${{env.DEV_DEPLOY_TOKEN}}
-          repository-name: brightlayer-ui-community/brightlayer-ui-community.github.io
+          repository-name: ${{ env.DOCS_REPOSITORY }}
           branch: master
           git-config-name: Brightlayer UI Agent
           git-config-email: brightlayer-ui@eaton.com

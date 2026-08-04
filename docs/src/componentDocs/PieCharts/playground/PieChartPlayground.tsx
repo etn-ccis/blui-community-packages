@@ -10,81 +10,373 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/PieChartData";
-import { PieChart } from "@blui-community/bl-charts-components";
+import {
+  PieChart,
+  PieChartLegendItemContext,
+} from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
-  {
-    id: "donut",
-    type: "boolean",
-    initialValue: true,
-    typeLabel: "boolean",
-    description: "Show the donut",
-    required: false,
-    defaultValue: false,
-    category: "Optional Props",
-  },
+  // Optional Props
   {
     id: "size",
     type: "select",
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of pie chart",
-    required: true,
-    initialValue: "medium",
+    required: false,
+    initialValue: "large",
     options: [
       { label: "small", value: "small" },
       { label: "medium", value: "medium" },
       { label: "large", value: "large" },
     ],
-    defaultValue: "medium",
+    defaultValue: "large",
     category: "Optional Props",
   },
   {
-    id: "legend",
+    id: "legendPosition",
     type: "select",
-    typeLabel: `'left', 'right', 'off'`,
-    description: "Size of pie chart",
-    required: true,
-    initialValue: "left",
+    typeLabel: `'left', 'right', 'none'`,
+    description: "Position of the legend",
+    required: false,
+    initialValue: "right",
     options: [
       { label: "left", value: "left" },
       { label: "right", value: "right" },
-      { label: "off", value: "off" },
+      { label: "none", value: "none" },
     ],
     defaultValue: "left",
     category: "Optional Props",
   },
+  {
+    id: "tooltip",
+    type: "boolean",
+    initialValue: true,
+    typeLabel: "boolean",
+    description: "Show tooltip on segment hover",
+    required: false,
+    defaultValue: true,
+    category: "Optional Props",
+  },
+  {
+    id: "variant",
+    type: "select",
+    typeLabel: `'pie' | 'ring'`,
+    description:
+      "Chart shape: 'pie' renders a solid circle; 'ring' renders a hollow donut with a central value",
+    required: false,
+    initialValue: "pie",
+    defaultValue: "pie",
+    options: [
+      { label: "pie", value: "pie" },
+      { label: "ring", value: "ring" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "legendValuesPosition",
+    type: "select",
+    typeLabel: `'horizontal' | 'vertical'`,
+    description:
+      "Show value and unit next to each legend label. Omit prop to hide values.",
+    required: false,
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "none (default)", value: "none" },
+      { label: "horizontal", value: "horizontal" },
+      { label: "vertical", value: "vertical" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "showVerticalLegendPercentage",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description:
+      'When legendValuesPosition="vertical", also show percentage and use a two-column grid layout',
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "hideCentralValue",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description:
+      "When variant='ring', hide the total value and unit from the center of the ring.",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  // Other Configurations
+  {
+    id: "maxLegendItems",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Maximum number of legend items to display from the visible slices. Extra items are hidden.",
+    required: false,
+    minValue: 0,
+    maxValue: 10,
+    valueStep: 1,
+    initialValue: chartData.length,
+    defaultValue: chartData.length,
+    category: "Other Configurations",
+  },
+  {
+    id: "formatLegendLabel",
+    type: "select",
+    typeLabel: "(ctx: PieChartLegendItemContext) => ReactNode",
+    description:
+      "Custom render for each legend label. Choose a preset to preview.",
+    required: false,
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "none (default)", value: "none" },
+      { label: "UPPERCASE name", value: "uppercase" },
+      { label: "#index Name", value: "with-index" },
+    ],
+    category: "Other Configurations",
+  },
+  {
+    id: "formatLegendValue",
+    type: "select",
+    typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
+    description:
+      "Custom format for the legend value. Requires legendValuesPosition to be set to be visible.",
+    required: false,
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "none (default)", value: "none" },
+      { label: "Abbreviated (1.2k)", value: "abbreviated" },
+      { label: "Value + unit", value: "with-unit" },
+    ],
+    category: "Other Configurations",
+  },
+  {
+    id: "formatLegendPercentage",
+    type: "select",
+    typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
+    description:
+      "Custom format for the legend percentage. Requires legendValuesPosition='vertical' + showVerticalLegendPercentage=true.",
+    required: false,
+    initialValue: "none",
+    defaultValue: "none",
+    options: [
+      { label: "none (default)", value: "none" },
+      { label: "1 decimal place", value: "one-decimal" },
+      { label: "Hidden (null)", value: "hidden" },
+    ],
+    category: "Other Configurations",
+  },
+  {
+    id: "maxSlices",
+    type: "number",
+    typeLabel: "number",
+    description:
+      "Maximum number of slices to render. Slices beyond this index are hidden.",
+    required: false,
+    minValue: 0,
+    maxValue: 10,
+    valueStep: 1,
+    initialValue: chartData.length,
+    defaultValue: chartData.length,
+    category: "Other Configurations",
+  },
+  {
+    id: "centralValue",
+    type: "string",
+    typeLabel: "string | number | null",
+    description:
+      "Override the value displayed in the ring center. Only applies when variant='ring'.",
+    required: false,
+    initialValue: "",
+    defaultValue: "",
+    category: "Other Configurations",
+  },
+  {
+    id: "centralUnit",
+    type: "string",
+    typeLabel: "string",
+    description:
+      "Override the unit string shown in the ring center. Defaults to data[0].unit. Only applies when variant='ring'.",
+    required: false,
+    initialValue: "",
+    defaultValue: "",
+    category: "Other Configurations",
+  },
+  {
+    id: "centralUnitPrefix",
+    type: "boolean",
+    typeLabel: "boolean",
+    description:
+      "When true, render the unit before the center value instead of below it. Only applies when variant='ring'.",
+    required: false,
+    initialValue: false,
+    defaultValue: false,
+    category: "Other Configurations",
+  },
 ];
 
+// ── Preset → function mappings ─────────────────────────────────────────────
+const RENDER_LEGEND_LABEL_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => React.ReactNode
+> = {
+  uppercase: ({ item }) => item.name.toUpperCase(),
+  "with-index": ({ item, index }) => `#${index + 1} ${item.name}`,
+};
+
+const FORMAT_LEGEND_VALUE_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => string | null
+> = {
+  abbreviated: ({ item }) =>
+    item.value >= 1000
+      ? `${(item.value / 1000).toFixed(1)}k`
+      : String(item.value),
+  "with-unit": ({ item }) =>
+    `${item.value.toLocaleString()} ${item.unit ?? ""}`,
+};
+
+const FORMAT_LEGEND_PERCENTAGE_MAP: Record<
+  string,
+  (ctx: PieChartLegendItemContext) => string | null
+> = {
+  "one-decimal": ({ item, total }) => ((item.value / total) * 100).toFixed(1),
+  hidden: () => null,
+};
+
+const FN_PROP_IDS = [
+  "formatLegendLabel",
+  "formatLegendValue",
+  "formatLegendPercentage",
+];
+const baseInputConfig = inputConfig.filter((c) => !FN_PROP_IDS.includes(c.id));
+
 const PieChartPreview: PreviewComponent = ({ data }) => {
-  const { size, donut, legend, ...rest } = data;
+  const {
+    size,
+    variant,
+    legendPosition,
+    legendValuesPosition,
+    showVerticalLegendPercentage,
+    hideCentralValue,
+    tooltip,
+    maxLegendItems,
+    maxSlices,
+    centralValue,
+    centralUnit,
+    centralUnitPrefix,
+    formatLegendLabel,
+    formatLegendValue,
+    formatLegendPercentage,
+    ...rest
+  } = data;
+  const formatLegendLabelFn =
+    RENDER_LEGEND_LABEL_MAP[formatLegendLabel as string];
+  const formatLegendValueFn =
+    FORMAT_LEGEND_VALUE_MAP[formatLegendValue as string];
+  const formatLegendPercentageFn =
+    FORMAT_LEGEND_PERCENTAGE_MAP[formatLegendPercentage as string];
+
   return (
-    <Box sx={{ alignItems: "center" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100%",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       <PieChart
         data={chartData}
-        size={size}
-        donut={donut}
-        legend={legend}
+        size={size as "small" | "medium" | "large"}
+        variant={variant as "pie" | "ring"}
+        legendPosition={legendPosition as "left" | "right" | "none"}
+        legendValuesPosition={
+          legendValuesPosition === "none"
+            ? undefined
+            : (legendValuesPosition as "horizontal" | "vertical")
+        }
+        showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
+        hideCentralValue={hideCentralValue as boolean}
+        tooltip={tooltip as boolean}
+        maxLegendItems={Math.max(0, Number(maxLegendItems))}
+        maxSlices={Math.max(0, Number(maxSlices))}
+        centralValue={
+          centralValue !== "" ? (centralValue as string) : undefined
+        }
+        centralUnit={centralUnit !== "" ? (centralUnit as string) : undefined}
+        centralUnitPrefix={centralUnitPrefix as boolean}
+        formatLegendLabel={formatLegendLabelFn}
+        formatLegendValue={formatLegendValueFn}
+        formatLegendPercentage={formatLegendPercentageFn}
         {...removeEmptyProps(rest)}
       />
     </Box>
   );
 };
 
-const generateSnippet: CodeSnippetFunction = (data) =>
-  `<PieChart
+const LEGEND_LABEL_SNIPPETS: Record<string, string> = {
+  uppercase: `formatLegendLabel={({ item }) => item.name.toUpperCase()}`,
+  "with-index":
+    "formatLegendLabel={({ item, index }) => `#${index + 1} ${item.name}`}",
+};
+
+const FORMAT_VALUE_SNIPPETS: Record<string, string> = {
+  abbreviated:
+    "formatLegendValue={({ item }) => item.value >= 1000 ? `${(item.value / 1000).toFixed(1)}k` : String(item.value)}",
+  "with-unit":
+    "formatLegendValue={({ item }) => `${item.value.toLocaleString()} ${item.unit ?? ''}`}",
+};
+
+const FORMAT_PCT_SNIPPETS: Record<string, string> = {
+  "one-decimal": `formatLegendPercentage={({ item, total }) => ((item.value / total) * 100).toFixed(1)}`,
+  hidden: `formatLegendPercentage={() => null}`,
+};
+
+const generateSnippet: CodeSnippetFunction = (data) => {
+  // Destructure fn-preset keys so they're excluded from getPropsMapping serialization
+  const {
+    formatLegendLabel,
+    formatLegendValue,
+    formatLegendPercentage,
+    ...baseData
+  } = data as Record<string, unknown>;
+
+  const fnSnippets = [
+    LEGEND_LABEL_SNIPPETS[formatLegendLabel as string] ?? "",
+    FORMAT_VALUE_SNIPPETS[formatLegendValue as string] ?? "",
+    FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? "",
+  ].filter(Boolean);
+
+  const autoProps = getPropsToString(
+    getPropsMapping(
+      baseData as Parameters<typeof getPropsMapping>[0],
+      baseInputConfig,
+    ),
+    { join: "\n    " },
+  );
+  const allProps = [autoProps, ...fnSnippets].filter(Boolean).join("\n    ");
+
+  return `<PieChart
     data={[
-        { name: "Group A", value: 2400, color: COLOR[0] },
-        { name: "Group B", value: 4567, color: COLOR[1] },
-        { name: "Group C", value: 1398, color: COLOR[2] },
-        { name: "Group D", value: 2600, color: COLOR[3] },
-        { name: "Group E", value: 3908, color: COLOR[4] },
+        { name: "Electric Grid", value: 5520, unit: "kWh" },
+        { name: "Solar Panels", value: 3000, unit: "kWh" },
+        { name: "xStorage", value: 1920, unit: "kWh" },
+        { name: "EV Chargers", value: 1200, unit: "kWh" },
+        { name: "Other Loads", value: 360, unit: "kWh" },
     ]}
-    xAxisKey="name"
-    yAxisUnit="W"
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n\t" })}
+    ${allProps}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
+};
 
 export const PieChartPlaygroundComponent = (): JSX.Element => (
   <Box

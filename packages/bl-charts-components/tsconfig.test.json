@@ -1,7 +1,10 @@
 {
     "extends": "./tsconfig",
     "compilerOptions": {
-        "types": ["node", "jest", "enzyme"],
+        "lib": ["es6", "dom"],
+        "module": "commonjs",
+        "moduleResolution": "node10",
+        "types": ["node", "jest"],
         "declaration": false
     },
     "include": ["src"]

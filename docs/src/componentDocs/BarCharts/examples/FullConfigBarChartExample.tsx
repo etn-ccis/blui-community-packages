@@ -1,25 +1,52 @@
-import React from "react";
 import { ExampleShowcase } from "../../../shared";
-import { data } from "../../data/data";
-import { BarChart } from "@blui-community/bl-charts-components";
+import {
+  BarChart,
+  BarChartUnderlay,
+} from "@blui-community/bl-charts-components";
+
+const data = [
+  { name: "Sun", Battery: 280, "EV Charger": 140 },
+  { name: "Mon", Battery: 200, "EV Charger": 120 },
+  { name: "Tue", Battery: 380, "EV Charger": 150 },
+  { name: "Wed", Battery: 420, "EV Charger": 180 },
+  { name: "Thu", Battery: 550, "EV Charger": 220 },
+  { name: "Fri", Battery: 480, "EV Charger": 200 },
+  { name: "Sat", Battery: 350, "EV Charger": 160 },
+];
 
 export const FullConfigBarChartExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <BarChart
+      // Data configuration
       data={data}
-      bars={[
-        { dataKey: "Battery", stroke: "#0088f2", stackId: "a" },
-        { dataKey: "EV Charger", stroke: "#f0cb2f", stackId: "b" },
-      ]}
+      bars={[{ dataKey: "Battery", label: "Battery Usage" }]}
       xAxisKey="name"
-      yAxisUnit="W"
-      yRefLabelText="YrefLine"
-      xRefLabelText="XrefLine"
-      xRefLineValue="Fri"
-      yRefLineValue={500}
-      size="medium"
-      legend={true}
+      // Y-axis formatting
+      yAxisUnit="kWh"
+      yAxisDomain={[0, 800]}
+      // X-axis formatting
+      xAxisValueFormatter={(value) => String(value).substring(0, 3)}
+      // Chart dimensions & appearance
+      size="large"
+      chartWidth={800}
+      chartHeight={450}
+      barSize={28}
+      barGap={6}
+      gridLineCount={6}
+      // Legend & tooltip
+      legendType="interactive"
       tooltip={true}
+      // Underlay
+      underlay={
+        <BarChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+      }
+      // Reference lines
+      xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}
+      yReferenceLines={[{ value: 600, label: "Target", style: "chip" }]}
+      // Thresholds
+      thresholds={[{ ifAbove: 500 }]}
+      // Accessibility
+      ariaLabel="Weekly energy usage bar chart showing Battery and EV Charger consumption"
     />
   </ExampleShowcase>
 );

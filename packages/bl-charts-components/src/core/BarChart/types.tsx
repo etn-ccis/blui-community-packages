@@ -1,12 +1,59 @@
+import { SxProps, Theme } from '@mui/material';
+import { BarChartClasses } from './BarChartClasses';
+import type { ChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
+
+/**
+ * Base type for bar chart data items.
+ * Extend this type to get IntelliSense support for your data shape.
+ * @example
+ * interface MyDataItem extends BarChartDataItem {
+ *   name: string;
+ *   Battery: number;
+ *   'EV Charger': number;
+ * }
+ */
+export type BarChartDataItem = Record<string, string | number>;
+
+/**
+ * Configuration for a bar series.
+ * @template T - The data item type for type-safe dataKey inference
+ */
+export type BarConfig<T extends BarChartDataItem = BarChartDataItem> = {
+    /** The key to access data from the data array. Must match a key in your data items. */
+    dataKey: Extract<keyof T, string>;
+    /** Optional identifier for stacking bars together. Bars with the same stackId will be stacked. */
+    stackId?: string;
+    /** Stroke color for the bar */
+    stroke?: string;
+    /** Fill color for the bar */
+    fill?: string;
+    /** Custom label text for the legend. If not provided, dataKey is used. */
+    label?: string;
+};
+
 export type CustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
-    viewBox?: any;
+    viewBox?: { x: number; y: number; width: number; height: number };
     yRefLabelText?: string;
     xRefLabelText?: string;
     width?: string;
     isOutside?: boolean;
     size?: string;
+    /** Custom styles for the label text */
+    labelStyle?: React.CSSProperties;
+    /** Custom styles for the background rectangle (fill, fillOpacity, stroke, etc.) */
+    backgroundStyle?: {
+        fill?: string;
+        fillOpacity?: number;
+        stroke?: string;
+        strokeWidth?: number;
+        strokeOpacity?: number;
+        rx?: number;
+        ry?: number;
+        width?: number;
+        height?: number;
+    };
 };
 
 export type MultiPointTooltipWithHeadingProps = {
@@ -14,20 +61,74 @@ export type MultiPointTooltipWithHeadingProps = {
     payload: any[];
     xAxisKey: string;
     yAxisUnit: string;
+    /** When true, displays the unit before the value in tooltip channel values. */
+    yAxisUnitPrefix?: boolean;
+    /** Thresholds used for bar coloring. */
+    thresholds?: BarChartThreshold[];
+    /** Custom formatter for tooltip values */
+    tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
+};
+
+export type BarChartThreshold = {
+    /** Apply this color when the value is at or above the threshold */
+    ifAbove: number | string;
+    /** Color for the threshold band/value range */
+    color?: string;
 };
 
 export type YChannelValueLabelProps = {
-    y: number;
+    y: number | string;
     payload: any;
-    yAxisUnit: string;
+    yAxisUnit?: string;
     channelFont: number;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
+    /** Custom formatter function for Y-axis values */
+    yAxisValueFormatter?: (value: number) => string;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
 };
 
 export type XChannelValueLabelProps = {
-    x: number;
-    y: number;
+    x: number | string;
+    y: number | string;
     payload: any;
     channelFont: number;
+    /** Custom formatter function for X-axis labels */
+    xAxisValueFormatter?: (value: string | number) => string;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
+};
+
+export type HorizontalXValueLabelProps = {
+    x: number | string;
+    y: number | string;
+    payload: any;
+    yAxisUnit?: string;
+    channelFont: number;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
+    /** Custom formatter function for Y-axis values */
+    yAxisValueFormatter?: (value: number) => string;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
+};
+
+export type HorizontalYCategoryLabelProps = {
+    x: number | string;
+    y: number | string;
+    payload: any;
+    channelFont: number;
+    /** Use native SVG text instead of foreignObject for PDF export compatibility */
+    useSvgText?: boolean;
+    /** Allow additional Recharts tick props */
+    [key: string]: unknown;
 };
 
 export type CheckboxLegendProps = {
@@ -39,19 +140,167 @@ export type CheckboxLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
-export type BarChartProps = {
-    bars: Array<{ dataKey: string; stackId?: string; stroke: string }>;
-    xAxisKey?: string;
-    data: any[];
+export type CircleLegendProps = {
+    payload: Array<{ dataKey: string; color: string; value: string }>;
+};
+
+/**
+ * Payload item passed to tooltip callbacks
+ */
+export type TooltipPayloadItem = {
+    /** The data key for this bar */
+    dataKey: string;
+    /** The display name (label or dataKey) */
+    name: string;
+    /** The value for this data point */
+    value: number;
+    /** The fill/stroke color for this bar */
+    color: string;
+    /** The full data object for this point */
+    payload: Record<string, unknown>;
+};
+
+/**
+ * Props passed to custom tooltip content component
+ */
+export type TooltipContentProps = {
+    /** Whether the tooltip is active/visible */
+    active: boolean;
+    /** Array of data items for the hovered point */
+    payload: TooltipPayloadItem[];
+    /** The X-axis category label (e.g., "Mon", "Tue") */
+    label: string;
+    /** The X-axis key used in the data */
+    xAxisKey: string;
+    /** The Y-axis unit */
+    yAxisUnit: string;
+    /** Thresholds used for bar coloring */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
+    threshold?: number;
+    /** @deprecated Use thresholds instead */
+    thresholdColor?: string;
+};
+
+/**
+ * Props for the BarChart component.
+ * @template T - The data item type. Defaults to BarChartDataItem for backward compatibility.
+ *              Provide your data type for IntelliSense on xAxisKey and bars.dataKey.
+ * @example
+ * // With type inference:
+ * interface MyData {
+ *   name: string;
+ *   Battery: number;
+ *   Solar: number;
+ * }
+ * const data: MyData[] = [...];
+ * <BarChart<MyData>
+ *   data={data}
+ *   xAxisKey="name"        // autocomplete: "name" | "Battery" | "Solar"
+ *   bars={[{ dataKey: "Battery" }]}  // autocomplete on dataKey
+ * />
+ */
+export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
+    /** Configuration for each bar series. Use dataKey to reference keys in your data. */
+    bars: Array<BarConfig<T>>;
+    /** The key in the data objects to use for X-axis labels (required). Must match a key in your data items. */
+    xAxisKey: Extract<keyof T, string>;
+    /** Array of data objects. Each object should have keys matching xAxisKey and bars[].dataKey. */
+    data: T[];
     yAxisUnit?: string;
+    /** When true, displays the unit before the value (e.g., `kWh 100`). */
+    yAxisUnitPrefix?: boolean;
+    /** Custom formatter function for Y-axis values */
+    yAxisValueFormatter?: (value: number) => string;
+    /** Domain for Y-axis [min, max]. Use 'auto', 'dataMin', 'dataMax', or number values */
+    yAxisDomain?: [number | 'auto' | 'dataMin' | 'dataMax', number | 'auto' | 'dataMin' | 'dataMax'];
+    /** Custom formatter function for X-axis labels (e.g., format dates, numbers, or custom text) */
+    xAxisValueFormatter?: (value: string | number) => string;
+    /** Number of grid lines (and Y-axis ticks) to display. Recharts may adjust this for nice intervals. */
+    gridLineCount?: number;
+    /** Whether to show tooltips on hover. Note: Tooltip only appears when directly hovering over a bar, not in gaps between bars. */
     tooltip?: boolean;
-    legend?: boolean;
+    /** Custom tooltip content component. Receives TooltipContentProps. */
+    tooltipContent?: React.ComponentType<TooltipContentProps>;
+    /** Custom formatter for tooltip values. Receives (value, dataKey, payload) and returns formatted string. */
+    tooltipFormatter?: (value: number, dataKey: string, payload: Record<string, unknown>) => string;
+    /** Type of legend to display. Legend appears only when there are 2 or more bars. */
+    legendType?: 'standard' | 'interactive' | 'none';
     size?: 'small' | 'medium' | 'large';
-    xRefLineValue?: string;
-    yRefLineValue?: number;
-    yRefLabelText?: string;
-    xRefLabelText?: string;
-    yRefLineStyle?: 'text' | 'chip';
-    xRefLineStyle?: 'text' | 'chip';
+    /** Custom chart height in pixels. Overrides the default height based on size. */
+    chartHeight?: number;
+    /** Custom chart width in pixels. Overrides the default max width based on size. */
+    chartWidth?: number;
+    /**
+     * Use native SVG text elements instead of foreignObject for axis labels.
+     * Enable this when exporting charts to PDF or SVG, as foreignObject is not
+     * supported by many PDF renderers (e.g., wkhtmltopdf, Puppeteer PDF mode).
+     * @default false
+     */
+    useSvgText?: boolean;
     negative?: boolean;
+    orientation?: 'vertical' | 'horizontal';
+    /** Thresholds for bar coloring, matching LineChart behavior. */
+    thresholds?: BarChartThreshold[];
+    /** @deprecated Use thresholds instead */
+    threshold?: number;
+    /** @deprecated Use thresholds instead */
+    thresholdColor?: string;
+    /** Custom underlay element rendered behind chart data (BarChart-specific API). */
+    underlay?: React.ReactElement<ChartUnderlayProps>;
+    /** Gap between bars in a paired/grouped bar chart (default: 4) */
+    barGap?: number;
+    /** Width of each bar in pixels (default: 24) */
+    barSize?: number;
+    /** X-axis reference lines (LineChart-compatible API). */
+    xReferenceLines?: Array<{
+        /** Value where the X-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
+    /** Y-axis reference lines (LineChart-compatible API). */
+    yReferenceLines?: Array<{
+        /** Value where the Y-axis reference line should be placed */
+        value: string | number;
+        /** Label text for the reference line */
+        label?: string;
+        /** Style of the label: 'text' or 'chip' */
+        style?: 'text' | 'chip';
+    }>;
+    /** MUI sx prop for custom styling of the root element */
+    sx?: SxProps<Theme>;
+    /** CSS class name for the root element */
+    className?: string;
+    /** Override or extend the styles applied to the component */
+    classes?: BarChartClasses;
+    /** Inline styles for the root element */
+    style?: React.CSSProperties;
+    /** Accessible label for screen readers (used with role="img") */
+    ariaLabel?: string;
+    /**
+     * Custom content to display when data array is empty.
+     * If not provided, renders a placeholder box with "No data available" text
+     * that preserves the chart dimensions based on size/chartHeight/chartWidth props.
+     */
+    emptyStateContent?: React.ReactNode;
+};
+
+export type ThresholdBarShapeProps = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fill: string;
+    thresholds?: BarChartThreshold[];
+    value: number;
+    stackStartValue?: number;
+    stackEndValue?: number;
+    background?: { x: number; y: number; width: number; height: number };
+    radius?: [number, number, number, number];
+    isHorizontal?: boolean;
+    /** Gap size between stacked bar segments */
+    strokeWidth?: number;
 };

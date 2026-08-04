@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SxProps, Theme, useTheme } from "@mui/material/styles";
 import { TabPanel } from "./TabPanel";
+import { ChartSectionBanner } from "../shared";
 
 const hidePlaygroundTabs = ["test"];
 
@@ -38,7 +39,11 @@ function togglePlaygroundTab(location: string): boolean {
 
 const tabStyles = {
   flex: 1,
-  color: "text.primary",
+  // BLUI theme scopes `.MuiTab-root` text to white for colored app bars via a
+  // `:where(.light) .MuiTab-root` rule; bump specificity so docs tabs stay readable.
+  "&.MuiTab-root": {
+    color: "text.primary",
+  },
   "&.Mui-selected": {
     color: "primary.main",
   },
@@ -55,6 +60,9 @@ const tabPanelContentStyles: SxProps<Theme> = {
 
 const outletContainerStyles = {
   pb: 6,
+  "& > :first-of-type": {
+    marginTop: "0 !important",
+  },
 };
 
 const playgroundContentStyles = {
@@ -72,7 +80,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
 
   const theme = useTheme();
   const handleChange = (
-    event: React.SyntheticEvent,
+    _event: React.SyntheticEvent,
     newValue: number,
   ): void => {
     navigate(
@@ -96,7 +104,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
           width: "100%",
           display: "flex",
           justifyContent: "space-around",
-          bgcolor: theme.palette.background.paper,
+          bgcolor: "background.paper",
           borderBottom: 1,
           borderColor: "divider",
           position: "sticky",
@@ -144,6 +152,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
             },
           }}
         >
+          <ChartSectionBanner />
           <Box sx={outletContainerStyles}>
             <Outlet />
           </Box>
@@ -159,14 +168,29 @@ export const ComponentPreviewTabs = (): JSX.Element => {
             },
           }}
         >
+          <ChartSectionBanner />
           <Box sx={outletContainerStyles}>
             <Outlet />
           </Box>
         </Box>
       </TabPanel>
       <TabPanel value={value} index={2}>
-        <Box sx={[playgroundContentStyles]}>
-          <Outlet />
+        <Box
+          sx={{
+            ...playgroundContentStyles,
+            flexDirection: "column",
+          }}
+        >
+          <Box
+            sx={{
+              flex: 1,
+              "& > :first-of-type": {
+                marginTop: "0 !important",
+              },
+            }}
+          >
+            <Outlet />
+          </Box>
         </Box>
       </TabPanel>
     </>
