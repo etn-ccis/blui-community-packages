@@ -2164,22 +2164,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@blui-community/bl-charts-components@npm:1.0.0":
-  version: 1.0.0
-  resolution: "@blui-community/bl-charts-components@npm:1.0.0"
-  dependencies:
-    lodash: ^4.0.0
-  peerDependencies:
-    "@brightlayer-ui/react-components": ^6.3.0
-    "@mui/material": ^5.16.7
-    react: ^17.0.0 || ^18.0.0
-    react-dom: ^17.0.0 || ^18.0.0
-    recharts: ^2.12.7
-  checksum: 0dba7b0f82a66d50bda9d49d20c5b2639ad317f642792a6518d514886aed81743c1a598ecefa13e0a72dbf7131708fddb5e4e19d39ea18949dcd4c585c702311
-  languageName: node
-  linkType: hard
-
-"@blui-community/bl-charts-components@workspace:packages/bl-charts-components":
+"@blui-community/bl-charts-components@2.0.0-alpha.0, @blui-community/bl-charts-components@workspace:packages/bl-charts-components":
   version: 0.0.0-use.local
   resolution: "@blui-community/bl-charts-components@workspace:packages/bl-charts-components"
   dependencies:
@@ -9429,7 +9414,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "community-dev-docs@workspace:docs"
   dependencies:
-    "@blui-community/bl-charts-components": 1.0.0
+    "@blui-community/bl-charts-components": 2.0.0-alpha.0
     "@brightlayer-ui/eslint-config": ^4.0.0
     "@brightlayer-ui/icons": ^2.3.0
     "@brightlayer-ui/icons-mui": ^3.6.0
