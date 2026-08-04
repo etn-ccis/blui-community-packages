@@ -140,12 +140,14 @@ const BarChartCenteredZones = ({
     lowerIcon,
     middleIcon,
     upperIcon,
+    chartIsHorizontal,
 }: {
     firstCategory: number | string;
     secondCategory: number | string;
     lowerIcon?: JSX.Element;
     middleIcon?: JSX.Element;
     upperIcon?: JSX.Element;
+    chartIsHorizontal?: boolean;
 }): JSX.Element | null => {
     const mapX = useXAxisScale();
     const plotArea = usePlotArea();
@@ -161,38 +163,69 @@ const BarChartCenteredZones = ({
     if (left === undefined || top === undefined || plotWidth === undefined || height === undefined) return null;
     const right = left + plotWidth;
 
-    const verticalBarFill = {
-        lower: 'rgba(85, 144, 239, 0.10)',
-        middle: 'rgba(242, 183, 65, 0.10)',
-        upper: 'rgba(85, 144, 239, 0.10)',
-    };
+    // For a horizontal BarChart with a vertically-oriented underlay, use the
+    // danger/warning/normal scheme instead of the default night/sun/night scheme.
+    const verticalBarFill = chartIsHorizontal
+        ? { lower: '#39B6201A', middle: '#F0CB2F1A', upper: '#CA3C3D1A' }
+        : {
+              lower: 'rgba(85, 144, 239, 0.10)',
+              middle: 'rgba(242, 183, 65, 0.10)',
+              upper: 'rgba(85, 144, 239, 0.10)',
+          };
 
-    const zones = [
-        {
-            key: 'lower',
-            iconColor: '#005EB8',
-            fillColor: verticalBarFill.lower,
-            start: left,
-            end: firstCenter,
-            icon: upperIcon ?? <CheckCircle fontSize="small" />,
-        },
-        {
-            key: 'middle',
-            iconColor: '#F0A920',
-            fillColor: verticalBarFill.middle,
-            start: firstCenter,
-            end: secondCenter,
-            icon: middleIcon ?? <Warning fontSize="small" />,
-        },
-        {
-            key: 'upper',
-            iconColor: '#005EB8',
-            fillColor: verticalBarFill.upper,
-            start: secondCenter,
-            end: right,
-            icon: lowerIcon ?? <NotificationImportant fontSize="small" />,
-        },
-    ];
+    const zones = chartIsHorizontal
+        ? [
+              {
+                  key: 'lower',
+                  iconColor: '#CA3C3D',
+                  fillColor: verticalBarFill.lower,
+                  start: left,
+                  end: firstCenter,
+                  icon: upperIcon ?? <NotificationImportant fontSize="small" />,
+              },
+              {
+                  key: 'middle',
+                  iconColor: '#F0CB2F',
+                  fillColor: verticalBarFill.middle,
+                  start: firstCenter,
+                  end: secondCenter,
+                  icon: middleIcon ?? <Warning fontSize="small" />,
+              },
+              {
+                  key: 'upper',
+                  iconColor: '#39B620',
+                  fillColor: verticalBarFill.upper,
+                  start: secondCenter,
+                  end: right,
+                  icon: lowerIcon ?? <CheckCircle fontSize="small" />,
+              },
+          ]
+        : [
+              {
+                  key: 'lower',
+                  iconColor: '#005EB8',
+                  fillColor: verticalBarFill.lower,
+                  start: left,
+                  end: firstCenter,
+                  icon: upperIcon ?? <CheckCircle fontSize="small" />,
+              },
+              {
+                  key: 'middle',
+                  iconColor: '#F0A920',
+                  fillColor: verticalBarFill.middle,
+                  start: firstCenter,
+                  end: secondCenter,
+                  icon: middleIcon ?? <Warning fontSize="small" />,
+              },
+              {
+                  key: 'upper',
+                  iconColor: '#005EB8',
+                  fillColor: verticalBarFill.upper,
+                  start: secondCenter,
+                  end: right,
+                  icon: lowerIcon ?? <NotificationImportant fontSize="small" />,
+              },
+          ];
 
     return (
         <>
@@ -225,6 +258,7 @@ const renderBarChartAreas = ({
     middleIcon,
     upperIcon,
     categories,
+    chartIsHorizontal,
 }: {
     axis: 'x' | 'y';
     first: number | string;
@@ -233,8 +267,41 @@ const renderBarChartAreas = ({
     middleIcon?: JSX.Element;
     upperIcon?: JSX.Element;
     categories?: Array<number | string>;
+    chartIsHorizontal?: boolean;
 }): JSX.Element => {
     if (axis === 'y') {
+        // For a horizontal BarChart with a horizontally-oriented underlay, use the
+        // night/sun/night scheme instead of the default danger/warning/normal scheme.
+        if (chartIsHorizontal) {
+            const resolvedLowerIcon = lowerIcon ?? <NightlightRound fontSize="small" />;
+            const resolvedMiddleIcon = middleIcon ?? <WbSunny fontSize="small" />;
+            const resolvedUpperIcon = upperIcon ?? <NightlightRound fontSize="small" />;
+
+            return (
+                <>
+                    <ReferenceArea
+                        fill="rgba(85, 144, 239, 0.10)"
+                        fillOpacity="1"
+                        y2={second}
+                        label={iconLabel('#005EB8', resolvedUpperIcon)}
+                    />
+                    <ReferenceArea
+                        fill="rgba(242, 183, 65, 0.10)"
+                        fillOpacity="1"
+                        y1={first}
+                        y2={second}
+                        label={iconLabel('#F0A920', resolvedMiddleIcon)}
+                    />
+                    <ReferenceArea
+                        fill="rgba(85, 144, 239, 0.10)"
+                        fillOpacity="1"
+                        y1={first}
+                        label={iconLabel('#005EB8', resolvedLowerIcon)}
+                    />
+                </>
+            );
+        }
+
         return (
             <>
                 <ReferenceArea
@@ -267,15 +334,26 @@ const renderBarChartAreas = ({
     // <ReferenceLine> at that category renders. When a threshold does not resolve to
     // a category (e.g. numeric thresholds, or no category info) we fall back to the
     // original three <ReferenceArea> bands using the raw threshold values.
-    // For vertical BarChart underlay (axis 'x'), use the Night/Sun/Night defaults.
-    const resolvedLowerIcon = lowerIcon ?? <NightlightRound fontSize="small" />;
-    const resolvedMiddleIcon = middleIcon ?? <WbSunny fontSize="small" />;
-    const resolvedUpperIcon = upperIcon ?? <NightlightRound fontSize="small" />;
-    const verticalBarFill = {
-        lower: 'rgba(85, 144, 239, 0.10)',
-        middle: 'rgba(242, 183, 65, 0.10)',
-        upper: 'rgba(85, 144, 239, 0.10)',
-    };
+    // For vertical BarChart underlay (axis 'x') on a vertical BarChart, use the
+    // Night/Sun/Night defaults; on a horizontal BarChart, use the
+    // CheckCircle/Warning/NotificationImportant (normal/warning/danger) defaults.
+    const resolvedLowerIcon =
+        lowerIcon ??
+        (chartIsHorizontal ? <NotificationImportant fontSize="small" /> : <NightlightRound fontSize="small" />);
+    const resolvedMiddleIcon =
+        middleIcon ?? (chartIsHorizontal ? <Warning fontSize="small" /> : <WbSunny fontSize="small" />);
+    const resolvedUpperIcon =
+        upperIcon ?? (chartIsHorizontal ? <CheckCircle fontSize="small" /> : <NightlightRound fontSize="small" />);
+    const verticalBarFill = chartIsHorizontal
+        ? { lower: '#39B6201A', middle: '#F0CB2F1A', upper: '#CA3C3D1A' }
+        : {
+              lower: 'rgba(85, 144, 239, 0.10)',
+              middle: 'rgba(242, 183, 65, 0.10)',
+              upper: 'rgba(85, 144, 239, 0.10)',
+          };
+    const lowerIconColor = chartIsHorizontal ? '#CA3C3D' : '#005EB8';
+    const middleIconColor = chartIsHorizontal ? '#F0CB2F' : '#F0A920';
+    const upperIconColor = chartIsHorizontal ? '#39B620' : '#005EB8';
 
     const normalize = (value: number | string): string => String(value).toLowerCase();
     const firstIndex = categories ? categories.findIndex((category) => normalize(category) === normalize(first)) : -1;
@@ -288,6 +366,7 @@ const renderBarChartAreas = ({
                 lowerIcon={resolvedLowerIcon}
                 middleIcon={resolvedMiddleIcon}
                 upperIcon={resolvedUpperIcon}
+                chartIsHorizontal={chartIsHorizontal}
             />
         );
     }
@@ -307,20 +386,20 @@ const renderBarChartAreas = ({
                 fill={verticalBarFill.lower}
                 fillOpacity="1"
                 x2={first}
-                label={iconLabel('#005EB8', resolvedUpperIcon)}
+                label={iconLabel(upperIconColor, resolvedUpperIcon)}
             />
             <ReferenceArea
                 fill={verticalBarFill.middle}
                 fillOpacity="1"
                 x1={first}
                 x2={second}
-                label={iconLabel('#F0A920', resolvedMiddleIcon)}
+                label={iconLabel(middleIconColor, resolvedMiddleIcon)}
             />
             <ReferenceArea
                 fill={verticalBarFill.upper}
                 fillOpacity="1"
                 x1={second}
-                label={iconLabel('#005EB8', resolvedLowerIcon)}
+                label={iconLabel(lowerIconColor, resolvedLowerIcon)}
             />
         </>
     );
@@ -357,7 +436,8 @@ export const renderBarChartUnderlay = ({
     middleIcon,
     upperIcon,
     categories,
-}: ChartUnderlayProps & { categories?: Array<number | string> }): JSX.Element => {
+    chartIsHorizontal,
+}: ChartUnderlayProps & { categories?: Array<number | string>; chartIsHorizontal?: boolean }): JSX.Element => {
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
@@ -370,6 +450,7 @@ export const renderBarChartUnderlay = ({
         middleIcon,
         upperIcon,
         categories,
+        chartIsHorizontal,
     });
 };
 

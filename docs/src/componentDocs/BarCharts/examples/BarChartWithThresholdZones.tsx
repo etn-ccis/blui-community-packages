@@ -15,10 +15,6 @@ const codeSnippet = `<BarChart
 export const BarChartWithThresholdZones = (): JSX.Element => (
   <Box>
     <BarChartWithThresholdZonesExample />
-    <Box sx={{ pb: 2 }}>
-      This example uses the BarChart <b>thresholds</b> prop to color values
-      across multiple threshold ranges.
-    </Box>
     <CodeBlock code={codeSnippet} language="jsx" dataLine="7" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}

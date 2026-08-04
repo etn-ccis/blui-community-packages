@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { FullConfigBarChartExample } from "./FullConfigBarChartExample";
+import FullConfigBarChartDescription from "./FullConfigBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
     // Data configuration
@@ -9,7 +10,6 @@ const codeSnippet = `<BarChart
     xAxisKey="name"
     // Y-axis formatting
     yAxisUnit="kWh"
-    yAxisValueFormatter={(value) => value.toLocaleString()}
     yAxisDomain={[0, 800]}
     // X-axis formatting
     xAxisValueFormatter={(value) => String(value).substring(0, 3)}
@@ -40,10 +40,7 @@ export const FullConfigBarChart = (): JSX.Element => (
   <Box>
     <FullConfigBarChartExample />
     <Box sx={{ pb: 2 }}>
-      This example demonstrates comprehensive BarChart configuration including
-      axis formatting, reference lines, threshold-based coloring using the
-      <code>thresholds</code> prop, default threshold coloring, custom
-      dimensions, and accessibility props.
+      <FullConfigBarChartDescription />
     </Box>
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
