@@ -1079,6 +1079,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         stroke={lineColor}
                                         hide={isDisabled}
                                         opacity={isDimmed ? 0.3 : 1}
+                                        animationBegin={lineAnimationDuration}
                                         animationDuration={lineAnimationDuration}
                                         animationEasing={lineAnimationEasing}
                                         dot={
