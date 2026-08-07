@@ -180,7 +180,6 @@ const inputConfig: InputConfig = [
     options: [
       { label: "none (default)", value: "none" },
       { label: "1 decimal place", value: "one-decimal" },
-      { label: "Hidden (null)", value: "hidden" },
     ],
     category: "Other Configurations",
   },
@@ -369,7 +368,6 @@ const FORMAT_VALUE_SNIPPETS: Record<string, string> = {
 
 const FORMAT_PCT_SNIPPETS: Record<string, string> = {
   "one-decimal": `formatLegendPercentage={({ item, total }) => ((item.value / total) * 100).toFixed(1)}`,
-  hidden: `formatLegendPercentage={() => null}`,
 };
 
 const generateSnippet: CodeSnippetFunction = (data) => {
