@@ -44,6 +44,11 @@ const data = [
 ];
 
 const singleItem = [{ name: 'Only One', value: 100, unit: 'W' }];
+const manyItems = Array.from({ length: 13 }, (_, i) => ({
+    name: `Source ${i + 1}`,
+    value: 1000 - i * 10,
+    unit: 'kWh',
+}));
 
 // ---------------------------------------------------------------------------
 // 1. Basic rendering
@@ -209,6 +214,154 @@ describe('PieChart — legend item display', () => {
         const units = screen.getAllByText('kWh');
         // 5 data items × 1 kWh each
         expect(units.length).toBeGreaterThanOrEqual(5);
+    });
+
+    it('left + vertical + percentage-only: shows percentage and hides values', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('left + vertical + value-only: shows values and hides percentage', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + vertical + labels-only uses default vertical legend branch', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={false}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('Electric Grid')).toBeInTheDocument();
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+    });
+
+    it('left + vertical + value and percentage renders both metadata rows', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={true}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+        expect(screen.getAllByText('%').length).toBeGreaterThan(0);
+    });
+
+    it('left + horizontal + many items uses grid path and renders percentage-only', () => {
+        wrap(
+            <PieChart
+                data={manyItems}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.getByText('Source 1')).toBeInTheDocument();
+        expect(screen.queryByText('1,000')).not.toBeInTheDocument();
+        expect(screen.getAllByText('%').length).toBeGreaterThan(0);
+    });
+
+    it('left + horizontal + many items uses grid path and renders value-only', () => {
+        wrap(
+            <PieChart
+                data={manyItems}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('1,000')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + horizontal + small data uses wrap path and renders percentage-only', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('left + horizontal + small data uses wrap path and renders value-only', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + label-only + many items renders labels in multi-column default branch', () => {
+        wrap(<PieChart data={manyItems} legendPosition="left" />);
+        expect(screen.getByText('Source 1')).toBeInTheDocument();
+        expect(screen.getByText('Source 13')).toBeInTheDocument();
+    });
+
+    it('right + vertical + percentage-only hides value row and still renders percentages', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="right"
+                legendValueOrientation="vertical"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('right + vertical + value and percentage renders both rows', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="right"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={true}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
     });
 });
 
