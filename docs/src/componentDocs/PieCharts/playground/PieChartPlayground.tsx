@@ -7,6 +7,7 @@ import {
   getPropsToString,
   getPropsMapping,
   Playground,
+  usePlaygroundValues,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/PieChartData";
@@ -73,11 +74,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "legendValuesPosition",
+    id: "legendValueOrientation",
     type: "select",
-    typeLabel: `'horizontal' | 'vertical'`,
+    typeLabel: `'horizontal' | 'vertical' | null`,
     description:
-      "Show value and unit next to each legend label. Omit prop to hide values.",
+      "Orientation for legend metadata (value/percentage). Use null for a simple label-only legend; showLegendValue and showLegendPercentage are ignored until horizontal or vertical is selected.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -89,12 +90,23 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "showVerticalLegendPercentage",
+    id: "showLegendValue",
     type: "boolean",
     initialValue: false,
     typeLabel: "boolean",
     description:
-      'When legendValuesPosition="vertical", also show percentage and use a two-column grid layout',
+      "Show legend value and unit. Only applies when legendValueOrientation is horizontal or vertical.",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "showLegendPercentage",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description:
+      "Show legend percentage. Only applies when legendValueOrientation is horizontal or vertical.",
     required: false,
     defaultValue: false,
     category: "Optional Props",
@@ -146,14 +158,13 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
     description:
-      "Custom format for the legend value. Requires legendValuesPosition to be set to be visible.",
+      "Custom format for the legend value. Requires showLegendValue=true.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
     options: [
       { label: "none (default)", value: "none" },
       { label: "Abbreviated (1.2k)", value: "abbreviated" },
-      { label: "Value + unit", value: "with-unit" },
     ],
     category: "Other Configurations",
   },
@@ -162,7 +173,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: "(ctx: PieChartLegendItemContext) => string | null",
     description:
-      "Custom format for the legend percentage. Requires legendValuesPosition='vertical' + showVerticalLegendPercentage=true.",
+      "Custom format for the legend percentage. Requires showLegendPercentage=true.",
     required: false,
     initialValue: "none",
     defaultValue: "none",
@@ -239,8 +250,6 @@ const FORMAT_LEGEND_VALUE_MAP: Record<
     item.value >= 1000
       ? `${(item.value / 1000).toFixed(1)}k`
       : String(item.value),
-  "with-unit": ({ item }) =>
-    `${item.value.toLocaleString()} ${item.unit ?? ""}`,
 };
 
 const FORMAT_LEGEND_PERCENTAGE_MAP: Record<
@@ -259,12 +268,14 @@ const FN_PROP_IDS = [
 const baseInputConfig = inputConfig.filter((c) => !FN_PROP_IDS.includes(c.id));
 
 const PieChartPreview: PreviewComponent = ({ data }) => {
+  const { updateData } = usePlaygroundValues();
   const {
     size,
     variant,
     legendPosition,
-    legendValuesPosition,
-    showVerticalLegendPercentage,
+    legendValueOrientation,
+    showLegendValue,
+    showLegendPercentage,
     hideCentralValue,
     tooltip,
     maxLegendItems,
@@ -277,6 +288,26 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
     formatLegendPercentage,
     ...rest
   } = data;
+  const isLegendMetadataDisabled = legendValueOrientation === "none";
+  const shouldShowLegendValue =
+    !isLegendMetadataDisabled && (showLegendValue as boolean);
+  const shouldShowLegendPercentage =
+    !isLegendMetadataDisabled && (showLegendPercentage as boolean);
+
+  React.useEffect(() => {
+    if (isLegendMetadataDisabled && showLegendValue) {
+      updateData("showLegendValue", false);
+    }
+    if (isLegendMetadataDisabled && showLegendPercentage) {
+      updateData("showLegendPercentage", false);
+    }
+  }, [
+    isLegendMetadataDisabled,
+    showLegendPercentage,
+    showLegendValue,
+    updateData,
+  ]);
+
   const formatLegendLabelFn =
     RENDER_LEGEND_LABEL_MAP[formatLegendLabel as string];
   const formatLegendValueFn =
@@ -288,6 +319,8 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
     <Box
       sx={{
         display: "flex",
+        flexDirection: "column",
+        gap: 2,
         height: "100%",
         justifyContent: "center",
         alignItems: "center",
@@ -298,12 +331,13 @@ const PieChartPreview: PreviewComponent = ({ data }) => {
         size={size as "small" | "medium" | "large"}
         variant={variant as "pie" | "ring"}
         legendPosition={legendPosition as "left" | "right" | "none"}
-        legendValuesPosition={
-          legendValuesPosition === "none"
-            ? undefined
-            : (legendValuesPosition as "horizontal" | "vertical")
+        legendValueOrientation={
+          legendValueOrientation === "none"
+            ? null
+            : (legendValueOrientation as "horizontal" | "vertical")
         }
-        showVerticalLegendPercentage={showVerticalLegendPercentage as boolean}
+        showLegendValue={shouldShowLegendValue}
+        showLegendPercentage={shouldShowLegendPercentage}
         hideCentralValue={hideCentralValue as boolean}
         tooltip={tooltip as boolean}
         maxLegendItems={Math.max(0, Number(maxLegendItems))}
@@ -331,8 +365,6 @@ const LEGEND_LABEL_SNIPPETS: Record<string, string> = {
 const FORMAT_VALUE_SNIPPETS: Record<string, string> = {
   abbreviated:
     "formatLegendValue={({ item }) => item.value >= 1000 ? `${(item.value / 1000).toFixed(1)}k` : String(item.value)}",
-  "with-unit":
-    "formatLegendValue={({ item }) => `${item.value.toLocaleString()} ${item.unit ?? ''}`}",
 };
 
 const FORMAT_PCT_SNIPPETS: Record<string, string> = {
@@ -348,16 +380,30 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     formatLegendPercentage,
     ...baseData
   } = data as Record<string, unknown>;
+  const isLegendMetadataDisabled = baseData.legendValueOrientation === "none";
+  const normalizedBaseData = {
+    ...baseData,
+    showLegendValue: isLegendMetadataDisabled
+      ? false
+      : baseData.showLegendValue,
+    showLegendPercentage: isLegendMetadataDisabled
+      ? false
+      : baseData.showLegendPercentage,
+  };
 
   const fnSnippets = [
     LEGEND_LABEL_SNIPPETS[formatLegendLabel as string] ?? "",
-    FORMAT_VALUE_SNIPPETS[formatLegendValue as string] ?? "",
-    FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? "",
+    !isLegendMetadataDisabled
+      ? FORMAT_VALUE_SNIPPETS[formatLegendValue as string] ?? ""
+      : "",
+    !isLegendMetadataDisabled
+      ? FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? ""
+      : "",
   ].filter(Boolean);
 
   const autoProps = getPropsToString(
     getPropsMapping(
-      baseData as Parameters<typeof getPropsMapping>[0],
+      normalizedBaseData as Parameters<typeof getPropsMapping>[0],
       baseInputConfig,
     ),
     { join: "\n    " },
