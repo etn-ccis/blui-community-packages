@@ -27,8 +27,12 @@ export type PieChartProps = {
     legendPosition?: 'none' | 'left' | 'right';
     /** Controls the chart shape. `'pie'` renders a solid filled circle; `'ring'` renders a hollow donut/ring shape with a central value. */
     variant?: 'pie' | 'ring';
-    legendValuesPosition?: 'horizontal' | 'vertical';
-    showVerticalLegendPercentage?: boolean;
+    /** Controls how legend value / percentage metadata is arranged. Use `null` (or omit) for simple label-only legend. */
+    legendValueOrientation?: 'horizontal' | 'vertical' | null;
+    /** Show legend value next to each legend label. */
+    showLegendValue?: boolean;
+    /** Show legend percentage next to each legend label. */
+    showLegendPercentage?: boolean;
     tooltip?: boolean;
     /** Hide the total value and unit shown in the center of the ring. Only applies when `variant='ring'`. */
     hideCentralValue?: boolean;
@@ -43,13 +47,13 @@ export type PieChartProps = {
      */
     formatLegendLabel?: (ctx: PieChartLegendItemContext) => React.ReactNode;
     /**
-     * Custom formatter for the actual value shown in the legend.
+     * Custom formatter for the actual value shown in the legend when `showLegendValue` is true.
      * Return a string to replace the default `item.value.toLocaleString()`.
      * Return `null` to hide the value for that item.
      */
     formatLegendValue?: (ctx: PieChartLegendItemContext) => string | null;
     /**
-     * Custom formatter for the percentage shown in the legend.
+     * Custom formatter for the percentage shown in the legend when `showLegendPercentage` is true.
      * Return a string (e.g. `'42%'`) to replace the default rounded percentage.
      * Return `null` to hide the percentage for that item.
      */

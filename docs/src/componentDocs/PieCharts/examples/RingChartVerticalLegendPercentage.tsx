@@ -14,8 +14,9 @@ const codeSnippet = `const data = [
 <PieChart
     data={data}
     variant="ring"
-  legendValuesPosition="vertical"
-    showVerticalLegendPercentage
+  legendValueOrientation="vertical"
+      showLegendValue
+    showLegendPercentage
 />`;
 
 export const RingChartVerticalLegendPercentage = (): JSX.Element => (

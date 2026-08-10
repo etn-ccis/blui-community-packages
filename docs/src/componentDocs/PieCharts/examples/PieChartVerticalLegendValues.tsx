@@ -13,7 +13,8 @@ const codeSnippet = `const data = [
 
 <PieChart
     data={data}
-  legendValuesPosition="vertical"
+  legendValueOrientation="vertical"
+      showLegendValue
 />`;
 
 export const PieChartVerticalLegendValues = (): JSX.Element => (
