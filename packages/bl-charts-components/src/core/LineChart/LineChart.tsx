@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Box, Typography, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
+import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     LineChart as RechartsLineChart,
@@ -12,7 +12,7 @@ import {
     ResponsiveContainer,
     Dot,
 } from 'recharts';
-import { LineChartProps, FindMinAndMaxYAxisValuesProps } from './types';
+import { LineChartProps } from './types';
 import {
     CheckboxLegend,
     DotLegend,
@@ -23,8 +23,11 @@ import {
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
 import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
 import { CustomReferenceLineLabel } from './CustomReferenceLineLabel';
-import { XChannelValueLabel } from './XAxislabel';
+import { XChannelValueLabel } from './XAxisLabel';
 import { YChannelValueLabel } from './YAxisLabel';
+import { EmptyState } from '@brightlayer-ui/react-components';
+import { Description } from '@mui/icons-material';
+import { findMinAndMaxYAxisValues } from './LineChartUtils';
 
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;
@@ -45,63 +48,6 @@ const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<L
     };
 
     return composeClasses(slots, getLineChartUtilityClass, classes);
-};
-
-//----------------------------------------------------------------------------------------------------
-//                                    Custom functions for Standard Line Chart
-//----------------------------------------------------------------------------------------------------
-
-// function to return the highest and lowest value for the YAxis
-const FindMinAndMaxYAxisValues = ({
-    array,
-    lines,
-    isPredictive,
-    yAxisKey,
-}: FindMinAndMaxYAxisValuesProps): { min: number; max: number } => {
-    const allValues: number[] = [];
-
-    if (isPredictive && yAxisKey) {
-        // Predictive data is nested: each line maps (by index) to a `data` element whose `dataKey1`
-        // (actual) and `dataKey2` (predicted) properties are arrays of points, with the numeric value
-        // stored under `yAxisKey`. Walk both series to collect every value.
-        lines.forEach((line, index) => {
-            const item = array[index];
-            if (!item) return;
-            const dataKey1 = 'dataKey1' in line ? line.dataKey1 : undefined;
-            const dataKey2 = 'dataKey2' in line ? line.dataKey2 : undefined;
-            [dataKey1, dataKey2].forEach((seriesKey) => {
-                const series = seriesKey ? item[seriesKey] : undefined;
-                if (Array.isArray(series)) {
-                    series.forEach((point) => {
-                        const value = point?.[yAxisKey];
-                        if (typeof value === 'number') {
-                            allValues.push(value);
-                        }
-                    });
-                }
-            });
-        });
-    } else {
-        const linesDataKeyArray = lines.map((item) => item.dataKey);
-        array.forEach((item) => {
-            linesDataKeyArray.forEach((key) => {
-                if (key in item) {
-                    allValues.push(item[key]);
-                }
-            });
-        });
-    }
-
-    // Guard against an empty collection (Math.min/max would otherwise return ±Infinity and break the
-    // y-axis domain). Fall back to a neutral 0..0 range so the chart still renders.
-    if (allValues.length === 0) {
-        return { min: 0, max: 0 };
-    }
-
-    return {
-        min: Math.min.apply(null, allValues),
-        max: Math.max.apply(null, allValues),
-    };
 };
 
 export const LineChart: React.FC<LineChartProps> = (props) => {
@@ -166,7 +112,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const yAxisMinMaxDomain = useMemo(
         () =>
             useMinMaxDomain && data && data.length > 0
-                ? FindMinAndMaxYAxisValues({ array: data, lines, isPredictive: isPredictiveData, yAxisKey })
+                ? findMinAndMaxYAxisValues({ array: data, lines, isPredictive: isPredictiveData, yAxisKey })
                 : null,
         [useMinMaxDomain, data, lines, isPredictiveData, yAxisKey]
     );
@@ -175,6 +121,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // with an opaque background. Reference line labels paint this color behind themselves so they read
     // as a clean gap in the reference/data lines on any background (per the Figma design).
     const [surfaceColor, setSurfaceColor] = useState<string | undefined>(undefined);
+
     useLayoutEffect(() => {
         const findSurfaceNode = (element: any): any => {
             let node: any = element;
@@ -235,87 +182,40 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // Guard against empty/undefined data: the predictive path and the XAxis `data.some(...)` check
     // both dereference `data`, so render a simple empty state instead of crashing.
     if (!data || data.length === 0) {
-        return (
-            <Box
-                data-testid="blui-line-chart-root"
-                ref={wrapperRef}
-                className={generatedClasses.emptyState}
-                role="img"
-                aria-label={'Line chart - no data'}
-            >
-                <Box
-                    sx={{
-                        width: '100%',
-                        height: 100,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexDirection: 'column',
-                        borderRadius: 1,
-                        backgroundColor: theme.palette.action.hover,
-                        border: `1px dashed ${theme.palette.divider}`,
-                    }}
-                >
-                    <Typography variant="h6" color="text.secondary">
-                        No Data Available
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Data will appear here once available
-                    </Typography>
-                </Box>
-            </Box>
-        );
+        return <EmptyState title={'No Data Available'} icon={<Description />} />;
     }
 
-    const tooltipon: JSX.Element | null = ((): JSX.Element | null => {
-        if (tooltipType === 'none') return null;
-
-        if (tooltipType === 'single') {
-            return (
-                <Tooltip
-                    wrapperStyle={{ outline: 'none' }}
-                    content={
-                        <SinglePointTooltipWithHeading
-                            xAxisKey={xAxisKey}
-                            yAxisUnit={yAxisUnit ?? ''}
-                            yAxisUnitPrefix={yAxisUnitPrefix}
-                            lines={activeLine}
-                            generatedClasses={generatedClasses}
-                        />
-                    }
-                    cursor={{
-                        stroke: theme.palette.text.primary,
-                        strokeWidth: 1,
-                        strokeDasharray: '6 6',
-                    }}
-                />
-            );
-        }
-
-        if (tooltipType === 'multiple') {
-            return (
-                <Tooltip
-                    wrapperStyle={{ outline: 'none' }}
-                    content={
-                        <MultiPointTooltipWithHeading
-                            xAxisKey={xAxisKey}
-                            yAxisUnit={yAxisUnit ?? ''}
-                            yAxisUnitPrefix={yAxisUnitPrefix}
-                            lines={lines}
-                            generatedClasses={generatedClasses}
-                        />
-                    }
-                    cursor={{
-                        stroke: theme.palette.text.primary,
-                        strokeWidth: 1,
-                        strokeDasharray: '6 6',
-                    }}
-                />
-            );
-        }
-
-        return null;
-    })();
+    const tooltipCursor = { stroke: theme.palette.text.primary, strokeWidth: 1, strokeDasharray: '6 6' };
+    const tooltipon: JSX.Element | null =
+        tooltipType === 'single' ? (
+            <Tooltip
+                wrapperStyle={{ outline: 'none' }}
+                content={
+                    <SinglePointTooltipWithHeading
+                        xAxisKey={xAxisKey}
+                        yAxisUnit={yAxisUnit ?? ''}
+                        yAxisUnitPrefix={yAxisUnitPrefix}
+                        lines={activeLine}
+                        generatedClasses={generatedClasses}
+                    />
+                }
+                cursor={tooltipCursor}
+            />
+        ) : tooltipType === 'multiple' ? (
+            <Tooltip
+                wrapperStyle={{ outline: 'none' }}
+                content={
+                    <MultiPointTooltipWithHeading
+                        xAxisKey={xAxisKey}
+                        yAxisUnit={yAxisUnit ?? ''}
+                        yAxisUnitPrefix={yAxisUnitPrefix}
+                        lines={lines}
+                        generatedClasses={generatedClasses}
+                    />
+                }
+                cursor={tooltipCursor}
+            />
+        ) : null;
 
     const legendPayload = lines?.map((line, index) => ({
         dataKey: line.dataKey,
