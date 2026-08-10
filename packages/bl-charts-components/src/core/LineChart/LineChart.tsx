@@ -527,6 +527,9 @@ const CircleLegend = ({
     onLegendHover,
     onLegendLeave,
 }: LineChartCustomLegendProps & {
+    hoveredDataKey: string | null;
+    disable: string[];
+    setHoveredDataKey: React.Dispatch<React.SetStateAction<string | null>>;
     generatedClasses: Record<LineChartClassKey, string>;
     onLegendHover?: (dataKey: string) => void;
     onLegendLeave?: () => void;
@@ -961,6 +964,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 (legendType === 'standard' ? (
                     <CircleLegend
                         payload={legendPayload}
+                        hoveredDataKey={hoveredDataKey}
+                        disable={disable}
+                        setHoveredDataKey={setHoveredDataKey}
                         generatedClasses={generatedClasses}
                         onLegendHover={setHoveredLegendKey}
                         onLegendLeave={() => setHoveredLegendKey(null)}
