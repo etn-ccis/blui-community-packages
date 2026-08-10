@@ -127,8 +127,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         size = 'large',
         legendPosition = 'right',
         variant = 'pie',
-        legendValuesPosition,
-        showVerticalLegendPercentage = false,
+        legendValueOrientation = null,
+        showLegendValue = false,
+        showLegendPercentage = false,
         tooltip = true,
         hideCentralValue = false,
         // Legend overrides
@@ -150,8 +151,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     } = props;
     const generatedClasses = useUtilityClasses(props);
     const isRing = variant === 'ring';
-    const isHorizontalValues = legendValuesPosition === 'horizontal';
-    const isVerticalValues = legendValuesPosition === 'vertical';
+    const isHorizontalValues = legendValueOrientation === 'horizontal';
+    const isVerticalValues = legendValueOrientation === 'vertical';
+    const shouldShowLegendValue = showLegendValue;
+    const shouldShowLegendPercentage = showLegendPercentage;
     const fontSize = '16px';
     const base = useTheme();
     const theme = { ...base, palette: base.vars?.palette ?? base.palette };
@@ -178,9 +181,31 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         small: { pieDiameter: 160, containerW: '320px', containerH: '208px', padding: '16px 24px', gap: '24px' },
     };
     const { pieDiameter, containerW, containerH, padding, gap } = sizeConfig[size];
+
+    const legendColumnThreshold = size === 'large' ? 12 : size === 'medium' ? 10 : 8;
+    const legendColumnCount = legendData.length > legendColumnThreshold ? 3 : 2;
+
+    const verticalLegendGridStyle: React.CSSProperties = {
+        display: 'inline-grid',
+        gridTemplateColumns: `repeat(${legendColumnCount}, 120px)`,
+        columnGap: '36px',
+        rowGap: '36px',
+    };
+    const verticalLegendItemWidth = '120px';
     const pieRadius = pieDiameter / 2;
     const showLegend = legendPosition !== 'none';
     const total = enrichedData.reduce((sum, item) => sum + item.value, 0);
+
+    // In label-only mode, center a single legend column (Figma spacing),
+    // but top-align when items wrap into multiple columns so each column starts on row 1.
+    const contentHeightBySize = { large: 272, medium: 220, small: 176 } as const;
+    const defaultLegendItemHeight = 24;
+    const defaultLegendItemGap = 24;
+    const maxDefaultLegendItemsPerColumn = Math.floor(
+        (contentHeightBySize[size] + defaultLegendItemGap) / (defaultLegendItemHeight + defaultLegendItemGap)
+    );
+    const willDefaultLegendWrap = legendData.length > maxDefaultLegendItemsPerColumn;
+    const defaultLegendJustifyContent = willDefaultLegendWrap ? 'flex-start' : 'center';
 
     // ── Ring center label resolution ──────────────────────────────────────────
     const isCenterHidden = hideCentralValue || centralValue === null;
@@ -265,8 +290,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 width: isHorizontalValues
                     ? 'max-content'
                     : isVerticalValues
-                      ? showVerticalLegendPercentage
-                          ? `${pieDiameter + 396}px`
+                      ? shouldShowLegendValue || shouldShowLegendPercentage
+                          ? 'max-content'
                           : containerW
                       : containerW,
                 minWidth: undefined,
@@ -297,15 +322,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 >
                     {isVerticalValues ? (
                         /* Vertical: each item stacks name above value */
-                        showVerticalLegendPercentage ? (
+                        shouldShowLegendPercentage ? (
                             /* Grid variant: 2 columns, fit-content, gap 36px, with percentage row */
-                            <Box
-                                style={{
-                                    display: 'inline-grid',
-                                    gridTemplateColumns: 'repeat(2, fit-content(100%))',
-                                    gap: '36px',
-                                }}
-                            >
+                            <Box style={verticalLegendGridStyle}>
                                 {legendData.map((item, index) => (
                                     <Box
                                         key={`legend-left-${item.name}`}
@@ -315,7 +334,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             flexDirection: 'column',
                                             gap: '2px',
                                             alignItems: 'flex-start',
-                                            width: '120px',
+                                            ...(verticalLegendItemWidth ? { width: verticalLegendItemWidth } : {}),
                                         }}
                                     >
                                         <Box
@@ -323,6 +342,97 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px',
+                                                height: '24px',
+                                                width: '100%',
+                                            }}
+                                        >
+                                            <Box
+                                                className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    maxWidth: '160px',
+                                                    flexShrink: 0,
+                                                }}
+                                            >
+                                                {getLegendLabel(item, index)}
+                                            </span>
+                                        </Box>
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendValue) return null;
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendPercentage) return null;
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                    </Box>
+                                ))}
+                            </Box>
+                        ) : shouldShowLegendValue ? (
+                            /* Value-only vertical layout: 2 columns, auto-switch to 3 by threshold */
+                            <Box style={verticalLegendGridStyle}>
+                                {legendData.map((item, index) => (
+                                    <Box
+                                        key={`legend-left-${item.name}`}
+                                        className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                            ...(verticalLegendItemWidth ? { width: verticalLegendItemWidth } : {}),
+                                        }}
+                                    >
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
                                                 height: '24px',
                                                 width: '100%',
                                             }}
@@ -370,22 +480,6 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                     }}
                                                 >
                                                     {renderChannelValue(v, item.unit)}
-                                                </Box>
-                                            ) : null;
-                                        })()}
-                                        {((): JSX.Element | null => {
-                                            const p = getLegendPercentage(item, index);
-                                            return p !== null ? (
-                                                <Box
-                                                    style={{
-                                                        display: 'flex',
-                                                        height: '24px',
-                                                        paddingLeft: '16px',
-                                                        alignItems: 'center',
-                                                        alignSelf: 'stretch',
-                                                    }}
-                                                >
-                                                    {renderChannelValue(p, '%')}
                                                 </Box>
                                             ) : null;
                                         })()}
@@ -442,11 +536,194 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
+                                    </Box>
+                                ))}
+                            </Box>
+                        )
+                    ) : isHorizontalValues ? (
+                        legendColumnCount === 3 ? (
+                            <Box
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                                    rowGap: '32px',
+                                    columnGap: '40px',
+                                    alignContent: 'flex-start',
+                                    alignItems: 'flex-start',
+                                    alignSelf: 'stretch',
+                                    justifyContent: 'flex-start',
+                                    width: '100%',
+                                }}
+                            >
+                                {legendData.map((item, index) => (
+                                    <Box
+                                        key={`legend-left-${item.name}`}
+                                        className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                        style={{ display: 'flex', alignItems: 'center', gap: '24px', height: '24px' }}
+                                    >
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                width: '140px',
+                                                flexShrink: 0,
+                                            }}
+                                        >
+                                            <Box
+                                                className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    overflow: 'hidden',
+                                                    textOverflow: 'ellipsis',
+                                                }}
+                                            >
+                                                {getLegendLabel(item, index)}
+                                            </span>
+                                        </Box>
                                         {((): JSX.Element | null => {
+                                            if (!shouldShowLegendValue) return null;
                                             const v = getLegendValue(item, index);
                                             return v !== null ? (
-                                                <Box style={{ paddingLeft: '20px' }}>
+                                                <Box
+                                                    style={{
+                                                        flexShrink: 0,
+                                                        width: '88px',
+                                                        display: 'flex',
+                                                        justifyContent: 'flex-end',
+                                                    }}
+                                                >
                                                     {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendPercentage) return null;
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        flexShrink: 0,
+                                                        width: '56px',
+                                                        display: 'flex',
+                                                        justifyContent: 'flex-end',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                    </Box>
+                                ))}
+                            </Box>
+                        ) : (
+                            /* Rows wrap into a second column group when container height is exceeded */
+                            <Box
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    flexWrap: 'wrap',
+                                    rowGap: '32px',
+                                    columnGap: '40px',
+                                    alignContent: 'flex-start',
+                                    alignItems: 'flex-start',
+                                    alignSelf: 'stretch',
+                                    justifyContent: 'flex-start',
+                                }}
+                            >
+                                {legendData.map((item, index) => (
+                                    <Box
+                                        key={`legend-left-${item.name}`}
+                                        className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                        style={{ display: 'flex', alignItems: 'center', gap: '24px', height: '24px' }}
+                                    >
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                width: '140px',
+                                                flexShrink: 0,
+                                            }}
+                                        >
+                                            <Box
+                                                className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    overflow: 'hidden',
+                                                    textOverflow: 'ellipsis',
+                                                }}
+                                            >
+                                                {getLegendLabel(item, index)}
+                                            </span>
+                                        </Box>
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendValue) return null;
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box
+                                                    style={{
+                                                        flexShrink: 0,
+                                                        width: '88px',
+                                                        display: 'flex',
+                                                        justifyContent: 'flex-end',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendPercentage) return null;
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        flexShrink: 0,
+                                                        width: '56px',
+                                                        display: 'flex',
+                                                        justifyContent: 'flex-end',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
                                                 </Box>
                                             ) : null;
                                         })()}
@@ -454,75 +731,56 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 ))}
                             </Box>
                         )
-                    ) : isHorizontalValues ? (
-                        /* Rows wrap into a second column group when container height is exceeded */
+                    ) : legendColumnCount === 3 ? (
                         <Box
                             style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                flexWrap: 'wrap',
-                                rowGap: '32px',
-                                columnGap: '40px',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                                gap: '24px',
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
-                                justifyContent: 'center',
+                                justifyContent: 'flex-start',
+                                width: '100%',
                             }}
                         >
                             {legendData.map((item, index) => (
                                 <Box
                                     key={`legend-left-${item.name}`}
                                     className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
-                                    style={{ display: 'flex', alignItems: 'center', gap: '24px', height: '24px' }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        height: '24px',
+                                        minWidth: 0,
+                                    }}
                                 >
                                     <Box
+                                        className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
                                         style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '8px',
-                                            width: '140px',
+                                            width: '12px',
+                                            height: '12px',
+                                            borderRadius: '50%',
+                                            backgroundColor: item.fill,
                                             flexShrink: 0,
                                         }}
+                                    />
+                                    <span
+                                        className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
+                                        style={{
+                                            color: legendTextColor,
+                                            fontSize,
+                                            fontStyle: 'normal',
+                                            fontWeight: 400,
+                                            lineHeight: 'normal',
+                                            fontFeatureSettings: "'liga' off, 'clig' off",
+                                            maxWidth: '160px',
+                                            whiteSpace: 'nowrap',
+                                        }}
                                     >
-                                        <Box
-                                            className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
-                                            style={{
-                                                width: '12px',
-                                                height: '12px',
-                                                borderRadius: '50%',
-                                                backgroundColor: item.fill,
-                                                flexShrink: 0,
-                                            }}
-                                        />
-                                        <span
-                                            className={cx(pieChartClasses.legendLabel, generatedClasses.legendLabel)}
-                                            style={{
-                                                color: legendTextColor,
-                                                fontSize,
-                                                fontStyle: 'normal',
-                                                fontWeight: 400,
-                                                lineHeight: 'normal',
-                                                fontFeatureSettings: "'liga' off, 'clig' off",
-                                                whiteSpace: 'nowrap',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                            }}
-                                        >
-                                            {getLegendLabel(item, index)}
-                                        </span>
-                                    </Box>
-                                    {((): JSX.Element | null => {
-                                        const v = getLegendValue(item, index);
-                                        return v !== null ? (
-                                            <Box style={{ flexShrink: 0 }}>{renderChannelValue(v, item.unit)}</Box>
-                                        ) : null;
-                                    })()}
-                                    {((): JSX.Element | null => {
-                                        const p = getLegendPercentage(item, index);
-                                        return p !== null ? (
-                                            <Box style={{ flexShrink: 0 }}>{renderChannelValue(p, '%')}</Box>
-                                        ) : null;
-                                    })()}
+                                        {getLegendLabel(item, index)}
+                                    </span>
                                 </Box>
                             ))}
                         </Box>
@@ -536,7 +794,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
-                                justifyContent: 'center',
+                                justifyContent: defaultLegendJustifyContent,
                             }}
                         >
                             {legendData.map((item, index) => (
@@ -565,6 +823,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             lineHeight: 'normal',
                                             fontFeatureSettings: "'liga' off, 'clig' off",
                                             maxWidth: '160px',
+                                            whiteSpace: 'nowrap',
                                         }}
                                     >
                                         {getLegendLabel(item, index)}
@@ -613,7 +872,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         >
                             {enrichedData.map((sector, index) => (
                                 <Cell
-                                    key={sector.fill ?? index}
+                                    key={`${sector.name}-${index}`}
                                     fill={sector.fill}
                                     stroke={theme.palette.background.paper}
                                     strokeWidth={2}
@@ -749,15 +1008,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 >
                     {isVerticalValues ? (
                         /* Vertical: each item stacks name above value */
-                        showVerticalLegendPercentage ? (
+                        shouldShowLegendPercentage ? (
                             /* Grid variant: 2 columns, fit-content, gap 36px, with percentage row */
-                            <Box
-                                style={{
-                                    display: 'inline-grid',
-                                    gridTemplateColumns: 'repeat(2, fit-content(100%))',
-                                    gap: '36px',
-                                }}
-                            >
+                            <Box style={verticalLegendGridStyle}>
                                 {legendData.map((item, index) => (
                                     <Box
                                         key={`legend-right-${item.name}`}
@@ -767,7 +1020,98 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             flexDirection: 'column',
                                             gap: '2px',
                                             alignItems: 'flex-start',
-                                            width: '120px',
+                                            ...(verticalLegendItemWidth ? { width: verticalLegendItemWidth } : {}),
+                                        }}
+                                    >
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                height: '24px',
+                                                width: '100%',
+                                            }}
+                                        >
+                                            <Box
+                                                className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
+                                                style={{
+                                                    width: '12px',
+                                                    height: '12px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: item.fill,
+                                                    flexShrink: 0,
+                                                }}
+                                            />
+                                            <span
+                                                className={cx(
+                                                    pieChartClasses.legendLabel,
+                                                    generatedClasses.legendLabel
+                                                )}
+                                                style={{
+                                                    color: legendTextColor,
+                                                    fontSize,
+                                                    fontStyle: 'normal',
+                                                    fontWeight: 400,
+                                                    lineHeight: 'normal',
+                                                    fontFeatureSettings: "'liga' off, 'clig' off",
+                                                    whiteSpace: 'nowrap',
+                                                    maxWidth: '160px',
+                                                    flexShrink: 0,
+                                                }}
+                                            >
+                                                {getLegendLabel(item, index)}
+                                            </span>
+                                        </Box>
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendValue) return null;
+                                            const v = getLegendValue(item, index);
+                                            return v !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(v, item.unit)}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                        {((): JSX.Element | null => {
+                                            if (!shouldShowLegendPercentage) return null;
+                                            const p = getLegendPercentage(item, index);
+                                            return p !== null ? (
+                                                <Box
+                                                    style={{
+                                                        display: 'flex',
+                                                        height: '24px',
+                                                        paddingLeft: '16px',
+                                                        alignItems: 'center',
+                                                        alignSelf: 'stretch',
+                                                    }}
+                                                >
+                                                    {renderChannelValue(p, '%')}
+                                                </Box>
+                                            ) : null;
+                                        })()}
+                                    </Box>
+                                ))}
+                            </Box>
+                        ) : shouldShowLegendValue ? (
+                            /* Value-only vertical layout: 2 columns, auto-switch to 3 by threshold */
+                            <Box style={verticalLegendGridStyle}>
+                                {legendData.map((item, index) => (
+                                    <Box
+                                        key={`legend-right-${item.name}`}
+                                        className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            alignItems: 'flex-start',
+                                            ...(verticalLegendItemWidth ? { width: verticalLegendItemWidth } : {}),
                                         }}
                                     >
                                         <Box
@@ -825,27 +1169,11 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 </Box>
                                             ) : null;
                                         })()}
-                                        {((): JSX.Element | null => {
-                                            const p = getLegendPercentage(item, index);
-                                            return p !== null ? (
-                                                <Box
-                                                    style={{
-                                                        display: 'flex',
-                                                        height: '24px',
-                                                        paddingLeft: '16px',
-                                                        alignItems: 'center',
-                                                        alignSelf: 'stretch',
-                                                    }}
-                                                >
-                                                    {renderChannelValue(p, '%')}
-                                                </Box>
-                                            ) : null;
-                                        })()}
                                     </Box>
                                 ))}
                             </Box>
                         ) : (
-                            /* Default: single column, wraps to 2nd column on overflow */
+                            /* Default: single column, label only */
                             <Box
                                 style={{
                                     display: 'flex',
@@ -894,14 +1222,6 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                                 {getLegendLabel(item, index)}
                                             </span>
                                         </Box>
-                                        {((): JSX.Element | null => {
-                                            const v = getLegendValue(item, index);
-                                            return v !== null ? (
-                                                <Box style={{ paddingLeft: '20px' }}>
-                                                    {renderChannelValue(v, item.unit)}
-                                                </Box>
-                                            ) : null;
-                                        })()}
                                     </Box>
                                 ))}
                             </Box>
@@ -918,7 +1238,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
-                                justifyContent: 'center',
+                                justifyContent: 'flex-start',
                             }}
                         >
                             {legendData.map((item, index) => (
@@ -964,15 +1284,35 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                         </span>
                                     </Box>
                                     {((): JSX.Element | null => {
+                                        if (!shouldShowLegendValue) return null;
                                         const v = getLegendValue(item, index);
                                         return v !== null ? (
-                                            <Box style={{ flexShrink: 0 }}>{renderChannelValue(v, item.unit)}</Box>
+                                            <Box
+                                                style={{
+                                                    flexShrink: 0,
+                                                    width: '88px',
+                                                    display: 'flex',
+                                                    justifyContent: 'flex-end',
+                                                }}
+                                            >
+                                                {renderChannelValue(v, item.unit)}
+                                            </Box>
                                         ) : null;
                                     })()}
                                     {((): JSX.Element | null => {
+                                        if (!shouldShowLegendPercentage) return null;
                                         const p = getLegendPercentage(item, index);
                                         return p !== null ? (
-                                            <Box style={{ flexShrink: 0 }}>{renderChannelValue(p, '%')}</Box>
+                                            <Box
+                                                style={{
+                                                    flexShrink: 0,
+                                                    width: '56px',
+                                                    display: 'flex',
+                                                    justifyContent: 'flex-end',
+                                                }}
+                                            >
+                                                {renderChannelValue(p, '%')}
+                                            </Box>
                                         ) : null;
                                     })()}
                                 </Box>
@@ -988,7 +1328,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 alignContent: 'flex-start',
                                 alignItems: 'flex-start',
                                 alignSelf: 'stretch',
-                                justifyContent: 'center',
+                                justifyContent: defaultLegendJustifyContent,
                             }}
                         >
                             {legendData.map((item, index) => (
@@ -1017,6 +1357,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                             lineHeight: 'normal',
                                             fontFeatureSettings: "'liga' off, 'clig' off",
                                             maxWidth: '160px',
+                                            whiteSpace: 'nowrap',
                                         }}
                                     >
                                         {getLegendLabel(item, index)}

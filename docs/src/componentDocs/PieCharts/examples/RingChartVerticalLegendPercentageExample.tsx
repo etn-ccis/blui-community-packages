@@ -9,8 +9,9 @@ export const RingChartVerticalLegendPercentageExample = (): JSX.Element => (
       data={data}
       size="large"
       variant="ring"
-      legendValuesPosition="vertical"
-      showVerticalLegendPercentage
+      legendValueOrientation="vertical"
+      showLegendValue
+      showLegendPercentage
     />
   </ExampleShowcase>
 );

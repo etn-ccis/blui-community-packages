@@ -663,17 +663,17 @@ const XChannelValueLabel = ({
     }
 
     return (
-        <foreignObject x={numX - 12} y={numY} width="100px" height="417px">
-            <ChannelValue
-                value={displayValue}
-                fontSize={channelFont}
-                unitSpace="show"
-                justify-content="flex-start"
-                flex-wrap="wrap"
-                placeholder={undefined}
-                onPointerEnterCapture={undefined}
-                onPointerLeaveCapture={undefined}
-            />
+        <foreignObject x={numX - 50} y={numY} width="100px" height="417px">
+            <Box sx={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                <ChannelValue
+                    value={displayValue}
+                    fontSize={channelFont}
+                    unitSpace="show"
+                    placeholder={undefined}
+                    onPointerEnterCapture={undefined}
+                    onPointerLeaveCapture={undefined}
+                />
+            </Box>
         </foreignObject>
     );
 };

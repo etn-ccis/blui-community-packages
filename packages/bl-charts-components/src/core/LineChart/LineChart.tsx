@@ -520,6 +520,9 @@ const SinglePointTooltipWithHeading = ({
 
 const CircleLegend = ({
     payload,
+    hoveredDataKey,
+    disable,
+    setHoveredDataKey,
     generatedClasses,
     onLegendHover,
     onLegendLeave,
@@ -534,6 +537,7 @@ const CircleLegend = ({
     >
         {payload.map((entry) => {
             const { dataKey, color, value } = entry;
+            const isDimmed = disable.includes(dataKey) || (hoveredDataKey !== null && hoveredDataKey !== dataKey);
             return (
                 <Box
                     key={dataKey}
@@ -748,9 +752,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
     const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
+    const [hoveredDataKey, setHoveredDataKey] = useState<string | null>(null);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
     const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
+    const lineAnimationDuration = 1000;
+    const lineAnimationEasing = 'cubic-bezier(0.4, 0, 0.2, 1)';
     const wrapperRef = useRef<HTMLDivElement>(null);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
@@ -1028,9 +1035,8 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {tooltipon}
                     {underlay && renderChartUnderlay(underlay.props)}
                     {lines.map((line, originalIndex) => {
-                        if (disable.includes(line.dataKey)) {
-                            return null;
-                        }
+                        const isDisabled = disable.includes(line.dataKey);
+                        const isDimmed = !isDisabled && hoveredDataKey !== null && hoveredDataKey !== line.dataKey;
                         const defaultLineColor = colorPalette[originalIndex % colorPalette.length];
                         const lineColor = line.stroke ?? defaultLineColor;
                         if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
@@ -1046,6 +1052,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         data={actual}
                                         dataKey={yAxisKey}
                                         stroke={lineColor}
+                                        hide={isDisabled}
+                                        opacity={isDimmed ? 0.3 : 1}
+                                        animationDuration={lineAnimationDuration}
+                                        animationEasing={lineAnimationEasing}
                                         dot={
                                             dots && {
                                                 fill: lineColor,
@@ -1074,6 +1084,11 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         data={predict}
                                         dataKey={yAxisKey}
                                         stroke={lineColor}
+                                        hide={isDisabled}
+                                        opacity={isDimmed ? 0.3 : 1}
+                                        animationBegin={lineAnimationDuration}
+                                        animationDuration={lineAnimationDuration}
+                                        animationEasing={lineAnimationEasing}
                                         dot={
                                             dots && {
                                                 fill: lineColor,
@@ -1175,6 +1190,10 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     type={lineType ?? 'linear'}
                                     dataKey={line.dataKey}
                                     stroke={strokeValue}
+                                    hide={isDisabled}
+                                    opacity={isDimmed ? 0.3 : 1}
+                                    animationDuration={lineAnimationDuration}
+                                    animationEasing={lineAnimationEasing}
                                     dot={
                                         dots && {
                                             fill: lineColor,
