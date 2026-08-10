@@ -8,6 +8,8 @@ import clsx from 'clsx';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import * as Colors from '@brightlayer-ui/colors';
 import { dataVisLightPalette, dataVisDarkPalette } from '../../tokens/colors';
+import { chartMotion } from '../../tokens/motion';
+import { useCountUp } from '../shared/hooks';
 import { GaugeChartProps } from './types';
 import { GaugeChartClasses, GaugeChartClassKey } from './GaugeChartClasses';
 
@@ -107,6 +109,10 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     // propagating NaN through every percentage calculation.
     const safeValue = Number.isFinite(value) ? value : min;
     const normalizedValue = Math.min(Math.max(safeValue, min), max);
+    const { displayValue: animatedDisplayValue } = useCountUp({
+        target: normalizedValue,
+        duration: chartMotion.duration.dataEntry,
+    });
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
 
     const safeRange = max - min || 1;
@@ -506,7 +512,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                                     textAlign: 'center',
                                 }}
                             >
-                                {normalizedValue.toLocaleString()}
+                                {animatedDisplayValue}
                             </Typography>
                             {unit && !unitPrefix && (
                                 <Typography

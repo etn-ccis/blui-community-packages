@@ -27,7 +27,7 @@ import {
     ThresholdBarShapeProps,
 } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
-import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay } from '../../tokens';
+import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay, chartMotion } from '../../tokens';
 import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
@@ -598,8 +598,12 @@ const CheckboxLegend = ({
 const CircleLegend = ({
     payload,
     generatedClasses,
+    onLegendHover,
+    onLegendLeave,
 }: CircleLegendProps & {
     generatedClasses: Record<BarChartClassKey, string>;
+    onLegendHover?: (dataKey: string) => void;
+    onLegendLeave?: () => void;
 }): JSX.Element => (
     <Box
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
@@ -615,8 +619,11 @@ const CircleLegend = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
+                        cursor: onLegendHover ? 'pointer' : undefined,
                     }}
                     className={generatedClasses.legendItem}
+                    onMouseEnter={() => onLegendHover?.(dataKey)}
+                    onMouseLeave={() => onLegendLeave?.()}
                 >
                     <Box
                         sx={{
@@ -1005,6 +1012,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState<boolean[]>(() => Array(bars.length).fill(true));
     const [isHoveringBar, setIsHoveringBar] = useState(false);
+    const [hoveredBarKey, setHoveredBarKey] = useState<string | null>(null);
+    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
 
     // Calculate dimensions early so they're available for empty state
     const defaultHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -1174,7 +1183,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
             <Box className={`${size}Axis ${generatedClasses.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
                     (legendType === 'standard' ? (
-                        <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
+                        <CircleLegend
+                            payload={legendPayload}
+                            generatedClasses={generatedClasses}
+                            onLegendHover={setHoveredLegendKey}
+                            onLegendLeave={() => setHoveredLegendKey(null)}
+                        />
                     ) : (
                         <CheckboxLegend
                             payload={legendPayload}
@@ -1353,8 +1367,24 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
-                                            onMouseEnter={() => setIsHoveringBar(true)}
-                                            onMouseLeave={() => setIsHoveringBar(false)}
+                                            animationDuration={chartMotion.duration.barEntry}
+                                            animationBegin={index * chartMotion.duration.staggerDelay}
+                                            animationEasing={chartMotion.easing.dataEntry}
+                                            onMouseEnter={() => {
+                                                setIsHoveringBar(true);
+                                                setHoveredBarKey(bar.dataKey);
+                                            }}
+                                            onMouseLeave={() => {
+                                                setIsHoveringBar(false);
+                                                setHoveredBarKey(null);
+                                            }}
+                                            opacity={
+                                                hoveredBarKey && hoveredBarKey !== bar.dataKey
+                                                    ? chartMotion.hover.bar.unselectedOpacity
+                                                    : hoveredLegendKey && hoveredLegendKey !== bar.dataKey
+                                                      ? chartMotion.hover.legend.unselectedOpacity
+                                                      : 1
+                                            }
                                             shape={(shapeProps: any) => {
                                                 const resolvedValue = Number(
                                                     shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0

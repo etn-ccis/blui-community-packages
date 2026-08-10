@@ -27,7 +27,7 @@ import {
 } from './types';
 import { renderChartUnderlay } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
-import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
+import { dataVisDarkColors, dataVisLightColors, chartMotion } from '../../tokens';
 
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;
@@ -521,7 +521,13 @@ const SinglePointTooltipWithHeading = ({
 const CircleLegend = ({
     payload,
     generatedClasses,
-}: LineChartCustomLegendProps & { generatedClasses: Record<LineChartClassKey, string> }): JSX.Element => (
+    onLegendHover,
+    onLegendLeave,
+}: LineChartCustomLegendProps & {
+    generatedClasses: Record<LineChartClassKey, string>;
+    onLegendHover?: (dataKey: string) => void;
+    onLegendLeave?: () => void;
+}): JSX.Element => (
     <Box
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
         className={generatedClasses.legend}
@@ -536,8 +542,11 @@ const CircleLegend = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
+                        cursor: onLegendHover ? 'pointer' : undefined,
                     }}
                     className={generatedClasses.legendItem}
+                    onMouseEnter={() => onLegendHover?.(dataKey)}
+                    onMouseLeave={() => onLegendLeave?.()}
                 >
                     <Box
                         sx={{
@@ -740,6 +749,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
+    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -917,6 +927,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
     }));
 
+    const isAnyLineActive = activeLine.length > 0 || hoveredLegendKey !== null;
+    const getLineOpacity = (key: string): number => {
+        if (!isAnyLineActive) return 1;
+        if (activeLine.some((l) => l.dataKey === key || l.name === key)) return 1;
+        if (hoveredLegendKey === key) return 1;
+        return chartMotion.hover.line.unselectedOpacity;
+    };
+
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
             const newStateCheck = [...prevChecked];
@@ -935,7 +953,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         >
             {legendType &&
                 (legendType === 'standard' ? (
-                    <CircleLegend payload={legendPayload} generatedClasses={generatedClasses} />
+                    <CircleLegend
+                        payload={legendPayload}
+                        generatedClasses={generatedClasses}
+                        onLegendHover={setHoveredLegendKey}
+                        onLegendLeave={() => setHoveredLegendKey(null)}
+                    />
                 ) : (
                     legendType === 'interactive' && (
                         <CheckboxLegend
@@ -1029,6 +1052,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             }
                                         }
                                         strokeWidth={lineStroke}
+                                        strokeOpacity={getLineOpacity(line.dataLabel1)}
+                                        animationDuration={chartMotion.duration.dataEntry}
+                                        animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
                                             r: 5,
                                             fill: lineColor,
@@ -1055,6 +1081,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                         strokeDasharray="3 3"
                                         strokeWidth={lineStroke}
+                                        strokeOpacity={getLineOpacity(line.dataLabel2)}
+                                        animationDuration={chartMotion.duration.dataEntry}
+                                        animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
                                             r: 5,
                                             fill: lineColor,
@@ -1152,6 +1181,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                     }
                                     strokeWidth={lineStroke}
+                                    strokeOpacity={getLineOpacity(line.dataKey)}
+                                    animationDuration={chartMotion.duration.dataEntry}
+                                    animationEasing={chartMotion.easing.dataEntry}
                                     activeDot={
                                         sortedThresholds.length > 0
                                             ? (dotProps: any): JSX.Element => {
