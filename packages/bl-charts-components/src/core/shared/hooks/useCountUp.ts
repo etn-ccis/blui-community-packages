@@ -15,7 +15,11 @@ type UseCountUpReturn = {
 
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
-export function useCountUp({ target, duration = chartMotion.duration.dataEntry, disabled = false }: UseCountUpOptions): UseCountUpReturn {
+export function useCountUp({
+    target,
+    duration = chartMotion.duration.dataEntry,
+    disabled = false,
+}: UseCountUpOptions): UseCountUpReturn {
     const [rawValue, setRawValue] = useState(disabled ? target : 0);
     const [isAnimating, setIsAnimating] = useState(!disabled);
     const startTimeRef = useRef<number | null>(null);
@@ -41,11 +45,11 @@ export function useCountUp({ target, duration = chartMotion.duration.dataEntry, 
         [target, duration]
     );
 
-    useEffect(() => {
+    useEffect((): (() => void) => {
         if (disabled) {
             setRawValue(target);
             setIsAnimating(false);
-            return;
+            return () => cancelAnimationFrame(rafRef.current);
         }
 
         // Re-trigger animation when target changes
@@ -60,13 +64,12 @@ export function useCountUp({ target, duration = chartMotion.duration.dataEntry, 
     }, [target, disabled, animate]);
 
     // Initial mount animation
-    useEffect(() => {
-        if (disabled) return;
+    useEffect((): (() => void) => {
+        if (disabled) return () => cancelAnimationFrame(rafRef.current);
         startTimeRef.current = null;
         rafRef.current = requestAnimationFrame(animate);
         return () => cancelAnimationFrame(rafRef.current);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [disabled, animate]);
 
     const displayValue = formatter.format(rawValue);
 

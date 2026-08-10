@@ -603,7 +603,9 @@ const SankeyDiagramInner = ({
     const [hoveredFlowIndex, setHoveredFlowIndex] = useState<number | null>(null);
     const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-    useEffect(() => { setMounted(true); }, []);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const DIM = 0.2;
     const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
@@ -650,9 +652,7 @@ const SankeyDiagramInner = ({
     const hoveredNode = hoveredNodeId ? (processedNodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
     const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
 
-    const numColumns = processedNodes.length > 0
-        ? Math.max(...processedNodes.map((n) => n.column)) + 1
-        : 1;
+    const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
     const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
     const labelDelay = chartMotion.duration.dataEntry;
 
