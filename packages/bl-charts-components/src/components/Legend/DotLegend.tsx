@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import { LineChartClassKey } from '../../core';
+import { chartMotion } from '../../tokens';
 
 type DotLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
@@ -8,6 +9,8 @@ type DotLegendProps = {
     disable: string[];
     setHoveredDataKey: React.Dispatch<React.SetStateAction<string | null>>;
     generatedClasses: Record<LineChartClassKey, string>;
+    onLegendHover?: (dataKey: string) => void;
+    onLegendLeave?: () => void;
 };
 
 export const DotLegend: React.FC<DotLegendProps> = ({
@@ -16,6 +19,8 @@ export const DotLegend: React.FC<DotLegendProps> = ({
     disable,
     setHoveredDataKey,
     generatedClasses,
+    onLegendHover,
+    onLegendLeave,
 }) => (
     <Box
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
@@ -32,14 +37,16 @@ export const DotLegend: React.FC<DotLegendProps> = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
-                        opacity: isDimmed ? 0.5 : 1,
-                        cursor: 'pointer',
+                        cursor: onLegendHover ? 'pointer' : undefined,
+                        opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     onMouseEnter={() => {
                         setHoveredDataKey(dataKey);
+                        onLegendHover?.(dataKey);
                     }}
                     onMouseLeave={() => {
                         setHoveredDataKey(null);
+                        onLegendLeave?.();
                     }}
                     className={generatedClasses.legendItem}
                 >

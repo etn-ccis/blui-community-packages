@@ -21,7 +21,7 @@ import {
     SinglePointTooltipWithHeading,
 } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
-import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
+import { chartMotion, dataVisDarkColors, dataVisLightColors } from '../../tokens';
 import { CustomReferenceLineLabel } from './CustomReferenceLineLabel';
 import { XChannelValueLabel } from './XAxisLabel';
 import { YChannelValueLabel } from './YAxisLabel';
@@ -257,7 +257,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                         disable={disable}
                         setHoveredDataKey={setHoveredDataKey}
                         generatedClasses={generatedClasses}
-                        onLegendHover={setHoveredLegendKey}
+                        onLegendHover={(dataKey) => setHoveredLegendKey(dataKey)}
                         onLegendLeave={() => setHoveredLegendKey(null)}
                     />
                 ) : (
