@@ -192,8 +192,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         rowGap: '36px',
     };
     const verticalLegendItemWidth = '120px';
+    const legendStableMinWidth = '332px';
     const pieRadius = pieDiameter / 2;
     const showLegend = legendPosition !== 'none';
+    const shouldUseContentWidth = showLegend;
     const total = enrichedData.reduce((sum, item) => sum + item.value, 0);
 
     // In label-only mode, center a single legend column (Figma spacing),
@@ -287,21 +289,15 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
             style={{
                 fontFamily: 'Open Sans',
                 display: 'flex',
-                width: isHorizontalValues
-                    ? 'max-content'
-                    : isVerticalValues
-                      ? shouldShowLegendValue || shouldShowLegendPercentage
-                          ? 'max-content'
-                          : containerW
-                      : containerW,
+                width: shouldUseContentWidth ? 'max-content' : containerW,
                 minWidth: undefined,
                 maxWidth: '100%',
                 height: isVerticalValues ? undefined : containerH,
                 minHeight: containerH,
-                padding: isHorizontalValues || isVerticalValues ? '24px 40px' : padding,
+                padding,
                 justifyContent: 'center',
-                alignItems: 'center',
-                gap: isHorizontalValues || isVerticalValues ? '40px' : gap,
+                alignItems: 'flex-start',
+                gap,
                 boxSizing: 'border-box',
             }}
             className={cx(pieChartClasses.root, generatedClasses.root, 'pieChartContainer', className)}
@@ -314,10 +310,12 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     className={cx(pieChartClasses.legend, generatedClasses.legend)}
                     style={{
                         display: 'flex',
-                        alignItems: 'center',
+                        alignItems: 'flex-start',
+                        height: `${pieDiameter}px`,
+                        minWidth: legendStableMinWidth,
                         gap: '24px',
-                        alignSelf: isVerticalValues ? 'auto' : 'stretch',
-                        justifyContent: 'center',
+                        alignSelf: 'stretch',
+                        justifyContent: 'flex-start',
                     }}
                 >
                     {isVerticalValues ? (
@@ -494,6 +492,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                     flexDirection: 'column',
                                     gap: '24px',
                                     alignItems: 'flex-start',
+                                    alignSelf: 'stretch',
+                                    justifyContent: defaultLegendJustifyContent,
                                 }}
                             >
                                 {legendData.map((item, index) => (
@@ -752,7 +752,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '8px',
-                                        height: '24px',
+                                        minHeight: '24px',
                                         minWidth: 0,
                                     }}
                                 >
@@ -801,7 +801,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 <Box
                                     key={`legend-left-${item.name}`}
                                     className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
-                                    style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '24px' }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '24px' }}
                                 >
                                     <Box
                                         className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
@@ -1000,10 +1000,12 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     className={cx(pieChartClasses.legend, generatedClasses.legend)}
                     style={{
                         display: 'flex',
-                        alignItems: 'center',
+                        alignItems: 'flex-start',
+                        height: `${pieDiameter}px`,
+                        minWidth: legendStableMinWidth,
                         gap: '24px',
-                        alignSelf: isVerticalValues ? 'auto' : 'stretch',
-                        justifyContent: 'center',
+                        alignSelf: 'stretch',
+                        justifyContent: 'flex-start',
                     }}
                 >
                     {isVerticalValues ? (
@@ -1180,6 +1182,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                     flexDirection: 'column',
                                     gap: '24px',
                                     alignItems: 'flex-start',
+                                    alignSelf: 'stretch',
+                                    justifyContent: defaultLegendJustifyContent,
                                 }}
                             >
                                 {legendData.map((item, index) => (
@@ -1335,7 +1339,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 <Box
                                     key={`legend-right-${item.name}`}
                                     className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
-                                    style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '24px' }}
+                                    style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '24px' }}
                                 >
                                     <Box
                                         className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
