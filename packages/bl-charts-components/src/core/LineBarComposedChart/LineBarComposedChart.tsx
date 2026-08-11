@@ -1300,14 +1300,22 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                     yAxisId="left"
                                     width={80}
                                     tickLine={false}
-                                    tick={(tickProps: any) => (
-                                        <YChannelValueLabel
-                                            {...tickProps}
-                                            yAxisUnit={yAxisUnit}
-                                            yAxisUnitPrefix={yAxisUnitPrefix}
-                                            channelFont={channelFont}
-                                        />
-                                    )}
+                                    tick={(tickProps: any) => {
+                                        const leftSeriesForAxis = [
+                                            ...bars.filter((b) => resolveBarYAxisId(b.yAxisId) === 'left'),
+                                            ...lines.filter((l) => resolveLineYAxisId(l.yAxisId) === 'left'),
+                                        ];
+                                        const leftUnitForAxis = yAxisUnit ?? leftSeriesForAxis[0]?.unit;
+                                        const leftPrefixForAxis = leftSeriesForAxis[0]?.unitPrefix;
+                                        return (
+                                            <YChannelValueLabel
+                                                {...tickProps}
+                                                yAxisUnit={leftUnitForAxis}
+                                                yAxisUnitPrefix={yAxisUnitPrefix ?? Boolean(leftPrefixForAxis)}
+                                                channelFont={channelFont}
+                                            />
+                                        );
+                                    }}
                                     axisLine={false}
                                 />
                                 {rightAxisArray.map((axisId) => {

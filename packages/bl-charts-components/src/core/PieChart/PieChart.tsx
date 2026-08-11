@@ -4,6 +4,7 @@ import { useTheme, useColorScheme } from '@mui/material/styles';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, SinglePointTooltipNoHeadingProps } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
+import { chartMotion } from '../../tokens/motion';
 import { cx } from '@emotion/css';
 import pieChartClasses, { PieChartClassKey, getPieChartUtilityClass } from './PieChartClasses';
 
@@ -864,7 +865,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             cy="50%"
                             innerRadius={isRing ? pieRadius * 0.7538 : 0}
                             outerRadius={pieRadius}
-                            isAnimationActive={false}
+                            isAnimationActive={true}
+                            animationDuration={chartMotion.duration.dataEntry}
+                            animationEasing={chartMotion.easing.dataEntry}
                             style={{ cursor: 'pointer' }}
                         >
                             {enrichedData.map((sector, index) => (

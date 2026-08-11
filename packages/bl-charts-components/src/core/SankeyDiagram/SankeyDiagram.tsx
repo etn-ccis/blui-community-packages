@@ -13,7 +13,7 @@ import {
     SankeyTooltipProps,
     SankeyDiagramInnerProps,
 } from './types';
-import { dataVisLightColors, dataVisDarkColors } from '../../tokens';
+import { dataVisLightColors, dataVisDarkColors, chartMotion } from '../../tokens';
 import { getSankeyDiagramUtilityClass, type SankeyDiagramClasses } from './SankeyDiagramClasses';
 
 type OwnerState = { classes?: Partial<SankeyDiagramClasses> };
@@ -427,7 +427,8 @@ const SankeyNodeShape = ({
     className,
     onMouseEnter,
     onMouseLeave,
-}: SankeyNodeShapeProps): JSX.Element => (
+    labelStyle,
+}: SankeyNodeShapeProps & { labelStyle?: React.CSSProperties }): JSX.Element => (
     <g
         className={className}
         opacity={nodeOpacity}
@@ -437,7 +438,7 @@ const SankeyNodeShape = ({
     >
         <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={0} ry={0} />
         {showLabels && (
-            <>
+            <g style={labelStyle}>
                 <text
                     x={node.x + nodeWidth + 8}
                     y={node.y + node.height / 2 + (showNodeValues ? -10 : 0)}
@@ -507,7 +508,7 @@ const SankeyNodeShape = ({
                         )}
                     </text>
                 )}
-            </>
+            </g>
         )}
     </g>
 );
@@ -597,9 +598,14 @@ const SankeyDiagramInner = ({
     );
 
     const instanceId = useId();
+    const [mounted, setMounted] = useState(false);
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [hoveredFlowIndex, setHoveredFlowIndex] = useState<number | null>(null);
     const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const DIM = 0.2;
     const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
@@ -645,6 +651,10 @@ const SankeyDiagramInner = ({
 
     const hoveredNode = hoveredNodeId ? (processedNodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
     const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
+
+    const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
+    const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
+    const labelDelay = chartMotion.duration.dataEntry;
 
     if (nodes.length === 0) {
         if (emptyStateContent) {
@@ -710,34 +720,53 @@ const SankeyDiagramInner = ({
                     {/* Flows are rendered first so nodes appear on top */}
                     {processedFlows.map((link, index) => {
                         const gId = `sankey-flow-grad-${instanceId}-${link.source.id}-${link.target.id}-${index}`;
+                        const flowCol = Math.min(link.source.column, link.target.column);
                         return (
-                            <SankeyFlowShape
+                            <g
                                 key={`flow-${link.source.id}-${link.target.id}-${index}`}
-                                flow={link}
-                                gradientId={gId}
-                                groupOpacity={getFlowGroupOpacity(index)}
-                                className={composedClasses.flow}
-                                onMouseEnter={() => setHoveredFlowIndex(index)}
-                                onMouseLeave={handleMouseLeave}
-                            />
+                                style={{
+                                    opacity: mounted ? 1 : 0,
+                                    transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(flowCol)}ms`,
+                                }}
+                            >
+                                <SankeyFlowShape
+                                    flow={link}
+                                    gradientId={gId}
+                                    groupOpacity={getFlowGroupOpacity(index)}
+                                    className={composedClasses.flow}
+                                    onMouseEnter={() => setHoveredFlowIndex(index)}
+                                    onMouseLeave={handleMouseLeave}
+                                />
+                            </g>
                         );
                     })}
                     {processedNodes.map((node) => (
-                        <SankeyNodeShape
+                        <g
                             key={node.id}
-                            node={node}
-                            showLabels={showLabels}
-                            showNodeValues={showNodeValues}
-                            primaryValueUnit={primaryValueUnit}
-                            primaryValueUnitType={primaryValueUnitType}
-                            nodeWidth={nodeWidth}
-                            labelColor={labelColor}
-                            fontFamily={fontFamily}
-                            nodeOpacity={getNodeOpacity(node.id)}
-                            className={composedClasses.node}
-                            onMouseEnter={() => setHoveredNodeId(node.id)}
-                            onMouseLeave={handleMouseLeave}
-                        />
+                            style={{
+                                opacity: mounted ? 1 : 0,
+                                transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(node.column)}ms`,
+                            }}
+                        >
+                            <SankeyNodeShape
+                                node={node}
+                                showLabels={showLabels}
+                                showNodeValues={showNodeValues}
+                                primaryValueUnit={primaryValueUnit}
+                                primaryValueUnitType={primaryValueUnitType}
+                                nodeWidth={nodeWidth}
+                                labelColor={labelColor}
+                                fontFamily={fontFamily}
+                                nodeOpacity={getNodeOpacity(node.id)}
+                                className={composedClasses.node}
+                                onMouseEnter={() => setHoveredNodeId(node.id)}
+                                onMouseLeave={handleMouseLeave}
+                                labelStyle={{
+                                    opacity: mounted ? 1 : 0,
+                                    transition: `opacity ${chartMotion.duration.labelEntry}ms ${chartMotion.easing.labelEntry} ${labelDelay}ms`,
+                                }}
+                            />
+                        </g>
                     ))}
                 </g>
             </svg>
