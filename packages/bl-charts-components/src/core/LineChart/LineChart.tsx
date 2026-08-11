@@ -550,10 +550,17 @@ const CircleLegend = ({
                         alignItems: 'center',
                         gap: '8px',
                         cursor: onLegendHover ? 'pointer' : undefined,
+                        opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     className={generatedClasses.legendItem}
-                    onMouseEnter={() => onLegendHover?.(dataKey)}
-                    onMouseLeave={() => onLegendLeave?.()}
+                    onMouseEnter={() => {
+                        setHoveredDataKey(dataKey);
+                        onLegendHover?.(dataKey);
+                    }}
+                    onMouseLeave={() => {
+                        setHoveredDataKey(null);
+                        onLegendLeave?.();
+                    }}
                 >
                     <Box
                         sx={{
