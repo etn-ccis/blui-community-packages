@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@mui/material/styles';
-import { CustomRefLabelProps } from './types';
 import { LineChartClassKey } from './LineChartClasses';
+import { LineChartCustomRefLabelProps } from './types';
 
 export const CustomReferenceLineLabel = ({
     refLineStyle,
@@ -12,7 +12,7 @@ export const CustomReferenceLineLabel = ({
     isOutside,
     surfaceColor,
     generatedClasses,
-}: CustomRefLabelProps & {
+}: LineChartCustomRefLabelProps & {
     generatedClasses: Record<LineChartClassKey, string>;
 }): JSX.Element => {
     const base = useTheme();

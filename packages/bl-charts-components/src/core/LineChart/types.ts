@@ -113,7 +113,7 @@ export type LineChartYChannelValueLabelProps = {
     channelFont: number;
 };
 
-export type CustomRefLabelProps = {
+export type LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
     viewBox?: any;
