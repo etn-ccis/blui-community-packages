@@ -109,11 +109,14 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
     // propagating NaN through every percentage calculation.
     const safeValue = Number.isFinite(value) ? value : min;
     const normalizedValue = Math.min(Math.max(safeValue, min), max);
-    const { displayValue: animatedDisplayValue } = useCountUp({
+    const { displayValue: animatedDisplayValue, rawValue: animatedRawValue } = useCountUp({
         target: normalizedValue,
         duration: chartMotion.duration.dataEntry,
     });
     const percentage = ((normalizedValue - min) / (max - min)) * 100;
+    // Keep arc sweep and center value in lockstep by deriving the sweep from the count-up progress.
+    const animationProgress = normalizedValue === 0 ? 0 : Math.min(Math.max(animatedRawValue / normalizedValue, 0), 1);
+    const animatedPercentage = percentage * animationProgress;
 
     const safeRange = max - min || 1;
     const toPercent = (v: number): number => ((Math.min(Math.max(v, min), max) - min) / safeRange) * 100;
@@ -179,7 +182,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             const gapAfter = drawGap ? gapSize : 0;
             const zoneEnd = Math.max(zone.endPct - gapAfter, zone.startPct);
             const zoneWidth = zoneEnd - zone.startPct;
-            const filledInZone = Math.min(Math.max(percentage - zone.startPct, 0), zoneWidth);
+            const filledInZone = Math.min(Math.max(animatedPercentage - zone.startPct, 0), zoneWidth);
             const trackInZone = zoneWidth - filledInZone;
             if (filledInZone > 0) {
                 data.push({ value: filledInZone, baseColor: zone.color, baseOpacity: 0.15, fillColor: arcColor });
@@ -197,9 +200,9 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             }
         });
     } else {
-        data.push({ value: percentage, baseColor: resolvedArcBackgroundColor, baseOpacity: 1, fillColor: arcColor });
+        data.push({ value: animatedPercentage, baseColor: resolvedArcBackgroundColor, baseOpacity: 1, fillColor: arcColor });
         data.push({
-            value: 100 - percentage,
+            value: 100 - animatedPercentage,
             baseColor: resolvedArcBackgroundColor,
             baseOpacity: 1,
             fillColor: 'transparent',
@@ -337,6 +340,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
                         stroke="none"
                         paddingAngle={0}
                         cornerRadius={1}
+                        isAnimationActive={false}
                     >
                         {data.map((entry, index) => (
                             <Cell key={`fill-${index}`} fill={entry.fillColor} />
