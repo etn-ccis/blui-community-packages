@@ -944,10 +944,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     }));
 
     const isAnyLineActive = activeLine.length > 0 || hoveredLegendKey !== null;
-    const getLineOpacity = (key: string): number => {
+    const getLineOpacity = (key: string, legendSeriesKey?: string): number => {
         if (!isAnyLineActive) return 1;
         if (activeLine.some((l) => l.dataKey === key || l.name === key)) return 1;
-        if (hoveredLegendKey === key) return 1;
+        if (hoveredLegendKey === key || (legendSeriesKey !== undefined && hoveredLegendKey === legendSeriesKey)) {
+            return 1;
+        }
         return chartMotion.hover.line.unselectedOpacity;
     };
 
@@ -1072,7 +1074,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                             }
                                         }
                                         strokeWidth={lineStroke}
-                                        strokeOpacity={getLineOpacity(line.dataLabel1)}
+                                        strokeOpacity={getLineOpacity(line.dataLabel1, line.dataKey)}
                                         animationDuration={chartMotion.duration.dataEntry}
                                         animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
@@ -1104,7 +1106,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                         strokeDasharray="3 3"
                                         strokeWidth={lineStroke}
-                                        strokeOpacity={getLineOpacity(line.dataLabel2)}
+                                        strokeOpacity={getLineOpacity(line.dataLabel2, line.dataKey)}
                                         animationDuration={chartMotion.duration.dataEntry}
                                         animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
