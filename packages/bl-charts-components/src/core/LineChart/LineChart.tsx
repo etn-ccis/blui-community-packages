@@ -91,9 +91,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const [disable, setDisable] = useState<string[]>([]);
     const [hoveredDataKey, setHoveredDataKey] = useState<string | null>(null);
     const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
+    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
     const lineAnimationDuration = 1000;
-    const lineAnimationEasing = 'cubic-bezier(0.4, 0, 0.2, 1)';
     const wrapperRef = useRef<HTMLDivElement>(null);
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
@@ -223,6 +223,16 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
     }));
 
+    const isAnyLineActive = activeLine.length > 0 || hoveredLegendKey !== null;
+    const getLineOpacity = (key: string, legendSeriesKey?: string): number => {
+        if (!isAnyLineActive) return 1;
+        if (activeLine.some((l) => l.dataKey === key || l.name === key)) return 1;
+        if (hoveredLegendKey === key || (legendSeriesKey !== undefined && hoveredLegendKey === legendSeriesKey)) {
+            return 1;
+        }
+        return chartMotion.hover.line.unselectedOpacity;
+    };
+
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
             const newStateCheck = [...prevChecked];
@@ -243,10 +253,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 (legendType === 'standard' ? (
                     <DotLegend
                         payload={legendPayload}
-                        disable={disable}
                         hoveredDataKey={hoveredDataKey}
+                        disable={disable}
                         setHoveredDataKey={setHoveredDataKey}
                         generatedClasses={generatedClasses}
+                        onLegendHover={setHoveredLegendKey}
+                        onLegendLeave={() => setHoveredLegendKey(null)}
                     />
                 ) : (
                     legendType === 'interactive' && (
@@ -336,14 +348,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         stroke={lineColor}
                                         hide={isDisabled}
                                         opacity={isDimmed ? 0.3 : 1}
-                                        animationDuration={lineAnimationDuration}
-                                        animationEasing={lineAnimationEasing}
                                         dot={
                                             dots && {
                                                 fill: lineColor,
                                             }
                                         }
                                         strokeWidth={lineStroke}
+                                        strokeOpacity={getLineOpacity(line.dataLabel1, line.dataKey)}
+                                        animationDuration={chartMotion.duration.dataEntry}
+                                        animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
                                             r: 5,
                                             fill: lineColor,
@@ -366,8 +379,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         hide={isDisabled}
                                         opacity={isDimmed ? 0.3 : 1}
                                         animationBegin={lineAnimationDuration}
-                                        animationDuration={lineAnimationDuration}
-                                        animationEasing={lineAnimationEasing}
                                         dot={
                                             dots && {
                                                 fill: lineColor,
@@ -375,6 +386,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                         strokeDasharray="3 3"
                                         strokeWidth={lineStroke}
+                                        strokeOpacity={getLineOpacity(line.dataLabel2, line.dataKey)}
+                                        animationDuration={chartMotion.duration.dataEntry}
+                                        animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
                                             r: 5,
                                             fill: lineColor,
@@ -468,14 +482,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     stroke={strokeValue}
                                     hide={isDisabled}
                                     opacity={isDimmed ? 0.3 : 1}
-                                    animationDuration={lineAnimationDuration}
-                                    animationEasing={lineAnimationEasing}
                                     dot={
                                         dots && {
                                             fill: lineColor,
                                         }
                                     }
                                     strokeWidth={lineStroke}
+                                    strokeOpacity={getLineOpacity(line.dataKey)}
+                                    animationDuration={chartMotion.duration.dataEntry}
+                                    animationEasing={chartMotion.easing.dataEntry}
                                     activeDot={
                                         sortedThresholds.length > 0
                                             ? (dotProps: any): JSX.Element => {
