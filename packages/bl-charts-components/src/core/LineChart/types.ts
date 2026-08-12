@@ -1,6 +1,7 @@
 import { AxisInterval } from 'recharts/types/util/types';
 import { LineChartClasses, LineChartClassKey } from './LineChartClasses';
 import { ChartUnderlayProps } from '../../components';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -65,6 +66,9 @@ type CommonLineChartProps = {
 
     // Override or extend styles applied to the component
     classes?: LineChartClasses;
+
+    // Empty state message to display when there is no data
+    emptyStateProps?: EmptyStateProps;
 };
 
 type StandardLine = {
@@ -139,7 +143,7 @@ export type LineChartCheckboxLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
     disable: string[];
     setDisable: React.Dispatch<React.SetStateAction<string[]>>;
-    checked: boolean[];
+    checked?: boolean[];
     handleLegendChange?: (index: number) => void;
 };
 
@@ -149,31 +153,3 @@ export type FindMinAndMaxYAxisValuesProps = {
     isPredictive?: boolean;
     yAxisKey?: string;
 };
-
-// export type MultiPointTooltipWithHeadingEpochProps = {
-//     active?: boolean;
-//     payload?: any[];
-//     label?: string | number;
-//     xAxisKey: string;
-//     yAxisKey: string;
-//     yAxisUnit: string;
-//     data?: any[];
-//     lines?: Array<{
-//         dataKey: string;
-//         dataKey1: string;
-//         dataKey2: string;
-//         dataLabel1: string;
-//         dataLabel2: string;
-//         stroke?: string;
-//     }>;
-//     disable?: string[];
-// };
-
-// export type SinglePointTooltipWithHeadingProps = {
-//     active?: boolean;
-//     payload?: any[];
-//     xAxisKey: string;
-//     yAxisUnit: string;
-//     yAxisUnitPrefix?: boolean;
-//     lines: Array<{ dataKey?: string; name?: string; stroke?: string }>;
-// };

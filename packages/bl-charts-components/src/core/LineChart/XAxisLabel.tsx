@@ -35,9 +35,6 @@ export const XChannelValueLabel = ({
                     fontSize={channelFont}
                     unitSpace="show"
                     sx={{ justifyContent: isLast ? 'flex-end' : 'flex-start', flexWrap: 'wrap' }}
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
                 />
             </Box>
         </foreignObject>

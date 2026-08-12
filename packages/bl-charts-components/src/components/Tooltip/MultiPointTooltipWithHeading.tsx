@@ -11,7 +11,7 @@ type MultiPointTooltipWithHeadingProps = {
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;
-    lines?: Array<{ dataKey: string; stroke?: string }>;
+    lines?: Array<{ dataKey: string; stroke?: string; dataLabel1?: string; dataLabel2?: string }>;
     generatedClasses: Record<LineChartClassKey, string>;
 };
 
@@ -132,16 +132,12 @@ export const MultiPointTooltipWithHeading = ({
                             </Typography>
                         </Box>
                         <ChannelValue
-                            key={line.dataKey}
                             value={line.value}
                             units={yAxisUnit}
                             prefix={yAxisUnitPrefix}
                             unitSpace="show"
                             color={theme.palette.text.primary}
                             className={generatedClasses.tooltipValue}
-                            placeholder={undefined}
-                            onPointerEnterCapture={undefined}
-                            onPointerLeaveCapture={undefined}
                         />
                     </Box>
                 ))}

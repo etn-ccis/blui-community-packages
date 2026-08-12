@@ -36,9 +36,6 @@ export const YChannelValueLabel = ({
                     prefix={yAxisUnitPrefix}
                     fontSize={channelFont}
                     unitSpace="auto"
-                    placeholder={undefined}
-                    onPointerEnterCapture={undefined}
-                    onPointerLeaveCapture={undefined}
                 />
             </Box>
         </foreignObject>

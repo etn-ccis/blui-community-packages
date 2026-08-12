@@ -106,16 +106,12 @@ export const SinglePointTooltipWithHeading = ({
                         <Typography className={generatedClasses.tooltipLabel}>{hoveredPayload.name}</Typography>
                     </Box>
                     <ChannelValue
-                        key={hoveredLine.dataKey}
                         value={hoveredPayload.value}
                         units={yAxisUnit}
                         prefix={yAxisUnitPrefix}
                         unitSpace="show"
                         color={theme.palette.text.primary}
                         className={generatedClasses.tooltipValue}
-                        placeholder={undefined}
-                        onPointerEnterCapture={undefined}
-                        onPointerLeaveCapture={undefined}
                     />
                 </Box>
             </Box>
