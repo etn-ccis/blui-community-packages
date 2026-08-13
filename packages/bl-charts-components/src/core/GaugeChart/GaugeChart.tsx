@@ -200,7 +200,12 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
             }
         });
     } else {
-        data.push({ value: animatedPercentage, baseColor: resolvedArcBackgroundColor, baseOpacity: 1, fillColor: arcColor });
+        data.push({
+            value: animatedPercentage,
+            baseColor: resolvedArcBackgroundColor,
+            baseOpacity: 1,
+            fillColor: arcColor,
+        });
         data.push({
             value: 100 - animatedPercentage,
             baseColor: resolvedArcBackgroundColor,

@@ -34,9 +34,6 @@ export type LineChartClasses = {
 
     /** Styles applied to each reference line label */
     referenceLabel?: string;
-
-    /** Styles applied to the empty state shown when there is no data */
-    emptyState?: string;
 };
 
 export type LineChartClassKey = keyof LineChartClasses;
