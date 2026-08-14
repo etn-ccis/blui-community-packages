@@ -116,7 +116,8 @@ const SankeyDiagramInner = ({
     const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
 
     const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
-    const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * sankeyMotion.duration.dataEntry;
+    const getEntryDelay = (col: number): number =>
+        (col / Math.max(1, numColumns - 1)) * sankeyMotion.duration.dataEntry;
     // Labels must wait for the last staggered column to finish before fading in
     const labelDelay = getEntryDelay(numColumns - 1) + sankeyMotion.duration.dataEntry;
 

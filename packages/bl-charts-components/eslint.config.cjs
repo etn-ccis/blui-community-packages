@@ -44,9 +44,9 @@ module.exports = [
         },
     },
     {
-        // SankeyDiagram uses console.warn intentionally for developer-facing diagnostics
-        // (cyclic data, unknown node IDs, clamped props). Allow warn in this file only.
-        files: ["src/core/SankeyDiagram/SankeyDiagram.tsx"],
+        // SankeyDiagram files use console.warn intentionally for developer-facing diagnostics
+        // (cyclic data, unknown node IDs, clamped props). Allow warn in this folder only.
+        files: ["src/core/SankeyDiagram/**"],
         rules: {
             "no-console": ["error", { allow: ["warn", "error"] }],
             "@typescript-eslint/no-explicit-any": "off",
