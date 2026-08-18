@@ -142,6 +142,8 @@ export type CheckboxLegendProps = {
 
 export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
+    hoveredBarKey?: string | null;
+    hoveredLegendKey?: string | null;
 };
 
 /**
@@ -313,4 +315,6 @@ export type ThresholdBarShapeProps = {
     animate?: boolean;
     /** Called once this bar's entry animation finishes */
     onAnimationComplete?: () => void;
+    /** Opacity applied to this individual bar (used to dim non-hovered bars) */
+    opacity?: number;
 };

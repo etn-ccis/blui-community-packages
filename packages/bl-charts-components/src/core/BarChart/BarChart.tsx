@@ -398,6 +398,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
         animationEasing = chartMotion.easing.dataEntry,
         animate = true,
         onAnimationComplete,
+        opacity = 1,
     } = props;
 
     const normalizedX = width < 0 ? x + width : x;
@@ -405,7 +406,11 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
     const isNegativeValue = Number(value) < 0;
 
     if (!animate) {
-        return <ThresholdBarSegments {...props} />;
+        return (
+            <g opacity={opacity}>
+                <ThresholdBarSegments {...props} />
+            </g>
+        );
     }
 
     // Anchor the scale transform on the baseline edge of the bar.
@@ -414,6 +419,7 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
 
     return (
         <g
+            opacity={opacity}
             onAnimationEnd={onAnimationComplete}
             style={{
                 transformOrigin: `${originX}px ${originY}px`,
@@ -666,6 +672,7 @@ const CheckboxLegend = ({
 
 const CircleLegend = ({
     payload,
+    hoveredLegendKey,
     generatedClasses,
     onLegendHover,
     onLegendLeave,
@@ -680,6 +687,9 @@ const CircleLegend = ({
     >
         {payload.map((entry) => {
             const { dataKey, color } = entry;
+            // Bar hover dims by category (all paired/stacked series stay visible), so only
+            // dim legend items in response to hovering the legend itself.
+            const isDimmed = hoveredLegendKey !== null && hoveredLegendKey !== dataKey;
             return (
                 <Box
                     key={dataKey}
@@ -689,6 +699,7 @@ const CircleLegend = ({
                         alignItems: 'center',
                         gap: '8px',
                         cursor: onLegendHover ? 'pointer' : undefined,
+                        opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     className={generatedClasses.legendItem}
                     onMouseEnter={() => onLegendHover?.(dataKey)}
@@ -1258,6 +1269,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                     (legendType === 'standard' ? (
                         <CircleLegend
                             payload={legendPayload}
+                            hoveredLegendKey={hoveredLegendKey}
                             generatedClasses={generatedClasses}
                             onLegendHover={setHoveredLegendKey}
                             onLegendLeave={() => setHoveredLegendKey(null)}
@@ -1285,6 +1297,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                             right: 80,
                             top: 18,
                             left: isHorizontal ? 56 : 16,
+                        }}
+                        // Safety net: per-bar mouseleave can be missed when the cursor exits the chart
+                        // quickly (e.g. over a foreignObject label), leaving the hover state stuck.
+                        onMouseLeave={() => {
+                            setIsHoveringBar(false);
+                            setHoveredBarKey(null);
                         }}
                     >
                         <CartesianAxis tickMargin={4} />
@@ -1441,21 +1459,16 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
                                             isAnimationActive={false}
-                                            onMouseEnter={() => {
+                                            onMouseEnter={(_data: unknown, dataIndex: number) => {
                                                 setIsHoveringBar(true);
-                                                setHoveredBarKey(bar.dataKey);
+                                                // Track by category only so paired/stacked bars in the same
+                                                // category all stay fully opaque together.
+                                                setHoveredBarKey(String(dataIndex));
                                             }}
                                             onMouseLeave={() => {
                                                 setIsHoveringBar(false);
                                                 setHoveredBarKey(null);
                                             }}
-                                            opacity={
-                                                hoveredBarKey && hoveredBarKey !== bar.dataKey
-                                                    ? chartMotion.hover.bar.unselectedOpacity
-                                                    : hoveredLegendKey && hoveredLegendKey !== bar.dataKey
-                                                      ? chartMotion.hover.legend.unselectedOpacity
-                                                      : 1
-                                            }
                                             shape={(shapeProps: any) => {
                                                 const resolvedValue = Number(
                                                     shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
@@ -1467,6 +1480,17 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                 const barOrder =
                                                     Number(shapeProps.index ?? 0) * filteredBars.length + index;
                                                 const animationKey = `${bar.dataKey}-${String(shapeProps.index ?? 0)}`;
+                                                const cellKey = String(shapeProps.index ?? 0);
+                                                // Keep every bar in the hovered category fully opaque (so paired/stacked
+                                                // bars aren't dimmed alongside the one under the cursor); dim other
+                                                // categories. Falls back to dimming non-matching series on legend hover.
+                                                const cellOpacity = hoveredBarKey
+                                                    ? hoveredBarKey === cellKey
+                                                        ? 1
+                                                        : chartMotion.hover.bar.unselectedOpacity
+                                                    : hoveredLegendKey && hoveredLegendKey !== bar.dataKey
+                                                      ? chartMotion.hover.legend.unselectedOpacity
+                                                      : 1;
 
                                                 return (
                                                     <ThresholdBarShape
@@ -1479,6 +1503,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                         radius={barRadius}
                                                         isHorizontal={isHorizontal}
                                                         strokeWidth={bar.stackId ? 2 : 0}
+                                                        opacity={cellOpacity}
                                                         animate={!animatedBarsRef.current.has(animationKey)}
                                                         onAnimationComplete={() => {
                                                             animatedBarsRef.current.add(animationKey);
