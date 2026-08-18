@@ -1,6 +1,13 @@
 import React, { useState, forwardRef, useRef, useEffect } from 'react';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
+import {
+    Box,
+    Typography,
+    Checkbox,
+    GlobalStyles,
+    useTheme,
+    unstable_composeClasses as composeClasses,
+} from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import {
     BarChart as RechartsBarChart,
@@ -111,12 +118,30 @@ const getRoundedRectPath = (
     `;
 };
 
+const BAR_GROW_VERTICAL = 'blui-bar-grow-vertical';
+const BAR_GROW_HORIZONTAL = 'blui-bar-grow-horizontal';
+
+const barEntryKeyframes = (
+    <GlobalStyles
+        styles={{
+            [`@keyframes ${BAR_GROW_VERTICAL}`]: {
+                from: { transform: 'scaleY(0)' },
+                to: { transform: 'scaleY(1)' },
+            },
+            [`@keyframes ${BAR_GROW_HORIZONTAL}`]: {
+                from: { transform: 'scaleX(0)' },
+                to: { transform: 'scaleX(1)' },
+            },
+        }}
+    />
+);
+
 /**
  * Custom bar shape that renders a two-tone bar when threshold is exceeded.
  * The portion below threshold uses the normal fill color, and the portion
  * above threshold uses the thresholdColor.
  */
-const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
+const ThresholdBarSegments = (props: ThresholdBarShapeProps): JSX.Element => {
     const {
         x,
         y,
@@ -352,6 +377,50 @@ const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
                     />
                 );
             })}
+        </g>
+    );
+};
+
+/**
+ * Wraps a bar shape in its own entry animation so each bar grows from the axis
+ * baseline after the configured stagger delay.
+ */
+const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
+    const {
+        x,
+        y,
+        width,
+        height,
+        value,
+        isHorizontal,
+        animationDelay = 0,
+        animationDuration = chartMotion.duration.barEntry,
+        animationEasing = chartMotion.easing.dataEntry,
+        animate = true,
+        onAnimationComplete,
+    } = props;
+
+    const normalizedX = width < 0 ? x + width : x;
+    const normalizedY = height < 0 ? y + height : y;
+    const isNegativeValue = Number(value) < 0;
+
+    if (!animate) {
+        return <ThresholdBarSegments {...props} />;
+    }
+
+    // Anchor the scale transform on the baseline edge of the bar.
+    const originX = isHorizontal && isNegativeValue ? normalizedX + Math.abs(width) : normalizedX;
+    const originY = !isHorizontal && !isNegativeValue ? normalizedY + Math.abs(height) : normalizedY;
+
+    return (
+        <g
+            onAnimationEnd={onAnimationComplete}
+            style={{
+                transformOrigin: `${originX}px ${originY}px`,
+                animation: `${isHorizontal ? BAR_GROW_HORIZONTAL : BAR_GROW_VERTICAL} ${animationDuration}ms ${animationEasing} ${animationDelay}ms both`,
+            }}
+        >
+            <ThresholdBarSegments {...props} />
         </g>
     );
 };
@@ -1014,6 +1083,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const [isHoveringBar, setIsHoveringBar] = useState(false);
     const [hoveredBarKey, setHoveredBarKey] = useState<string | null>(null);
     const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
+    // Kept outside the shape components because recharts remounts them on every re-render,
+    // which would otherwise replay the entry animation on hover.
+    const animatedBarsRef = useRef<Set<string>>(new Set());
 
     // Calculate dimensions early so they're available for empty state
     const defaultHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -1180,6 +1252,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
             role="img"
             aria-label={ariaLabel || 'Bar chart'}
         >
+            {barEntryKeyframes}
             <Box className={`${size}Axis ${generatedClasses.chartContainer || ''}`} sx={{ maxWidth }}>
                 {showLegend &&
                     (legendType === 'standard' ? (
@@ -1367,9 +1440,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             key={bar.dataKey}
                                             radius={barRadius}
                                             style={{ cursor: 'pointer' }}
-                                            animationDuration={chartMotion.duration.barEntry}
-                                            animationBegin={index * chartMotion.duration.staggerDelay}
-                                            animationEasing={chartMotion.easing.dataEntry}
+                                            isAnimationActive={false}
                                             onMouseEnter={() => {
                                                 setIsHoveringBar(true);
                                                 setHoveredBarKey(bar.dataKey);
@@ -1392,6 +1463,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                 const { stackStartValue, stackEndValue } = getStackOffsets(
                                                     shapeProps.payload
                                                 );
+                                                // Stagger left-to-right across categories, then across series.
+                                                const barOrder =
+                                                    Number(shapeProps.index ?? 0) * filteredBars.length + index;
+                                                const animationKey = `${bar.dataKey}-${String(shapeProps.index ?? 0)}`;
 
                                                 return (
                                                     <ThresholdBarShape
@@ -1404,10 +1479,19 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                         radius={barRadius}
                                                         isHorizontal={isHorizontal}
                                                         strokeWidth={bar.stackId ? 2 : 0}
+                                                        animate={!animatedBarsRef.current.has(animationKey)}
+                                                        onAnimationComplete={() => {
+                                                            animatedBarsRef.current.add(animationKey);
+                                                        }}
+                                                        animationDelay={
+                                                            barOrder * chartMotion.duration.staggerDelay
+                                                        }
+                                                        animationDuration={chartMotion.duration.barEntry}
+                                                        animationEasing={chartMotion.easing.dataEntry}
                                                     />
                                                 );
                                             }}
-                                        >
+                                        >   
                                             {data.map((entry) => (
                                                 <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
                                             ))}
