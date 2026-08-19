@@ -102,7 +102,7 @@ export const Line = ({
     activeDot?:
         | (React.SVGProps<SVGCircleElement> & { onMouseEnter?: () => void; onMouseLeave?: () => void })
         | ((props: Record<string, unknown>) => React.ReactElement | null);
-}): JSX.Element => {
+}): JSX.Element | null => {
     let activeDotNode: React.ReactNode = null;
 
     // Call activeDot event handlers if provided (for Line hover callbacks)
