@@ -689,7 +689,8 @@ const CircleLegend = ({
             const { dataKey, color } = entry;
             // Bar hover dims by category (all paired/stacked series stay visible), so only
             // dim legend items in response to hovering the legend itself.
-            const isDimmed = hoveredLegendKey !== null && hoveredLegendKey !== dataKey;
+            const activeLegendKey = hoveredLegendKey ?? null;
+            const isDimmed = activeLegendKey !== null && activeLegendKey !== dataKey;
             return (
                 <Box
                     key={dataKey}

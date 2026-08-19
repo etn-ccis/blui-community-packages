@@ -216,14 +216,15 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         isRing && !isCenterHidden ? (centralUnit ?? enrichedData[0]?.unit ?? undefined) : undefined;
     const numericCenterValue = centralValue !== undefined && centralValue !== null ? centralValue : total;
     const shouldAnimateCenterValue = isRing && !isCenterHidden && typeof numericCenterValue === 'number';
-    const { displayValue: animatedCenterValue, rawValue: animatedCenterRawValue } = useCountUp({
+    const { rawValue: animatedCenterRawValue } = useCountUp({
         target: typeof numericCenterValue === 'number' ? numericCenterValue : 0,
         duration: chartMotion.duration.dataEntry,
         disabled: !shouldAnimateCenterValue,
     });
+    // Use the user's locale (matching legend values) instead of the hook's fixed 'en-US' formatting.
     const resolvedCenterDisplayValue =
         shouldAnimateCenterValue && typeof numericCenterValue === 'number'
-            ? animatedCenterValue
+            ? animatedCenterRawValue.toLocaleString()
             : String(numericCenterValue);
 
     // Keep the ring sweep and the center count-up in lockstep by driving the end angle from the

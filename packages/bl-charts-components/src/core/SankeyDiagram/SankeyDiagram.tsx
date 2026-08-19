@@ -70,7 +70,8 @@ const SankeyDiagramInner = ({
         setMounted(true);
     }, []);
 
-    const DIM = chartMotion.hover.node.unselectedOpacity;
+    const NODE_DIM = chartMotion.hover.node.unselectedOpacity;
+    const FLOW_DIM = chartMotion.hover.flow.unselectedOpacity;
     const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
 
     // Pre-compute the set of neighbour IDs so getNodeOpacity is O(1) per node rather than O(flows)
@@ -88,19 +89,19 @@ const SankeyDiagramInner = ({
 
     const getNodeOpacity = (nodeId: string): number => {
         if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : DIM;
+        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : NODE_DIM;
         // hovering a link
         const link = hoveredFlowIndex !== null ? processedFlows[hoveredFlowIndex] : undefined;
-        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : DIM;
+        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : NODE_DIM;
     };
 
     const getFlowGroupOpacity = (index: number): number => {
         if (!isInteracting) return 1;
         if (hoveredNodeId !== null) {
             const link = processedFlows[index];
-            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : DIM;
+            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : FLOW_DIM;
         }
-        return index === hoveredFlowIndex ? 1 : DIM;
+        return index === hoveredFlowIndex ? 1 : FLOW_DIM;
     };
 
     const handleMouseLeave = useCallback((): void => {
