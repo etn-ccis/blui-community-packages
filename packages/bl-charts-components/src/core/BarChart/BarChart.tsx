@@ -1508,15 +1508,13 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                         onAnimationComplete={() => {
                                                             animatedBarsRef.current.add(animationKey);
                                                         }}
-                                                        animationDelay={
-                                                            barOrder * chartMotion.duration.staggerDelay
-                                                        }
+                                                        animationDelay={barOrder * chartMotion.duration.staggerDelay}
                                                         animationDuration={chartMotion.duration.barEntry}
                                                         animationEasing={chartMotion.easing.dataEntry}
                                                     />
                                                 );
                                             }}
-                                        >   
+                                        >
                                             {data.map((entry) => (
                                                 <Cell key={`${entry[xAxisKey]}${bar.dataKey}`} />
                                             ))}

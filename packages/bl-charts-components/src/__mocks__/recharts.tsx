@@ -91,12 +91,14 @@ export const Line = ({
     name,
     stroke,
     data,
+    hide,
     activeDot,
 }: {
     dataKey?: string;
     name?: string;
     stroke?: string;
     data?: Array<Record<string, unknown>>;
+    hide?: boolean;
     activeDot?:
         | (React.SVGProps<SVGCircleElement> & { onMouseEnter?: () => void; onMouseLeave?: () => void })
         | ((props: Record<string, unknown>) => React.ReactElement | null);
@@ -123,6 +125,8 @@ export const Line = ({
         const { onMouseEnter, onMouseLeave, ...dotProps } = activeDot;
         activeDotNode = <circle data-testid="recharts-active-dot" {...dotProps} />;
     }
+
+    if (hide) return null;
 
     return (
         <g data-testid="recharts-line" data-datakey={dataKey} data-name={name} data-stroke={stroke}>
@@ -159,15 +163,18 @@ export const YAxis = ({
     tick,
     tickCount,
     domain,
+    hide,
 }: {
     tick?: (props: Record<string, unknown>) => React.ReactNode;
     tickCount?: number;
     domain?: unknown;
-}): JSX.Element => (
-    <g data-testid="recharts-y-axis" data-tick-count={String(tickCount)} data-domain={JSON.stringify(domain)}>
-        {tick?.({ y: '30', payload: { value: 25 } })}
-    </g>
-);
+    hide?: boolean;
+}): JSX.Element | null =>
+    hide ? null : (
+        <g data-testid="recharts-y-axis" data-tick-count={String(tickCount)} data-domain={JSON.stringify(domain)}>
+            {tick?.({ y: '30', payload: { value: 25 } })}
+        </g>
+    );
 
 export const CartesianGrid = (): JSX.Element => <g data-testid="recharts-cartesian-grid" />;
 

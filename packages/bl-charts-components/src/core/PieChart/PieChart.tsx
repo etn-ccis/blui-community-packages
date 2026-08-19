@@ -7,6 +7,7 @@ import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
 import { chartMotion } from '../../tokens/motion';
 import { cx } from '@emotion/css';
 import pieChartClasses, { PieChartClassKey, getPieChartUtilityClass } from './PieChartClasses';
+import { useCountUp } from '../shared/hooks';
 
 const useUtilityClasses = (ownerState: PieChartProps): Record<PieChartClassKey, string> => {
     const { classes } = ownerState;
@@ -211,14 +212,28 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
 
     // ── Ring center label resolution ──────────────────────────────────────────
     const isCenterHidden = hideCentralValue || centralValue === null;
-    const resolvedCenterLabel =
-        isRing && !isCenterHidden
-            ? centralValue !== undefined && centralValue !== null
-                ? String(centralValue)
-                : total.toLocaleString()
-            : undefined;
     const resolvedCenterUnit =
         isRing && !isCenterHidden ? (centralUnit ?? enrichedData[0]?.unit ?? undefined) : undefined;
+    const numericCenterValue = centralValue !== undefined && centralValue !== null ? centralValue : total;
+    const shouldAnimateCenterValue = isRing && !isCenterHidden && typeof numericCenterValue === 'number';
+    const { displayValue: animatedCenterValue, rawValue: animatedCenterRawValue } = useCountUp({
+        target: typeof numericCenterValue === 'number' ? numericCenterValue : 0,
+        duration: chartMotion.duration.dataEntry,
+        disabled: !shouldAnimateCenterValue,
+    });
+    const resolvedCenterDisplayValue =
+        shouldAnimateCenterValue && typeof numericCenterValue === 'number'
+            ? animatedCenterValue
+            : String(numericCenterValue);
+
+    // Keep the ring sweep and the center count-up in lockstep by driving the end angle from the
+    // count-up progress instead of using Recharts' independent entry animation.
+    const shouldDriveRingSweep = shouldAnimateCenterValue;
+    const ringSweepProgress =
+        !shouldDriveRingSweep || numericCenterValue === 0
+            ? 1
+            : Math.min(Math.max(animatedCenterRawValue / numericCenterValue, 0), 1);
+    const resolvedEndAngle = shouldDriveRingSweep ? 90 - 360 * ringSweepProgress : -270;
 
     // ── Legend helper: resolve label / value / percentage for one item ────────
     const getLegendLabel = (item: (typeof enrichedData)[number], index: number): React.ReactNode => {
@@ -276,6 +291,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
             )}
         </Box>
     );
+
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const onMouseOver = useCallback((_: any, index: number) => {
         setActiveIndex(index);
@@ -856,7 +872,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             {...({ activeIndex: activeIndex ?? undefined } as any)}
                             data={enrichedData}
                             startAngle={90}
-                            endAngle={-270}
+                            endAngle={resolvedEndAngle}
                             activeShape={HighlightPieChartSegment}
                             onMouseOver={onMouseOver}
                             onMouseLeave={onMouseLeave}
@@ -865,7 +881,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             cy="50%"
                             innerRadius={isRing ? pieRadius * 0.7538 : 0}
                             outerRadius={pieRadius}
-                            isAnimationActive={true}
+                            isAnimationActive={!shouldDriveRingSweep}
                             animationDuration={chartMotion.duration.dataEntry}
                             animationEasing={chartMotion.easing.dataEntry}
                             style={{ cursor: 'pointer' }}
@@ -929,7 +945,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                         </style>
                     </RechartsPieChart>
                 </ResponsiveContainer>
-                {isRing && resolvedCenterLabel && (
+                {isRing && !isCenterHidden && resolvedCenterDisplayValue && (
                     <Box
                         style={{
                             position: 'absolute',
@@ -974,7 +990,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                 whiteSpace: 'nowrap',
                             }}
                         >
-                            {resolvedCenterLabel}
+                            {resolvedCenterDisplayValue}
                         </span>
                         {resolvedCenterUnit && !centralUnitPrefix && (
                             <span
