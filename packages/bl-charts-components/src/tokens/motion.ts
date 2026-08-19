@@ -25,16 +25,3 @@ export const cubicBezierEaseInOut = (t: number): number => {
     if (t >= 1) return 1;
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 };
-
-// export const sankeyMotion = {
-//     duration: { ...chartMotion.duration },
-//     easing: {
-//         ...chartMotion.easing,
-//         dataEntry: 'cubic-bezier(0.4, 0, 0.2, 1)',
-//         labelEntry: 'cubic-bezier(0, 0, 1, 1)',
-//     },
-//     hover: {
-//         node: { unselectedOpacity: 0.2 },
-//         flow: { unselectedOpacity: 0.2 },
-//     },
-// } as const;
