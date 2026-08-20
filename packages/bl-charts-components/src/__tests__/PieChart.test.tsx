@@ -109,10 +109,10 @@ describe('PieChart — variants', () => {
         expect(screen.queryByText(total.toLocaleString())).not.toBeInTheDocument();
     });
 
-    it('ring variant: renders auto-computed total as center label', () => {
+    it('ring variant: counts up to the auto-computed total as center label', async () => {
         const total = data.reduce((s, d) => s + d.value, 0);
         wrap(<PieChart data={data} variant="ring" />);
-        expect(screen.getByText(total.toLocaleString())).toBeInTheDocument();
+        expect(await screen.findByText(total.toLocaleString(), {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('ring variant: renders unit from data[0].unit in center', () => {
@@ -537,11 +537,11 @@ describe('PieChart — formatLegendPercentage', () => {
 // ---------------------------------------------------------------------------
 
 describe('PieChart — sliceValueAccessor', () => {
-    it('uses accessor result for total when computing ring center', () => {
+    it('uses accessor result for total when computing ring center', async () => {
         // Double every item's value → total = 24000
         const sliceValueAccessor = (item: { value: number }): number => item.value * 2;
         wrap(<PieChart data={data} variant="ring" sliceValueAccessor={sliceValueAccessor} />);
-        expect(screen.getByText('24,000')).toBeInTheDocument();
+        expect(await screen.findByText('24,000', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('does not crash when accessor returns 0 for all items', () => {
@@ -561,9 +561,9 @@ describe('PieChart — ring center overrides', () => {
         expect(screen.getByText('MAX')).toBeInTheDocument();
     });
 
-    it('centralValue: renders provided number in center', () => {
+    it('centralValue: counts up to provided number and adds separators', async () => {
         wrap(<PieChart data={data} variant="ring" centralValue={9999} />);
-        expect(screen.getByText('9999')).toBeInTheDocument();
+        expect(await screen.findByText('9,999', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('centralValue=null: hides ring center entirely', () => {
@@ -584,11 +584,12 @@ describe('PieChart — ring center overrides', () => {
         expect(screen.getByText('MW')).toBeInTheDocument();
     });
 
-    it('centralUnitPrefix=true: renders unit above the center value', () => {
+    it('centralUnitPrefix=true: renders unit above the center value', async () => {
         const { container } = wrap(
             <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={true} />
         );
         // The prefix unit span should appear before the value span in DOM order
+        await screen.findByText('12,000', {}, { timeout: 2000 });
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
@@ -596,12 +597,13 @@ describe('PieChart — ring center overrides', () => {
         expect(unitIdx).toBeLessThan(valueIdx);
     });
 
-    it('centralUnitPrefix=false (default): renders unit below the center value', () => {
+    it('centralUnitPrefix=false (default): renders unit below the center value', async () => {
         const { container } = wrap(
             <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={false} />
         );
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);
+        await screen.findByText(total.toLocaleString(), {}, { timeout: 2000 });
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
         const valueIdx = Array.from(spans).findIndex((s) => s.textContent === total.toLocaleString());
         expect(unitIdx).toBeGreaterThan(valueIdx);
@@ -636,9 +638,9 @@ describe('PieChart — edge cases', () => {
         expect(screen.getByText('Only One')).toBeInTheDocument();
     });
 
-    it("ring with single item: center shows that item's value", () => {
+    it("ring with single item: center shows that item's value", async () => {
         wrap(<PieChart data={singleItem} variant="ring" />);
-        expect(screen.getByText('100')).toBeInTheDocument();
+        expect(await screen.findByText('100', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('renders correctly when no unit is provided on data items', () => {

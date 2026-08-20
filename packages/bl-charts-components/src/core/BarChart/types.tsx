@@ -142,6 +142,8 @@ export type CheckboxLegendProps = {
 
 export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
+    hoveredBarKey?: string | null;
+    hoveredLegendKey?: string | null;
 };
 
 /**
@@ -303,4 +305,16 @@ export type ThresholdBarShapeProps = {
     isHorizontal?: boolean;
     /** Gap size between stacked bar segments */
     strokeWidth?: number;
+    /** Delay in ms before this individual bar starts its entry animation */
+    animationDelay?: number;
+    /** Duration in ms of this individual bar's entry animation */
+    animationDuration?: number;
+    /** CSS easing function used for this individual bar's entry animation */
+    animationEasing?: string;
+    /** When false, the bar renders in its final state without replaying the entry animation */
+    animate?: boolean;
+    /** Called once this bar's entry animation finishes */
+    onAnimationComplete?: () => void;
+    /** Opacity applied to this individual bar (used to dim non-hovered bars) */
+    opacity?: number;
 };

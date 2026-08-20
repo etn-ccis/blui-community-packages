@@ -3,7 +3,7 @@
  *
  * Coverage:
  *  1. Basic rendering    — component mounts, renders the chart and one <Line> per series
- *  2. Empty / missing data — renders the "No data available" empty state
+ *  2. Empty / missing data — renders the "No Data Available" empty state
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className, don't crash
  *  4. Legend types       — none / standard / interactive render the right legend
  *  5. Interactive legend — unchecking a series hides its line
@@ -94,15 +94,15 @@ describe('LineChart — basic rendering', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineChart — empty state', () => {
-    it('renders "No data available" when data is an empty array', () => {
+    it('renders "No Data Available" when data is an empty array', () => {
         wrap(<LineChart {...singleLine} data={[]} />);
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
         expect(screen.queryByTestId('recharts-line-chart')).not.toBeInTheDocument();
     });
 
-    it('renders "No data available" when data is undefined', () => {
+    it('renders "No Data Available" when data is undefined', () => {
         wrap(<LineChart {...singleLine} data={undefined as unknown as typeof data} />);
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 });
 
