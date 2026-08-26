@@ -14,11 +14,7 @@ import {
 } from 'recharts';
 import { LineChartProps } from './types';
 import {
-    CheckboxLegend,
-    DotLegend,
-    MultiPointTooltipWithHeading,
     renderChartUnderlay,
-    SinglePointTooltipWithHeading,
 } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
 import { chartMotion, dataVisDarkColors, dataVisLightColors } from '../../tokens';
@@ -28,6 +24,10 @@ import { YChannelValueLabel } from './YAxisLabel';
 import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
 import { findMinAndMaxYAxisValues } from './LineChartUtils';
+import { SinglePointTooltipWithHeading } from './SinglePointTooltipWithHeading';
+import { MultiPointTooltipWithHeading } from './MultiPointTooltipWithHeading';
+import { DotLegend } from './DotLegend';
+import { CheckboxLegend } from './CheckboxLegend';
 
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;

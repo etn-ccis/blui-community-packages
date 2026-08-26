@@ -1,7 +1,6 @@
 import React, { useState, forwardRef, useRef } from 'react';
-import { ChannelValue, EmptyState } from '@brightlayer-ui/react-components';
-import { Box, Typography, Checkbox, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
-import { useColorScheme } from '@mui/material/styles';
+import { EmptyState } from '@brightlayer-ui/react-components';
+import { Box, useTheme, unstable_composeClasses as composeClasses, useColorScheme } from '@mui/material';
 import {
     BarChart as RechartsBarChart,
     Bar,
@@ -14,7 +13,7 @@ import {
     ReferenceLine,
     ResponsiveContainer,
 } from 'recharts';
-import { BarChartProps, MultiPointTooltipWithHeadingProps, CheckboxLegendProps, CircleLegendProps } from './types';
+import { BarChartProps } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay, chartMotion } from '../../tokens';
 import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
@@ -22,6 +21,9 @@ import { Description } from '@mui/icons-material';
 import { barEntryKeyframes, ThresholdBarShape } from './ThresholdBarShape';
 import { CustomRefLabel } from './CustomRefLabel';
 import { HorizontalXValueLabel, HorizontalYCategoryLabel, XChannelValueLabel, YChannelValueLabel } from './AxisLabels';
+import { CircleLegend } from './CircleLegend';
+import { CheckboxLegend } from './CheckboxLegend';
+import { MultiPointTooltipWithHeading } from './MultiPointTooltipWithHeading';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
     const { classes } = ownerState;
@@ -35,232 +37,6 @@ const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<Ba
     };
 
     return composeClasses(slots, getBarChartUtilityClass, classes);
-};
-
-const handleLegendClick = (
-    dataKey: string,
-    disable: string[],
-    setDisable: React.Dispatch<React.SetStateAction<string[]>>
-): void => {
-    if (disable.includes(dataKey)) {
-        setDisable([...disable.filter((obj) => obj !== dataKey)]);
-    } else {
-        setDisable([...disable, dataKey]);
-    }
-};
-
-const CheckboxLegend = ({
-    payload,
-    disable,
-    checked,
-    handleLegendChange,
-    setDisable,
-    generatedClasses,
-}: CheckboxLegendProps & {
-    generatedClasses: Record<BarChartClassKey, string>;
-}): JSX.Element => (
-    <Box
-        role="group"
-        aria-label="Chart legend - toggle bar visibility"
-        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', paddingBottom: '30px' }}
-        className={generatedClasses.legend}
-    >
-        {payload.map((entry, index) => {
-            const { dataKey, color } = entry;
-            return (
-                <Box
-                    key={dataKey}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        lineHeight: '20px',
-                        height: '20px',
-                        paddingRight: '30px',
-                    }}
-                    className={generatedClasses.legendItem}
-                >
-                    <Checkbox
-                        checked={checked ? checked[index] : false}
-                        name={dataKey}
-                        aria-label={`Toggle ${dataKey} visibility`}
-                        sx={{
-                            color,
-                            '&.Mui-checked': {
-                                color: { color },
-                            },
-                            '&:hover': {
-                                backgroundColor: 'transparent',
-                            },
-                        }}
-                        onChange={() => {
-                            handleLegendClick(dataKey, disable, setDisable);
-                            if (handleLegendChange) {
-                                handleLegendChange(index);
-                            }
-                        }}
-                    />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
-                        {dataKey}
-                    </Typography>
-                </Box>
-            );
-        })}
-    </Box>
-);
-
-const CircleLegend = ({
-    payload,
-    hoveredLegendKey,
-    generatedClasses,
-    onLegendHover,
-    onLegendLeave,
-}: CircleLegendProps & {
-    generatedClasses: Record<BarChartClassKey, string>;
-    onLegendHover?: (dataKey: string) => void;
-    onLegendLeave?: () => void;
-}): JSX.Element => (
-    <Box
-        sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
-        className={generatedClasses.legend}
-    >
-        {payload.map((entry) => {
-            const { dataKey, color } = entry;
-            // Bar hover dims by category (all paired/stacked series stay visible), so only
-            // dim legend items in response to hovering the legend itself.
-            const activeLegendKey = hoveredLegendKey ?? null;
-            const isDimmed = activeLegendKey !== null && activeLegendKey !== dataKey;
-            return (
-                <Box
-                    key={dataKey}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: '8px',
-                        cursor: onLegendHover ? 'pointer' : undefined,
-                        opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
-                    }}
-                    className={generatedClasses.legendItem}
-                    onMouseEnter={() => onLegendHover?.(dataKey)}
-                    onMouseLeave={() => onLegendLeave?.()}
-                >
-                    <Box
-                        sx={{
-                            width: '12px',
-                            height: '12px',
-                            borderRadius: '50%',
-                            backgroundColor: color,
-                        }}
-                    />
-                    <Typography sx={{ fontWeight: 400, fontSize: '16px' }} className={generatedClasses.legendLabel}>
-                        {dataKey}
-                    </Typography>
-                </Box>
-            );
-        })}
-    </Box>
-);
-
-const MultiPointTooltipWithHeading = ({
-    active,
-    payload,
-    xAxisKey,
-    yAxisUnit,
-    yAxisUnitPrefix,
-    tooltipFormatter,
-}: MultiPointTooltipWithHeadingProps): JSX.Element | null => {
-    const base = useTheme();
-    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
-    const { mode, systemMode } = useColorScheme();
-    const isDarkMode = ((mode === 'system' ? systemMode : mode) ?? base.palette.mode) === 'dark';
-
-    if (active && payload?.length > 0) {
-        return (
-            <Box
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    padding: '16px',
-                    gap: '8px',
-                    background: theme.palette.background.paper,
-                    border: `1px solid rgba(77, 92, 106, 0.12)`,
-                    boxShadow: isDarkMode
-                        ? '0 0 2px 0 rgba(0, 0, 0, 0.48), 0 8px 16px 0 rgba(0, 0, 0, 0.48), 0 10px 32px 0 rgba(0, 0, 0, 0.48)'
-                        : '0 0 2px 0 rgba(0, 0, 0, 0.12), 0 8px 16px 0 rgba(0, 0, 0, 0.12), 0 10px 32px 0 rgba(0, 0, 0, 0.12)',
-                    borderRadius: '4px',
-                    fontFamily: theme.typography.fontFamily,
-                    fontStyle: 'normal',
-                    fontWeight: 400,
-                    fontSize: '16px',
-                    lineHeight: '20px',
-                    color: theme.palette.text.primary,
-                }}
-            >
-                <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0].payload[xAxisKey]}</Box>
-                {payload.map((line, index) => {
-                    const value = payload[0].payload[line.dataKey];
-                    const formattedValue = tooltipFormatter
-                        ? tooltipFormatter(value, line.dataKey, payload[0].payload)
-                        : null;
-                    return (
-                        <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    width: '14px',
-                                    height: '14px',
-                                    backgroundColor: line.color || theme.palette.text.primary,
-                                    borderRadius: '50%',
-                                }}
-                            />
-                            {formattedValue === null && (
-                                <Box sx={{ left: '10px', bottom: '3px', position: 'relative' }}>
-                                    {payload[index]?.name}
-                                </Box>
-                            )}
-                            <Box
-                                sx={{
-                                    paddingLeft: formattedValue !== null ? '10px' : '50px',
-                                    bottom: '3px',
-                                    position: 'relative',
-                                    ...(formattedValue === null && {
-                                        float: 'right',
-                                        marginLeft: 'auto',
-                                        marginRight: 0,
-                                    }),
-                                }}
-                            >
-                                {formattedValue !== null ? (
-                                    <Typography
-                                        sx={{
-                                            color: theme.palette.text.primary,
-                                            fontSize: '16px',
-                                        }}
-                                    >
-                                        {formattedValue}
-                                    </Typography>
-                                ) : (
-                                    <ChannelValue
-                                        key={line.dataKey}
-                                        value={value}
-                                        prefix={yAxisUnitPrefix}
-                                        units={yAxisUnit}
-                                        unitSpace="show"
-                                        color={theme.palette.text.primary}
-                                        placeholder={undefined}
-                                        onPointerEnterCapture={undefined}
-                                        onPointerLeaveCapture={undefined}
-                                    />
-                                )}
-                            </Box>
-                            <br />
-                        </Box>
-                    );
-                })}
-            </Box>
-        );
-    }
-    return null;
 };
 
 export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) => {
