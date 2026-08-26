@@ -1,5 +1,6 @@
 import { BoxProps } from '@mui/material/Box';
 import { GaugeChartClasses } from './GaugeChartClasses';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 
 export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     /** The current value to display on the gauge */
@@ -57,11 +58,8 @@ export type GaugeChartProps = Omit<BoxProps, 'color' | 'width' | 'height'> & {
     thresholds?: GaugeThreshold[];
     /** Display mode for threshold gauges: 'scale' shows boundary value labels around the arc, 'info' shows an info icon with tooltip (default: 'scale') */
     thresholdLabelVariant?: 'scale' | 'info';
-    /**
-     * Custom content to display when `value` is missing or not a finite number.
-     * If not provided, renders a placeholder box with "No data available" text.
-     */
-    emptyStateContent?: React.ReactNode;
+    // Empty state message to display when there is no data
+    emptyStateProps?: EmptyStateProps;
     /** Custom classes for default style overrides */
     classes?: GaugeChartClasses;
 };
