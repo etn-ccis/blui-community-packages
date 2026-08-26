@@ -13,9 +13,7 @@ import {
     Dot,
 } from 'recharts';
 import { LineChartProps } from './types';
-import {
-    renderChartUnderlay,
-} from '../../components';
+import { renderChartUnderlay } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
 import { chartMotion, dataVisDarkColors, dataVisLightColors } from '../../tokens';
 import { CustomReferenceLineLabel } from './CustomReferenceLineLabel';
