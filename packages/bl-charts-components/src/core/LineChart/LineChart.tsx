@@ -182,7 +182,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // Guard against empty/undefined data: the predictive path and the XAxis `data.some(...)` check
     // both dereference `data`, so render a simple empty state instead of crashing.
     if (!data || data.length === 0) {
-        return <EmptyState title={'No Data Available'} icon={<Description />} {...emptyStateProps} />;
+        return (
+            <EmptyState
+                title={'No Data Available'}
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
     }
 
     const tooltipCursor = { stroke: theme.palette.text.primary, strokeWidth: 1, strokeDasharray: '6 6' };
