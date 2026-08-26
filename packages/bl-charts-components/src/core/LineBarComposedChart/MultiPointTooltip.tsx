@@ -1,3 +1,4 @@
+import React from 'react';
 import { Box, useColorScheme, useTheme } from '@mui/material';
 import { LineBarComposedChartBar, LineBarComposedChartLine } from './types';
 import { ChannelValue } from '@brightlayer-ui/react-components';

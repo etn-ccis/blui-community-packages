@@ -13,7 +13,6 @@ import {
     ReferenceLine,
     ResponsiveContainer,
 } from 'recharts';
-import _ from 'lodash';
 import { LineBarComposedChartProps, LineBarComposedChartLine, LineBarComposedChartBar } from './types';
 import {
     LineBarComposedChartClassKey,
@@ -420,7 +419,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                         {/* Render bars */}
                         {bars &&
                             bars
-                                .filter((bar) => !_.includes(disable, bar.dataKey))
+                                .filter((bar) => !disable.includes(bar.dataKey))
                                 .map((bar, _barIndex, filteredBars) => {
                                     const barIndex = _barIndex;
                                     const originalIndex = bars.findIndex((b) => b.dataKey === bar.dataKey);
@@ -517,7 +516,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                         {/* Render lines */}
                         {lines &&
                             lines
-                                .filter((line) => !_.includes(disable, line.dataKey))
+                                .filter((line) => !disable.includes(line.dataKey))
                                 .map((line) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
                                     const lineColor = getLineColor(line, originalIndex);

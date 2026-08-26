@@ -1,5 +1,5 @@
+import React from 'react';
 import { Box, Checkbox, Typography } from '@mui/material';
-import _ from 'lodash';
 import { LineBarComposedChartClassKey } from './LineBarComposedChartClasses';
 import { LegendPayloadItem } from './types';
 
@@ -8,7 +8,7 @@ const handleLegendClick = (
     disable: string[],
     setDisable: React.Dispatch<React.SetStateAction<string[]>>
 ): void => {
-    if (_.includes(disable, dataKey)) {
+    if (disable.includes(dataKey)) {
         setDisable([...disable.filter((obj) => obj !== dataKey)]);
     } else {
         setDisable([...disable, dataKey]);

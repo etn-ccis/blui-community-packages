@@ -1,5 +1,5 @@
+import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
 
 type CustomRefLabelProps = {
     refLineStyle?: 'text' | 'chip';

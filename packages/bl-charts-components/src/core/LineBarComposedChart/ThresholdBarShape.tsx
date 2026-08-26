@@ -1,3 +1,4 @@
+import React from 'react';
 import { getRoundedRectPath } from './LineBarComposedChartUtils';
 import { LineBarComposedChartThreshold } from './types';
 
