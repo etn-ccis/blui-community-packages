@@ -7,8 +7,8 @@ import { chartMotion } from '../../tokens';
 type CircleLegendProps = {
     payload: LegendPayloadItem[];
     hoveredLegendKey: string | null;
-    onLegendHover: (dataKey: string) => void;
-    onLegendLeave: () => void;
+    onLegendHover?: (dataKey: string) => void;
+    onLegendLeave?: () => void;
 };
 
 export const CircleLegend = ({
@@ -35,12 +35,12 @@ export const CircleLegend = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
-                        cursor: 'pointer',
+                        cursor: onLegendHover ? 'pointer' : undefined,
                         opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     className={generatedClasses.legendItem}
-                    onMouseEnter={() => onLegendHover(dataKey)}
-                    onMouseLeave={onLegendLeave}
+                    onMouseEnter={() => onLegendHover?.(dataKey)}
+                    onMouseLeave={() => onLegendLeave?.()}
                 >
                     {icon ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</Box>
