@@ -41,7 +41,7 @@ export const MultiPointTooltipWithHeading = ({
             >
                 <Box sx={{ fontWeight: 600, fontSize: '16px' }}>{payload[0].payload[xAxisKey]}</Box>
                 {payload.map((line, index) => {
-                    const value = payload[0].payload[line.dataKey];
+                    const value = line.value;
                     const formattedValue = tooltipFormatter
                         ? tooltipFormatter(value, line.dataKey, payload[0].payload)
                         : null;

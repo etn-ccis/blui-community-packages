@@ -1,12 +1,18 @@
 import React from 'react';
 import { Box, useColorScheme, useTheme } from '@mui/material';
+import type { TooltipPayloadEntry } from 'recharts';
 import { LineBarComposedChartBar, LineBarComposedChartLine } from './types';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { ThresholdIcon } from '../../components';
 
+type MultiPointTooltipPayload = Omit<TooltipPayloadEntry, 'dataKey' | 'payload'> & {
+    dataKey: string;
+    payload?: Record<string, number | string | undefined>;
+};
+
 type MultiPointTooltipProps = {
     active?: boolean;
-    payload?: any[];
+    payload?: MultiPointTooltipPayload[];
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;
@@ -117,7 +123,7 @@ export const MultiPointTooltip = ({
                                 }}
                             >
                                 <ChannelValue
-                                    value={payload[0]?.payload?.[line.dataKey]}
+                                    value={payload[0]?.payload?.[line.dataKey] ?? ''}
                                     prefix={usePrefixForItem}
                                     units={formattedUnit || undefined}
                                     unitSpace="show"

@@ -59,7 +59,7 @@ export type CustomRefLabelProps = {
 
 export type MultiPointTooltipWithHeadingProps = {
     active: boolean;
-    payload: any[];
+    payload: TooltipPayloadItem[];
     xAxisKey: string;
     yAxisUnit: string;
     /** When true, displays the unit before the value in tooltip channel values. */
@@ -160,7 +160,7 @@ export type TooltipPayloadItem = {
     /** The fill/stroke color for this bar */
     color: string;
     /** The full data object for this point */
-    payload: Record<string, unknown>;
+    payload: BarChartDataItem;
 };
 
 /**

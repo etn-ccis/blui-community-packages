@@ -14,7 +14,7 @@ export const CustomReferenceLineLabel = ({
     generatedClasses,
 }: LineChartCustomRefLabelProps & {
     generatedClasses: Record<LineChartClassKey, string>;
-}): JSX.Element => {
+}): React.ReactElement | null => {
     const base = useTheme();
     // `theme.vars.palette` exposes colors as `var(--mui-palette-*)` references that
     // resolve to the active color scheme in CSS/SVG; `theme.palette` is always the
@@ -27,16 +27,6 @@ export const CustomReferenceLineLabel = ({
     const labelText = isHorizontal ? yRefLabelText : xRefLabelText;
     const lineColor = theme.palette.text.primary;
 
-    const lineStart = viewBox.x;
-    const lineEndX = viewBox.x + viewBox.width;
-    const lineTopY = viewBox.y;
-    const lineBottomY = viewBox.y + (viewBox.height ?? 0);
-    // Color used to mask (paint over) the reference line and the data line directly behind the label
-    // so the label always has clear breathing space. It matches the chart's actual surface color
-    // (detected from the container, falling back to the theme surface), so the label reads as a real
-    // gap in the lines on any background — matching the Figma design.
-    const maskColor = surfaceColor ?? theme.palette.background.paper;
-
     useEffect(() => {
         const node = textRef.current as unknown as {
             getBBox?: () => { x: number; y: number; width: number; height: number };
@@ -46,6 +36,20 @@ export const CustomReferenceLineLabel = ({
             setTextBox({ x: box.x, y: box.y, width: box.width, height: box.height });
         }
     }, [labelText, viewBox?.x, viewBox?.y, viewBox?.width, viewBox?.height, refLineStyle]);
+
+    if (!viewBox) {
+        return null;
+    }
+
+    const lineStart = viewBox.x;
+    const lineEndX = viewBox.x + viewBox.width;
+    const lineTopY = viewBox.y;
+    const lineBottomY = viewBox.y + viewBox.height;
+    // Color used to mask (paint over) the reference line and the data line directly behind the label
+    // so the label always has clear breathing space. It matches the chart's actual surface color
+    // (detected from the container, falling back to the theme surface), so the label reads as a real
+    // gap in the lines on any background — matching the Figma design.
+    const maskColor = surfaceColor ?? theme.palette.background.paper;
 
     // Text style label: Open Sans SemiBold 14px (Figma "Subtitle 2"), uses the theme text color.
     const textStyle: React.CSSProperties = {

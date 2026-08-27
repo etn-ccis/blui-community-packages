@@ -1,4 +1,4 @@
-import { AxisInterval } from 'recharts/types/util/types';
+import { AxisInterval, CartesianViewBoxRequired } from 'recharts/types/util/types';
 import { LineChartClasses, LineChartClassKey } from './LineChartClasses';
 import { ChartUnderlayProps } from '../../components';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
@@ -120,7 +120,7 @@ export type LineChartYChannelValueLabelProps = {
 export type LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
-    viewBox?: any;
+    viewBox?: CartesianViewBoxRequired;
     yRefLabelText?: string;
     xRefLabelText?: string;
     width?: string;
@@ -132,7 +132,13 @@ export type LineChartCustomRefLabelProps = {
 
 export type LineChartMultiPointTooltipWithHeadingProps = {
     active?: boolean;
-    payload?: any[];
+    payload?: Array<{
+        dataKey: string;
+        name?: string;
+        value: string | number;
+        color?: string;
+        payload: Record<string, string | number | undefined>;
+    }>;
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;
