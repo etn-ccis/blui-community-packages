@@ -93,12 +93,18 @@ export const Line = ({
     data,
     hide,
     activeDot,
+    opacity,
+    animationDuration,
+    animationEasing,
 }: {
     dataKey?: string;
     name?: string;
     stroke?: string;
     data?: Array<Record<string, unknown>>;
     hide?: boolean;
+    opacity?: number;
+    animationDuration?: number;
+    animationEasing?: string;
     activeDot?:
         | (React.SVGProps<SVGCircleElement> & { onMouseEnter?: () => void; onMouseLeave?: () => void })
         | ((props: Record<string, unknown>) => React.ReactElement | null);
@@ -129,7 +135,15 @@ export const Line = ({
     if (hide) return null;
 
     return (
-        <g data-testid="recharts-line" data-datakey={dataKey} data-name={name} data-stroke={stroke}>
+        <g
+            data-testid="recharts-line"
+            data-datakey={dataKey}
+            data-name={name}
+            data-stroke={stroke}
+            data-opacity={opacity}
+            data-animation-duration={animationDuration}
+            data-animation-easing={animationEasing}
+        >
             {activeDotNode}
         </g>
     );

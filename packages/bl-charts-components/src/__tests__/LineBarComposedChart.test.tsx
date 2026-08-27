@@ -162,6 +162,20 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
+    it('dims unselected bars and lines while a standard legend item is hovered', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="standard" />);
+
+        fireEvent.mouseEnter(screen.getByText('usage'));
+
+        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="0.5"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '0.3');
+
+        fireEvent.mouseLeave(screen.getByText('usage'));
+
+        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="1"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '1');
+    });
+
     it('legendType=interactive renders a checkbox per series', () => {
         wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
@@ -435,6 +449,17 @@ describe('LineBarComposedChart — bar and line styling', () => {
     it('applies custom stroke color to lines', () => {
         wrap(<LineBarComposedChart {...singleLine} />);
         expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-stroke', '#f0ad4e');
+    });
+
+    it('animates bars and lines using the chart motion tokens', () => {
+        wrap(<LineBarComposedChart {...barAndLine} />);
+
+        expect(screen.getByTestId('recharts-bar').querySelector('[style*="blui-line-bar-grow-vertical"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-animation-duration', '1000');
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute(
+            'data-animation-easing',
+            'cubic-bezier(0.4, 0, 0.2, 1)'
+        );
     });
 
     it('applies barGap prop', () => {
