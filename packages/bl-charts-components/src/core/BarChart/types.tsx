@@ -1,6 +1,7 @@
 import { SxProps, Theme } from '@mui/material';
 import { BarChartClasses } from './BarChartClasses';
 import type { ChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 
 /**
  * Base type for bar chart data items.
@@ -58,7 +59,7 @@ export type CustomRefLabelProps = {
 
 export type MultiPointTooltipWithHeadingProps = {
     active: boolean;
-    payload: any[];
+    payload: TooltipPayloadItem[];
     xAxisKey: string;
     yAxisUnit: string;
     /** When true, displays the unit before the value in tooltip channel values. */
@@ -159,7 +160,7 @@ export type TooltipPayloadItem = {
     /** The fill/stroke color for this bar */
     color: string;
     /** The full data object for this point */
-    payload: Record<string, unknown>;
+    payload: BarChartDataItem;
 };
 
 /**
@@ -282,12 +283,9 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     style?: React.CSSProperties;
     /** Accessible label for screen readers (used with role="img") */
     ariaLabel?: string;
-    /**
-     * Custom content to display when data array is empty.
-     * If not provided, renders a placeholder box with "No data available" text
-     * that preserves the chart dimensions based on size/chartHeight/chartWidth props.
-     */
-    emptyStateContent?: React.ReactNode;
+
+    // Empty state message to display when there is no data
+    emptyStateProps?: EmptyStateProps;
 };
 
 export type ThresholdBarShapeProps = {

@@ -13,13 +13,7 @@ import {
     Dot,
 } from 'recharts';
 import { LineChartProps } from './types';
-import {
-    CheckboxLegend,
-    DotLegend,
-    MultiPointTooltipWithHeading,
-    renderChartUnderlay,
-    SinglePointTooltipWithHeading,
-} from '../../components';
+import { renderChartUnderlay } from '../../components';
 import { LineChartClassKey, LineChartClasses, getLineChartUtilityClass } from './LineChartClasses';
 import { chartMotion, dataVisDarkColors, dataVisLightColors } from '../../tokens';
 import { CustomReferenceLineLabel } from './CustomReferenceLineLabel';
@@ -28,6 +22,10 @@ import { YChannelValueLabel } from './YAxisLabel';
 import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
 import { findMinAndMaxYAxisValues } from './LineChartUtils';
+import { SinglePointTooltipWithHeading } from './SinglePointTooltipWithHeading';
+import { MultiPointTooltipWithHeading } from './MultiPointTooltipWithHeading';
+import { DotLegend } from './DotLegend';
+import { CheckboxLegend } from './CheckboxLegend';
 
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;
@@ -182,7 +180,14 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     // Guard against empty/undefined data: the predictive path and the XAxis `data.some(...)` check
     // both dereference `data`, so render a simple empty state instead of crashing.
     if (!data || data.length === 0) {
-        return <EmptyState title={'No Data Available'} icon={<Description />} {...emptyStateProps} />;
+        return (
+            <EmptyState
+                title={'No Data Available'}
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
     }
 
     const tooltipCursor = { stroke: theme.palette.text.primary, strokeWidth: 1, strokeDasharray: '6 6' };

@@ -2,12 +2,21 @@ import React from 'react';
 import { useTheme, Box, Typography } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import { LineChartClassKey } from '../../core';
+import type { TooltipPayloadEntry } from 'recharts';
+import { LineChartClassKey } from '..';
 import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
+
+type MultiPointTooltipPayload = Omit<TooltipPayloadEntry, 'color' | 'dataKey' | 'name' | 'payload' | 'value'> & {
+    dataKey: string;
+    name: string;
+    value: string | number;
+    color?: string;
+    payload: Record<string, string | number | undefined>;
+};
 
 type MultiPointTooltipWithHeadingProps = {
     active?: boolean;
-    payload?: any[];
+    payload?: MultiPointTooltipPayload[];
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;

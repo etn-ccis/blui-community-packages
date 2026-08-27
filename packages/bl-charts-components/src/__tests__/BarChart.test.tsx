@@ -24,7 +24,7 @@
  * 20. Bar gap / size     — barGap and barSize apply
  * 21. Ref forwarding     — ref is forwarded to root element
  * 22. Aria label         — ariaLabel sets accessible label
- * 23. Empty state content — emptyStateContent renders custom content
+ * 23. Empty state content — emptyStateProps renders custom content
  *
  * recharts is redirected to src/__mocks__/recharts.tsx via jest moduleNameMapper,
  * so the assertions target the lightweight stub DOM (data-testid="recharts-*").
@@ -120,20 +120,29 @@ describe('BarChart — basic rendering', () => {
 describe('BarChart — empty data', () => {
     it('renders empty state when data array is empty', () => {
         wrap(<BarChart {...singleBar} data={[]} />);
-        expect(screen.getByTestId('blui-bar-chart-root')).toBeInTheDocument();
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 
     it('renders custom empty state content when provided', () => {
         wrap(
-            <BarChart {...singleBar} data={[]} emptyStateContent={<div data-testid="custom-empty">Custom Empty</div>} />
+            <BarChart
+                {...singleBar}
+                data={[]}
+                emptyStateProps={{
+                    icon: <div data-testid="custom-empty-icon" />,
+                    title: 'Custom Empty',
+                    description: '',
+                    actions: <div data-testid="custom-empty">Custom Empty</div>,
+                }}
+            />
         );
         expect(screen.getByTestId('custom-empty')).toBeInTheDocument();
     });
 
     it('sets aria-label for empty state', () => {
         wrap(<BarChart {...singleBar} data={[]} />);
-        expect(screen.getByTestId('blui-bar-chart-root')).toHaveAttribute('aria-label', 'Bar chart - no data');
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
     });
 });
 

@@ -12,6 +12,8 @@ import { chartMotion } from '../../tokens/motion';
 import { useCountUp } from '../shared/hooks';
 import { GaugeChartProps } from './types';
 import { GaugeChartClasses, GaugeChartClassKey } from './GaugeChartClasses';
+import { EmptyState } from '@brightlayer-ui/react-components';
+import { Description } from '@mui/icons-material';
 
 const useUtilityClasses = (ownerState: { classes?: GaugeChartClasses }): Record<GaugeChartClassKey, string> => {
     const { classes } = ownerState;
@@ -47,7 +49,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         tooltipText,
         thresholds,
         thresholdLabelVariant = 'scale',
-        emptyStateContent,
+        emptyStateProps,
         classes = {},
         sx,
         className,
@@ -243,45 +245,15 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         };
     };
 
-    // Empty state: when no finite value is available (undefined/null/NaN/Infinity), render a
-    // placeholder instead of drawing a misleading gauge pinned at `min`. Adopters can override the
-    // default placeholder via `emptyStateContent`.
+    // Empty state: when no finite value is available (undefined/null/NaN/Infinity)
     if (!Number.isFinite(value)) {
         return (
-            <Box
-                ref={ref}
-                className={clsx(defaultClasses.root, classes.root, className)}
-                data-testid="blui-gauge-chart-root"
-                role="img"
-                aria-label="Gauge chart - no data"
-                sx={sx}
-                {...otherProps}
-            >
-                {emptyStateContent ?? (
-                    <Box
-                        sx={{
-                            width,
-                            height: resolvedHeight,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            border: `1px dashed ${theme.palette.divider}`,
-                            borderRadius: 1,
-                            backgroundColor: theme.palette.action.hover,
-                        }}
-                    >
-                        <Typography
-                            variant="body2"
-                            sx={{
-                                color: theme.palette.text.secondary,
-                                fontStyle: 'italic',
-                            }}
-                        >
-                            No data available
-                        </Typography>
-                    </Box>
-                )}
-            </Box>
+            <EmptyState
+                title={'No Data Available'}
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
         );
     }
 
