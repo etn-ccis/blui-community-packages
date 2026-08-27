@@ -281,6 +281,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                 <ResponsiveContainer height={maxHeight}>
                     <ComposedChart
                         layout={isHorizontal ? 'vertical' : 'horizontal'}
+                        stackOffset="sign"
                         barCategoryGap="20%"
                         barGap={barGap}
                         barSize={barSize}
