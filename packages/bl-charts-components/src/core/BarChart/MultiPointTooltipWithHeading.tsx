@@ -46,7 +46,7 @@ export const MultiPointTooltipWithHeading = ({
                         ? tooltipFormatter(value, line.dataKey, payload[0].payload)
                         : null;
                     return (
-                        <Box key={line.color} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
+                        <Box key={line.dataKey} sx={{ display: 'flex', flexDirection: 'row', padding: '5px 0px' }}>
                             <Box
                                 sx={{
                                     display: 'flex',

@@ -16,7 +16,6 @@ export type LeftSideLegendProps = {
     showLegendValue: boolean;
     showLegendPercentage: boolean;
     classes?: PieChartClasses;
-    total: number;
     formatLegendLabel: (item: EnrichedPieChartData, index: number) => React.ReactNode;
     formatLegendValue: (item: EnrichedPieChartData, index: number) => string | null;
     formatLegendPercentage: (item: EnrichedPieChartData, index: number) => string | null;

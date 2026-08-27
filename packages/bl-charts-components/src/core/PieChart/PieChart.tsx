@@ -274,7 +274,6 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     showLegendValue={shouldShowLegendValue}
                     showLegendPercentage={shouldShowLegendPercentage}
                     classes={classes}
-                    total={total}
                     formatLegendLabel={getLegendLabel}
                     formatLegendValue={getLegendValue}
                     formatLegendPercentage={getLegendPercentage}

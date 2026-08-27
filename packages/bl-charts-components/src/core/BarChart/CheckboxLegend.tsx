@@ -52,7 +52,7 @@ export const CheckboxLegend = ({
                         sx={{
                             color,
                             '&.Mui-checked': {
-                                color: { color },
+                                color,
                             },
                             '&:hover': {
                                 backgroundColor: 'transparent',

@@ -245,9 +245,7 @@ const GaugeChart = React.forwardRef<HTMLDivElement, GaugeChartProps>((props, ref
         };
     };
 
-    // Empty state: when no finite value is available (undefined/null/NaN/Infinity), render a
-    // placeholder instead of drawing a misleading gauge pinned at `min`. Adopters can override the
-    // default placeholder via `emptyStateContent`.
+    // Empty state: when no finite value is available (undefined/null/NaN/Infinity)
     if (!Number.isFinite(value)) {
         return (
             <EmptyState

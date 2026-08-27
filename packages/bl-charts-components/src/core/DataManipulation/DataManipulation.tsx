@@ -173,7 +173,7 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
         }
         if (granularity === 'year') {
             const date = new Date(new Date().getFullYear(), 0, tick);
-            return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(date);
+            return new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date);
         }
         if (granularity === 'week' && tick.length > 0) return tick.substring(0, 3);
         return tick;
