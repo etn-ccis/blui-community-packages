@@ -3,13 +3,13 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BarChartWithThresholdZonesExample } from "./BarChartWithThresholdZonesExample";
 
 const codeSnippet = `<BarChart
-    size="large"
-    data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    bars={[{ dataKey: "Battery" }]}
-    thresholds={[{ ifAbove: 2000 }, { ifAbove: 3000 }]}
-    tooltip
+  size="large"
+  data={data}
+  xAxisKey="name"
+  yAxisUnit="W"
+  bars={[{ dataKey: "Battery" }]}
+  thresholds={[{ ifAbove: 2000 }, { ifAbove: 3000 }]}
+  tooltip
 />`;
 
 export const BarChartWithThresholdZones = (): JSX.Element => (
