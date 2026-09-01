@@ -158,11 +158,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "threshold",
+    id: "thresholdValue",
     type: "number",
     typeLabel: "number",
     description:
-      "Threshold value used to generate a thresholds entry for bar coloring",
+      "Value used for thresholds[0].ifAbove in the generated thresholds array",
     required: false,
     minValue: 0,
     maxValue: 10000,
@@ -173,12 +173,22 @@ const inputConfig: InputConfig = [
   {
     id: "thresholdColor",
     label: "thresholdColor",
-    type: "string",
+    type: "color",
     typeLabel: "string",
-    description: "Color used for the generated thresholds entry",
+    description: "Color used for thresholds[0].color in the generated thresholds array",
     required: false,
     category: "Other Configuration",
     initialValue: "#CA3C3D",
+  },
+  {
+    id: "useSvgText",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Use native SVG text instead of foreignObject labels",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
   },
   {
     id: "underlayOrientation",
@@ -276,8 +286,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitPrefix,
     orientation,
     legendType,
-    threshold,
+    thresholdValue,
     thresholdColor,
+    yAxisDomainMin,
+    yAxisDomainMax,
     underlayOrientation,
     underlayThresholdOne,
     underlayThresholdTwo,
@@ -394,10 +406,12 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legendType={legendType}
         chartHeight={horizontalChartHeight}
         thresholds={
-          threshold !== undefined && threshold !== null && threshold !== ""
+          thresholdValue !== undefined &&
+          thresholdValue !== null &&
+          thresholdValue !== ""
             ? [
                 {
-                  ifAbove: Number(threshold),
+                  ifAbove: Number(thresholdValue),
                   color: thresholdColor || undefined,
                 },
               ]
@@ -519,12 +533,28 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
-      data.threshold !== undefined &&
-      data.threshold !== null &&
-      data.threshold !== ""
-        ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
+      data.thresholdValue !== undefined &&
+      data.thresholdValue !== null &&
+      data.thresholdValue !== ""
+        ? `thresholds={[{ ifAbove: ${Number(data.thresholdValue)}, color: ${
             data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
           } }]}`
+        : ""
+    }
+    ${
+      data.yAxisDomainMin !== undefined &&
+      data.yAxisDomainMin !== "" &&
+      data.yAxisDomainMax !== undefined &&
+      data.yAxisDomainMax !== ""
+        ? `yAxisDomain={[${
+            ["auto", "dataMin", "dataMax"].includes(String(data.yAxisDomainMin))
+              ? `"${data.yAxisDomainMin}"`
+              : Number(data.yAxisDomainMin)
+          }, ${
+            ["auto", "dataMin", "dataMax"].includes(String(data.yAxisDomainMax))
+              ? `"${data.yAxisDomainMax}"`
+              : Number(data.yAxisDomainMax)
+          }]}`
         : ""
     }
     ${getPropsToString(getPropsMapping(data, inputConfig), {
@@ -537,8 +567,10 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineLabel",
         "xReferenceLineStyle",
         "yReferenceLineStyle",
-        "threshold",
+        "thresholdValue",
         "thresholdColor",
+        "yAxisDomainMin",
+        "yAxisDomainMax",
         "underlayOrientation",
         "underlayThresholdOne",
         "underlayThresholdTwo",
