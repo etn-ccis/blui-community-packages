@@ -42,7 +42,6 @@ export const createBarGrowKeyframes = (
             }}
         />
     );
-
     return { verticalKeyframe, horizontalKeyframe, keyframesElement };
 };
 
