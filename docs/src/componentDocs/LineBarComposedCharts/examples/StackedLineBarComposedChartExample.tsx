@@ -1,7 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import {
-  LineBarComposedChart,
-} from "@blui-community/bl-charts-components";
+import { LineBarComposedChart } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Jan", Legend1: 400, Legend2: 300, Legend3: 200 },

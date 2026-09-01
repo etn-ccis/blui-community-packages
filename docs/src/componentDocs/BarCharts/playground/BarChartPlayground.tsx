@@ -402,9 +402,9 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
 
           return (
             <BarChartUnderlay
-              orientation={resolvedUnderlayOrientation as
-                | "horizontal"
-                | "vertical"}
+              orientation={
+                resolvedUnderlayOrientation as "horizontal" | "vertical"
+              }
               thresholds={thresholds}
             />
           );
