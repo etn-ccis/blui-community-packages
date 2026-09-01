@@ -1,6 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
 import {
-  dataVisLightPalette,
   LineBarComposedChart,
 } from "@blui-community/bl-charts-components";
 

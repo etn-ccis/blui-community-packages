@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -9,11 +8,35 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { data as chartData } from "../../data/data";
+import { data as chartData } from "../../data/typedChartData";
 import {
   BarChart,
   BarChartUnderlay,
 } from "@blui-community/bl-charts-components";
+
+type BarChartPlaygroundData = {
+  tooltip?: boolean;
+  size?: "small" | "medium" | "large";
+  yReferenceLineLabel?: string;
+  xReferenceLineLabel?: string;
+  xReferenceLineValue?: string | number;
+  yReferenceLineValue?: string | number;
+  yReferenceLineStyle?: "text" | "chip";
+  xReferenceLineStyle?: "text" | "chip";
+  yAxisUnitPrefix?: boolean;
+  orientation?: "vertical" | "horizontal";
+  legendType?: "standard" | "interactive" | "none";
+  thresholdValue?: string | number;
+  thresholdColor?: string;
+  underlayOrientation?: "horizontal" | "vertical";
+  underlayThresholdOne?: string | number;
+  underlayThresholdTwo?: string | number;
+  barGap?: number;
+  barSize?: number;
+  gridLineCount?: number;
+  showEmptyState?: boolean;
+  [key: string]: unknown;
+};
 
 const inputConfig: InputConfig = [
   {
@@ -274,7 +297,7 @@ const inputConfig: InputConfig = [
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
-  const typedData = data as Record<string, any>;
+  const typedData = data as BarChartPlaygroundData;
   const {
     tooltip,
     size,
@@ -289,8 +312,6 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     legendType,
     thresholdValue,
     thresholdColor,
-    yAxisDomainMin,
-    yAxisDomainMax,
     underlayOrientation,
     underlayThresholdOne,
     underlayThresholdTwo,
@@ -379,14 +400,13 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
                 ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
                 : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
-          return React.createElement(
-            BarChartUnderlay as React.ComponentType<any>,
-            {
-              orientation: resolvedUnderlayOrientation as
+          return (
+            <BarChartUnderlay
+              orientation={resolvedUnderlayOrientation as
                 | "horizontal"
-                | "vertical",
-              thresholds,
-            },
+                | "vertical"}
+              thresholds={thresholds}
+            />
           );
         })()
       : undefined;
@@ -413,7 +433,10 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
             ? [
                 {
                   ifAbove: Number(thresholdValue),
-                  color: thresholdColor || undefined,
+                  color:
+                    typeof thresholdColor === "string"
+                      ? thresholdColor
+                      : undefined,
                 },
               ]
             : undefined
@@ -542,22 +565,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
           } }]}`
         : ""
     }
-    ${
-      data.yAxisDomainMin !== undefined &&
-      data.yAxisDomainMin !== "" &&
-      data.yAxisDomainMax !== undefined &&
-      data.yAxisDomainMax !== ""
-        ? `yAxisDomain={[${
-            ["auto", "dataMin", "dataMax"].includes(String(data.yAxisDomainMin))
-              ? `"${data.yAxisDomainMin}"`
-              : Number(data.yAxisDomainMin)
-          }, ${
-            ["auto", "dataMin", "dataMax"].includes(String(data.yAxisDomainMax))
-              ? `"${data.yAxisDomainMax}"`
-              : Number(data.yAxisDomainMax)
-          }]}`
-        : ""
-    }
     ${getPropsToString(getPropsMapping(data, inputConfig), {
       join: "\n\t",
       skip: [
@@ -570,8 +577,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineStyle",
         "thresholdValue",
         "thresholdColor",
-        "yAxisDomainMin",
-        "yAxisDomainMax",
         "underlayOrientation",
         "underlayThresholdOne",
         "underlayThresholdTwo",
