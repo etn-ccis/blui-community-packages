@@ -392,10 +392,10 @@ const generateSnippet: CodeSnippetFunction = (data) => {
   const fnSnippets = [
     LEGEND_LABEL_SNIPPETS[formatLegendLabel as string] ?? "",
     !isLegendMetadataDisabled
-      ? FORMAT_VALUE_SNIPPETS[formatLegendValue as string] ?? ""
+      ? (FORMAT_VALUE_SNIPPETS[formatLegendValue as string] ?? "")
       : "",
     !isLegendMetadataDisabled
-      ? FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? ""
+      ? (FORMAT_PCT_SNIPPETS[formatLegendPercentage as string] ?? "")
       : "",
   ].filter(Boolean);
 

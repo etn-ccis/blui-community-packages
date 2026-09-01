@@ -175,7 +175,8 @@ const inputConfig: InputConfig = [
     label: "thresholdColor",
     type: "color",
     typeLabel: "string",
-    description: "Color used for thresholds[0].color in the generated thresholds array",
+    description:
+      "Color used for thresholds[0].color in the generated thresholds array",
     required: false,
     category: "Other Configuration",
     initialValue: "#CA3C3D",

@@ -17,7 +17,7 @@ export const EmptyStateLineChartExample = (): JSX.Element => (
       emptyStateProps={{
         title: "No Data Available",
         description: "There is no data to display for this chart.",
-        icon: <ShowChartIcon fontSize='large' />,
+        icon: <ShowChartIcon fontSize="large" />,
       }}
     />
   </ExampleShowcase>
