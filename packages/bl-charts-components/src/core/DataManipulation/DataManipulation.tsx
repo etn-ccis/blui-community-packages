@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Line, XAxis, YAxis, CartesianGrid, Legend, Tooltip, LineChart } from 'recharts';
 import { Box, Typography } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
-import moment from 'moment';
 import { TimeSelector } from '../TimeSelector';
 import { CustomLegendProps, DataManipulationProps, TooltipDataGranularityProps } from './types';
 
@@ -128,6 +127,10 @@ const TooltipDataGranularity = ({
     return null;
 };
 
+const getDaysInMonth = (date: Date): number => new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+
+const isLeapYear = (year: number): boolean => new Date(year, 1, 29).getMonth() === 1;
+
 export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
     const {
         lines,
@@ -169,8 +172,8 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
             return thisDate();
         }
         if (granularity === 'year') {
-            const thisDate = moment().dayOfYear(tick).format('MMM');
-            return thisDate;
+            const date = new Date(new Date().getFullYear(), 0, tick);
+            return new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date);
         }
         if (granularity === 'week' && tick.length > 0) return tick.substring(0, 3);
         return tick;
@@ -231,10 +234,12 @@ export const DataManipulation: React.FC<DataManipulationProps> = (props) => {
             default: {
                 // year or month
                 let daysInPeriod = 0;
+                const referenceDate = new Date();
+                referenceDate.setDate(referenceDate.getDate() - 1);
                 if (granularity === 'month') {
-                    daysInPeriod = moment().subtract(1, 'days').daysInMonth();
+                    daysInPeriod = getDaysInMonth(referenceDate);
                 } else {
-                    daysInPeriod = moment().subtract(1, 'days').isLeapYear() ? 366 : 365;
+                    daysInPeriod = isLeapYear(referenceDate.getFullYear()) ? 366 : 365;
                 }
                 for (let i = 0; i < daysInPeriod; i += 1) {
                     const emptyElement: Record<string, any> = {};

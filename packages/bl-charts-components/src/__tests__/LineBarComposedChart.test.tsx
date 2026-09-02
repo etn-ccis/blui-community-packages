@@ -460,7 +460,7 @@ describe('LineBarComposedChart — reference line styles', () => {
 
     it('renders chip style reference line', () => {
         wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]} />);
-        expect(screen.getByText('Limit')).toBeInTheDocument();
+        expect(screen.getByText('LIMIT')).toBeInTheDocument();
     });
 });
 
@@ -771,7 +771,7 @@ describe('LineBarComposedChart — reference line chip style', () => {
                 xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'chip' }]}
             />
         );
-        expect(screen.getByText('Target')).toBeInTheDocument();
+        expect(screen.getByText('TARGET')).toBeInTheDocument();
     });
 });
 
@@ -999,7 +999,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
                 yReferenceLines={[{ value: 50, label: 'Y Label', style: 'text' }]}
             />
         );
-        expect(screen.getByText('X Label')).toBeInTheDocument();
+        expect(screen.getByText('X LABEL')).toBeInTheDocument();
         expect(screen.getByText('Y Label')).toBeInTheDocument();
     });
 
@@ -1012,7 +1012,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
             />
         );
         expect(screen.getByText('March')).toBeInTheDocument();
-        expect(screen.getByText('75 units')).toBeInTheDocument();
+        expect(screen.getByText('75 UNITS')).toBeInTheDocument();
     });
 });
 

@@ -108,3 +108,10 @@ export type LineBarComposedChartProps = {
     /** Override or extend the styles applied to the component */
     classes?: LineBarComposedChartClasses;
 };
+
+export type LegendPayloadItem = {
+    dataKey: string;
+    color: string;
+    value: string;
+    icon?: React.ReactNode;
+};
