@@ -25,7 +25,7 @@ const codeSnippet = `<BarChart
     tooltip={true}
     // Underlay
     underlay={
-      <BarChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+      <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
     }
     // Reference lines
     xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}

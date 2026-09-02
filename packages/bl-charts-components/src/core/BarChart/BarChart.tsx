@@ -16,7 +16,7 @@ import {
 import { BarChartProps } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay, chartMotion } from '../../tokens';
-import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
+import { renderChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
 import { Description } from '@mui/icons-material';
 import { barEntryKeyframes, ThresholdBarShape } from './ThresholdBarShape';
 import { CustomRefLabel } from './CustomRefLabel';
@@ -284,10 +284,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                     >
                         <CartesianAxis tickMargin={4} />
                         {underlay &&
-                            renderBarChartUnderlay({
+                            renderChartUnderlay({
                                 ...underlay.props,
-                                categories: data.map((item) => item[xAxisKey]),
-                                chartIsHorizontal: isHorizontal,
+                                chartType: underlay.props.chartType ?? 'bar',
+                                categories: underlay.props.categories ?? data.map((item) => item[xAxisKey]),
+                                chartIsHorizontal: underlay.props.chartIsHorizontal ?? isHorizontal,
                             })}
                         <CartesianGrid
                             strokeDasharray="3 3"

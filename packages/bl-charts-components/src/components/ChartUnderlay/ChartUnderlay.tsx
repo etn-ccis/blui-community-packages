@@ -22,6 +22,15 @@ export type ChartUnderlayProps = {
     // Icon for the last zone (above the second threshold / after the second boundary).
     // Defaults: horizontal -> notification bell, vertical -> night icon.
     upperIcon?: JSX.Element;
+
+    // The type of chart that the underlay is being used with. If 'bar' is specified, the underlay will use a different color scheme and icon defaults for horizontal bar charts.
+    chartType?: 'bar';
+
+    // The categories of the chart's x-axis, if applicable. Used to align the underlay zones with the chart's categories.
+    categories?: Array<number | string>;
+
+    // Whether the chart is a horizontal bar chart. Used to determine the color scheme and icon defaults for the underlay.
+    chartIsHorizontal?: boolean;
 };
 
 // Builds the small icon shown in a zone's top-left corner
@@ -412,10 +421,26 @@ export const renderChartUnderlay = ({
     lowerIcon,
     middleIcon,
     upperIcon,
+    chartType,
+    categories,
+    chartIsHorizontal,
 }: ChartUnderlayProps): JSX.Element => {
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
+
+    if (chartType === 'bar') {
+        return renderBarChartAreas({
+            axis: orientation === 'horizontal' ? 'y' : 'x',
+            first,
+            second,
+            lowerIcon,
+            middleIcon,
+            upperIcon,
+            categories: categories,
+            chartIsHorizontal: chartIsHorizontal,
+        });
+    }
 
     return renderAreas({
         axis: orientation === 'horizontal' ? 'y' : 'x',
@@ -428,34 +453,5 @@ export const renderChartUnderlay = ({
     });
 };
 
-// Builds underlay bands for BarChart based on underlay orientation.
-export const renderBarChartUnderlay = ({
-    orientation,
-    thresholds,
-    lowerIcon,
-    middleIcon,
-    upperIcon,
-    categories,
-    chartIsHorizontal,
-}: ChartUnderlayProps & { categories?: Array<number | string>; chartIsHorizontal?: boolean }): JSX.Element => {
-    const [first, second] = thresholds;
-
-    if (first === undefined || second === undefined) return <></>;
-
-    return renderBarChartAreas({
-        axis: orientation === 'horizontal' ? 'y' : 'x',
-        first,
-        second,
-        lowerIcon,
-        middleIcon,
-        upperIcon,
-        categories,
-        chartIsHorizontal,
-    });
-};
-
 // Declarative configuration element for generic charts
 export const ChartUnderlay = (props: ChartUnderlayProps): JSX.Element => renderChartUnderlay(props);
-
-// Declarative configuration element specifically for BarChart
-export const BarChartUnderlay = (props: ChartUnderlayProps): JSX.Element => renderBarChartUnderlay(props);

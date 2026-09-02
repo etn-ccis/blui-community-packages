@@ -12,7 +12,7 @@ import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data";
 import {
   BarChart,
-  BarChartUnderlay,
+  ChartUnderlay,
 } from "@blui-community/bl-charts-components";
 
 const inputConfig: InputConfig = [
@@ -367,7 +367,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
                 : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
           return React.createElement(
-            BarChartUnderlay as React.ComponentType<any>,
+            ChartUnderlay as React.ComponentType<any>,
             {
               orientation: resolvedUnderlayOrientation as
                 | "horizontal"
@@ -486,7 +486,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       data.underlayThresholdOne !== undefined &&
       data.underlayThresholdTwo !== "" &&
       data.underlayThresholdTwo !== undefined
-        ? `underlay={<BarChartUnderlay orientation="${
+        ? `underlay={<ChartUnderlay orientation="${
             data.underlayOrientation
           }" thresholds={[${
             data.orientation === "horizontal"
