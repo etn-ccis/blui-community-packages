@@ -1,5 +1,5 @@
 import React from 'react';
-import { ReferenceArea, useXAxisScale, usePlotArea } from 'recharts';
+import { ReferenceArea, useXAxisScale, useYAxisScale, usePlotArea } from 'recharts';
 import { Box } from '@mui/material';
 import { CheckCircle, Warning, NotificationImportant, NightlightRound, WbSunny } from '@mui/icons-material';
 import { dataVisUnderlay } from '../../tokens';
@@ -259,6 +259,80 @@ const BarChartCenteredZones = ({
     );
 };
 
+// Renders centered underlay zones for horizontal BarChart when the y-axis is a
+// category/band scale. This keeps threshold boundaries aligned to category
+// centers, matching where a <ReferenceLine> at the same category is drawn.
+const HorizontalBarChartCenteredZones = ({
+    firstCategory,
+    secondCategory,
+    lowerIcon,
+    middleIcon,
+    upperIcon,
+}: {
+    firstCategory: number | string;
+    secondCategory: number | string;
+    lowerIcon?: JSX.Element;
+    middleIcon?: JSX.Element;
+    upperIcon?: JSX.Element;
+}): JSX.Element | null => {
+    const mapY = useYAxisScale();
+    const plotArea = usePlotArea();
+
+    if (!mapY || !plotArea) return null;
+
+    const firstCenter = mapY(firstCategory, { position: 'middle' });
+    const secondCenter = mapY(secondCategory, { position: 'middle' });
+
+    if (firstCenter === undefined || secondCenter === undefined) return null;
+
+    const { x: left, y: top, width, height: plotHeight } = plotArea;
+    if (left === undefined || top === undefined || width === undefined || plotHeight === undefined) return null;
+    const bottom = top + plotHeight;
+
+    const zones = [
+        {
+            key: 'upper',
+            iconColor: '#005EB8',
+            fillColor: 'rgba(85, 144, 239, 0.10)',
+            start: top,
+            end: secondCenter,
+            icon: upperIcon ?? <NightlightRound fontSize="small" />,
+        },
+        {
+            key: 'middle',
+            iconColor: '#F0A920',
+            fillColor: 'rgba(242, 183, 65, 0.10)',
+            start: firstCenter,
+            end: secondCenter,
+            icon: middleIcon ?? <WbSunny fontSize="small" />,
+        },
+        {
+            key: 'lower',
+            iconColor: '#005EB8',
+            fillColor: 'rgba(85, 144, 239, 0.10)',
+            start: firstCenter,
+            end: bottom,
+            icon: lowerIcon ?? <NightlightRound fontSize="small" />,
+        },
+    ];
+
+    return (
+        <>
+            {zones.map((zone) => {
+                const y = Math.min(zone.start, zone.end);
+                const height = Math.abs(zone.end - zone.start);
+                if (height <= 0) return null;
+                return (
+                    <g key={zone.key}>
+                        <rect x={left} y={y} width={width} height={height} fill={zone.fillColor} fillOpacity="1" />
+                        {iconLabel(zone.iconColor, zone.icon)({ viewBox: { x: left, y } })}
+                    </g>
+                );
+            })}
+        </>
+    );
+};
+
 const renderBarChartAreas = ({
     axis,
     first,
@@ -282,6 +356,26 @@ const renderBarChartAreas = ({
         // For a horizontal BarChart with a horizontally-oriented underlay, use the
         // night/sun/night scheme instead of the default danger/warning/normal scheme.
         if (chartIsHorizontal) {
+            const normalize = (value: number | string): string => String(value).toLowerCase();
+            const firstIndex = categories
+                ? categories.findIndex((category) => normalize(category) === normalize(first))
+                : -1;
+            const secondIndex = categories
+                ? categories.findIndex((category) => normalize(category) === normalize(second))
+                : -1;
+
+            if (categories && firstIndex >= 0 && secondIndex >= 0) {
+                return (
+                    <HorizontalBarChartCenteredZones
+                        firstCategory={categories[firstIndex]}
+                        secondCategory={categories[secondIndex]}
+                        lowerIcon={lowerIcon}
+                        middleIcon={middleIcon}
+                        upperIcon={upperIcon}
+                    />
+                );
+            }
+
             const resolvedLowerIcon = lowerIcon ?? <NightlightRound fontSize="small" />;
             const resolvedMiddleIcon = middleIcon ?? <WbSunny fontSize="small" />;
             const resolvedUpperIcon = upperIcon ?? <NightlightRound fontSize="small" />;

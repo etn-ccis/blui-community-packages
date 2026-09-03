@@ -5,14 +5,14 @@ import { RefLineBarChartExample } from "./RefLineBarChartExample";
 import RefLineBarChartDescription from "./RefLineBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
-    data={data}
-    bars={[{ dataKey: "Battery" }]}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
-    xReferenceLines={[{ value: "Fri", label: "XrefLine", style: "text" }]}
-    yReferenceLines={[{ value: 500, label: "YrefLine", style: "text" }]}
-    tooltip
+  data={data}
+  bars={[{ dataKey: "Battery" }]}
+  xAxisKey="name"
+  yAxisUnit="W"
+  size="large"
+  xReferenceLines={[{ value: "Fri", label: "XrefLine", style: "text" }]}
+  yReferenceLines={[{ value: 500, label: "YrefLine", style: "text" }]}
+  tooltip
 />`;
 
 export const RefLineBarChart = (): JSX.Element => (
