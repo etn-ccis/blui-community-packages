@@ -3,21 +3,21 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { BarChartWithUnderlayExample } from "./BarChartWithUnderlayExample";
 
 const codeSnippet = `<BarChart
-    size="large"
-    data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    bars={[{ dataKey: "Battery" }]}
-    underlay={
-      <BarChartUnderlay
-        orientation="horizontal"
-        thresholds={[2000, 3000]}
-        lowerIcon={<CheckCircleIcon fontSize="small" />}
-        middleIcon={<WarningIcon fontSize="small" />}
-        upperIcon={<NotificationImportantIcon fontSize="small" />}
-      />
-    }
-    tooltip
+  size="large"
+  data={data}
+  xAxisKey="name"
+  yAxisUnit="W"
+  bars={[{ dataKey: "Battery" }]}
+  underlay={
+    <BarChartUnderlay
+      orientation="horizontal"
+      thresholds={[2000, 3000]}
+      lowerIcon={<CheckCircleIcon fontSize="small" />}
+      middleIcon={<WarningIcon fontSize="small" />}
+      upperIcon={<NotificationImportantIcon fontSize="small" />}
+    />
+  }
+  tooltip
 />`;
 
 export const BarChartWithUnderlay = (): JSX.Element => (

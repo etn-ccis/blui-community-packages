@@ -1,4 +1,3 @@
-import React from "react";
 import Box from "@mui/material/Box";
 import {
   InputConfig,
@@ -9,11 +8,35 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { data as chartData } from "../../data/data";
+import { data as chartData } from "../../data/data.js";
 import {
   BarChart,
   BarChartUnderlay,
 } from "@blui-community/bl-charts-components";
+
+type BarChartPlaygroundData = {
+  tooltip?: boolean;
+  size?: "small" | "medium" | "large";
+  yReferenceLineLabel?: string;
+  xReferenceLineLabel?: string;
+  xReferenceLineValue?: string | number;
+  yReferenceLineValue?: string | number;
+  yReferenceLineStyle?: "text" | "chip";
+  xReferenceLineStyle?: "text" | "chip";
+  yAxisUnitPrefix?: boolean;
+  orientation?: "vertical" | "horizontal";
+  legendType?: "standard" | "interactive" | "none";
+  thresholdValue?: string | number;
+  thresholdColor?: string;
+  underlayOrientation?: "horizontal" | "vertical";
+  underlayThresholdOne?: string | number;
+  underlayThresholdTwo?: string | number;
+  barGap?: number;
+  barSize?: number;
+  gridLineCount?: number;
+  showEmptyState?: boolean;
+  [key: string]: unknown;
+};
 
 const inputConfig: InputConfig = [
   {
@@ -158,11 +181,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "threshold",
+    id: "thresholdValue",
     type: "number",
     typeLabel: "number",
     description:
-      "Threshold value used to generate a thresholds entry for bar coloring",
+      "Value used for thresholds[0].ifAbove in the generated thresholds array",
     required: false,
     minValue: 0,
     maxValue: 10000,
@@ -173,12 +196,23 @@ const inputConfig: InputConfig = [
   {
     id: "thresholdColor",
     label: "thresholdColor",
-    type: "string",
+    type: "color",
     typeLabel: "string",
-    description: "Color used for the generated thresholds entry",
+    description:
+      "Color used for thresholds[0].color in the generated thresholds array",
     required: false,
     category: "Other Configuration",
     initialValue: "#CA3C3D",
+  },
+  {
+    id: "useSvgText",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Use native SVG text instead of foreignObject labels",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
   },
   {
     id: "underlayOrientation",
@@ -263,7 +297,7 @@ const inputConfig: InputConfig = [
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
-  const typedData = data as Record<string, any>;
+  const typedData = data as BarChartPlaygroundData;
   const {
     tooltip,
     size,
@@ -276,7 +310,7 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitPrefix,
     orientation,
     legendType,
-    threshold,
+    thresholdValue,
     thresholdColor,
     underlayOrientation,
     underlayThresholdOne,
@@ -366,14 +400,13 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
                 ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
                 : [String(underlayThresholdOne), String(underlayThresholdTwo)];
 
-          return React.createElement(
-            BarChartUnderlay as React.ComponentType<any>,
-            {
-              orientation: resolvedUnderlayOrientation as
-                | "horizontal"
-                | "vertical",
-              thresholds,
-            },
+          return (
+            <BarChartUnderlay
+              orientation={
+                resolvedUnderlayOrientation as "horizontal" | "vertical"
+              }
+              thresholds={thresholds}
+            />
           );
         })()
       : undefined;
@@ -394,11 +427,16 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legendType={legendType}
         chartHeight={horizontalChartHeight}
         thresholds={
-          threshold !== undefined && threshold !== null && threshold !== ""
+          thresholdValue !== undefined &&
+          thresholdValue !== null &&
+          thresholdValue !== ""
             ? [
                 {
-                  ifAbove: Number(threshold),
-                  color: thresholdColor || undefined,
+                  ifAbove: Number(thresholdValue),
+                  color:
+                    typeof thresholdColor === "string"
+                      ? thresholdColor
+                      : undefined,
                 },
               ]
             : undefined
@@ -519,10 +557,10 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
-      data.threshold !== undefined &&
-      data.threshold !== null &&
-      data.threshold !== ""
-        ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
+      data.thresholdValue !== undefined &&
+      data.thresholdValue !== null &&
+      data.thresholdValue !== ""
+        ? `thresholds={[{ ifAbove: ${Number(data.thresholdValue)}, color: ${
             data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
           } }]}`
         : ""
@@ -537,7 +575,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineLabel",
         "xReferenceLineStyle",
         "yReferenceLineStyle",
-        "threshold",
+        "thresholdValue",
         "thresholdColor",
         "underlayOrientation",
         "underlayThresholdOne",
