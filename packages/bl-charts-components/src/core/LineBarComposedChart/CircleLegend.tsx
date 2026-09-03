@@ -2,14 +2,21 @@ import React from 'react';
 import { LineBarComposedChartClassKey } from './LineBarComposedChartClasses';
 import { Box, Typography } from '@mui/material';
 import { LegendPayloadItem } from './types';
+import { chartMotion } from '../../tokens';
 
 type CircleLegendProps = {
     payload: LegendPayloadItem[];
+    hoveredLegendKey: string | null;
+    onLegendHover?: (dataKey: string) => void;
+    onLegendLeave?: () => void;
 };
 
 export const CircleLegend = ({
     payload,
+    hoveredLegendKey,
     generatedClasses,
+    onLegendHover,
+    onLegendLeave,
 }: CircleLegendProps & {
     generatedClasses: Record<LineBarComposedChartClassKey, string>;
 }): JSX.Element => (
@@ -19,6 +26,7 @@ export const CircleLegend = ({
     >
         {payload.map((entry) => {
             const { dataKey, color, icon } = entry;
+            const isDimmed = hoveredLegendKey !== null && hoveredLegendKey !== dataKey;
             return (
                 <Box
                     key={dataKey}
@@ -27,8 +35,12 @@ export const CircleLegend = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: '8px',
+                        cursor: onLegendHover ? 'pointer' : undefined,
+                        opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     className={generatedClasses.legendItem}
+                    onMouseEnter={() => onLegendHover?.(dataKey)}
+                    onMouseLeave={() => onLegendLeave?.()}
                 >
                     {icon ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</Box>
