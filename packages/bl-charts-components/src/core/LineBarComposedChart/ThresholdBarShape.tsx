@@ -1,6 +1,16 @@
 import React from 'react';
 import { getRoundedRectPath } from './LineBarComposedChartUtils';
 import { LineBarComposedChartThreshold } from './types';
+import { createBarGrowKeyframes, BarEntryMotion } from '../shared';
+
+const {
+    verticalKeyframe: BAR_GROW_VERTICAL,
+    horizontalKeyframe: BAR_GROW_HORIZONTAL,
+    keyframesElement,
+} = createBarGrowKeyframes('blui-line-bar-grow');
+
+export { BAR_GROW_VERTICAL, BAR_GROW_HORIZONTAL };
+export const barEntryKeyframes = keyframesElement;
 
 type ThresholdBarShapeProps = {
     x: number;
@@ -15,9 +25,15 @@ type ThresholdBarShapeProps = {
     radius?: [number, number, number, number];
     isHorizontal?: boolean;
     strokeWidth?: number;
+    animationDelay?: number;
+    animationDuration?: number;
+    animationEasing?: string;
+    animate?: boolean;
+    onAnimationComplete?: () => void;
+    opacity?: number;
 };
 
-export const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => {
+const ThresholdBarSegments = (props: ThresholdBarShapeProps): JSX.Element => {
     const {
         x,
         y,
@@ -211,3 +227,9 @@ export const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element =>
         </g>
     );
 };
+
+export const ThresholdBarShape = (props: ThresholdBarShapeProps): JSX.Element => (
+    <BarEntryMotion {...props} verticalKeyframe={BAR_GROW_VERTICAL} horizontalKeyframe={BAR_GROW_HORIZONTAL}>
+        <ThresholdBarSegments {...props} />
+    </BarEntryMotion>
+);
