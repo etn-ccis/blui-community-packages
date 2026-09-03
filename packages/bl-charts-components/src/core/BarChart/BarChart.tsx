@@ -288,7 +288,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                 ...underlay.props,
                                 chartType: underlay.props.chartType ?? 'bar',
                                 categories: underlay.props.categories ?? data.map((item) => item[xAxisKey]),
-                                chartIsHorizontal: underlay.props.chartIsHorizontal ?? isHorizontal,
                             })}
                         <CartesianGrid
                             strokeDasharray="3 3"
