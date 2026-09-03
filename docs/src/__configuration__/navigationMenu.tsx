@@ -124,7 +124,28 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
-
+          {
+            title: "Combo Charts",
+            path: "combo-charts/",
+            element: <ComponentPreviewPage title={"Combo Charts"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <LineBarComposedChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <LineBarComposedChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <LineBarComposedChartPlaygroundComponent />,
+              },
+            ],
+          },
           {
             title: "Pie Charts",
             path: "pie-charts/",
@@ -188,28 +209,6 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <SankeyDiagramPlaygroundComponent />,
-              },
-            ],
-          },
-          {
-            title: "Combo Charts",
-            path: "combo-charts/",
-            element: <ComponentPreviewPage title={"Combo Charts"} />,
-            children: [
-              {
-                title: "examples",
-                path: "examples",
-                element: <LineBarComposedChartExamples />,
-              },
-              {
-                title: "API Docs",
-                path: "api-docs",
-                element: <LineBarComposedChartAPIDocs />,
-              },
-              {
-                title: "playground",
-                path: "playground",
-                element: <LineBarComposedChartPlaygroundComponent />,
               },
             ],
           },
