@@ -8,7 +8,7 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { data as chartData } from "../../data/typedChartData";
+import { data as chartData } from "../../data/data.js";
 import {
   BarChart,
   BarChartUnderlay,
