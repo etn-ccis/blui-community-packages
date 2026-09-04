@@ -26,9 +26,6 @@
     "@commitlint/config-conventional": "^17.7.0",
     "husky": "^8.0.0"
   },
-  "resolutions": {
-    "lodash": "4.18.1"
-  },
   "scripts": {
     "prepare": "husky install",
     "commit:checks": "yarn prettier:check:all && yarn lint:all",

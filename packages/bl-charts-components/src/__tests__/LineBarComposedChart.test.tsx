@@ -162,6 +162,20 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
+    it('dims unselected bars and lines while a standard legend item is hovered', () => {
+        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="standard" />);
+
+        fireEvent.mouseEnter(screen.getByText('usage'));
+
+        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="0.5"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '0.3');
+
+        fireEvent.mouseLeave(screen.getByText('usage'));
+
+        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="1"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '1');
+    });
+
     it('legendType=interactive renders a checkbox per series', () => {
         wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="interactive" />);
         expect(screen.getAllByRole('checkbox')).toHaveLength(3);
@@ -437,6 +451,17 @@ describe('LineBarComposedChart — bar and line styling', () => {
         expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-stroke', '#f0ad4e');
     });
 
+    it('animates bars and lines using the chart motion tokens', () => {
+        wrap(<LineBarComposedChart {...barAndLine} />);
+
+        expect(screen.getByTestId('recharts-bar').querySelector('[style*="blui-line-bar-grow-vertical"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-animation-duration', '1000');
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute(
+            'data-animation-easing',
+            'cubic-bezier(0.4, 0, 0.2, 1)'
+        );
+    });
+
     it('applies barGap prop', () => {
         wrap(<LineBarComposedChart {...twoBarsOneLine} barGap={8} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
@@ -460,7 +485,7 @@ describe('LineBarComposedChart — reference line styles', () => {
 
     it('renders chip style reference line', () => {
         wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]} />);
-        expect(screen.getByText('Limit')).toBeInTheDocument();
+        expect(screen.getByText('LIMIT')).toBeInTheDocument();
     });
 });
 
@@ -771,7 +796,7 @@ describe('LineBarComposedChart — reference line chip style', () => {
                 xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'chip' }]}
             />
         );
-        expect(screen.getByText('Target')).toBeInTheDocument();
+        expect(screen.getByText('TARGET')).toBeInTheDocument();
     });
 });
 
@@ -999,7 +1024,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
                 yReferenceLines={[{ value: 50, label: 'Y Label', style: 'text' }]}
             />
         );
-        expect(screen.getByText('X Label')).toBeInTheDocument();
+        expect(screen.getByText('X LABEL')).toBeInTheDocument();
         expect(screen.getByText('Y Label')).toBeInTheDocument();
     });
 
@@ -1012,7 +1037,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
             />
         );
         expect(screen.getByText('March')).toBeInTheDocument();
-        expect(screen.getByText('75 units')).toBeInTheDocument();
+        expect(screen.getByText('75 UNITS')).toBeInTheDocument();
     });
 });
 

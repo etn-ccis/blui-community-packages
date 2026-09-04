@@ -5,13 +5,13 @@ import { HorizontalBarChartExample } from "./HorizontalBarChartExample";
 import HorizontalBarChartDescription from "./HorizontalBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
-    data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
-    orientation="horizontal"
-    bars={[{ dataKey: "Battery" }]}
-    tooltip
+  data={data}
+  xAxisKey="name"
+  yAxisUnit="W"
+  size="large"
+  orientation="horizontal"
+  bars={[{ dataKey: "Battery" }]}
+  tooltip
 />`;
 
 export const HorizontalBarChart = (): JSX.Element => (

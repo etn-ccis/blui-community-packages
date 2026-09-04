@@ -5,15 +5,15 @@ import { StackedBarChartExample } from "./StackedBarChartExample";
 import StackedBarChartDescription from "./StackedBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
-    data={data}
-    bars={[
-        { dataKey: "Battery", stackId: "a" },
-        { dataKey: "EV Charger", stackId: "a" },
-    ]}
+  data={data}
+  bars={[
+  { dataKey: "Battery", stackId: "a" },
+  { dataKey: "EV Charger", stackId: "a" },
+  ]}
   size="large"
   xAxisKey="name"
   yAxisUnit="W"
-    tooltip
+  tooltip
 />`;
 
 export const StackedBarChart = (): JSX.Element => (

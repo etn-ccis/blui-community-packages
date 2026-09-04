@@ -2,12 +2,19 @@ import React from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { ChannelValue } from '@brightlayer-ui/react-components';
+import type { TooltipPayloadEntry } from 'recharts';
 import { LineChartClassKey } from '../../core';
 import { dataVisDarkColors, dataVisLightColors } from '../../tokens';
 
+type SinglePointTooltipPayload = Omit<TooltipPayloadEntry, 'dataKey' | 'payload' | 'value'> & {
+    dataKey?: string;
+    payload: Record<string, string | number | undefined>;
+    value: string | number;
+};
+
 type SinglePointTooltipWithHeadingProps = {
     active?: boolean;
-    payload?: any[];
+    payload?: SinglePointTooltipPayload[];
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;

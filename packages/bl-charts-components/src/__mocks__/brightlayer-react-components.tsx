@@ -2,8 +2,7 @@ import React from 'react';
 
 // Manual mock for @brightlayer-ui/react-components — the package is a peer
 // dependency that is not installed in this workspace, so tests map its imports
-// here. Only ChannelValue is used by the chart components; it renders the value
-// (with optional unit) as plain text, which is enough for jsdom assertions.
+// here. Only ChannelValue and EmptyState are used by the chart components.
 export const ChannelValue = ({
     value,
     units,
@@ -25,14 +24,18 @@ export const EmptyState = ({
     title,
     description,
     icon,
+    actions,
 }: {
     title?: React.ReactNode;
     description?: React.ReactNode;
     icon?: React.ReactNode;
+    actions?: React.ReactNode;
+    [key: string]: unknown;
 }): JSX.Element => (
     <div data-testid="empty-state">
         {icon}
-        <span>{title}</span>
-        <span>{description}</span>
+        <span data-testid="empty-state-title">{title}</span>
+        {description ? <span data-testid="empty-state-description">{description}</span> : null}
+        {actions}
     </div>
 );

@@ -4,13 +4,13 @@ import { BarChartWithThresholdExample } from "./BarChartWithThresholdExample";
 import BarChartWithThresholdDescription from "./BarChartWithThresholdDescription.mdx";
 
 const codeSnippet = `<BarChart
-    data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
-    bars={[{ dataKey: "Battery" }]}
-    thresholds={[{ ifAbove: 3000 }]}
-    tooltip
+  data={data}
+  xAxisKey="name"
+  yAxisUnit="W"
+  size="large"
+  bars={[{ dataKey: "Battery" }]}
+  thresholds={[{ ifAbove: 3000 }]}
+  tooltip
 />`;
 
 export const BarChartWithThreshold = (): JSX.Element => (

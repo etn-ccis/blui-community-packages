@@ -25,9 +25,14 @@ export type CustomLegendProps = {
     payload: ReadonlyArray<{ value?: string | number; color?: string }>;
 };
 
+export type TooltipDataGranularityPayload = {
+    name?: string | number;
+    payload: Record<string, any>;
+};
+
 export type TooltipDataGranularityProps = TooltipProps<number, string> & {
     active?: boolean;
-    payload?: any[];
+    payload?: TooltipDataGranularityPayload[];
     xAxisKey: string;
     lines: LineConfig[];
     granularity: string;

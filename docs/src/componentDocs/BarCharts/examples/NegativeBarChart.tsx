@@ -4,7 +4,7 @@ import { NegativeBarChartExample } from "./NegativeBarChartExample";
 import NegativeBarChartDescription from "./NegativeBarChartDescription.mdx";
 
 const codeSnippet = `const data = [
-  { name: "Sun", "EV Charger": -1000 },
+  { name: "Sun", "EV Charger": 1000 },
   { name: "Mon", "EV Charger": -900 },
   { name: "Tue", "EV Charger": -1200 },
   { name: "Wed", "EV Charger": -800 },
@@ -18,7 +18,7 @@ const codeSnippet = `const data = [
   xAxisKey="name"
   yAxisUnit="W"
   size="large"
-  bars={[{ dataKey: "EV Charger", label: "EV Charger (Negative)" }]}
+  bars={[{ dataKey: "EV Charger" }]}
   tooltip
 />`;
 

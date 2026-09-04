@@ -2,7 +2,7 @@ import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 
 import { Box, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import { SankeyDiagramProps, SankeyDiagramInnerProps } from './types';
-import { dataVisLightColors, dataVisDarkColors, sankeyMotion } from '../../tokens';
+import { dataVisLightColors, dataVisDarkColors, chartMotion } from '../../tokens';
 import { useUtilityClasses, SankeyTooltip, SankeyNodeShape, SankeyFlowShape } from './SankeyDiagramSubComponents';
 import { computeSankeyLayout } from './SankeyDiagramUtils';
 
@@ -70,7 +70,8 @@ const SankeyDiagramInner = ({
         setMounted(true);
     }, []);
 
-    const DIM = sankeyMotion.hover.node.unselectedOpacity;
+    const NODE_DIM = chartMotion.hover.node.unselectedOpacity;
+    const FLOW_DIM = chartMotion.hover.flow.unselectedOpacity;
     const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
 
     // Pre-compute the set of neighbour IDs so getNodeOpacity is O(1) per node rather than O(flows)
@@ -88,19 +89,19 @@ const SankeyDiagramInner = ({
 
     const getNodeOpacity = (nodeId: string): number => {
         if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : DIM;
+        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : NODE_DIM;
         // hovering a link
         const link = hoveredFlowIndex !== null ? processedFlows[hoveredFlowIndex] : undefined;
-        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : DIM;
+        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : NODE_DIM;
     };
 
     const getFlowGroupOpacity = (index: number): number => {
         if (!isInteracting) return 1;
         if (hoveredNodeId !== null) {
             const link = processedFlows[index];
-            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : DIM;
+            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : FLOW_DIM;
         }
-        return index === hoveredFlowIndex ? 1 : DIM;
+        return index === hoveredFlowIndex ? 1 : FLOW_DIM;
     };
 
     const handleMouseLeave = useCallback((): void => {
@@ -116,10 +117,9 @@ const SankeyDiagramInner = ({
     const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
 
     const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
-    const getEntryDelay = (col: number): number =>
-        (col / Math.max(1, numColumns - 1)) * sankeyMotion.duration.dataEntry;
+    const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
     // Labels must wait for the last staggered column to finish before fading in
-    const labelDelay = getEntryDelay(numColumns - 1) + sankeyMotion.duration.dataEntry;
+    const labelDelay = getEntryDelay(numColumns - 1) + chartMotion.duration.dataEntry;
 
     if (nodes.length === 0) {
         if (emptyStateContent) {
@@ -191,7 +191,7 @@ const SankeyDiagramInner = ({
                                 key={`flow-${link.source.id}-${link.target.id}-${index}`}
                                 style={{
                                     opacity: mounted ? 1 : 0,
-                                    transition: `opacity ${sankeyMotion.duration.dataEntry}ms ${sankeyMotion.easing.dataEntry} ${getEntryDelay(flowCol)}ms`,
+                                    transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(flowCol)}ms`,
                                 }}
                             >
                                 <SankeyFlowShape
@@ -210,7 +210,7 @@ const SankeyDiagramInner = ({
                             key={node.id}
                             style={{
                                 opacity: mounted ? 1 : 0,
-                                transition: `opacity ${sankeyMotion.duration.dataEntry}ms ${sankeyMotion.easing.dataEntry} ${getEntryDelay(node.column)}ms`,
+                                transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(node.column)}ms`,
                             }}
                         >
                             <SankeyNodeShape
@@ -228,7 +228,7 @@ const SankeyDiagramInner = ({
                                 onMouseLeave={handleMouseLeave}
                                 labelStyle={{
                                     opacity: mounted ? 1 : 0,
-                                    transition: `opacity ${sankeyMotion.duration.labelEntry}ms ${sankeyMotion.easing.labelEntry} ${labelDelay}ms`,
+                                    transition: `opacity ${chartMotion.duration.labelEntry}ms ${chartMotion.easing.labelEntry} ${labelDelay}ms`,
                                 }}
                             />
                         </g>

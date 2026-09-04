@@ -11,6 +11,42 @@ import { removeEmptyProps } from "../../../utils";
 import { predictiveData } from "../../data/Linedata";
 import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
 
+const resolveLineXAxisInterval = (
+  value: unknown,
+):
+  | number
+  | "preserveStart"
+  | "preserveEnd"
+  | "preserveStartEnd"
+  | "equidistantPreserveStart"
+  | undefined => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+
+  const normalized = String(value).trim();
+  if (
+    normalized === "preserveStart" ||
+    normalized === "preserveEnd" ||
+    normalized === "preserveStartEnd" ||
+    normalized === "equidistantPreserveStart"
+  ) {
+    return normalized;
+  }
+
+  const parsed = Number(normalized);
+  return Number.isNaN(parsed) ? undefined : parsed;
+};
+
+const resolveLineDomainValue = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? undefined : parsed;
+};
+
 const monthlyData = [
   { name: "Jan", "Legend 1": 115, "Legend 2": 150, "Legend 3": 30 },
   { name: "Feb", "Legend 1": 160, "Legend 2": 65, "Legend 3": 80 },
@@ -105,6 +141,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "yAxisUnitPrefix",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Render the Y-axis unit before the value",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
     id: "useMinMaxDomain",
     type: "boolean",
     typeLabel: "boolean",
@@ -112,6 +158,52 @@ const inputConfig: InputConfig = [
       "Whether to use the minimum and maximum values of the dataset for the Y-axis domain",
     required: false,
     defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "lineWidth",
+    type: "number",
+    typeLabel: "number",
+    description: "Line stroke width in pixels",
+    required: false,
+    minValue: 1,
+    maxValue: 8,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "gridLineCount",
+    type: "number",
+    typeLabel: "number",
+    description: "Number of horizontal grid lines to render",
+    required: false,
+    minValue: 2,
+    maxValue: 10,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "xAxisInterval",
+    type: "string",
+    typeLabel: `number | 'preserveStart' | 'preserveEnd' | 'preserveStartEnd' | 'equidistantPreserveStart'`,
+    description: "X-axis tick interval strategy",
+    required: false,
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisDomainMin",
+    type: "string",
+    typeLabel: "number",
+    description: "Lower Y-axis domain bound",
+    required: false,
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisDomainMax",
+    type: "string",
+    typeLabel: "number",
+    description: "Upper Y-axis domain bound",
+    required: false,
     category: "Optional Props",
   },
   {
@@ -195,7 +287,7 @@ const inputConfig: InputConfig = [
   },
   {
     id: "thresholdColor",
-    type: "string",
+    type: "color",
     typeLabel: "string",
     description: "The line color applied above the threshold value",
     required: false,
@@ -241,6 +333,12 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     size,
     lineType,
     tooltipType,
+    yAxisUnitPrefix,
+    lineWidth,
+    gridLineCount,
+    xAxisInterval,
+    yAxisDomainMin,
+    yAxisDomainMax,
     yRefLineValue,
     yRefLabelText,
     yRefLineStyle,
@@ -340,6 +438,13 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         ]
       : undefined;
 
+  const resolvedYAxisDomainMin = resolveLineDomainValue(yAxisDomainMin);
+  const resolvedYAxisDomainMax = resolveLineDomainValue(yAxisDomainMax);
+  const yAxisDomain =
+    resolvedYAxisDomainMin !== undefined && resolvedYAxisDomainMax !== undefined
+      ? [resolvedYAxisDomainMin, resolvedYAxisDomainMax]
+      : undefined;
+
   // Build the underlay element from the flat playground controls. Horizontal bands use
   // numeric boundaries while vertical bands use categorical/time-string boundaries.
   const underlay =
@@ -360,6 +465,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 
   const sharedProps = {
     yAxisUnit: "kW",
+    yAxisUnitPrefix: yAxisUnitPrefix as boolean,
     legendType: legendType as "none" | "standard" | "interactive",
     tooltipType: tooltipType as "none" | "single" | "multiple",
     size: size as "small" | "medium" | "large",
@@ -369,6 +475,18 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
       | "step"
       | "stepBefore"
       | "stepAfter",
+    lineWidth:
+      lineWidth !== undefined && lineWidth !== null && lineWidth !== ""
+        ? Number(lineWidth)
+        : undefined,
+    gridLineCount:
+      gridLineCount !== undefined &&
+      gridLineCount !== null &&
+      gridLineCount !== ""
+        ? Number(gridLineCount)
+        : undefined,
+    xAxisInterval: resolveLineXAxisInterval(xAxisInterval),
+    yAxisDomain,
     yReferenceLines,
     xReferenceLines,
     thresholds,
@@ -416,6 +534,9 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     "xRefLineStyle",
     "thresholdValue",
     "thresholdColor",
+    "xAxisInterval",
+    "yAxisDomainMin",
+    "yAxisDomainMax",
     "underlayOrientation",
     "underlayThresholdOne",
     "underlayThresholdTwo",
@@ -453,6 +574,28 @@ const generateSnippet: CodeSnippetFunction = (data) => {
         )}, color: "${data.thresholdColor ?? ""}" },\n    ]}`
       : "";
 
+  const resolvedXAxisInterval = resolveLineXAxisInterval(data.xAxisInterval);
+  const xAxisIntervalSnippet =
+    resolvedXAxisInterval !== undefined
+      ? `\n    xAxisInterval={${
+          typeof resolvedXAxisInterval === "number"
+            ? resolvedXAxisInterval
+            : `"${resolvedXAxisInterval}"`
+        }}`
+      : "";
+
+  const resolvedSnippetYAxisDomainMin = resolveLineDomainValue(
+    data.yAxisDomainMin,
+  );
+  const resolvedSnippetYAxisDomainMax = resolveLineDomainValue(
+    data.yAxisDomainMax,
+  );
+  const yAxisDomainSnippet =
+    resolvedSnippetYAxisDomainMin !== undefined &&
+    resolvedSnippetYAxisDomainMax !== undefined
+      ? `\n    yAxisDomain={[${resolvedSnippetYAxisDomainMin}, ${resolvedSnippetYAxisDomainMax}]}`
+      : "";
+
   const underlaySnippet =
     data.underlayOrientation &&
     data.underlayThresholdOne !== "" &&
@@ -474,6 +617,8 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     thresholdsSnippet,
     yReferenceLinesSnippet,
     xReferenceLinesSnippet,
+    xAxisIntervalSnippet,
+    yAxisDomainSnippet,
     underlaySnippet,
   ].join("");
 
