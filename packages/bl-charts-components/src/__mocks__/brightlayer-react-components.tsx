@@ -20,3 +20,19 @@ export const ChannelValue = ({
         {!prefix && units ? units : null}
     </span>
 );
+
+export const EmptyState = ({
+    title,
+    description,
+    icon,
+}: {
+    title?: React.ReactNode;
+    description?: React.ReactNode;
+    icon?: React.ReactNode;
+}): JSX.Element => (
+    <div data-testid="empty-state">
+        {icon}
+        <span>{title}</span>
+        <span>{description}</span>
+    </div>
+);

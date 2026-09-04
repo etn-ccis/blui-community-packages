@@ -41,6 +41,9 @@ import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularit
 import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
 import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
 import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram/playground";
+import BarColumnHeatmapExamples from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapExamples.mdx";
+import BarColumnHeatmapAPIDocs from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapAPIDocs.mdx";
+import { BarColumnHeatmapPlayground } from "../componentDocs/BarColumnHeatmap/playground";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -188,6 +191,28 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <SankeyDiagramPlaygroundComponent />,
+              },
+            ],
+          },
+          {
+            title: "Bar Column Heatmap",
+            path: "bar-column-heatmap/",
+            element: <ComponentPreviewPage title={"Bar Column Heatmap"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <BarColumnHeatmapExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <BarColumnHeatmapAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <BarColumnHeatmapPlayground />,
               },
             ],
           },
