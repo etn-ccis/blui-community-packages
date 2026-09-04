@@ -32,7 +32,7 @@
 | `gradientPosition`    | Side for the gradient bar and its top/bottom value labels. The plot shrinks only while the gradient is active. | `'left' \| 'right'`                       | No       | `'right'`              |
 | `gradientGap`         | Gap in px between the heatmap plot and active gradient legend. Values below `0` resolve to `0`; values above `40` intentionally allow the legend to extend beyond the container. Reducing the gap widens truncated endpoint labels. | `number` | No | `40` |
 | `tooltip`             | Show a tooltip on hover.                                                                                      | `boolean`                                 | No       | `true`                 |
-| `tooltipValueLabel`   | Label shown next to the value in the tooltip. Required when using the chart API so the numeric value has a clear descriptor. | `string` | Yes |                        |
+| `tooltipValueLabel`   | Label shown next to the value in the tooltip. Required when `tooltip` is omitted or `true`; optional when `tooltip={false}`. | `string` | Conditional |                        |
 | `tooltipFormatter`    | Replace the default tooltip body. Returns an HTML string.                                                     | `(ctx: BarColumnHeatmapTooltipContext) => string` | No |                |
 | `valueFormatter`      | Custom formatter for numeric values. Defaults to `toLocaleString`.                                            | `(value: number) => string`              | No       |                        |
 | `height`              | Chart height in px. When omitted, the chart grows with the number of y-axis rows.                             | `number`                                  | No       |                        |

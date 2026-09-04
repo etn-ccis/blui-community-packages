@@ -68,8 +68,8 @@ const inputConfig: InputConfig = [
     id: "tooltipValueLabel",
     type: "string",
     typeLabel: "string",
-    description: "Label shown next to the value in the tooltip",
-    required: true,
+    description: "Required when tooltip is enabled; not needed when tooltip is disabled",
+    required: false,
     initialValue: "Power",
     category: "Required Props",
   },
@@ -417,6 +417,7 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     typeof tooltipValueLabel === "string" && tooltipValueLabel.trim()
       ? tooltipValueLabel
       : "Power";
+  const tooltipEnabled = rest.tooltip !== false;
   const resolvedTooltipFormatter =
     tooltipFormatterPreset === "compact"
       ? ({
@@ -463,6 +464,7 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         thresholds={thresholds}
         valueFormatter={resolvedValueFormatter}
         tooltipFormatter={resolvedTooltipFormatter}
+        tooltip={tooltipEnabled}
         tooltipValueLabel={resolvedTooltipValueLabel}
         emptyStateContent={resolvedEmptyContent}
         emptyStateProps={resolvedEmptyProps}
@@ -483,7 +485,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisLabelFormatter={(day) => day.charAt(0)}
     valueRange={[0, 2000]}
     thresholds={[400, 800, 1200]}
-    tooltipValueLabel="${data.tooltipValueLabel || "Power"}"
+    ${data.tooltip !== false ? `tooltipValueLabel="${data.tooltipValueLabel || "Power"}"` : ""}
     ${data.color ? `color="${data.color}"` : ""}
     ${getPropsToString(getPropsMapping(data, inputConfig), {
       join: "\n\t",

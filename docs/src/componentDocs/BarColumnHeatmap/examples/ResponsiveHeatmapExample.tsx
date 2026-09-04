@@ -19,7 +19,6 @@ const codeSnippet = `<GlobalStyles
     width="100%"
     height={342}
     tooltip={false}
-    tooltipValueLabel="Power"
     ariaLabel="Weekly demand heatmap without interactive tooltips"
     classes={{
         root: "compact-heatmap",
@@ -43,7 +42,6 @@ export const ResponsiveHeatmapExample = (): JSX.Element => (
         width="100%"
         height={342}
         tooltip={false}
-        tooltipValueLabel="Power"
         ariaLabel="Weekly demand heatmap without interactive tooltips"
         classes={{
           root: "compact-heatmap",

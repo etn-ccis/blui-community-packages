@@ -37,7 +37,7 @@ export type BarColumnHeatmapTooltipContext = {
  * Heatmap; props that map onto that shared logic (colors, legend, value
  * formatting) are named generically so the two charts stay consistent.
  */
-export type BarColumnHeatmapChartProps = {
+type BarColumnHeatmapChartBaseProps = {
     /** Cells to render. Each references an `x`/`y` category and a `value`. */
     data: BarColumnHeatmapDataPoint[];
     /**
@@ -104,10 +104,6 @@ export type BarColumnHeatmapChartProps = {
      * beyond the chart container. Reducing the gap widens endpoint labels. Default: `40`.
      */
     gradientGap?: number;
-    /** Show a tooltip on hover. Default: `true`. */
-    tooltip?: boolean;
-    /** Label shown next to the value in the tooltip. */
-    tooltipValueLabel: string;
     /**
      * Replace the default tooltip body. Return an HTML string (ECharts renders
      * tooltip content as HTML).
@@ -128,3 +124,23 @@ export type BarColumnHeatmapChartProps = {
     // Empty state message to display when there is no data
     emptyStateProps?: EmptyStateProps;
 };
+
+/**
+ * Props for the chart tooltip. A descriptor is required whenever the tooltip
+ * can be shown, but is unnecessary when tooltip rendering is explicitly disabled.
+ */
+export type BarColumnHeatmapChartProps = BarColumnHeatmapChartBaseProps &
+    (
+        | {
+              /** Show a tooltip on hover. Default: `true`. */
+              tooltip?: true;
+              /** Label shown next to the value in the tooltip. */
+              tooltipValueLabel: string;
+          }
+        | {
+              /** Disable the hover tooltip. */
+              tooltip: false;
+              /** Optional because the tooltip is disabled. */
+              tooltipValueLabel?: string;
+          }
+    );
