@@ -90,9 +90,29 @@ describe('SankeyDiagram — basic rendering', () => {
 // --------------------------------------------------------------------------
 
 describe('SankeyDiagram — weird data', () => {
-    it('renders without crashing when nodes array is empty', async () => {
+    it('renders the default empty state when nodes array is empty', () => {
         wrap(<SankeyDiagram nodes={[]} flow={[]} />);
-        expect(await screen.findByTestId('sankey-diagram')).toBeInTheDocument();
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
+        expect(screen.getByText('There is no data to display for this chart.')).toBeInTheDocument();
+        expect(screen.queryByTestId('sankey-diagram')).not.toBeInTheDocument();
+    });
+
+    it('renders custom empty state content when provided', () => {
+        wrap(
+            <SankeyDiagram
+                nodes={[]}
+                flow={[]}
+                emptyStateProps={{
+                    icon: <span data-testid="custom-empty-state-icon" />,
+                    title: 'Nothing to chart',
+                    description: 'Try a different time range.',
+                }}
+            />
+        );
+        expect(screen.getByText('Nothing to chart')).toBeInTheDocument();
+        expect(screen.getByText('Try a different time range.')).toBeInTheDocument();
+        expect(screen.getByTestId('custom-empty-state-icon')).toBeInTheDocument();
     });
 
     it('renders without crashing when links array is empty', async () => {
@@ -255,10 +275,9 @@ describe('SankeyDiagram — hover interactions', () => {
         expect(svg).toBeInTheDocument();
     });
 
-    it('shows "No data to display" empty state when nodes is empty', async () => {
+    it('shows "No Data Available" empty state when nodes is empty', () => {
         wrap(<SankeyDiagram nodes={[]} flow={[]} />);
-        await screen.findByTestId('sankey-diagram');
-        expect(screen.getByText('No data to display')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 
     it('renders tooltip with secondaryValue when hovering a node', async () => {

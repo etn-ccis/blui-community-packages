@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { EmptyStateProps } from '@brightlayer-ui/react-components';
 
 /** A node (box) in the Sankey diagram. */
 export type SankeyNode = {
@@ -74,12 +75,8 @@ export type SankeyDiagramProps = {
      * When omitted the built-in label/value/unit layout is used.
      */
     tooltipContent?: (context: SankeyTooltipContext) => React.ReactNode;
-    /**
-     * Custom content rendered in place of the default empty-state UI when `nodes` is empty.
-     * Pass any React node (e.g. a `<EmptyState>` with a domain-specific icon and message).
-     * The content is centred inside a `<Box>` sized to the chart dimensions.
-     */
-    emptyStateContent?: React.ReactNode;
+    /** Empty state content to display when there are no nodes. */
+    emptyStateProps?: EmptyStateProps;
     /**
      * Override or extend the style applied to inner elements.
      * Keys correspond to the `BluiSankeyDiagram-*` CSS classes.
@@ -217,5 +214,4 @@ export type SankeyDiagramInnerProps = {
     ariaLabel?: string;
     classes?: Partial<import('./SankeyDiagramClasses').SankeyDiagramClasses>;
     tooltipContent?: (context: SankeyTooltipContext) => React.ReactNode;
-    emptyStateContent?: React.ReactNode;
 };

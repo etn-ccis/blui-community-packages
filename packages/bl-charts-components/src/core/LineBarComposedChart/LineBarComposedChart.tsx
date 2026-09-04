@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import { Description } from '@mui/icons-material';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import {
     ComposedChart,
     Bar,
@@ -76,6 +78,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         sx,
         style,
         classes,
+        emptyStateProps,
     } = props;
     const generatedClasses = useUtilityClasses({ classes });
     const base = useTheme();
@@ -256,6 +259,17 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const visibleRightAxisCount = showRightYAxis ? rightAxisArray.length : 0;
     const chartRightMargin = 20 + visibleRightAxisCount * 40;
     const chartLeftMargin = isHorizontal ? 56 : 28;
+
+    if (!data || data.length === 0) {
+        return (
+            <EmptyState
+                title="No Data Available"
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
+    }
 
     return (
         <Box

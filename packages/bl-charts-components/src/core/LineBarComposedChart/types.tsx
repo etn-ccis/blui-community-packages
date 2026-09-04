@@ -1,4 +1,5 @@
 import { SxProps, Theme } from '@mui/material/styles';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 import { LineBarComposedChartClasses } from './LineBarComposedChartClasses';
 import { ChartUnderlayProps } from '../../components';
 
@@ -57,6 +58,8 @@ export type LineBarComposedChartProps = {
     xAxisKey?: string;
     /** The data for the chart */
     data: any[];
+    /** Empty state content to display when there is no data. */
+    emptyStateProps?: EmptyStateProps;
     /** Unit for y-axis values */
     yAxisUnit?: string;
     /** When true, displays the left-axis unit before the value (e.g., `kWh 100`). */

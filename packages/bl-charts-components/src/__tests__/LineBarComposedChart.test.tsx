@@ -3,7 +3,7 @@
  *
  * Coverage:
  *  1. Basic rendering    — component mounts, renders bars and lines
- *  2. Empty / missing data — chart still renders (no empty state like BarChart)
+ *  2. Empty / missing data — renders the empty state
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className
  *  4. Legend types       — none / standard / interactive render properly
  *  5. Interactive legend — unchecking a series hides its bar/line
@@ -125,9 +125,29 @@ describe('LineBarComposedChart — basic rendering', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — empty data', () => {
-    it('renders with empty data array (chart still mounts)', () => {
+    it('renders the default empty state when data array is empty', () => {
         wrap(<LineBarComposedChart {...barAndLine} data={[]} />);
-        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
+        expect(screen.getByText('There is no data to display for this chart.')).toBeInTheDocument();
+        expect(screen.queryByTestId('recharts-composed-chart')).not.toBeInTheDocument();
+    });
+
+    it('renders custom empty state content when provided', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                data={[]}
+                emptyStateProps={{
+                    icon: <span data-testid="custom-empty-state-icon" />,
+                    title: 'Nothing to chart',
+                    description: 'Try a different time range.',
+                }}
+            />
+        );
+        expect(screen.getByText('Nothing to chart')).toBeInTheDocument();
+        expect(screen.getByText('Try a different time range.')).toBeInTheDocument();
+        expect(screen.getByTestId('custom-empty-state-icon')).toBeInTheDocument();
     });
 });
 
