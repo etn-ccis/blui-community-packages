@@ -19,6 +19,7 @@ import {
     getHeatmapBucketColors,
     getHeatmapColorForValue,
     getHeatmapGradientColors,
+    isHexColor,
     withAlpha,
 } from '../core/shared/heatmap';
 
@@ -178,6 +179,13 @@ describe('shared heatmap helpers', () => {
 
     it('converts hex to rgba', () => {
         expect(withAlpha('#2D71D2', 0.5)).toBe('rgba(45, 113, 210, 0.5)');
+    });
+
+    it('accepts only three- or six-digit hex colors for generated scales', () => {
+        expect(isHexColor('#abc')).toBe(true);
+        expect(isHexColor('#005EB8')).toBe(true);
+        expect(isHexColor('rgb(0, 94, 184)')).toBe(false);
+        expect(isHexColor('var(--heatmap-color)')).toBe(false);
     });
 
     it('clamps the gradient bar width to 8–24 (multiple of 4)', () => {

@@ -36,6 +36,9 @@ const hexToRgb = (hex: string): { r: number; g: number; b: number } => {
     return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 };
 };
 
+/** Return whether a color is a supported three- or six-digit hex value. */
+export const isHexColor = (color: string): boolean => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color.trim());
+
 /** Return an `rgba()` string for the given hex color at the provided alpha. */
 export const withAlpha = (hex: string, alpha: number): string => {
     const { r, g, b } = hexToRgb(hex);

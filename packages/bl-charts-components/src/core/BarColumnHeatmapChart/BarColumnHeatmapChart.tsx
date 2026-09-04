@@ -16,6 +16,7 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     heatmapBaseColor,
+    isHexColor,
 } from '../shared/heatmap';
 import { BarColumnHeatmapChartProps, BarColumnHeatmapTooltipContext } from './types';
 import {
@@ -25,6 +26,14 @@ import {
 } from './BarColumnHeatmapChartClasses';
 import { ChannelValue, EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
+
+const escapeHtml = (value: string): string =>
+    value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 
 const useUtilityClasses = (ownerState: {
     classes?: Partial<BarColumnHeatmapChartClasses>;
@@ -106,7 +115,13 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     // to the theme's palette mode so the first paint still picks correct colors.
     const isDark = (schemeMode === 'system' || schemeMode === undefined ? theme.palette.mode : schemeMode) === 'dark';
 
-    const baseColor = color?.trim() || (isDark ? heatmapBaseColor.dark : heatmapBaseColor.light);
+    const requestedColor = color?.trim();
+    const baseColor =
+        requestedColor && isHexColor(requestedColor)
+            ? requestedColor
+            : isDark
+              ? heatmapBaseColor.dark
+              : heatmapBaseColor.light;
     const labelColor = isDark ? '#A1A7AA' : '#424E54';
     const legendTextColor = isDark ? '#A1A7AA' : '#353C44';
     const tooltipBg = isDark ? '#1D2529' : '#FFFFFF';
@@ -265,7 +280,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             >
                 {[max, min].map((value, index) => (
                     <Box
-                        key={value}
+                        key={`${index}-${value}`}
                         sx={{
                             position: 'absolute',
                             top: index === 0 ? 0 : 'auto',
@@ -302,17 +317,24 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const buildTooltipHtml = (context: BarColumnHeatmapTooltipContext): string => {
         if (tooltipFormatter) return tooltipFormatter(context);
-        const numberText = (valueFormatter ?? ((v: number): string => v.toLocaleString('en-US')))(context.value);
-        const prefixHtml = unit && unitPrefix ? `<span style="font-weight:300;margin-right:2px">${unit}</span>` : '';
-        const suffixHtml = unit && !unitPrefix ? `<span style="font-weight:300;margin-left:2px">${unit}</span>` : '';
+        const numberText = escapeHtml(
+            (valueFormatter ?? ((v: number): string => v.toLocaleString('en-US')))(context.value)
+        );
+        const safeUnit = escapeHtml(unit);
+        const safeLabel = tooltipValueLabel ? escapeHtml(tooltipValueLabel) : '';
+        const safeColor = escapeHtml(context.color);
+        const prefixHtml =
+            unit && unitPrefix ? `<span style="font-weight:300;margin-right:2px">${safeUnit}</span>` : '';
+        const suffixHtml =
+            unit && !unitPrefix ? `<span style="font-weight:300;margin-left:2px">${safeUnit}</span>` : '';
         return (
             `<div style="min-width:196px;font-family:${fontFamily}">` +
             `<div style="display:flex;justify-content:space-between;gap:24px;font-weight:600;font-size:16px;margin-bottom:12px">` +
-            `<span>${context.xLabel}</span><span>${context.yLabel}</span></div>` +
+            `<span>${escapeHtml(context.xLabel)}</span><span>${escapeHtml(context.yLabel)}</span></div>` +
             `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">` +
             `<span style="display:flex;align-items:center;gap:8px">` +
-            `<span style="width:12px;height:12px;border-radius:50%;background:${context.color};display:inline-block"></span>` +
-            `${tooltipValueLabel ? `<span style="font-size:16px">${tooltipValueLabel}</span>` : ''}` +
+            `<span style="width:12px;height:12px;border-radius:50%;background:${safeColor};display:inline-block"></span>` +
+            `${tooltipValueLabel ? `<span style="font-size:16px">${safeLabel}</span>` : ''}` +
             `</span>` +
             `<span style="font-size:16px">${prefixHtml}<span style="font-weight:600">${numberText}</span>${suffixHtml}</span>` +
             `</div></div>`
