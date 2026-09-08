@@ -335,7 +335,7 @@ const renderBarChartAreas = ({
     middleIcon,
     upperIcon,
     categories,
-    orientation
+    orientation,
 }: {
     orientation: 'horizontal' | 'vertical';
     first: number | string;
@@ -346,7 +346,7 @@ const renderBarChartAreas = ({
     categories?: Array<number | string>;
 }): JSX.Element => {
     const chartIsHorizontal = orientation === 'horizontal';
-    if (orientation === 'horizontal') {
+    if (chartIsHorizontal) {
         // For a horizontal BarChart with a horizontally-oriented underlay, use the
         // night/sun/night scheme instead of the default danger/warning/normal scheme.
         if (chartIsHorizontal) {

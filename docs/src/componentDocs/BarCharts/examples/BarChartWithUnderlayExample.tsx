@@ -32,7 +32,6 @@ export const BarChartWithUnderlayExample = (): JSX.Element => (
           lowerIcon={<CheckCircleIcon fontSize="small" />}
           middleIcon={<WarningIcon fontSize="small" />}
           upperIcon={<NotificationImportantIcon fontSize="small" />}
-          chartType="line"
         />
       }
       tooltip
