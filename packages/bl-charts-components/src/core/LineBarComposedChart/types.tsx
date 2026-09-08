@@ -2,6 +2,7 @@ import { SxProps, Theme } from '@mui/material/styles';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
 import { LineBarComposedChartClasses } from './LineBarComposedChartClasses';
 import { ChartUnderlayProps } from '../../components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 /**
  * Configuration for a bar series in the LineBarComposedChart
@@ -71,23 +72,9 @@ export type LineBarComposedChartProps = {
     /** Size of the chart */
     size?: 'small' | 'medium' | 'large';
     /** X-axis reference lines (BarChart-compatible API). */
-    xReferenceLines?: Array<{
-        /** Value where the X-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    xReferenceLines?: ChartReferenceLine[];
     /** Y-axis reference lines (BarChart-compatible API). */
-    yReferenceLines?: Array<{
-        /** Value where the Y-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    yReferenceLines?: ChartReferenceLine[];
     /** Thresholds for bar coloring, matching BarChart and LineChart behavior. */
     thresholds?: LineBarComposedChartThreshold[];
     /** @deprecated Use thresholds instead */

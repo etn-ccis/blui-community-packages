@@ -36,6 +36,7 @@ import { CircleLegend } from './CircleLegend';
 import { CustomRefLabel } from './CustomRefLabel';
 import { barEntryKeyframes, ThresholdBarShape } from './ThresholdBarShape';
 import { CheckboxLegend } from './CheckboxLegend';
+import { normalizeReferenceLines } from '../shared/referenceLines';
 
 const useUtilityClasses = (ownerState: {
     classes?: LineBarComposedChartClasses;
@@ -109,33 +110,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     // animations outside of each shape to keep entry motion from replaying.
     const animatedBarsRef = useRef<Set<string>>(new Set());
 
-    type NormalizedReferenceLine = {
-        value: string | number;
-        label?: string;
-        style?: 'text' | 'chip';
-    };
-
-    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(xReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [xReferenceLinesProp]
-    );
-
-    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(yReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [yReferenceLinesProp]
-    );
+    const xReferenceLines = normalizeReferenceLines(xReferenceLinesProp);
+    const yReferenceLines = normalizeReferenceLines(yReferenceLinesProp);
 
     const resolvedThresholds = React.useMemo(() => {
         if (thresholdsProp && thresholdsProp.length > 0) {
