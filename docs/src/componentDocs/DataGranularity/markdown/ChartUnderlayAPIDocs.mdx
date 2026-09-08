@@ -1,3 +1,13 @@
-# DataManipulation
+## Chart Underlay
 
-The `DataManipulation` component is used to display a line chart with customizable data, legends, tooltips, and granularity options.
+The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
+
+| Prop Name     | Description                                          | Type                           | Required | Default           |
+|---------------|-----------------------------------------------------|--------------------------------|----------|-------------------|
+| `orientation` | The direction of the threshold bands.               | `'horizontal'` \| `'vertical'` | Yes      |                   |
+| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
+| `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
+| `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
+| `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
+| `chartType`   | The type of chart the underlay is used with. When `'bar'`, uses a different color scheme and icon defaults for horizontal bar charts. | `'bar'` | No | |
+| `categories`  | The categories of the chart's x-axis, used to align the underlay zones with the chart's categories. | `Array<number \| string>` | No | |

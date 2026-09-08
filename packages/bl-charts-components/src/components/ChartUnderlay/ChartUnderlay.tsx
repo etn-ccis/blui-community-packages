@@ -24,7 +24,7 @@ export type ChartUnderlayProps = {
     upperIcon?: JSX.Element;
 
     // The type of chart that the underlay is being used with. If 'bar' is specified, the underlay will use a different color scheme and icon defaults for horizontal bar charts.
-    chartType?: 'bar' | 'line';
+    chartType?: 'bar';
 
     // The categories of the chart's x-axis, if applicable. Used to align the underlay zones with the chart's categories.
     categories?: Array<number | string>;
