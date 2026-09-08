@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import DataArrayIcon from "@mui/icons-material/DataArray";
 import {
   InputConfig,
   PreviewComponent,
@@ -315,41 +314,12 @@ const inputConfig: InputConfig = [
     category: "Other Configuration",
   },
   {
-    id: "emptyStateVariant",
-    type: "select",
-    typeLabel: `'default', 'custom-content', 'custom-props'`,
-    description: "Empty-state customization",
-    required: false,
-    options: [
-      { label: "default", value: "default" },
-      { label: "custom-content", value: "custom-content" },
-      { label: "custom-props", value: "custom-props" },
-    ],
-    initialValue: "default",
-    defaultValue: "default",
-    category: "Other Configuration",
-  },
-  {
-    id: "classesPreset",
-    type: "select",
-    typeLabel: `'default', 'custom'`,
-    description: "Preset CSS class overrides",
-    required: false,
-    options: [
-      { label: "default", value: "default" },
-      { label: "custom", value: "custom" },
-    ],
-    initialValue: "default",
-    defaultValue: "default",
-    category: "Other Configuration",
-  },
-  {
     id: "color",
     type: "string",
     typeLabel: "string",
     description: "Base cell color override; leave blank to use the theme color",
     required: false,
-    category: "Other Configuration",
+    category: "Optional Props",
   },
   {
     id: "showEmptyState",
@@ -360,7 +330,7 @@ const inputConfig: InputConfig = [
       "Toggle to show the chart with empty data (for testing empty state)",
     required: false,
     defaultValue: false,
-    category: "Other Configuration",
+    category: "Optional Props",
   },
 ];
 
@@ -368,6 +338,7 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
   const typedData = data as Record<string, unknown>;
   const {
     showEmptyState,
+    tooltip,
     color,
     bucketCount: bucketCountInput,
     ariaLabel,
@@ -379,7 +350,6 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     legendLabels,
     valueRangePreset,
     valueFormatterPreset,
-    emptyStateVariant,
     classesPreset,
     ...rest
   } = typedData;
@@ -417,7 +387,6 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     typeof tooltipValueLabel === "string" && tooltipValueLabel.trim()
       ? tooltipValueLabel
       : "Power";
-  const tooltipEnabled = rest.tooltip !== false;
   const resolvedTooltipFormatter =
     tooltipFormatterPreset === "compact"
       ? ({
@@ -432,24 +401,10 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     classesPreset === "custom"
       ? { root: "playground-heatmap", chartContainer: "playground-heatmap-chart" }
       : undefined;
-  const resolvedEmptyContent =
-    emptyStateVariant === "custom-content" ? (
-      <Box sx={{ textAlign: "center", p: 2 }}>
-        <strong>No readings</strong>
-        <Box component="div" sx={{ color: "text.secondary" }}>
-          Select another range.
-        </Box>
-      </Box>
-    ) : undefined;
-  const resolvedEmptyProps =
-    emptyStateVariant === "custom-props"
-      ? {
-          title: "No demand readings",
-          description: "Select another range.",
-          icon: <DataArrayIcon />,
-        }
-      : undefined;
-
+  const tooltipProps =
+    tooltip === false
+      ? { tooltip: false as const }
+      : { tooltip: true as const, tooltipValueLabel: resolvedTooltipValueLabel };
   return (
     <Box sx={{ alignItems: "center", mx: 4, mt: 4, maxWidth: "100%" }}>
       <BarColumnHeatmapChart
@@ -464,14 +419,13 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         thresholds={thresholds}
         valueFormatter={resolvedValueFormatter}
         tooltipFormatter={resolvedTooltipFormatter}
-        tooltip={tooltipEnabled}
-        tooltipValueLabel={resolvedTooltipValueLabel}
-        emptyStateContent={resolvedEmptyContent}
-        emptyStateProps={resolvedEmptyProps}
+        {...tooltipProps}
         classes={resolvedClasses}
         color={resolvedColor}
         ariaLabel={typeof ariaLabel === "string" ? ariaLabel : undefined}
-        {...(removeEmptyProps(rest) as Partial<BarColumnHeatmapChartProps>)}
+        {...(removeEmptyProps(rest) as Partial<
+          Omit<BarColumnHeatmapChartProps, "tooltip" | "tooltipValueLabel" | "ref">
+        >)}
       />
     </Box>
   );
@@ -500,7 +454,6 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "legendLabels",
         "valueRangePreset",
         "valueFormatterPreset",
-        "emptyStateVariant",
         "classesPreset",
       ],
     })}

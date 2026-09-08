@@ -12,6 +12,7 @@ import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { BarColumnHeatmapChart } from '../core/BarColumnHeatmapChart/BarColumnHeatmapChart';
 import type { BarColumnHeatmapDataPoint } from '../core/BarColumnHeatmapChart/types';
+import { Description } from '@mui/icons-material';
 import {
     buildHeatmapVisualMap,
     clampGradientBarWidth,
@@ -20,6 +21,7 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     isHexColor,
+    normalizeHeatmapBucketCount,
     withAlpha,
 } from '../core/shared/heatmap';
 
@@ -158,11 +160,16 @@ describe('BarColumnHeatmapChart', () => {
         expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 
-    it('renders custom empty-state content', () => {
+    it('renders custom empty-state props', () => {
         wrap(
-            <BarColumnHeatmapChart data={[]} tooltipValueLabel="Power" emptyStateContent={<span>Nothing here</span>} />
+            <BarColumnHeatmapChart
+                data={[]}
+                tooltipValueLabel="Power"
+                emptyStateProps={{ title: 'Custom Title', description: 'Custom description', icon: <Description /> }}
+            />
         );
-        expect(screen.getByText('Nothing here')).toBeInTheDocument();
+        expect(screen.getByText('Custom Title')).toBeInTheDocument();
+        expect(screen.getByText('Custom description')).toBeInTheDocument();
     });
 });
 
@@ -192,6 +199,14 @@ describe('shared heatmap helpers', () => {
         expect(clampGradientBarWidth(3)).toBe(8);
         expect(clampGradientBarWidth(30)).toBe(24);
         expect(clampGradientBarWidth(14)).toBe(16);
+    });
+
+    it('falls back to four buckets for invalid bucket counts', () => {
+        expect(normalizeHeatmapBucketCount(-4)).toBe(4);
+        expect(normalizeHeatmapBucketCount(0)).toBe(4);
+        expect(normalizeHeatmapBucketCount(Number.NaN)).toBe(4);
+        expect(normalizeHeatmapBucketCount(Number.POSITIVE_INFINITY)).toBe(4);
+        expect(normalizeHeatmapBucketCount(5.9)).toBe(5);
     });
 
     it('builds row-legend pieces (low → high) with default labels', () => {

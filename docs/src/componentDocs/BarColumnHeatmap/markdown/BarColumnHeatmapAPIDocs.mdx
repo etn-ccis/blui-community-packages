@@ -17,7 +17,7 @@
 | `xAxisLabelFormatter`  | Shorten x-axis label text without changing category identity (e.g. render `Tuesday` as `T`).                    | `(label: string, index: number) => string` | No     |                        |
 | `yAxisLabelFormatter`  | Custom y-axis label text. When omitted, a label with a space is split so the leading token is emphasized (`12` bold, `AM` light). | `(label: string, index: number) => string` | No |            |
 | `legendStyle`         | Legend presentation — a discrete `row` legend or a continuous `gradient` bar.                                  | `'row' \| 'gradient'`                     | No       | `'row'`                |
-| `bucketCount`         | Number of discrete buckets for the `row` legend. A `thresholds` array must contain exactly `bucketCount - 1` boundaries. | `number` | No | `4` |
+| `bucketCount`         | Number of discrete buckets for the `row` legend. Positive fractional values are rounded down; zero, negative, `NaN`, and infinite values fall back to default `4`. A `thresholds` array must contain exactly `bucketCount - 1` boundaries. | `number` | No | `4` |
 | `thresholds`          | Explicit interior bucket boundaries. For example, `bucketCount={4}` requires `[400, 800, 1200]`. When omitted, or when its length does not equal `bucketCount - 1`, the value range is divided evenly; supplied partial thresholds are not applied. | `number[]` | No | |
 | `legendLabels`        | Custom text for each `row` legend bucket, ordered highest → lowest. Provide one label per bucket; extra labels are ignored. | `string[]` | No | |
 | `color`               | Base cell color. Defaults to the theme's data-visualization blue (`#005EB8` light, `#2D71D2` dark).           | `string`                                  | No       |                        |
@@ -37,7 +37,7 @@
 | `valueFormatter`      | Custom formatter for numeric values. Defaults to `toLocaleString`.                                            | `(value: number) => string`              | No       |                        |
 | `height`              | Chart height in px. When omitted, the chart grows with the number of y-axis rows.                             | `number`                                  | No       |                        |
 | `width`               | Chart width. Defaults to `100%` of the container.                                                            | `number \| string`                        | No       | `'100%'`               |
-| `emptyStateContent`   | Content rendered in place of the chart when `data` is empty.                                                  | `React.ReactNode`                         | No       |                        |
+| `emptyStateProps`     | Props to customize the empty state. Overrides default title, description, and icon.                           | `EmptyStateProps`                         | No       |                        |
 | `ariaLabel`           | Accessible label for the chart.                                                                              | `string`                                  | No       | `'Bar column heatmap'` |
 | `classes`             | Override or extend the styles applied to inner elements. Keys: `root`, `chartContainer`, `emptyState`.        | `Partial<BarColumnHeatmapChartClasses>`   | No       |                        |
 

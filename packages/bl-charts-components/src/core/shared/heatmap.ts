@@ -1,4 +1,6 @@
+import { BLUIColors } from '@brightlayer-ui/colors';
 import type { VisualMapComponentOption } from 'echarts';
+import { dataVisLightPalette } from '../../tokens';
 
 /**
  * Shared heatmap utilities.
@@ -12,8 +14,8 @@ import type { VisualMapComponentOption } from 'echarts';
 
 /** Base cell color per color scheme (Figma "Data vis / Primary Blue"). */
 export const heatmapBaseColor = {
-    light: '#005EB8',
-    dark: '#2D71D2',
+    light: BLUIColors.blue[500],
+    dark: dataVisLightPalette.primaryBlue,
 } as const;
 
 /** Legend presentation for a heatmap. */
@@ -46,13 +48,17 @@ export const withAlpha = (hex: string, alpha: number): string => {
     return `rgba(${r}, ${g}, ${b}, ${clamped})`;
 };
 
+/** Normalize invalid bucket counts to the documented four-bucket default. */
+export const normalizeHeatmapBucketCount = (count: number): number =>
+    Number.isFinite(count) && count >= 1 ? Math.floor(count) : 4;
+
 /**
  * Ordered bucket colors (lightest → darkest) for a discrete color scale.
  * Each bucket is the base color at an evenly-spaced opacity, matching the Figma
  * spec where the four legend swatches are the base blue at 25/50/75/100%.
  */
 export const getHeatmapBucketColors = (baseColor: string, count: number): string[] => {
-    const safeCount = Math.max(1, Math.floor(count));
+    const safeCount = normalizeHeatmapBucketCount(count);
     return Array.from({ length: safeCount }, (_, index) => withAlpha(baseColor, (index + 1) / safeCount));
 };
 
@@ -131,7 +137,7 @@ export const getHeatmapColorForValue = (value: number, config: HeatmapColorConfi
         return withAlpha(baseColor, HEATMAP_GRADIENT_MIN_ALPHA + (1 - HEATMAP_GRADIENT_MIN_ALPHA) * t);
     }
 
-    const safeCount = Math.max(1, Math.floor(bucketCount));
+    const safeCount = normalizeHeatmapBucketCount(bucketCount);
     const bounds = [min, ...resolveBoundaries(min, max, safeCount, thresholds), max];
     const colors = getHeatmapBucketColors(baseColor, safeCount);
     let index = safeCount - 1;
@@ -260,7 +266,7 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
         } as VisualMapComponentOption;
     }
 
-    const safeCount = Math.max(1, Math.floor(bucketCount));
+    const safeCount = normalizeHeatmapBucketCount(bucketCount);
     const interior = resolveBoundaries(min, max, safeCount, thresholds);
     const bounds = [min, ...interior, max];
     const colors = getHeatmapBucketColors(baseColor, safeCount);

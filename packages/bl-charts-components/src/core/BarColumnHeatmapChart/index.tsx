@@ -1,3 +1,3 @@
 export * from './types';
 export * from './BarColumnHeatmapChartClasses';
-export { BarColumnHeatmapChart, default } from './BarColumnHeatmapChart';
+export { BarColumnHeatmapChart } from './BarColumnHeatmapChart';

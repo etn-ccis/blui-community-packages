@@ -1,3 +1,4 @@
+import { BoxProps } from '@mui/material';
 import type { HeatmapLegendStyle } from '../shared/heatmap';
 import type { BarColumnHeatmapChartClasses } from './BarColumnHeatmapChartClasses';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
@@ -69,7 +70,7 @@ type BarColumnHeatmapChartBaseProps = {
     yAxisLabelFormatter?: (label: string, index: number) => string;
     /** Legend presentation. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
-    /** Number of discrete buckets for the `row` legend. Default: `4`. */
+    /** Number of discrete buckets for the `row` legend. Invalid values fall back to `4`. */
     bucketCount?: number;
     /**
      * Explicit interior bucket boundaries for the `row` legend
@@ -115,13 +116,11 @@ type BarColumnHeatmapChartBaseProps = {
     height?: number;
     /** Chart width. Defaults to `100%` of the container. */
     width?: number | string;
-    /** Content rendered in place of the chart when `data` is empty. */
-    emptyStateContent?: React.ReactNode;
     /** Accessible label for the chart. Default: `'Bar column heatmap'`. */
     ariaLabel?: string;
     /** Override or extend the styles applied to inner elements. */
     classes?: Partial<BarColumnHeatmapChartClasses>;
-    // Empty state message to display when there is no data
+    /** Props to customize the empty state. Overrides default title, description, and icon. */
     emptyStateProps?: EmptyStateProps;
 };
 
@@ -130,6 +129,7 @@ type BarColumnHeatmapChartBaseProps = {
  * can be shown, but is unnecessary when tooltip rendering is explicitly disabled.
  */
 export type BarColumnHeatmapChartProps = BarColumnHeatmapChartBaseProps &
+    BoxProps &
     (
         | {
               /** Show a tooltip on hover. Default: `true`. */

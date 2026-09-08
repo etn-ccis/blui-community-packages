@@ -8,7 +8,7 @@ import type {
     CustomSeriesRenderItemParams,
     CustomSeriesRenderItemReturn,
 } from 'echarts';
-import { chartMotion } from '../../tokens';
+import { chartMotion, chartUILight, chartUIDark } from '../../tokens';
 import {
     buildHeatmapVisualMap,
     clampGradientBarWidth,
@@ -102,7 +102,6 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         valueFormatter,
         height,
         width = '100%',
-        emptyStateContent,
         ariaLabel = 'Bar column heatmap',
         classes: classesProp,
         emptyStateProps,
@@ -122,11 +121,12 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             : isDark
               ? heatmapBaseColor.dark
               : heatmapBaseColor.light;
-    const labelColor = isDark ? '#A1A7AA' : '#424E54';
-    const legendTextColor = isDark ? '#A1A7AA' : '#353C44';
-    const tooltipBg = isDark ? '#1D2529' : '#FFFFFF';
-    const tooltipTextColor = isDark ? '#F2F2F3' : '#424E54';
-    const tooltipBorder = isDark ? 'rgba(161, 167, 170, 0.24)' : 'rgba(66, 78, 84, 0.12)';
+    const chartUIColors = isDark ? chartUIDark : chartUILight;
+    const labelColor = chartUIColors.labelColor;
+    const legendTextColor = chartUIColors.legendTextColor;
+    const tooltipBg = chartUIColors.tooltipBg;
+    const tooltipTextColor = chartUIColors.tooltipText;
+    const tooltipBorder = chartUIColors.tooltipBorder;
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans, sans-serif';
 
     const isEmpty = !data || data.length === 0;
@@ -450,14 +450,12 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                     justifyContent: 'center',
                 }}
             >
-                {emptyStateContent ?? (
-                    <EmptyState
-                        title={'No Data Available'}
-                        description="There is no data to display for this chart."
-                        icon={<Description />}
-                        {...emptyStateProps}
-                    />
-                )}
+                <EmptyState
+                    title={'No Data Available'}
+                    description="There is no data to display for this chart."
+                    icon={<Description />}
+                    {...emptyStateProps}
+                />
             </Box>
         );
     }
@@ -476,5 +474,3 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 });
 
 BarColumnHeatmapChart.displayName = 'BarColumnHeatmapChart';
-
-export default BarColumnHeatmapChart;
