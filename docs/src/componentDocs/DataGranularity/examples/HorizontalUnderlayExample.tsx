@@ -13,11 +13,9 @@ const monthlyData = [
 export const HorizontalUnderlayExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
-      size="large"
       type="standard"
       data={monthlyData}
       xAxisKey="name"
-      chartWidth={900}
       tooltipType="multiple"
       yAxisUnit="kW"
       gridLineCount={7}
