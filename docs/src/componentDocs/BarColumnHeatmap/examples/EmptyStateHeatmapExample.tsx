@@ -10,10 +10,6 @@ const codeSnippet = `<BarColumnHeatmapChart
     width={620}
     height={300}
     tooltipValueLabel="Power"
-    emptyStateProps={{
-        title: "No demand readings",
-        description: "Select another date range to view heatmap data."
-    }}
 />`;
 
 export const EmptyStateHeatmapExample = (): JSX.Element => (
@@ -24,10 +20,6 @@ export const EmptyStateHeatmapExample = (): JSX.Element => (
         width={620}
         height={300}
         tooltipValueLabel="Power"
-        emptyStateProps={{
-          title: "No demand readings",
-          description: "Select another date range to view heatmap data."
-        }}
       />
     </ExampleShowcase>
     <CodeBlock code={codeSnippet} language="jsx" />
