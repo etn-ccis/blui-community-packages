@@ -29,7 +29,7 @@ export const HorizontalUnderlayExample = (): JSX.Element => (
         { dataKey: "Legend 2" },
         { dataKey: "Legend 3" },
       ]}
-      underlay={<ChartUnderlay orientation={"horizontal"} thresholds={[60, 120]} chartType="line" />}
+      underlay={<ChartUnderlay orientation={"horizontal"} thresholds={[60, 120]} />}
     />
   </ExampleShowcase>
 );
