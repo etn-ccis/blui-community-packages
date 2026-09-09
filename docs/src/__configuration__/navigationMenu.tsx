@@ -245,27 +245,27 @@ export const pageDefinitions: RouteConfig[] = [
                       },
                     ],
                   },
+                ],
+              },
+              {
+                title: "Chart Underlay",
+                path: "chartunderlay/",
+                element: <ComponentPreviewPage title={"Chart Underlay"} />,
+                children: [
                   {
-                    title: "Chart Underlay",
-                    path: "chartunderlay/",
-                    element: <ComponentPreviewPage title={"Chart Underlay"} />,
-                    children: [
-                      {
-                        title: "examples",
-                        path: "examples",
-                        element: <ChartUnderlayExamples />,
-                      },
-                      {
-                        title: "API Docs",
-                        path: "api-docs",
-                        element: <ChartUnderlayAPIDocs />,
-                      },
-                      {
-                        title: "playground",
-                        path: "playground",
-                        element: <ChartUnderlayPlayground />,
-                      },
-                    ],
+                    title: "examples",
+                    path: "examples",
+                    element: <ChartUnderlayExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <ChartUnderlayAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <ChartUnderlayPlayground />,
                   },
                 ],
               },
