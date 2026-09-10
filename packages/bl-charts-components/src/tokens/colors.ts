@@ -84,7 +84,43 @@ export const dataVisDarkColors = [
     dataVisDarkPalette.sage,
 ] as const;
 
+/**
+ * Chart UI - Semantic Colors (Light Theme)
+ * Used for chart chrome/infrastructure (axis labels, tooltips, legends, borders)
+ */
+export const chartUILight = {
+    /** Axis and legend label text */
+    labelColor: '#424E54',
+    /** Legend bucket text */
+    legendTextColor: '#353C44',
+    /** Tooltip background */
+    tooltipBg: '#FFFFFF',
+    /** Tooltip text */
+    tooltipText: '#424E54',
+    /** Tooltip border */
+    tooltipBorder: 'rgba(66, 78, 84, 0.12)',
+} as const;
+
+/**
+ * Chart UI - Semantic Colors (Dark Theme)
+ * Used for chart chrome/infrastructure (axis labels, tooltips, legends, borders)
+ */
+export const chartUIDark = {
+    /** Axis and legend label text */
+    labelColor: '#E8EAEA',
+    /** Legend bucket text */
+    legendTextColor: '#E8EAEA',
+    /** Tooltip background */
+    tooltipBg: '#1D2529',
+    /** Tooltip text */
+    tooltipText: '#F2F2F3',
+    /** Tooltip border */
+    tooltipBorder: 'rgba(161, 167, 170, 0.24)',
+} as const;
+
 /** Type definitions */
 export type DataVisLightPalette = typeof dataVisLightPalette;
 export type DataVisDarkPalette = typeof dataVisDarkPalette;
 export type DataVisUnderlay = typeof dataVisUnderlay;
+export type ChartUILight = typeof chartUILight;
+export type ChartUIDark = typeof chartUIDark;

@@ -1,5 +1,7 @@
+export * from './shared';
 export * from './LineChart';
 export * from './BarChart';
+export * from './BarColumnHeatmapChart';
 export * from './LineBarComposedChart';
 export * from './PieChart';
 export * from './GaugeChart';
