@@ -58,15 +58,9 @@ type BarColumnHeatmapChartBaseProps = {
      * axis shows `T`). Defaults to `xAxisLabels`.
      */
     xAxisTooltipLabels?: Array<string | number>;
-    /**
-     * Shorten x-axis label text without changing the underlying category identity
-     * (e.g. render `Tuesday` as `T`). Receives the label and its index.
-     */
+    /** Custom formatter function for x-axis labels. */
     xAxisLabelFormatter?: (label: string, index: number) => string;
-    /**
-     * Custom y-axis label text. When omitted, a label containing a space is split
-     * so the leading token is emphasized (e.g. `12` bold, `AM` light).
-     */
+    /** Custom formatter function for y-axis labels. */
     yAxisLabelFormatter?: (label: string, index: number) => string;
     /** Legend presentation. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;

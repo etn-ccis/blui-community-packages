@@ -36,7 +36,7 @@ export const BarColumnHeatmapExamples = ({ section }) => {
       <p>The example starts with a two-dimensional <code>values</code> matrix. The outer <code>flatMap</code> iterates over each y-axis row, and the inner <code>map</code> iterates over each x-axis column. The indexes connect the matrix value to its coordinates: <code>values[yIndex][xIndex]</code> becomes one flattened cell with <code>x</code>, <code>y</code>, and <code>value</code>. This is the same pattern used by the full day-and-hour dataset. The same approach works for months on the x-axis and years on the y-axis.</p>
 
       <h2 id="Basic_Heatmap">Basic Heatmap</h2>
-      <p>Provide a flat array of cells with <code>x</code>, <code>y</code>, and numeric <code>value</code> properties. Use <code>xAxisLabels</code> and <code>yAxisLabels</code> to control category order, and <code>xAxisLabelFormatter</code> to shorten labels without changing the category used by data or tooltips. Provide either <code>legendCount</code> or <code>legendBoundaries</code> to configure the legend scale.</p>
+      <p>Provide a flat array of cells with <code>x</code>, <code>y</code>, and numeric <code>value</code> properties. Use <code>xAxisLabels</code> and <code>yAxisLabels</code> to control category order, and <code>xAxisLabelFormatter</code> to customize displayed labels without changing the category used by data or tooltips. Provide either <code>legendCount</code> or <code>legendBoundaries</code> to configure the legend scale.</p>
       <BarColumnHeatmapExample />
 
       <h2 id="Legend_Boundaries_And_Segments">Legend Boundaries and Segments</h2>
