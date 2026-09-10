@@ -2184,6 +2184,7 @@ __metadata:
     "@types/react": 19.2.17
     "@typescript-eslint/eslint-plugin": ^8.61.0
     "@typescript-eslint/parser": ^8.61.0
+    echarts: ^6.1.0
     eslint: ^9.13.0
     eslint-plugin-jest-dom: ^5.5.0
     eslint-plugin-testing-library: ^7.16.2
@@ -2191,6 +2192,7 @@ __metadata:
     jest-environment-jsdom: ^30.4.1
     prettier: ^3.8.4
     react: 19.2.7
+    react-echarts-library: ^1.4.0
     recharts: ^3.8.1
     ts-jest: ^29.4.11
     typescript: ^6.0.3
@@ -2198,8 +2200,10 @@ __metadata:
     "@brightlayer-ui/react-components": ^8.0.4
     "@mui/icons-material": ^9.1.0
     "@mui/material": ^9.1.0
+    echarts: ^6.1.0
     react: ^19.0.0
     react-dom: ^19.0.0
+    react-echarts-library: ^1.4.0
     recharts: ^3.8.1
   languageName: unknown
   linkType: soft
@@ -9438,6 +9442,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": ^7.15.0
     "@typescript-eslint/parser": ^7.15.0
     "@vitejs/plugin-react": ^6.0.3
+    echarts: ^6.1.0
     eslint: ^9.19.0
     eslint-plugin-react-hooks: ^4.6.2
     eslint-plugin-react-refresh: ^0.4.7
@@ -9448,6 +9453,7 @@ __metadata:
     react-app-polyfill: ^3.0.0
     react-countup: ^6.5.3
     react-dom: ^19.0.0
+    react-echarts-library: ^1.4.0
     react-ga4: ^2.1.0
     react-redux: ^9.1.2
     react-router-dom: 6.11.2
@@ -10374,6 +10380,16 @@ __metadata:
   version: 0.2.0
   resolution: "eastasianwidth@npm:0.2.0"
   checksum: 7d00d7cd8e49b9afa762a813faac332dee781932d6f2c848dc348939c4253f1d4564341b7af1d041853bc3f32c2ef141b58e0a4d9862c17a7f08f68df1e0f1ed
+  languageName: node
+  linkType: hard
+
+"echarts@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "echarts@npm:6.1.0"
+  dependencies:
+    tslib: 2.3.0
+    zrender: 6.1.0
+  checksum: c9a3bd18c822bf5d0c0e4cc69382eb449c64dc1d6c52522b06869b240d97182d811017fca7b178929071d57a42ea76d1951f449eed161976d9407abb52504232
   languageName: node
   linkType: hard
 
@@ -17682,6 +17698,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-echarts-library@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "react-echarts-library@npm:1.4.0"
+  dependencies:
+    fast-deep-equal: ^3.1.3
+  peerDependencies:
+    echarts: ^5.4.0 || ^6.0.0
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 92bc34ed9bb4696d404168575cbe2e61a282f504db57dfbc4155505a2797115f58cec8ae9446b1ded51751817d94e96c8ddce1de07d1734b0fad788bfcbee3ba
+  languageName: node
+  linkType: hard
+
 "react-element-to-jsx-string@npm:^15.0.0":
   version: 15.0.0
   resolution: "react-element-to-jsx-string@npm:15.0.0"
@@ -19988,6 +20017,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tslib@npm:2.3.0":
+  version: 2.3.0
+  resolution: "tslib@npm:2.3.0"
+  checksum: 8869694c26e4a7b56d449662fd54a4f9ba872c889d991202c74462bd99f10e61d5bd63199566c4284c0f742277736292a969642cc7b590f98727a7cae9529122
+  languageName: node
+  linkType: hard
+
 "tslib@npm:^1.13.0, tslib@npm:^1.8.1":
   version: 1.14.1
   resolution: "tslib@npm:1.14.1"
@@ -21684,6 +21720,15 @@ __metadata:
   version: 3.25.58
   resolution: "zod@npm:3.25.58"
   checksum: c81143cb96a3bab0035e387bbde11fa21963c61d3e9ae48b0a7a30232d4b15a23cdcf4cd6009b1c9de989f431c2a82066f5cbdcb79315ea9ebf1c6efc050aac1
+  languageName: node
+  linkType: hard
+
+"zrender@npm:6.1.0":
+  version: 6.1.0
+  resolution: "zrender@npm:6.1.0"
+  dependencies:
+    tslib: 2.3.0
+  checksum: e02956ab1e4b66d64952f9c6f23f917ad8856eff292714f6b943759526c290356d285556e177977136b8f1097d01600aab6727fa6c0ad61f7093d0fb28eb3920
   languageName: node
   linkType: hard
 

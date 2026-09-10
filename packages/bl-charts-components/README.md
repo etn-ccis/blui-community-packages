@@ -24,13 +24,15 @@ This package relies on the following peer dependencies. Make sure they are insta
 | `react`                          | `^19.0.0`  |
 | `react-dom`                      | `^19.0.0`  |
 | `recharts`                       | `^3.8.1`   |
+| `echarts`                       | `^6.1.0`   |
+| `react-echarts-library`          | `^1.4.0`   |
 
 You can install them all at once by running:
 
 ```bash
-npm install @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts
+npm install @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts echarts react-echarts-library
 # or with yarn
-yarn add @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts
+yarn add @brightlayer-ui/react-components @mui/icons-material @mui/material react react-dom recharts echarts react-echarts-library
 ```
 
 ## Using the Components

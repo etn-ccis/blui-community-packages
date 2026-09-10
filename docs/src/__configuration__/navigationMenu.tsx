@@ -41,6 +41,9 @@ import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularit
 import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
 import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
 import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram/playground";
+import BarColumnHeatmapExamples from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapExamples.mdx";
+import BarColumnHeatmapAPIDocs from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapAPIDocs.mdx";
+import { BarColumnHeatmapPlayground } from "../componentDocs/BarColumnHeatmap/playground";
 import ChartUnderlayExamples from "../componentDocs/DataGranularity/markdown/ChartUnderlayExamples.mdx";
 import { ChartUnderlayPlayground } from "../componentDocs/DataGranularity/playground/ChartUnderlayPlayground";
 import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/ChartUnderlayAPIDocs.mdx";
@@ -128,28 +131,6 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Combo Charts",
-            path: "combo-charts/",
-            element: <ComponentPreviewPage title={"Combo Charts"} />,
-            children: [
-              {
-                title: "examples",
-                path: "examples",
-                element: <LineBarComposedChartExamples />,
-              },
-              {
-                title: "API Docs",
-                path: "api-docs",
-                element: <LineBarComposedChartAPIDocs />,
-              },
-              {
-                title: "playground",
-                path: "playground",
-                element: <LineBarComposedChartPlaygroundComponent />,
-              },
-            ],
-          },
-          {
             title: "Pie Charts",
             path: "pie-charts/",
             element: <ComponentPreviewPage title={"Pie Chart"} />,
@@ -212,6 +193,50 @@ export const pageDefinitions: RouteConfig[] = [
                 title: "playground",
                 path: "playground",
                 element: <SankeyDiagramPlaygroundComponent />,
+              },
+            ],
+          },
+          {
+            title: "Bar Column Heatmap",
+            path: "bar-column-heatmap/",
+            element: <ComponentPreviewPage title={"Bar Column Heatmap"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <BarColumnHeatmapExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <BarColumnHeatmapAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <BarColumnHeatmapPlayground />,
+              },
+            ],
+          },
+          {
+            title: "Combo Charts",
+            path: "combo-charts/",
+            element: <ComponentPreviewPage title={"Combo Charts"} />,
+            children: [
+              {
+                title: "examples",
+                path: "examples",
+                element: <LineBarComposedChartExamples />,
+              },
+              {
+                title: "API Docs",
+                path: "api-docs",
+                element: <LineBarComposedChartAPIDocs />,
+              },
+              {
+                title: "playground",
+                path: "playground",
+                element: <LineBarComposedChartPlaygroundComponent />,
               },
             ],
           },
