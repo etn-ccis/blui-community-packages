@@ -37,7 +37,7 @@ export type ChartUnderlayProps = {
     categories?: Array<number | string>;
 
     // The thresholds with optional icons for each zone
-    thresholdsWithIcons: threshold[];
+    thresholdsWithIcons?: threshold[];
 };
 
 // Builds the small icon shown in a zone's top-left corner
@@ -160,7 +160,6 @@ const refAreaIcon =
 //         </>
 //     );
 // };
-
 
 // Renders ReferenceArea zones dynamically from the thresholdsWithIcons prop. Entries are
 // sorted by value, and each entry colors/icons the zone from its value down to the previous
@@ -587,10 +586,6 @@ export const renderChartUnderlay = ({
     categories,
     thresholdsWithIcons,
 }: ChartUnderlayProps): JSX.Element => {
-    // if (thresholdsWithIcons && thresholdsWithIcons.length > 0) {
-    //     return renderRefAreas({ orientation, thresholdsWithIcons });
-    // }
-
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
@@ -616,7 +611,11 @@ export const renderChartUnderlay = ({
     //     upperIcon,
     // });
 
-    return renderRefAreas({ orientation, thresholdsWithIcons });
+    if (thresholdsWithIcons && thresholdsWithIcons.length > 0) {
+        return renderRefAreas({ orientation, thresholdsWithIcons });
+    }
+
+    return <></>;
 };
 
 // Declarative configuration element for generic charts
