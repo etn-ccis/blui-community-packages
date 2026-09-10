@@ -48,22 +48,122 @@ export const withAlpha = (hex: string, alpha: number): string => {
     return `rgba(${r}, ${g}, ${b}, ${clamped})`;
 };
 
-/** Normalize invalid bucket counts to the documented four-bucket default. */
-export const normalizeHeatmapBucketCount = (count: number): number =>
-    Number.isFinite(count) && count >= 1 ? Math.floor(count) : 4;
+/** Parse a hex or `rgba()`/`rgb()` string into its channels. Falls back to opaque black. */
+const parseColor = (color: string): { r: number; g: number; b: number; a: number } => {
+    const trimmed = color.trim();
+    if (isHexColor(trimmed)) return { ...hexToRgb(trimmed), a: 1 };
+    const match = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(trimmed);
+    if (!match) return { r: 0, g: 0, b: 0, a: 1 };
+    return {
+        r: Number(match[1]),
+        g: Number(match[2]),
+        b: Number(match[3]),
+        a: match[4] === undefined ? 1 : Number(match[4]),
+    };
+};
+
+/** Blend two colors (including their alpha channels) at position `t` (0–1). */
+const mixColors = (from: string, to: string, t: number): string => {
+    const a = parseColor(from);
+    const b = parseColor(to);
+    const ratio = Math.min(1, Math.max(0, t));
+    const channel = (start: number, end: number): number => Math.round(start + (end - start) * ratio);
+    const alpha = Math.round((a.a + (b.a - a.a) * ratio) * 1000) / 1000;
+    return `rgba(${channel(a.r, b.r)}, ${channel(a.g, b.g)}, ${channel(a.b, b.b)}, ${alpha})`;
+};
+
+/** Sample an evenly-spaced list of color stops at position `t` (0–1). */
+const sampleStops = (stops: string[], t: number): string => {
+    if (stops.length === 0) return 'rgba(0, 0, 0, 1)';
+    if (stops.length === 1) return stops[0];
+    const scaled = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+    const lower = Math.floor(scaled);
+    const upper = Math.min(stops.length - 1, lower + 1);
+    return mixColors(stops[lower], stops[upper], scaled - lower);
+};
+
+/** Normalize invalid bucket counts to one bucket (no intensity levels). */
+export const normalizeHeatmapBucketCount = (count?: number): number =>
+    typeof count === 'number' && Number.isFinite(count) && count >= 1 ? Math.floor(count) : 1;
+
+/** A per-bucket color and/or opacity override. */
+export type HeatmapBucketColor = {
+    /** Bucket color as a three- or six-digit hex value. Defaults to the chart's base color. */
+    color?: string;
+    /** Bucket opacity between `0` and `1`. */
+    opacity?: number;
+};
+
+/**
+ * Sparse per-bucket color overrides, ordered highest → lowest bucket.
+ *
+ * Each entry may be a hex string (shorthand for `{ color }`) or a
+ * `{ color, opacity }` object. Use `null`/`undefined` to leave a bucket at its
+ * default so a single bucket can be recolored without restating the others.
+ */
+export type HeatmapBucketColors = Array<HeatmapBucketColor | string | null | undefined>;
+
+/** Return whether any bucket override is actually set. */
+export const hasHeatmapBucketColors = (bucketColors?: HeatmapBucketColors): boolean =>
+    Boolean(bucketColors?.some((entry) => entry !== null && entry !== undefined));
 
 /**
  * Ordered bucket colors (lightest → darkest) for a discrete color scale.
  * Each bucket is the base color at an evenly-spaced opacity, matching the Figma
  * spec where the four legend swatches are the base blue at 25/50/75/100%.
+ *
+ * When `bucketColors` overrides are supplied, each listed bucket uses its own
+ * color and opacity instead. A bucket given an explicit color defaults to full
+ * opacity (so the authored color reads as-is), while an override that only sets
+ * `opacity` keeps the base color at that opacity.
  */
-export const getHeatmapBucketColors = (baseColor: string, count: number): string[] => {
+export const getHeatmapBucketColors = (
+    baseColor: string,
+    count: number,
+    bucketColors?: HeatmapBucketColors
+): string[] => {
     const safeCount = normalizeHeatmapBucketCount(count);
-    return Array.from({ length: safeCount }, (_, index) => withAlpha(baseColor, (index + 1) / safeCount));
+    return Array.from({ length: safeCount }, (_, index) => {
+        const defaultOpacity = (index + 1) / safeCount;
+        const override = bucketColors?.[safeCount - 1 - index];
+        if (override === null || override === undefined) return withAlpha(baseColor, defaultOpacity);
+        const { color, opacity } = typeof override === 'string' ? { color: override, opacity: undefined } : override;
+        const resolvedColor = color && isHexColor(color) ? color : baseColor;
+        const fallbackOpacity = color ? 1 : defaultOpacity;
+        const resolvedOpacity = typeof opacity === 'number' && Number.isFinite(opacity) ? opacity : fallbackOpacity;
+        return withAlpha(resolvedColor, resolvedOpacity);
+    });
 };
 
-/** Gradient color stops (lightest → darkest) for a continuous color scale. */
-export const getHeatmapGradientColors = (baseColor: string, stops = 5): string[] => {
+/** Options for {@link getHeatmapGradientColors}. */
+export type HeatmapGradientColorOptions = {
+    /** Per-bucket color overrides that the gradient should run through. */
+    bucketColors?: HeatmapBucketColors;
+    /** Number of buckets the overrides are indexed against. Invalid or omitted values resolve to one bucket. */
+    bucketCount?: number;
+};
+
+/**
+ * Gradient color stops (lightest → darkest) for a continuous color scale.
+ *
+ * By default the stops are the base color ramped from
+ * {@link HEATMAP_GRADIENT_MIN_ALPHA} to full opacity. When per-bucket overrides
+ * are supplied the stops become the resolved bucket colors, so the gradient bar
+ * blends through each bucket's custom color and opacity.
+ */
+export const getHeatmapGradientColors = (
+    baseColor: string,
+    stops = 5,
+    { bucketColors, bucketCount }: HeatmapGradientColorOptions = {}
+): string[] => {
+    const safeCount = normalizeHeatmapBucketCount(bucketCount);
+    if (hasHeatmapBucketColors(bucketColors)) {
+        const colors = getHeatmapBucketColors(baseColor, safeCount, bucketColors);
+        return colors.length === 1 ? [colors[0], colors[0]] : colors;
+    }
+    if (safeCount === 1) {
+        return [withAlpha(baseColor, 1), withAlpha(baseColor, 1)];
+    }
     const safeStops = Math.max(2, Math.floor(stops));
     return Array.from({ length: safeStops }, (_, index) => {
         const t = index / (safeStops - 1);
@@ -77,8 +177,6 @@ export type HeatmapValueFormatOptions = {
     unit?: string;
     /** When true, the unit is placed before the value (`kW 1,820`). */
     unitPrefix?: boolean;
-    /** Custom number formatter. Defaults to `toLocaleString('en-US')`. */
-    formatter?: (value: number) => string;
 };
 
 const defaultNumberFormat = (value: number): string =>
@@ -87,24 +185,33 @@ const defaultNumberFormat = (value: number): string =>
 /** Format a numeric value with an optional prefixed/suffixed unit. */
 export const formatHeatmapValue = (
     value: number,
-    { unit = '', unitPrefix = false, formatter }: HeatmapValueFormatOptions = {}
+    { unit = '', unitPrefix = false }: HeatmapValueFormatOptions = {}
 ): string => {
-    const formatted = (formatter ?? defaultNumberFormat)(value);
+    const formatted = defaultNumberFormat(value);
     if (!unit) return formatted;
     return unitPrefix ? `${unit} ${formatted}` : `${formatted} ${unit}`;
 };
 
 /**
- * Compute the interior boundaries used to split a value range into buckets.
- * Explicit thresholds are used only when they describe every interior bucket;
- * otherwise the range is divided evenly so every bucket has valid endpoints.
+ * Compute the bucket count and interior boundaries for a value range.
+ * Explicit bucket boundaries define the bucket count; otherwise bucketCount is used.
  */
-const resolveBoundaries = (min: number, max: number, count: number, thresholds?: number[]): number[] => {
-    if (thresholds && thresholds.length === count - 1 && thresholds.every(Number.isFinite)) {
-        return [...thresholds].sort((a, b) => a - b);
+const resolveBucketScale = (
+    min: number,
+    max: number,
+    bucketCount?: number,
+    bucketBoundaries?: number[]
+): { count: number; boundaries: number[] } => {
+    const boundaries = bucketBoundaries?.filter(Number.isFinite).sort((a, b) => a - b) ?? [];
+    if (boundaries.length > 0) {
+        return { count: boundaries.length + 1, boundaries };
     }
+    const count = normalizeHeatmapBucketCount(bucketCount);
     const step = (max - min) / count;
-    return Array.from({ length: count - 1 }, (_, index) => min + step * (index + 1));
+    return {
+        count,
+        boundaries: Array.from({ length: count - 1 }, (_, index) => min + step * (index + 1)),
+    };
 };
 
 /** Configuration for {@link getHeatmapColorForValue}. */
@@ -117,10 +224,12 @@ export type HeatmapColorConfig = {
     max: number;
     /** Base color the scale is derived from. */
     baseColor: string;
-    /** Number of discrete buckets for the `row` scale. */
-    bucketCount: number;
-    /** Explicit interior bucket boundaries (length `bucketCount - 1`). */
-    thresholds?: number[];
+    /** Number of discrete buckets for the `row` scale. Ignored when `bucketBoundaries` are provided. */
+    bucketCount?: number;
+    /** Explicit interior bucket boundaries; when provided these define the bucket count. */
+    bucketBoundaries?: number[];
+    /** Per-bucket color/opacity overrides, ordered highest → lowest. */
+    bucketColors?: HeatmapBucketColors;
 };
 
 /**
@@ -129,19 +238,23 @@ export type HeatmapColorConfig = {
  * interpolated opacity for the continuous `gradient` scale.
  */
 export const getHeatmapColorForValue = (value: number, config: HeatmapColorConfig): string => {
-    const { legendStyle, min, max, baseColor, bucketCount, thresholds } = config;
+    const { legendStyle, min, max, baseColor, bucketCount, bucketBoundaries, bucketColors } = config;
+    const { count, boundaries } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
 
     if (legendStyle === 'gradient') {
         const span = max - min;
         const t = span <= 0 ? 1 : Math.min(1, Math.max(0, (value - min) / span));
+        if (hasHeatmapBucketColors(bucketColors)) {
+            return sampleStops(getHeatmapBucketColors(baseColor, count, bucketColors), t);
+        }
+        if (count === 1) return withAlpha(baseColor, 1);
         return withAlpha(baseColor, HEATMAP_GRADIENT_MIN_ALPHA + (1 - HEATMAP_GRADIENT_MIN_ALPHA) * t);
     }
 
-    const safeCount = normalizeHeatmapBucketCount(bucketCount);
-    const bounds = [min, ...resolveBoundaries(min, max, safeCount, thresholds), max];
-    const colors = getHeatmapBucketColors(baseColor, safeCount);
-    let index = safeCount - 1;
-    for (let i = 1; i < safeCount; i += 1) {
+    const bounds = [min, ...boundaries, max];
+    const colors = getHeatmapBucketColors(baseColor, count, bucketColors);
+    let index = count - 1;
+    for (let i = 1; i < count; i += 1) {
         if (value < bounds[i]) {
             index = i - 1;
             break;
@@ -160,17 +273,19 @@ export type HeatmapVisualMapConfig = {
     max: number;
     /** Base color the scale is derived from. */
     baseColor: string;
-    /** Number of discrete buckets for the `row` legend. */
-    bucketCount: number;
-    /** Explicit interior bucket boundaries (length `bucketCount - 1`). */
-    thresholds?: number[];
+    /** Number of discrete buckets for the `row` legend. Ignored when `bucketBoundaries` are provided. */
+    bucketCount?: number;
+    /** Explicit interior bucket boundaries; when provided these define the bucket count. */
+    bucketBoundaries?: number[];
+    /** Per-bucket color/opacity overrides, ordered highest → lowest. */
+    bucketColors?: HeatmapBucketColors;
     /** Custom text for each `row` legend bucket, ordered highest → lowest. */
     legendLabels?: string[];
     /** Text color for legend labels. */
     textColor: string;
     /** Font family for legend labels. */
     fontFamily: string;
-    /** How legend values are formatted (unit, prefix, custom formatter). */
+    /** How legend values are formatted (unit and prefix). */
     valueFormat?: HeatmapValueFormatOptions;
     /** Gradient bar thickness in px (clamped 8–24, multiple of 4). */
     gradientBarWidth?: number;
@@ -202,10 +317,10 @@ const buildBucketLabel = (
     format: HeatmapValueFormatOptions
 ): string => {
     const unit = format.unit ?? '';
-    const num = (value: number): string => {
-        if (format.formatter) return format.formatter(value);
-        return String(Math.round(value));
-    };
+    const num = (value: number): string => String(Math.round(value));
+    if (count === 1) {
+        return `${num(bounds[0])}-${num(bounds[1])}${unit}`;
+    }
     const lower = num(bounds[index]);
     const upper = num(bounds[index + 1]);
     if (index === 0) return format.unitPrefix ? `<${unit}${upper}` : `<${upper}${unit}`;
@@ -228,7 +343,8 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
         max,
         baseColor,
         bucketCount,
-        thresholds,
+        bucketBoundaries,
+        bucketColors,
         legendLabels,
         textColor,
         fontFamily,
@@ -243,6 +359,8 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
     } = config;
 
     const textStyle = { color: textColor, fontFamily, fontSize: 14 };
+
+    const { count, boundaries } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
 
     if (legendStyle === 'gradient') {
         return {
@@ -259,27 +377,28 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
             top: 'middle',
             itemWidth: clampGradientBarWidth(gradientBarWidth),
             itemHeight: gradientBarHeight,
-            inRange: { color: getHeatmapGradientColors(baseColor) },
+            inRange: { color: getHeatmapGradientColors(baseColor, 5, { bucketColors, bucketCount: count }) },
             text: [formatHeatmapValue(max, valueFormat), formatHeatmapValue(min, valueFormat)],
             textGap: 8,
             textStyle,
         } as VisualMapComponentOption;
     }
 
-    const safeCount = normalizeHeatmapBucketCount(bucketCount);
-    const interior = resolveBoundaries(min, max, safeCount, thresholds);
-    const bounds = [min, ...interior, max];
-    const colors = getHeatmapBucketColors(baseColor, safeCount);
+    const bounds = [min, ...boundaries, max];
+    const colors = getHeatmapBucketColors(baseColor, count, bucketColors);
 
     // Pieces are built low → high; `inverse: true` renders them high → low so the
     // darkest (highest) bucket appears first in the row, matching the Figma legend.
     const pieces = colors.map((color, index) => {
-        const label = legendLabels ? undefined : buildBucketLabel(index, safeCount, bounds, valueFormat);
+        const label = legendLabels ? undefined : buildBucketLabel(index, count, bounds, valueFormat);
         const piece: Record<string, unknown> = { color };
-        if (index === 0) {
+        if (count === 1) {
+            piece.gte = min;
+            piece.lte = max;
+        } else if (index === 0) {
             piece.lt = bounds[1];
-        } else if (index === safeCount - 1) {
-            piece.gte = bounds[safeCount - 1];
+        } else if (index === count - 1) {
+            piece.gte = bounds[count - 1];
         } else {
             piece.gte = bounds[index];
             piece.lt = bounds[index + 1];
@@ -292,7 +411,7 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
         // `legendLabels` are ordered highest → lowest; map them onto the
         // low → high `pieces` array so the darkest bucket gets the first label.
         legendLabels.forEach((label, index) => {
-            const target = pieces[safeCount - 1 - index];
+            const target = pieces[count - 1 - index];
             if (target) target.label = label;
         });
     }
@@ -302,6 +421,7 @@ export const buildHeatmapVisualMap = (config: HeatmapVisualMapConfig): VisualMap
         show: true,
         seriesIndex,
         dimension,
+        hoverLink: false,
         inverse: true,
         orient: 'horizontal',
         left: legendLeft,

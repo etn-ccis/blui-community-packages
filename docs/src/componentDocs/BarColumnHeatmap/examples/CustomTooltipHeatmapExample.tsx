@@ -16,8 +16,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    valueRange={[0, 2000]}
-    thresholds={[400, 800, 1200]}
+    bucketBoundaries={[400, 800, 1200]}
     unit="kW"
     tooltipValueLabel="Power"
     tooltipFormatter={({ xLabel, yLabel, formattedValue, color }) =>
@@ -38,8 +37,7 @@ export const CustomTooltipHeatmapExample = (): JSX.Element => (
         xAxisLabels={heatmapDays}
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
-        valueRange={[0, 2000]}
-        thresholds={[400, 800, 1200]}
+        bucketBoundaries={[400, 800, 1200]}
         unit="kW"
         tooltipValueLabel="Power"
         tooltipFormatter={({

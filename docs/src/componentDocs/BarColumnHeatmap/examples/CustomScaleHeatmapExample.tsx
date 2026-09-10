@@ -16,14 +16,12 @@ const codeSnippet = `<BarColumnHeatmapChart
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    bucketCount={3}
-    thresholds={[600, 1400]}
+    bucketBoundaries={[600, 1400]}
     legendLabels={["High demand", "Typical demand", "Low demand"]}
     color="#00998F"
     cornerRadius={4}
     columnGap={16}
     cellGap={8}
-    valueRange={[0, 2000]}
     unit="kW"
     tooltipValueLabel="Power"
 />`;
@@ -36,14 +34,12 @@ export const CustomScaleHeatmapExample = (): JSX.Element => (
         xAxisLabels={heatmapDays}
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
-        bucketCount={3}
-        thresholds={[600, 1400]}
+        bucketBoundaries={[600, 1400]}
         legendLabels={["High demand", "Typical demand", "Low demand"]}
         color="#00998F"
         cornerRadius={4}
         columnGap={16}
         cellGap={8}
-        valueRange={[0, 2000]}
         unit="kW"
         tooltipValueLabel="Power"
       />

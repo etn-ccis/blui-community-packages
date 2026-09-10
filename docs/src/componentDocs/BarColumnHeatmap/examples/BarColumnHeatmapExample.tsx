@@ -18,8 +18,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     xAxisLabelFormatter={(day) => day.charAt(0)}
     legendStyle="row"
     unit="kW"
-    valueRange={[0, 2000]}
-    thresholds={[400, 800, 1200]}
+    bucketBoundaries={[400, 800, 1200]}
     tooltipValueLabel="Power"
 />`;
 
@@ -33,8 +32,7 @@ export const BarColumnHeatmapExample = (): JSX.Element => (
         xAxisLabelFormatter={(day) => day.charAt(0)}
         legendStyle="row"
         unit="kW"
-        valueRange={[0, 2000]}
-        thresholds={[400, 800, 1200]}
+        bucketBoundaries={[400, 800, 1200]}
         tooltipValueLabel="Power"
       />
     </ExampleShowcase>

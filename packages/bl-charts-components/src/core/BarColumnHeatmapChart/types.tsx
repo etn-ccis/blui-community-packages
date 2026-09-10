@@ -1,5 +1,5 @@
 import { BoxProps } from '@mui/material';
-import type { HeatmapLegendStyle } from '../shared/heatmap';
+import type { HeatmapBucketColors, HeatmapLegendStyle } from '../shared/heatmap';
 import type { BarColumnHeatmapChartClasses } from './BarColumnHeatmapChartClasses';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
 
@@ -70,17 +70,20 @@ type BarColumnHeatmapChartBaseProps = {
     yAxisLabelFormatter?: (label: string, index: number) => string;
     /** Legend presentation. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
-    /** Number of discrete buckets for the `row` legend. Invalid values fall back to `4`. */
-    bucketCount?: number;
-    /**
-     * Explicit interior bucket boundaries for the `row` legend
-     * (length `bucketCount - 1`). When omitted the value range is split evenly.
-     */
-    thresholds?: number[];
     /** Custom text for each `row` legend bucket, ordered highest → lowest. */
     legendLabels?: string[];
     /** Base cell color. Defaults to the theme's data-visualization blue. */
     color?: string;
+    /**
+     * Per-bucket color and opacity overrides, ordered highest → lowest bucket.
+     *
+     * Each entry is either a hex string (`'#C2130E'`) or a `{ color, opacity }`
+     * object; use `null` to leave a bucket at its default so a single bucket can
+     * be recolored on its own. Cells whose value falls in a bucket are painted
+     * with that bucket's color, and the `gradient` legend blends through the
+     * same colors instead of ramping the base color's opacity.
+     */
+    bucketColors?: HeatmapBucketColors;
     /** Cell corner radius in px. Default: `1`. */
     cornerRadius?: number;
     /** Cell height in px. Default: `8.75` (Figma cell specification). */
@@ -89,7 +92,7 @@ type BarColumnHeatmapChartBaseProps = {
     columnGap?: number;
     /** Minimum vertical gap between cells within a column in px. Default: `12`. */
     cellGap?: number;
-    /** Fixed lower/upper bounds for the color scale. Defaults to the data range. */
+    /** Fixed lower/upper bounds for rendered values and the color scale. Values outside the range are excluded. */
     valueRange?: [number, number];
     /** Unit appended to values (tooltip, legend, gradient bar), e.g. `kW`. */
     unit?: string;
@@ -110,8 +113,6 @@ type BarColumnHeatmapChartBaseProps = {
      * tooltip content as HTML).
      */
     tooltipFormatter?: (context: BarColumnHeatmapTooltipContext) => string;
-    /** Custom formatter for numeric values. Defaults to `toLocaleString`. */
-    valueFormatter?: (value: number) => string;
     /** Chart height in px. When omitted, grows with the number of y-axis rows. */
     height?: number;
     /** Chart width. Defaults to `100%` of the container. */
@@ -124,11 +125,33 @@ type BarColumnHeatmapChartBaseProps = {
     emptyStateProps?: EmptyStateProps;
 };
 
+/** At least one scale configuration prop must be provided. */
+type BarColumnHeatmapScaleProps =
+    | {
+          /** Number of discrete buckets for the `row` legend. Ignored when `bucketBoundaries` are provided. */
+          bucketCount: number;
+          /**
+           * Explicit interior boundaries for the `row` legend buckets. When provided,
+           * these define the number of buckets (`bucketBoundaries.length + 1`).
+           */
+          bucketBoundaries?: number[];
+      }
+    | {
+          /** Number of discrete buckets for the `row` legend. Ignored when `bucketBoundaries` are provided. */
+          bucketCount?: number;
+          /**
+           * Explicit interior boundaries for the `row` legend buckets. When provided,
+           * these define the number of buckets (`bucketBoundaries.length + 1`).
+           */
+          bucketBoundaries: number[];
+      };
+
 /**
  * Props for the chart tooltip. A descriptor is required whenever the tooltip
  * can be shown, but is unnecessary when tooltip rendering is explicitly disabled.
  */
 export type BarColumnHeatmapChartProps = BarColumnHeatmapChartBaseProps &
+    BarColumnHeatmapScaleProps &
     BoxProps &
     (
         | {

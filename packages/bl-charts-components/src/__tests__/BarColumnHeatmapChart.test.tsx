@@ -39,12 +39,39 @@ const data: BarColumnHeatmapDataPoint[] = hours.flatMap((hour) =>
 
 describe('BarColumnHeatmapChart', () => {
     it('renders the chart with the expected cell/axis counts', () => {
-        wrap(<BarColumnHeatmapChart data={data} xAxisLabels={days} yAxisLabels={hours} tooltipValueLabel="Power" />);
+        wrap(
+            <BarColumnHeatmapChart
+                data={data}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                tooltipValueLabel="Power"
+            />
+        );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toBeInTheDocument();
         expect(chart).toHaveAttribute('data-series-count', String(days.length * hours.length));
         expect(chart).toHaveAttribute('data-x-count', String(days.length));
         expect(chart).toHaveAttribute('data-y-count', String(hours.length));
+    });
+
+    it('configures rounded cell geometry for the ECharts custom renderer', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={data}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                cellHeight={10}
+                cellGap={4}
+                columnGap={12}
+                tooltipValueLabel="Power"
+            />
+        );
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-render-width', '28');
+        expect(chart).toHaveAttribute('data-render-height', '10');
+        expect(chart).toHaveAttribute('data-render-style', '{"fill":"#005EB8"}');
     });
 
     it('uses a piecewise visualMap for the row legend', () => {
@@ -54,10 +81,13 @@ describe('BarColumnHeatmapChart', () => {
                 xAxisLabels={days}
                 yAxisLabels={hours}
                 legendStyle="row"
+                bucketCount={4}
                 tooltipValueLabel="Power"
             />
         );
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-visualmap-type', 'piecewise');
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-visualmap-type', 'piecewise');
+        expect(chart).toHaveAttribute('data-visualmap-hover-link', 'false');
     });
 
     it('uses a continuous visualMap for the gradient legend', () => {
@@ -67,12 +97,111 @@ describe('BarColumnHeatmapChart', () => {
                 xAxisLabels={days}
                 yAxisLabels={hours}
                 legendStyle="gradient"
+                bucketCount={4}
                 tooltipValueLabel="Power"
             />
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-visualmap-type', 'continuous');
         expect(chart).toHaveAttribute('data-replace-merge', 'visualMap,graphic');
+    });
+
+    it('filters rendered cells to the configured value range', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[...data, { x: 'Sunday', y: '12 AM', value: 4830 }]}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                valueRange={[0, 2000]}
+                tooltipValueLabel="Power"
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
+    });
+
+    it('renders all matching cells when valueRange is omitted', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[...data, { x: 'Sunday', y: '12 AM', value: 4830 }]}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                tooltipValueLabel="Power"
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length + 1));
+    });
+
+    it('keeps valueRange boundary values and preserves configured axes', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[
+                    { x: 'Sunday', y: '12 AM', value: -1 },
+                    { x: 'Sunday', y: '12 AM', value: 0 },
+                    { x: 'Monday', y: '2 AM', value: 2000 },
+                    { x: 'Tuesday', y: '2 AM', value: 2001 },
+                ]}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                valueRange={[0, 2000]}
+                tooltipValueLabel="Power"
+            />
+        );
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-series-count', '2');
+        expect(chart).toHaveAttribute('data-x-count', String(days.length));
+        expect(chart).toHaveAttribute('data-y-count', String(hours.length));
+    });
+
+    it('formats axis labels and escapes the default tooltip content', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[{ x: '<Sunday>', y: '12 AM', value: 1234 }]}
+                xAxisLabels={['<Sunday>']}
+                yAxisLabels={['12 AM']}
+                xAxisTooltipLabels={['<Sun & day>']}
+                xAxisLabelFormatter={(label) => label.replace(/[<>]/g, '')}
+                bucketCount={4}
+                unit={'<kW>'}
+                tooltipValueLabel={'Power & load'}
+            />
+        );
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-x-label', 'Sunday');
+        expect(chart).toHaveAttribute('data-y-label', '{head|12} {tail|AM}');
+        expect(chart.getAttribute('data-tooltip-html')).toContain('&lt;Sun &amp; day&gt;');
+        expect(chart.getAttribute('data-tooltip-html')).toContain('Power &amp; load');
+        expect(chart.getAttribute('data-tooltip-html')).toContain('&lt;kW&gt;');
+    });
+
+    it('uses the custom tooltip formatter when provided', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={data}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                bucketCount={4}
+                tooltipValueLabel="Power"
+                tooltipFormatter={({ xLabel, yLabel, formattedValue }) => `${xLabel}:${yLabel}:${formattedValue}`}
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-tooltip-html', 'Sunday:12 AM:500');
+    });
+
+    it('uses a custom y-axis formatter when provided', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={data}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                yAxisLabelFormatter={(label, index) => `${index}-${label}`}
+                bucketCount={4}
+                tooltipValueLabel="Power"
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-y-label', '0-12 AM');
     });
 
     it('moves only the gradient legend when gradientGap changes', () => {
@@ -83,6 +212,7 @@ describe('BarColumnHeatmapChart', () => {
                     xAxisLabels={days}
                     yAxisLabels={hours}
                     legendStyle="gradient"
+                    bucketCount={4}
                     gradientGap={40}
                     tooltipValueLabel="Power"
                 />
@@ -99,6 +229,7 @@ describe('BarColumnHeatmapChart', () => {
                     xAxisLabels={days}
                     yAxisLabels={hours}
                     legendStyle="gradient"
+                    bucketCount={4}
                     gradientGap={16}
                     tooltipValueLabel="Power"
                 />
@@ -110,21 +241,23 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('derives axis labels from data when not provided', () => {
-        wrap(<BarColumnHeatmapChart data={data} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={data} bucketCount={4} tooltipValueLabel="Power" />);
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-x-count', String(days.length));
         expect(chart).toHaveAttribute('data-y-count', String(hours.length));
     });
 
     it('uses fixed cell geometry and grows the chart height from row count', () => {
-        wrap(<BarColumnHeatmapChart data={data} cellHeight={10} cellGap={14} tooltipValueLabel="Power" />);
+        wrap(
+            <BarColumnHeatmapChart data={data} bucketCount={4} cellHeight={10} cellGap={14} tooltipValueLabel="Power" />
+        );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-grid-height', '68');
         expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ height: '120px' });
     });
 
     it('honors an explicit chart height and width', () => {
-        wrap(<BarColumnHeatmapChart data={data} height={420} width={640} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={data} bucketCount={4} height={420} width={640} tooltipValueLabel="Power" />);
         const root = screen.getByTestId('echarts-mock').parentElement;
         expect(root).toHaveStyle({ width: '640px', height: '420px' });
     });
@@ -133,6 +266,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={data}
+                bucketCount={4}
                 classes={{ root: 'custom-root', chartContainer: 'custom-chart' }}
                 tooltipValueLabel="Power"
             />
@@ -145,6 +279,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={[]}
+                bucketCount={4}
                 tooltipValueLabel="Power"
                 emptyStateProps={{ title: 'No readings', description: 'Try another range.', icon: <span>icon</span> }}
             />
@@ -155,7 +290,7 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('renders the default empty state when data is empty', () => {
-        wrap(<BarColumnHeatmapChart data={[]} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={[]} bucketCount={4} tooltipValueLabel="Power" />);
         expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
         expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
@@ -164,6 +299,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={[]}
+                bucketCount={4}
                 tooltipValueLabel="Power"
                 emptyStateProps={{ title: 'Custom Title', description: 'Custom description', icon: <Description /> }}
             />
@@ -188,6 +324,62 @@ describe('shared heatmap helpers', () => {
         expect(withAlpha('#2D71D2', 0.5)).toBe('rgba(45, 113, 210, 0.5)');
     });
 
+    it('applies per-bucket color and opacity overrides', () => {
+        const colors = getHeatmapBucketColors('#005EB8', 4, [
+            { opacity: 0.4 },
+            null,
+            '#F47721',
+            { color: '#C2130E', opacity: 0.6 },
+        ]);
+        expect(colors).toEqual([
+            'rgba(194, 19, 14, 0.6)',
+            'rgba(244, 119, 33, 1)',
+            'rgba(0, 94, 184, 0.75)',
+            'rgba(0, 94, 184, 0.4)',
+        ]);
+    });
+
+    it('paints cells with the overriding bucket color for the row legend', () => {
+        const config = {
+            legendStyle: 'row' as const,
+            min: 0,
+            max: 100,
+            baseColor: '#005EB8',
+            bucketCount: 4,
+            bucketColors: [null, null, { color: '#C2130E' }, null],
+        };
+        expect(getHeatmapColorForValue(30, config)).toBe('rgba(194, 19, 14, 1)');
+        expect(getHeatmapColorForValue(10, config)).toBe('rgba(0, 94, 184, 0.25)');
+    });
+
+    it('runs the gradient scale through the custom bucket colors', () => {
+        const gradient = getHeatmapGradientColors('#005EB8', 5, {
+            bucketCount: 2,
+            bucketColors: ['#C2130E', '#34F651'],
+        });
+        expect(gradient).toEqual(['rgba(52, 246, 81, 1)', 'rgba(194, 19, 14, 1)']);
+    });
+
+    it('duplicates a single custom bucket color so gradient stops stay finite', () => {
+        const gradient = getHeatmapGradientColors('#005EB8', 5, {
+            bucketColors: ['#C2130E', null, null, null],
+        });
+        expect(gradient).toEqual(['rgba(194, 19, 14, 1)', 'rgba(194, 19, 14, 1)']);
+    });
+
+    it('blends between custom bucket colors for gradient cell values', () => {
+        expect(
+            getHeatmapColorForValue(50, {
+                legendStyle: 'gradient',
+                min: 0,
+                max: 100,
+                baseColor: '#005EB8',
+                bucketCount: 2,
+                bucketColors: ['#FFFFFF', '#000000'],
+            })
+        ).toBe('rgba(128, 128, 128, 1)');
+    });
+
     it('accepts only three- or six-digit hex colors for generated scales', () => {
         expect(isHexColor('#abc')).toBe(true);
         expect(isHexColor('#005EB8')).toBe(true);
@@ -201,11 +393,11 @@ describe('shared heatmap helpers', () => {
         expect(clampGradientBarWidth(14)).toBe(16);
     });
 
-    it('falls back to four buckets for invalid bucket counts', () => {
-        expect(normalizeHeatmapBucketCount(-4)).toBe(4);
-        expect(normalizeHeatmapBucketCount(0)).toBe(4);
-        expect(normalizeHeatmapBucketCount(Number.NaN)).toBe(4);
-        expect(normalizeHeatmapBucketCount(Number.POSITIVE_INFINITY)).toBe(4);
+    it('falls back to one bucket for invalid bucket counts', () => {
+        expect(normalizeHeatmapBucketCount(-4)).toBe(1);
+        expect(normalizeHeatmapBucketCount(0)).toBe(1);
+        expect(normalizeHeatmapBucketCount(Number.NaN)).toBe(1);
+        expect(normalizeHeatmapBucketCount(Number.POSITIVE_INFINITY)).toBe(1);
         expect(normalizeHeatmapBucketCount(5.9)).toBe(5);
     });
 
@@ -216,7 +408,7 @@ describe('shared heatmap helpers', () => {
             max: 1600,
             baseColor: '#005EB8',
             bucketCount: 4,
-            thresholds: [400, 800, 1200],
+            bucketBoundaries: [400, 800, 1200],
             textColor: '#353C44',
             fontFamily: 'Open Sans',
             valueFormat: { unit: 'kW' },
@@ -234,7 +426,7 @@ describe('shared heatmap helpers', () => {
             max: 1600,
             baseColor: '#005EB8',
             bucketCount: 4,
-            thresholds: [400, 800, 1200],
+            bucketBoundaries: [400, 800, 1200],
             textColor: '#353C44',
             fontFamily: 'Open Sans',
             valueFormat: { unit: '$', unitPrefix: true },
@@ -242,29 +434,37 @@ describe('shared heatmap helpers', () => {
         expect(visualMap.pieces.map((piece) => piece.label)).toEqual(['<$400', '$400-800', '$800-1200', '>$1200']);
     });
 
-    it('falls back to valid evenly-spaced labels when thresholds do not match bucketCount', () => {
+    it('uses bucketBoundaries to define bucket count even when bucketCount differs', () => {
         const visualMap = buildHeatmapVisualMap({
             legendStyle: 'row',
             min: 0,
             max: 2000,
             baseColor: '#005EB8',
             bucketCount: 6,
-            thresholds: [400, 800, 1200],
+            bucketBoundaries: [400, 800, 1200],
             textColor: '#353C44',
             fontFamily: 'Open Sans',
             valueFormat: { unit: 'kW' },
         }) as { pieces: Array<{ label?: string }> };
 
-        expect(visualMap.pieces).toHaveLength(6);
+        expect(visualMap.pieces).toHaveLength(4);
         expect(visualMap.pieces.every((piece) => piece.label?.includes('undefined') === false)).toBe(true);
-        expect(visualMap.pieces.map((piece) => piece.label)).toEqual([
-            '<333kW',
-            '333-667kW',
-            '667-1000kW',
-            '1000-1333kW',
-            '1333-1667kW',
-            '>1667kW',
-        ]);
+        expect(visualMap.pieces.map((piece) => piece.label)).toEqual(['<400kW', '400-800kW', '800-1200kW', '>1200kW']);
+    });
+
+    it('uses one uniform bucket when bucketCount and bucketBoundaries are omitted', () => {
+        const visualMap = buildHeatmapVisualMap({
+            legendStyle: 'row',
+            min: 0,
+            max: 2000,
+            baseColor: '#005EB8',
+            textColor: '#353C44',
+            fontFamily: 'Open Sans',
+            valueFormat: { unit: 'kW' },
+        }) as { pieces: Array<{ color?: string; label?: string }> };
+
+        expect(visualMap.pieces).toHaveLength(1);
+        expect(visualMap.pieces[0]).toMatchObject({ color: 'rgba(0, 94, 184, 1)', label: '0-2000kW' });
     });
 
     it('uses the requested row legend count, custom text, and cell-derived colors', () => {
@@ -274,7 +474,7 @@ describe('shared heatmap helpers', () => {
             max: 2000,
             baseColor: '#00998F',
             bucketCount: 3,
-            thresholds: [600, 1400],
+            bucketBoundaries: [600, 1400],
             legendLabels: ['High', 'Medium', 'Low'],
             textColor: '#353C44',
             fontFamily: 'Open Sans',
@@ -312,7 +512,7 @@ describe('shared heatmap helpers', () => {
         expect([visualMap.min, visualMap.max]).toEqual([100, 2100]);
         expect(visualMap.text).toEqual(['$ 2,100', '$ 100']);
         expect(visualMap.itemWidth).toBe(16);
-        expect(visualMap.inRange.color).toEqual(getHeatmapGradientColors('#00998F'));
+        expect(visualMap.inRange.color).toEqual(getHeatmapGradientColors('#00998F', 5, { bucketCount: 4 }));
     });
 
     it('maps a value to its bucket color for the row legend', () => {
@@ -322,7 +522,7 @@ describe('shared heatmap helpers', () => {
             max: 1600,
             baseColor: '#005EB8',
             bucketCount: 4,
-            thresholds: [400, 800, 1200],
+            bucketBoundaries: [400, 800, 1200],
         };
         expect(getHeatmapColorForValue(300, config)).toBe('rgba(0, 94, 184, 0.25)');
         expect(getHeatmapColorForValue(1000, config)).toBe('rgba(0, 94, 184, 0.75)');
@@ -342,12 +542,8 @@ describe('shared heatmap helpers', () => {
         expect(getHeatmapColorForValue(1000, config)).toBe('rgba(0, 94, 184, 0.625)');
     });
 
-    it('formats values with custom formatters and unit placement', () => {
-        expect(
-            formatHeatmapValue(1234.56, { unit: '$', unitPrefix: true, formatter: (value) => value.toFixed(1) })
-        ).toBe('$ 1234.6');
-        expect(formatHeatmapValue(1234.56, { unit: 'kW', formatter: (value) => String(Math.round(value)) })).toBe(
-            '1235 kW'
-        );
+    it('formats values with locale formatting and unit placement', () => {
+        expect(formatHeatmapValue(1234.56, { unit: '$', unitPrefix: true })).toBe('$ 1,234.56');
+        expect(formatHeatmapValue(1234.56, { unit: 'kW' })).toBe('1,234.56 kW');
     });
 });

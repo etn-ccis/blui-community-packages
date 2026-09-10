@@ -63,8 +63,7 @@ const monthlyYearData = years.flatMap((year, yearIndex) =>
     xAxisLabels={months}
     yAxisLabels={years}
     height={220}
-    valueRange={[0, 100]}
-    thresholds={[25, 50, 75]}
+    bucketBoundaries={[25, 50, 75]}
     legendLabels={["75-100%", "50-75%", "25-50%", "0-25%"]}
     tooltipValueLabel="Utilization"
     unit="%"
@@ -79,8 +78,7 @@ export const MonthlyYearHeatmapExample = (): JSX.Element => (
         xAxisLabels={months}
         yAxisLabels={years}
         height={220}
-        valueRange={[0, 100]}
-        thresholds={[25, 50, 75]}
+        bucketBoundaries={[25, 50, 75]}
         legendLabels={["75-100%", "50-75%", "25-50%", "0-25%"]}
         tooltipValueLabel="Utilization"
         unit="%"

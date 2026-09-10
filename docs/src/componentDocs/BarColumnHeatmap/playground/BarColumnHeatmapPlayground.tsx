@@ -129,14 +129,31 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "thresholdPreset",
+    id: "bucketBoundaryPreset",
     type: "select",
-    typeLabel: `'default', 'six-buckets'`,
-    description: "Preset thresholds matching the selected bucket count",
+    typeLabel: `'none', 'default', 'six-buckets'`,
+    description: "Preset bucket boundaries; when selected, these define the bucket count",
+    required: false,
+    options: [
+      { label: "none", value: "none" },
+      { label: "default", value: "default" },
+      { label: "six-buckets", value: "six-buckets" },
+    ],
+    initialValue: "default",
+    defaultValue: "default",
+    category: "Optional Props",
+  },
+  {
+    id: "bucketColorsPreset",
+    type: "select",
+    typeLabel: `'default', 'multi-color', 'highest-only'`,
+    description:
+      "Preset per-bucket color and opacity overrides applied to cells and the legend",
     required: false,
     options: [
       { label: "default", value: "default" },
-      { label: "six-buckets", value: "six-buckets" },
+      { label: "multi-color", value: "multi-color" },
+      { label: "highest-only", value: "highest-only" },
     ],
     initialValue: "default",
     defaultValue: "default",
@@ -253,28 +270,14 @@ const inputConfig: InputConfig = [
     id: "valueRangePreset",
     type: "select",
     typeLabel: `'data', '0-2000'`,
-    description: "Use the data range or a fixed value range",
+    description: "Use all data or filter rendered values to 0-2000",
     required: false,
     options: [
-      { label: "data", value: "data" },
-      { label: "0-2000", value: "0-2000" },
+      { label: "all data", value: "data" },
+      { label: "filter 0-2000", value: "0-2000" },
     ],
-    initialValue: "0-2000",
-    defaultValue: "0-2000",
-    category: "Optional Props",
-  },
-  {
-    id: "valueFormatterPreset",
-    type: "select",
-    typeLabel: `'locale', 'rounded'`,
-    description: "Preset formatter for numeric values",
-    required: false,
-    options: [
-      { label: "locale", value: "locale" },
-      { label: "rounded", value: "rounded" },
-    ],
-    initialValue: "locale",
-    defaultValue: "locale",
+    initialValue: "data",
+    defaultValue: "data",
     category: "Optional Props",
   },
   {
@@ -346,10 +349,10 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     yAxisLabelFormatter,
     tooltipFormatterPreset,
     tooltipValueLabel,
-    thresholdPreset,
+    bucketBoundaryPreset,
+    bucketColorsPreset,
     legendLabels,
     valueRangePreset,
-    valueFormatterPreset,
     classesPreset,
     ...rest
   } = typedData;
@@ -365,24 +368,33 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     yAxisLabelFormatter === "number-with-unit"
       ? (label: string) => `${label} hrs`
       : undefined;
-  const thresholds =
-    thresholdPreset === "six-buckets"
+  const bucketBoundaries =
+    bucketBoundaryPreset === "six-buckets"
       ? [300, 600, 900, 1200, 1600]
-      : [400, 800, 1200];
-  const bucketCount =
-    thresholdPreset === "six-buckets" ? 6 : Number(bucketCountInput ?? 4);
+      : bucketBoundaryPreset === "none"
+        ? undefined
+        : [400, 800, 1200];
+  const bucketCount = Number(bucketCountInput ?? 4);
+  const effectiveBucketCount = bucketBoundaries ? bucketBoundaries.length + 1 : Math.max(1, Math.floor(bucketCount));
+  const scaleProps = bucketBoundaries ? { bucketBoundaries } : { bucketCount };
+  const resolvedBucketColors =
+    bucketColorsPreset === "multi-color"
+      ? Array.from({ length: effectiveBucketCount }, (_, index) =>
+          ["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F", "#A5B51C", "#39B620"][
+            index % 6
+          ],
+        )
+      : bucketColorsPreset === "highest-only"
+        ? [{ color: "#C2130E", opacity: 0.9 }, ...Array.from({ length: effectiveBucketCount - 1 }, () => null)]
+        : undefined;
   const resolvedLegendLabels =
     legendLabels === "named"
-      ? bucketCount === 6
+      ? effectiveBucketCount === 6
         ? ["Very high", "High", "Upper typical", "Lower typical", "Low", "Very low"]
         : ["High", "Typical high", "Typical", "Typical low"]
       : undefined;
   const resolvedValueRange =
     valueRangePreset === "data" ? undefined : ([0, 2000] as [number, number]);
-  const resolvedValueFormatter =
-    valueFormatterPreset === "rounded"
-      ? (value: number) => String(Math.round(value))
-      : undefined;
   const resolvedTooltipValueLabel =
     typeof tooltipValueLabel === "string" && tooltipValueLabel.trim()
       ? tooltipValueLabel
@@ -413,11 +425,10 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={xLabelFormatter}
         yAxisLabelFormatter={yLabelFormatter}
-        bucketCount={bucketCount}
+        {...scaleProps}
+        bucketColors={resolvedBucketColors}
         legendLabels={resolvedLegendLabels}
         valueRange={resolvedValueRange}
-        thresholds={thresholds}
-        valueFormatter={resolvedValueFormatter}
         tooltipFormatter={resolvedTooltipFormatter}
         {...tooltipProps}
         classes={resolvedClasses}
@@ -437,8 +448,8 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    valueRange={[0, 2000]}
-    thresholds={[400, 800, 1200]}
+    ${data.valueRangePreset === "data" ? "" : "valueRange={[0, 2000]}"}
+    ${data.bucketBoundaryPreset === "none" ? `bucketCount={${data.bucketCount ?? 4}}` : data.bucketBoundaryPreset === "six-buckets" ? `bucketBoundaries={[300, 600, 900, 1200, 1600]}` : `bucketBoundaries={[400, 800, 1200]}`}
     ${data.tooltip !== false ? `tooltipValueLabel="${data.tooltipValueLabel || "Power"}"` : ""}
     ${data.color ? `color="${data.color}"` : ""}
     ${getPropsToString(getPropsMapping(data, inputConfig), {
@@ -446,14 +457,15 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       skip: [
         "showEmptyState",
         "color",
+        "bucketCount",
         "tooltipValueLabel",
         "xAxisLabelFormatter",
         "yAxisLabelFormatter",
         "tooltipFormatterPreset",
-        "thresholdPreset",
+        "bucketBoundaryPreset",
+        "bucketColorsPreset",
         "legendLabels",
         "valueRangePreset",
-        "valueFormatterPreset",
         "classesPreset",
       ],
     })}

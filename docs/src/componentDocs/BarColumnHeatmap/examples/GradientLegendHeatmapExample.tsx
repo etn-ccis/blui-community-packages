@@ -17,13 +17,12 @@ const codeSnippet = `<BarColumnHeatmapChart
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.slice(0, 2)}
     legendStyle="gradient"
+    bucketCount={4}
     gradientPosition="right"
     gradientBarWidth={8}
     gradientGap={40}
-    valueRange={[0, 2000]}
     unit="kW"
     tooltipValueLabel="Power"
-    valueFormatter={(value) => value.toLocaleString("en-US")}
 />`;
 
 export const GradientLegendHeatmapExample = (): JSX.Element => (
@@ -35,13 +34,12 @@ export const GradientLegendHeatmapExample = (): JSX.Element => (
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.slice(0, 2)}
         legendStyle="gradient"
+        bucketCount={4}
         gradientPosition="right"
         gradientBarWidth={8}
         gradientGap={40}
-        valueRange={[0, 2000]}
         unit="kW"
         tooltipValueLabel="Power"
-        valueFormatter={(value) => value.toLocaleString("en-US")}
       />
     </ExampleShowcase>
     <CodeBlock code={codeSnippet} language="jsx" />

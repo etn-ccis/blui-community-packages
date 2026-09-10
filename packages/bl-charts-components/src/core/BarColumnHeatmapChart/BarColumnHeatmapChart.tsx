@@ -82,8 +82,9 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         xAxisLabelFormatter,
         yAxisLabelFormatter,
         legendStyle = 'row',
-        bucketCount = 4,
-        thresholds,
+        bucketCount,
+        bucketColors,
+        bucketBoundaries,
         legendLabels,
         color,
         cornerRadius = 1,
@@ -99,7 +100,6 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         tooltip = true,
         tooltipValueLabel,
         tooltipFormatter,
-        valueFormatter,
         height,
         width = '100%',
         ariaLabel = 'Bar column heatmap',
@@ -138,9 +138,16 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     const xIndex = new Map(xLabels.map((label, index) => [label, index]));
     const yIndex = new Map(yLabels.map((label, index) => [label, index]));
 
-    const valueFormat = { unit, unitPrefix, formatter: valueFormatter };
+    const valueFormat = { unit, unitPrefix };
 
-    const seriesData = (data ?? [])
+    const rangeMin = valueRange?.[0];
+    const rangeMax = valueRange?.[1];
+    const hasValueRange = rangeMin !== undefined && rangeMax !== undefined;
+    const filteredData = hasValueRange
+        ? (data ?? []).filter((point) => point.value >= rangeMin && point.value <= rangeMax)
+        : (data ?? []);
+
+    const seriesData = filteredData
         .map((point) => {
             const cx = xIndex.get(point.x);
             const cy = yIndex.get(point.y);
@@ -152,8 +159,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     const values = seriesData.map((entry) => entry[2]);
     const dataMin = values.length ? Math.min(...values) : 0;
     const dataMax = values.length ? Math.max(...values) : 1;
-    const min = valueRange ? valueRange[0] : dataMin;
-    const max = valueRange ? valueRange[1] : dataMax;
+    const min = hasValueRange ? rangeMin : dataMin;
+    const max = hasValueRange ? rangeMax : dataMax;
 
     const renderItem = (
         _params: CustomSeriesRenderItemParams,
@@ -214,7 +221,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         max,
         baseColor,
         bucketCount,
-        thresholds,
+        bucketBoundaries,
+        bucketColors,
         legendLabels,
         textColor: legendTextColor,
         fontFamily,
@@ -226,7 +234,10 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     });
     if (legendStyle === 'gradient') visualMap.show = false;
 
-    const gradientColors = getHeatmapGradientColors(baseColor);
+    const gradientBucketCount = bucketBoundaries?.filter(Number.isFinite).length
+        ? bucketBoundaries.filter(Number.isFinite).length + 1
+        : bucketCount;
+    const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors, bucketCount: gradientBucketCount });
     const gradientLegend =
         legendStyle === 'gradient'
             ? {
@@ -301,9 +312,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         }}
                     >
                         <ChannelValue
-                            value={(valueFormatter ?? ((input: number): string => input.toLocaleString('en-US')))(
-                                value
-                            )}
+                            value={value.toLocaleString('en-US')}
                             units={unit}
                             prefix={unitPrefix}
                             fontSize={14}
@@ -317,9 +326,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const buildTooltipHtml = (context: BarColumnHeatmapTooltipContext): string => {
         if (tooltipFormatter) return tooltipFormatter(context);
-        const numberText = escapeHtml(
-            (valueFormatter ?? ((v: number): string => v.toLocaleString('en-US')))(context.value)
-        );
+        const numberText = escapeHtml(context.value.toLocaleString('en-US'));
         const safeUnit = escapeHtml(unit);
         const safeLabel = tooltipValueLabel ? escapeHtml(tooltipValueLabel) : '';
         const safeColor = escapeHtml(context.color);
@@ -377,7 +384,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         max,
                         baseColor,
                         bucketCount,
-                        thresholds,
+                        bucketColors,
+                        bucketBoundaries,
                     }),
                 });
             },

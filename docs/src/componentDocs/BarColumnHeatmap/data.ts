@@ -20,7 +20,8 @@ export const heatmapHours = [
   '11 PM',
 ];
 
-// Deterministic sample power readings (kW) for each day/hour cell, 0–2000.
+// Deterministic sample power readings (kW) for each day/hour cell.
+// Most values are 0-2000; one 4830 outlier is included for scale coverage.
 const values: number[][] = [
   [820, 1180, 1960, 1420, 1780, 1240, 1900],
   [520, 900, 1120, 640, 1860, 480, 460],
