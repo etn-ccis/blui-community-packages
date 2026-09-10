@@ -1,6 +1,8 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
 import { Box, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import { Description } from '@mui/icons-material';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import { SankeyDiagramProps, SankeyDiagramInnerProps } from './types';
 import { dataVisLightColors, dataVisDarkColors, chartMotion } from '../../tokens';
 import { useUtilityClasses, SankeyTooltip, SankeyNodeShape, SankeyFlowShape } from './SankeyDiagramSubComponents';
@@ -39,7 +41,6 @@ const SankeyDiagramInner = ({
     ariaLabel = 'Sankey diagram',
     classes: classesProp,
     tooltipContent,
-    emptyStateContent,
 }: SankeyDiagramInnerProps): JSX.Element => {
     const composedClasses = useUtilityClasses({ classes: classesProp });
     const innerWidth = Math.max(0, width - margin.left - margin.right);
@@ -120,33 +121,6 @@ const SankeyDiagramInner = ({
     const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
     // Labels must wait for the last staggered column to finish before fading in
     const labelDelay = getEntryDelay(numColumns - 1) + chartMotion.duration.dataEntry;
-
-    if (nodes.length === 0) {
-        if (emptyStateContent) {
-            return (
-                <Box
-                    className={composedClasses.emptyState}
-                    sx={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                    {emptyStateContent}
-                </Box>
-            );
-        }
-        return (
-            <svg width={width} height={height} role="img" aria-label={ariaLabel}>
-                <text
-                    x={width / 2}
-                    y={height / 2}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    className={composedClasses.emptyState}
-                    style={{ fontFamily, fontSize: '14px', fill: labelColor, opacity: 0.5 }}
-                >
-                    No data to display
-                </text>
-            </svg>
-        );
-    }
 
     return (
         <>
@@ -280,7 +254,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         primaryValuePrefix = false,
         secondaryValuePrefix = false,
         tooltipContent,
-        emptyStateContent,
+        emptyStateProps,
         classes,
     } = props;
 
@@ -339,6 +313,17 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         return (): void => observer.disconnect();
     }, [width]);
 
+    if (!nodes || nodes.length === 0) {
+        return (
+            <EmptyState
+                title="No Data Available"
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
+    }
+
     return (
         <Box className={composedClasses.root} data-testid="sankey-diagram">
             <Box ref={containerRef} sx={{ maxWidth: width }}>
@@ -367,7 +352,6 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                     ariaLabel={ariaLabel}
                     classes={classes}
                     tooltipContent={tooltipContent}
-                    emptyStateContent={emptyStateContent}
                 />
             </Box>
         </Box>

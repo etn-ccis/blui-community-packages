@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { Box, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useTheme, useColorScheme } from '@mui/material/styles';
+import { Description } from '@mui/icons-material';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer, Sector } from 'recharts';
 import { PieChartProps, SinglePointTooltipNoHeadingProps } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
@@ -149,6 +151,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         centralUnit,
         classes,
         className,
+        emptyStateProps,
         sx,
         ...OtherProps
     } = props;
@@ -165,7 +168,7 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
 
     // Resolve each item's color upfront so it flows through to tooltip payload.
     // Apply sliceValueAccessor if provided, then cap to maxSlices.
-    const allEnrichedData = data.map((item, index) => ({
+    const allEnrichedData = (data ?? []).map((item, index) => ({
         ...item,
         value: sliceValueAccessor ? sliceValueAccessor(item, index) : item.value,
         fill: item.color ?? colorPalette[index % colorPalette.length],
@@ -242,6 +245,17 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     const onMouseLeave = useCallback(() => {
         setActiveIndex(null);
     }, []);
+
+    if (!data || data.length === 0) {
+        return (
+            <EmptyState
+                title="No Data Available"
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
+    }
 
     return (
         <Box

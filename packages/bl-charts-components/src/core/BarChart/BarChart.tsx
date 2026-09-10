@@ -16,7 +16,7 @@ import {
 import { BarChartProps } from './types';
 import { BarChartClassKey, BarChartClasses, getBarChartUtilityClass } from './BarChartClasses';
 import { dataVisLightColors, dataVisDarkColors, dataVisUnderlay, chartMotion } from '../../tokens';
-import { renderBarChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
+import { renderChartUnderlay } from '../../components/ChartUnderlay/ChartUnderlay';
 import { Description } from '@mui/icons-material';
 import { barEntryKeyframes, ThresholdBarShape } from './ThresholdBarShape';
 import { CustomRefLabel } from './CustomRefLabel';
@@ -24,6 +24,7 @@ import { HorizontalXValueLabel, HorizontalYCategoryLabel, XChannelValueLabel, YC
 import { CircleLegend } from './CircleLegend';
 import { CheckboxLegend } from './CheckboxLegend';
 import { MultiPointTooltipWithHeading } from './MultiPointTooltipWithHeading';
+import { normalizeReferenceLines } from '../shared/referenceLines';
 
 const useUtilityClasses = (ownerState: { classes?: BarChartClasses }): Record<BarChartClassKey, string> => {
     const { classes } = ownerState;
@@ -107,33 +108,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     const defaultWidth = size === 'large' ? 960 : size === 'medium' ? 420 : 320;
     const maxWidth = chartWidth ?? defaultWidth;
 
-    type NormalizedReferenceLine = {
-        value: string | number;
-        label?: string;
-        style?: 'text' | 'chip';
-    };
-
-    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(xReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [xReferenceLinesProp]
-    );
-
-    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(yReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [yReferenceLinesProp]
-    );
+    const xReferenceLines = normalizeReferenceLines(xReferenceLinesProp);
+    const yReferenceLines = normalizeReferenceLines(yReferenceLinesProp);
 
     const resolvedThresholds = React.useMemo(() => {
         if (thresholdsProp && thresholdsProp.length > 0) {
@@ -284,10 +260,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                     >
                         <CartesianAxis tickMargin={4} />
                         {underlay &&
-                            renderBarChartUnderlay({
+                            renderChartUnderlay({
                                 ...underlay.props,
-                                categories: data.map((item) => item[xAxisKey]),
-                                chartIsHorizontal: isHorizontal,
+                                chartType: underlay.props.chartType ?? 'bar',
+                                categories: underlay.props.categories ?? data.map((item) => item[xAxisKey]),
                             })}
                         <CartesianGrid
                             strokeDasharray="3 3"

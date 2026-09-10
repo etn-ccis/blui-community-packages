@@ -628,9 +628,27 @@ describe('PieChart — size prop', () => {
 // ---------------------------------------------------------------------------
 
 describe('PieChart — edge cases', () => {
-    it('renders without crashing when data array is empty', async () => {
+    it('renders the default empty state when data array is empty', () => {
         wrap(<PieChart data={[]} />);
-        expect(await screen.findByTestId('pie-chart')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
+        expect(screen.getByText('There is no data to display for this chart.')).toBeInTheDocument();
+        expect(screen.queryByTestId('pie-chart')).not.toBeInTheDocument();
+    });
+
+    it('renders custom empty state content', () => {
+        wrap(
+            <PieChart
+                data={[]}
+                emptyStateProps={{
+                    title: 'Nothing to chart',
+                    description: 'Try a different time range.',
+                    icon: <span data-testid="custom-empty-state-icon" />,
+                }}
+            />
+        );
+        expect(screen.getByText('Nothing to chart')).toBeInTheDocument();
+        expect(screen.getByText('Try a different time range.')).toBeInTheDocument();
+        expect(screen.getByTestId('custom-empty-state-icon')).toBeInTheDocument();
     });
 
     it('renders with a single data item', () => {

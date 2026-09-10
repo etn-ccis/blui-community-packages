@@ -1,4 +1,5 @@
 import { BoxProps } from '@mui/material/Box';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 import { PieChartClasses } from './PieChartClasses';
 
 export type PieChartData = {
@@ -23,6 +24,8 @@ export type PieChartProps = {
     /** CSS class name applied to the root element. */
     className?: string;
     data: PieChartData[];
+    /** Empty state content to display when there is no data. */
+    emptyStateProps?: EmptyStateProps;
     size?: 'small' | 'medium' | 'large';
     legendPosition?: 'none' | 'left' | 'right';
     /** Controls the chart shape. `'pie'` renders a solid filled circle; `'ring'` renders a hollow donut/ring shape with a central value. */

@@ -2,6 +2,7 @@ import { SxProps, Theme } from '@mui/material';
 import { BarChartClasses } from './BarChartClasses';
 import type { ChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 /**
  * Base type for bar chart data items.
@@ -256,23 +257,9 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Width of each bar in pixels (default: 24) */
     barSize?: number;
     /** X-axis reference lines (LineChart-compatible API). */
-    xReferenceLines?: Array<{
-        /** Value where the X-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    xReferenceLines?: ChartReferenceLine[];
     /** Y-axis reference lines (LineChart-compatible API). */
-    yReferenceLines?: Array<{
-        /** Value where the Y-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    yReferenceLines?: ChartReferenceLine[];
     /** MUI sx prop for custom styling of the root element */
     sx?: SxProps<Theme>;
     /** CSS class name for the root element */

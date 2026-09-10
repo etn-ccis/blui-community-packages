@@ -41,6 +41,9 @@ import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularit
 import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
 import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
 import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram/playground";
+import ChartUnderlayExamples from "../componentDocs/DataGranularity/markdown/ChartUnderlayExamples.mdx";
+import { ChartUnderlayPlayground } from "../componentDocs/DataGranularity/playground/ChartUnderlayPlayground";
+import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/ChartUnderlayAPIDocs.mdx";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
@@ -241,6 +244,28 @@ export const pageDefinitions: RouteConfig[] = [
                         element: <TimeSelectorPlaygroundComponent />,
                       },
                     ],
+                  },
+                ],
+              },
+              {
+                title: "Chart Underlay",
+                path: "chartunderlay/",
+                element: <ComponentPreviewPage title={"Chart Underlay"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <ChartUnderlayExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <ChartUnderlayAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <ChartUnderlayPlayground />,
                   },
                 ],
               },
