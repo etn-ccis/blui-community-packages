@@ -6,7 +6,7 @@ import { dataVisUnderlay } from '../../tokens';
 
 type threshold = {
     value: number | string;
-    color: string;
+    color?: string;
     icon?: JSX.Element;
     iconColor?: string;
 };
@@ -78,88 +78,89 @@ const refAreaIcon =
         </foreignObject>
     );
 
-const renderAreas = ({
-    orientation,
-    first,
-    second,
-    lowerIcon,
-    middleIcon,
-    upperIcon,
-}: {
-    orientation: 'horizontal' | 'vertical';
-    first: number | string;
-    second: number | string;
-    lowerIcon?: JSX.Element;
-    middleIcon?: JSX.Element;
-    upperIcon?: JSX.Element;
-}): JSX.Element => {
-    if (orientation === 'horizontal') {
-        return (
-            <>
-                <ReferenceArea
-                    fill="#CA3C3D1A"
-                    fillOpacity="1"
-                    y2={second}
-                    label={iconLabel('#CA3C3D', upperIcon ?? <NotificationImportant fontSize="small" />)}
-                />
-                <ReferenceArea
-                    fill="#F0CB2F1A"
-                    fillOpacity="1"
-                    y1={first}
-                    y2={second}
-                    label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
-                />
-                <ReferenceArea
-                    fill="#39B6201A"
-                    fillOpacity="1"
-                    y1={first}
-                    label={iconLabel('#39B620', lowerIcon ?? <CheckCircle fontSize="small" />)}
-                />
-            </>
-        );
-    }
+// const renderAreas = ({
+//     orientation,
+//     first,
+//     second,
+//     lowerIcon,
+//     middleIcon,
+//     upperIcon,
+// }: {
+//     orientation: 'horizontal' | 'vertical';
+//     first: number | string;
+//     second: number | string;
+//     lowerIcon?: JSX.Element;
+//     middleIcon?: JSX.Element;
+//     upperIcon?: JSX.Element;
+// }): JSX.Element => {
+//     if (orientation === 'horizontal') {
+//         return (
+//             <>
+//                 <ReferenceArea
+//                     fill="#CA3C3D1A"
+//                     fillOpacity="1"
+//                     y2={second}
+//                     label={iconLabel('#CA3C3D', upperIcon ?? <NotificationImportant fontSize="small" />)}
+//                 />
+//                 <ReferenceArea
+//                     fill="#F0CB2F1A"
+//                     fillOpacity="1"
+//                     y1={first}
+//                     y2={second}
+//                     label={iconLabel('#F0CB2F', middleIcon ?? <Warning fontSize="small" />)}
+//                 />
+//                 <ReferenceArea
+//                     fill="#39B6201A"
+//                     fillOpacity="1"
+//                     y1={first}
+//                     label={iconLabel('#39B620', lowerIcon ?? <CheckCircle fontSize="small" />)}
+//                 />
+//             </>
+//         );
+//     }
 
-    const isVerticalUnderlay = orientation === 'vertical';
+//     const isVerticalUnderlay = orientation === 'vertical';
 
-    return (
-        <>
-            <ReferenceArea
-                fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#CA3C3D1A'}
-                fillOpacity="1"
-                x2={first}
-                label={iconLabel(
-                    isVerticalUnderlay ? '#005EB8' : '#CA3C3D',
-                    upperIcon ??
-                        (isVerticalUnderlay ? (
-                            <NightlightRound fontSize="small" />
-                        ) : (
-                            <NotificationImportant fontSize="small" />
-                        ))
-                )}
-            />
-            <ReferenceArea
-                fill={isVerticalUnderlay ? 'rgba(242, 183, 65, 0.10)' : '#F0CB2F1A'}
-                fillOpacity="1"
-                x1={first}
-                x2={second}
-                label={iconLabel(
-                    isVerticalUnderlay ? '#F0A920' : '#F0CB2F',
-                    middleIcon ?? (isVerticalUnderlay ? <WbSunny fontSize="small" /> : <Warning fontSize="small" />)
-                )}
-            />
-            <ReferenceArea
-                fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#39B6201A'}
-                fillOpacity="1"
-                x1={second}
-                label={iconLabel(
-                    isVerticalUnderlay ? '#005EB8' : '#39B620',
-                    lowerIcon ??
-                        (isVerticalUnderlay ? <NightlightRound fontSize="small" /> : <CheckCircle fontSize="small" />)
-                )}
-            />
-        </>
-    );
-};
+//     return (
+//         <>
+//             <ReferenceArea
+//                 fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#CA3C3D1A'}
+//                 fillOpacity="1"
+//                 x2={first}
+//                 label={iconLabel(
+//                     isVerticalUnderlay ? '#005EB8' : '#CA3C3D',
+//                     upperIcon ??
+//                         (isVerticalUnderlay ? (
+//                             <NightlightRound fontSize="small" />
+//                         ) : (
+//                             <NotificationImportant fontSize="small" />
+//                         ))
+//                 )}
+//             />
+//             <ReferenceArea
+//                 fill={isVerticalUnderlay ? 'rgba(242, 183, 65, 0.10)' : '#F0CB2F1A'}
+//                 fillOpacity="1"
+//                 x1={first}
+//                 x2={second}
+//                 label={iconLabel(
+//                     isVerticalUnderlay ? '#F0A920' : '#F0CB2F',
+//                     middleIcon ?? (isVerticalUnderlay ? <WbSunny fontSize="small" /> : <Warning fontSize="small" />)
+//                 )}
+//             />
+//             <ReferenceArea
+//                 fill={isVerticalUnderlay ? 'rgba(85, 144, 239, 0.10)' : '#39B6201A'}
+//                 fillOpacity="1"
+//                 x1={second}
+//                 label={iconLabel(
+//                     isVerticalUnderlay ? '#005EB8' : '#39B620',
+//                     lowerIcon ??
+//                         (isVerticalUnderlay ? <NightlightRound fontSize="small" /> : <CheckCircle fontSize="small" />)
+//                 )}
+//             />
+//         </>
+//     );
+// };
+
 
 // Renders ReferenceArea zones dynamically from the thresholdsWithIcons prop. Entries are
 // sorted by value, and each entry colors/icons the zone from its value down to the previous
@@ -586,9 +587,9 @@ export const renderChartUnderlay = ({
     categories,
     thresholdsWithIcons,
 }: ChartUnderlayProps): JSX.Element => {
-    if (thresholdsWithIcons && thresholdsWithIcons.length > 0) {
-        return renderRefAreas({ orientation, thresholdsWithIcons });
-    }
+    // if (thresholdsWithIcons && thresholdsWithIcons.length > 0) {
+    //     return renderRefAreas({ orientation, thresholdsWithIcons });
+    // }
 
     const [first, second] = thresholds;
 

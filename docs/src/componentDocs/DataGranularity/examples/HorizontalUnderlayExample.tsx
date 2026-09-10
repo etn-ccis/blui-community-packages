@@ -1,4 +1,4 @@
-import { CheckCircle, Warning } from "@mui/icons-material";
+import { CheckCircle, NotificationImportant, Warning } from "@mui/icons-material";
 import { ExampleShowcase } from "../../../shared";
 import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
 
@@ -28,12 +28,12 @@ export const HorizontalUnderlayExample = (): JSX.Element => (
         { dataKey: "Legend 2" },
         { dataKey: "Legend 3" },
       ]}
-      underlay={<ChartUnderlay orientation={'horizontal'} thresholds={[60, 120]} thresholdsWithIcons={[
-        { value: 30, color: "#39B620", icon: <CheckCircle fontSize="small" />, iconColor: "#b5efa9" },
-        { value: 60, color: "#d4ee53", icon: <CheckCircle fontSize="small" /> },
-        { value: 120, color: "#e9edd9", icon: <CheckCircle fontSize="small" /> },
-        { value: 180, color: "#95a556", icon: <CheckCircle fontSize="small" /> },
-      ]} />}
+      underlay={<ChartUnderlay orientation={'horizontal'} thresholds={[60, 120]} 
+      thresholdsWithIcons={[
+          { value: 60, color: 'rgba(57, 182, 32, 0.10)', icon: <CheckCircle fontSize="small" />, iconColor: 'rgba(57, 182, 32, 1)' }, 
+          { value: 120, color: 'rgba(240, 203, 47, 0.10)', icon: <Warning fontSize="small" />, iconColor: 'rgba(240, 203, 47, 1)'  }, 
+          { value: 180, color: 'rgba(202, 60, 61, 0.10)', icon: <NotificationImportant fontSize="small" />, iconColor: 'rgba(202, 60, 61, 1)' }
+        ]} />}
     />
   </ExampleShowcase>
 );
