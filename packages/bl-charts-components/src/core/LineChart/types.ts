@@ -2,6 +2,7 @@ import { AxisInterval, CartesianViewBoxRequired } from 'recharts/types/util/type
 import { LineChartClasses, LineChartClassKey } from './LineChartClasses';
 import { ChartUnderlayProps } from '../../components';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -59,10 +60,10 @@ type CommonLineChartProps = {
     tooltipType?: 'single' | 'multiple' | 'none';
 
     // xReferenceLines for lines, reference lines and labels
-    xReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+    xReferenceLines?: ChartReferenceLine[];
 
     // yReferenceLines for lines, reference lines and labels
-    yReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+    yReferenceLines?: ChartReferenceLine[];
 
     // Override or extend styles applied to the component
     classes?: LineChartClasses;

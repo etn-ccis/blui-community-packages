@@ -1,7 +1,7 @@
 import { ExampleShowcase } from "../../../shared";
 import {
   BarChart,
-  BarChartUnderlay,
+  ChartUnderlay,
 } from "@blui-community/bl-charts-components";
 
 const data = [
@@ -25,7 +25,7 @@ export const HorizontalBarChartWithVerticalUnderlayExample =
         orientation="horizontal"
         bars={[{ dataKey: "Battery" }]}
         underlay={
-          <BarChartUnderlay orientation="vertical" thresholds={[2000, 3000]} />
+          <ChartUnderlay orientation="vertical" thresholds={[2000, 3000]} />
         }
         tooltip
       />

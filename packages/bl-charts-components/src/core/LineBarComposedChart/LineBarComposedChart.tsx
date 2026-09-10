@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import { Description } from '@mui/icons-material';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import {
     ComposedChart,
     Bar,
@@ -34,6 +36,7 @@ import { CircleLegend } from './CircleLegend';
 import { CustomRefLabel } from './CustomRefLabel';
 import { barEntryKeyframes, ThresholdBarShape } from './ThresholdBarShape';
 import { CheckboxLegend } from './CheckboxLegend';
+import { normalizeReferenceLines } from '../shared/referenceLines';
 
 const useUtilityClasses = (ownerState: {
     classes?: LineBarComposedChartClasses;
@@ -76,6 +79,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         sx,
         style,
         classes,
+        emptyStateProps,
     } = props;
     const generatedClasses = useUtilityClasses({ classes });
     const base = useTheme();
@@ -106,33 +110,8 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     // animations outside of each shape to keep entry motion from replaying.
     const animatedBarsRef = useRef<Set<string>>(new Set());
 
-    type NormalizedReferenceLine = {
-        value: string | number;
-        label?: string;
-        style?: 'text' | 'chip';
-    };
-
-    const xReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(xReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [xReferenceLinesProp]
-    );
-
-    const yReferenceLines = React.useMemo<NormalizedReferenceLine[]>(
-        () => [
-            ...(yReferenceLinesProp?.map((refLine) => ({
-                value: refLine.value,
-                label: refLine.label,
-                style: refLine.style,
-            })) ?? []),
-        ],
-        [yReferenceLinesProp]
-    );
+    const xReferenceLines = normalizeReferenceLines(xReferenceLinesProp);
+    const yReferenceLines = normalizeReferenceLines(yReferenceLinesProp);
 
     const resolvedThresholds = React.useMemo(() => {
         if (thresholdsProp && thresholdsProp.length > 0) {
@@ -256,6 +235,17 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const visibleRightAxisCount = showRightYAxis ? rightAxisArray.length : 0;
     const chartRightMargin = 20 + visibleRightAxisCount * 40;
     const chartLeftMargin = isHorizontal ? 56 : 28;
+
+    if (!data || data.length === 0) {
+        return (
+            <EmptyState
+                title="No Data Available"
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
+    }
 
     return (
         <Box

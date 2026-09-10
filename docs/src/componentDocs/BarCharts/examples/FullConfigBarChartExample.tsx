@@ -1,7 +1,7 @@
 import { ExampleShowcase } from "../../../shared";
 import {
   BarChart,
-  BarChartUnderlay,
+  ChartUnderlay,
 } from "@blui-community/bl-charts-components";
 
 const data = [
@@ -38,7 +38,7 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       tooltip={true}
       // Underlay
       underlay={
-        <BarChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+        <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
       }
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}

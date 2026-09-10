@@ -19,8 +19,8 @@
 | `showRightYAxis`| Whether to show a secondary Y-axis on the right side for line series.        | `boolean`| No      |             |
 | `legendType`    | The type of legend to display (`standard`, `interactive`, or `none`). `standard` maps to the visual circle legend and `interactive` maps to the checkbox legend. | `string` | No      | `'standard'`  |
 | `tooltip`       | Whether to display tooltips on hover.                                       | `boolean`| No      |             |
-| `xReferenceLines`| Array of X-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
-| `yReferenceLines`| Array of Y-axis reference line configurations (`value`, `label`, `style`). | `Array` | No      | `[]` |
+| `xReferenceLines`| Array of X-axis reference line configurations using the shared `ChartReferenceLine` shape. | `ChartReferenceLine[]` | No      | `[]` |
+| `yReferenceLines`| Array of Y-axis reference line configurations using the shared `ChartReferenceLine` shape. | `ChartReferenceLine[]` | No      | `[]` |
 | `thresholds`    | Array of threshold configurations for bar coloring. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. See [Threshold Configuration](#threshold-configuration). | `Array` | No | `[]` |
 | `isThreshold`   | Deprecated compatibility flag for legacy threshold-based bar color switching. | `boolean`| No      | `false`     |
 | `threshold`     | Deprecated compatibility threshold value. Use `thresholds` instead.         | `number` | No      |             |
