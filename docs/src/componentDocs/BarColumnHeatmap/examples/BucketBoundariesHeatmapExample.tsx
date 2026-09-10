@@ -16,7 +16,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    bucketBoundaries={[300, 600, 900, 1200, 1600]}
+    legendBoundaries={[300, 600, 900, 1200, 1600]}
     legendLabels={["Very high", "High", "Elevated", "Moderate", "Low", "Very low"]}
     unit="kW"
     tooltipValueLabel="Power"
@@ -30,7 +30,7 @@ export const BucketBoundariesHeatmapExample = (): JSX.Element => (
         xAxisLabels={heatmapDays}
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
-        bucketBoundaries={[300, 600, 900, 1200, 1600]}
+        legendBoundaries={[300, 600, 900, 1200, 1600]}
         legendLabels={["Very high", "High", "Elevated", "Moderate", "Low", "Very low"]}
         unit="kW"
         tooltipValueLabel="Power"

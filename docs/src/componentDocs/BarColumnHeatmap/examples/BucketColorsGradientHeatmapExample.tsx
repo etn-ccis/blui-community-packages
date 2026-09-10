@@ -17,7 +17,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
     legendStyle="gradient"
-    bucketColors={[
+    legendColors={[
       '#C2130E',
       { opacity: 0.75 },
       { color: '#F0CB2F', opacity: 0.65 },
@@ -36,8 +36,8 @@ export const BucketColorsGradientHeatmapExample = (): JSX.Element => (
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
         legendStyle="gradient"
-        bucketCount={4}
-        bucketColors={[
+        legendCount={4}
+        legendColors={[
           "#C2130E",
           { opacity: 0.75 },
           { color: "#F0CB2F", opacity: 0.65 },

@@ -17,7 +17,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.slice(0, 2)}
     legendStyle="gradient"
-    bucketCount={4}
+    legendCount={4}
     gradientPosition="right"
     gradientBarWidth={8}
     gradientGap={40}
@@ -34,7 +34,7 @@ export const GradientLegendHeatmapExample = (): JSX.Element => (
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.slice(0, 2)}
         legendStyle="gradient"
-        bucketCount={4}
+        legendCount={4}
         gradientPosition="right"
         gradientBarWidth={8}
         gradientGap={40}

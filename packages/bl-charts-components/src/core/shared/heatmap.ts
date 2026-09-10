@@ -103,6 +103,9 @@ export type HeatmapBucketColor = {
  */
 export type HeatmapBucketColors = Array<HeatmapBucketColor | string | null | undefined>;
 
+/** Public alias for per-legend color overrides. */
+export type HeatmapLegendColors = HeatmapBucketColors;
+
 /** Return whether any bucket override is actually set. */
 export const hasHeatmapBucketColors = (bucketColors?: HeatmapBucketColors): boolean =>
     Boolean(bucketColors?.some((entry) => entry !== null && entry !== undefined));

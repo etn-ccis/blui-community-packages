@@ -32,7 +32,7 @@ const shortDayData = barColumnHeatmapData.map((point) => ({
     yAxisLabelFormatter={(label) => label.replace(" ", "_")}
     unit="$"
     unitPrefix
-    bucketBoundaries={[500, 1000, 1500]}
+    legendBoundaries={[500, 1000, 1500]}
     tooltipValueLabel="Energy cost"
 />`;
 
@@ -48,7 +48,7 @@ export const AxisFormattingHeatmapExample = (): JSX.Element => (
         yAxisLabelFormatter={(label) => label.replace(" ", "_")}
         unit="$"
         unitPrefix
-        bucketBoundaries={[500, 1000, 1500]}
+        legendBoundaries={[500, 1000, 1500]}
         tooltipValueLabel="Energy cost"
       />
     </ExampleShowcase>

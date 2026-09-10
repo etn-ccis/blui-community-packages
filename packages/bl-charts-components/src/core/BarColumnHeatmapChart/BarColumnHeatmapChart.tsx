@@ -82,16 +82,15 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         xAxisLabelFormatter,
         yAxisLabelFormatter,
         legendStyle = 'row',
-        bucketCount,
-        bucketColors,
-        bucketBoundaries,
+        legendCount,
+        legendColors,
+        legendBoundaries,
         legendLabels,
         color,
         cornerRadius = 1,
         cellHeight = 8.75,
         columnGap = 24,
         cellGap = 12,
-        valueRange,
         unit = '',
         unitPrefix = false,
         gradientBarWidth = 8,
@@ -140,14 +139,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const valueFormat = { unit, unitPrefix };
 
-    const rangeMin = valueRange?.[0];
-    const rangeMax = valueRange?.[1];
-    const hasValueRange = rangeMin !== undefined && rangeMax !== undefined;
-    const filteredData = hasValueRange
-        ? (data ?? []).filter((point) => point.value >= rangeMin && point.value <= rangeMax)
-        : (data ?? []);
-
-    const seriesData = filteredData
+    const seriesData = (data ?? [])
         .map((point) => {
             const cx = xIndex.get(point.x);
             const cy = yIndex.get(point.y);
@@ -159,8 +151,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     const values = seriesData.map((entry) => entry[2]);
     const dataMin = values.length ? Math.min(...values) : 0;
     const dataMax = values.length ? Math.max(...values) : 1;
-    const min = hasValueRange ? rangeMin : dataMin;
-    const max = hasValueRange ? rangeMax : dataMax;
+    const min = dataMin;
+    const max = dataMax;
 
     const renderItem = (
         _params: CustomSeriesRenderItemParams,
@@ -220,9 +212,9 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         min,
         max,
         baseColor,
-        bucketCount,
-        bucketBoundaries,
-        bucketColors,
+        bucketCount: legendCount,
+        bucketBoundaries: legendBoundaries,
+        bucketColors: legendColors,
         legendLabels,
         textColor: legendTextColor,
         fontFamily,
@@ -234,10 +226,13 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     });
     if (legendStyle === 'gradient') visualMap.show = false;
 
-    const gradientBucketCount = bucketBoundaries?.filter(Number.isFinite).length
-        ? bucketBoundaries.filter(Number.isFinite).length + 1
-        : bucketCount;
-    const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors, bucketCount: gradientBucketCount });
+    const gradientLegendCount = legendBoundaries?.filter(Number.isFinite).length
+        ? legendBoundaries.filter(Number.isFinite).length + 1
+        : legendCount;
+    const gradientColors = getHeatmapGradientColors(baseColor, 5, {
+        bucketColors: legendColors,
+        bucketCount: gradientLegendCount,
+    });
     const gradientLegend =
         legendStyle === 'gradient'
             ? {
@@ -383,9 +378,9 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         min,
                         max,
                         baseColor,
-                        bucketCount,
-                        bucketColors,
-                        bucketBoundaries,
+                        bucketCount: legendCount,
+                        bucketColors: legendColors,
+                        bucketBoundaries: legendBoundaries,
                     }),
                 });
             },

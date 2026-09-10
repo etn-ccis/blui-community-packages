@@ -16,8 +16,8 @@ const codeSnippet = `<BarColumnHeatmapChart
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    bucketBoundaries={[1200, 2400, 3600]}
-    bucketColors={[
+    legendBoundaries={[1200, 2400, 3600]}
+    legendColors={[
         '#C2130E',
         { opacity: 0.75 },
         { color: '#F0CB2F', opacity: 0.65 },
@@ -36,8 +36,8 @@ export const BucketColorsHeatmapExample = (): JSX.Element => (
         xAxisLabels={heatmapDays}
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
-        bucketBoundaries={[1200, 2400, 3600]}
-        bucketColors={[
+        legendBoundaries={[1200, 2400, 3600]}
+        legendColors={[
           "#C2130E",
           { opacity: 0.75 },
           { color: "#F0CB2F", opacity: 0.65 },

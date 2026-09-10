@@ -116,10 +116,10 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "bucketCount",
+    id: "legendCount",
     type: "number",
     typeLabel: "number",
-    description: "Number of discrete buckets for the row legend",
+    description: "Number of discrete legend segments",
     required: false,
     minValue: 2,
     maxValue: 6,
@@ -129,26 +129,26 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "bucketBoundaryPreset",
+    id: "legendBoundaryPreset",
     type: "select",
-    typeLabel: `'none', 'default', 'six-buckets'`,
-    description: "Preset bucket boundaries; when selected, these define the bucket count",
+    typeLabel: `'none', 'default', 'six-segments'`,
+    description: "Preset legend boundaries; when selected, these define the legend count",
     required: false,
     options: [
       { label: "none", value: "none" },
       { label: "default", value: "default" },
-      { label: "six-buckets", value: "six-buckets" },
+      { label: "six-segments", value: "six-segments" },
     ],
     initialValue: "default",
     defaultValue: "default",
     category: "Optional Props",
   },
   {
-    id: "bucketColorsPreset",
+    id: "legendColorsPreset",
     type: "select",
     typeLabel: `'default', 'multi-color', 'highest-only'`,
     description:
-      "Preset per-bucket color and opacity overrides applied to cells and the legend",
+      "Preset legend color and opacity overrides applied to cells and the legend",
     required: false,
     options: [
       { label: "default", value: "default" },
@@ -267,20 +267,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "valueRangePreset",
-    type: "select",
-    typeLabel: `'data', '0-2000'`,
-    description: "Use all data or filter rendered values to 0-2000",
-    required: false,
-    options: [
-      { label: "all data", value: "data" },
-      { label: "filter 0-2000", value: "0-2000" },
-    ],
-    initialValue: "data",
-    defaultValue: "data",
-    category: "Optional Props",
-  },
-  {
     id: "height",
     type: "number",
     typeLabel: "number",
@@ -343,16 +329,15 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     showEmptyState,
     tooltip,
     color,
-    bucketCount: bucketCountInput,
+    legendCount: legendCountInput,
     ariaLabel,
     xAxisLabelFormatter,
     yAxisLabelFormatter,
     tooltipFormatterPreset,
     tooltipValueLabel,
-    bucketBoundaryPreset,
-    bucketColorsPreset,
+    legendBoundaryPreset,
+    legendColorsPreset,
     legendLabels,
-    valueRangePreset,
     classesPreset,
     ...rest
   } = typedData;
@@ -368,33 +353,31 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     yAxisLabelFormatter === "number-with-unit"
       ? (label: string) => `${label} hrs`
       : undefined;
-  const bucketBoundaries =
-    bucketBoundaryPreset === "six-buckets"
+  const legendBoundaries =
+    legendBoundaryPreset === "six-segments"
       ? [300, 600, 900, 1200, 1600]
-      : bucketBoundaryPreset === "none"
+      : legendBoundaryPreset === "none"
         ? undefined
         : [400, 800, 1200];
-  const bucketCount = Number(bucketCountInput ?? 4);
-  const effectiveBucketCount = bucketBoundaries ? bucketBoundaries.length + 1 : Math.max(1, Math.floor(bucketCount));
-  const scaleProps = bucketBoundaries ? { bucketBoundaries } : { bucketCount };
-  const resolvedBucketColors =
-    bucketColorsPreset === "multi-color"
-      ? Array.from({ length: effectiveBucketCount }, (_, index) =>
+  const legendCount = Number(legendCountInput ?? 4);
+  const effectiveLegendCount = legendBoundaries ? legendBoundaries.length + 1 : Math.max(1, Math.floor(legendCount));
+  const scaleProps = legendBoundaries ? { legendBoundaries } : { legendCount };
+  const resolvedLegendColors =
+    legendColorsPreset === "multi-color"
+      ? Array.from({ length: effectiveLegendCount }, (_, index) =>
           ["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F", "#A5B51C", "#39B620"][
             index % 6
           ],
         )
-      : bucketColorsPreset === "highest-only"
-        ? [{ color: "#C2130E", opacity: 0.9 }, ...Array.from({ length: effectiveBucketCount - 1 }, () => null)]
+      : legendColorsPreset === "highest-only"
+        ? [{ color: "#C2130E", opacity: 0.9 }, ...Array.from({ length: effectiveLegendCount - 1 }, () => null)]
         : undefined;
   const resolvedLegendLabels =
     legendLabels === "named"
-      ? effectiveBucketCount === 6
+      ? effectiveLegendCount === 6
         ? ["Very high", "High", "Upper typical", "Lower typical", "Low", "Very low"]
         : ["High", "Typical high", "Typical", "Typical low"]
       : undefined;
-  const resolvedValueRange =
-    valueRangePreset === "data" ? undefined : ([0, 2000] as [number, number]);
   const resolvedTooltipValueLabel =
     typeof tooltipValueLabel === "string" && tooltipValueLabel.trim()
       ? tooltipValueLabel
@@ -426,9 +409,8 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         xAxisLabelFormatter={xLabelFormatter}
         yAxisLabelFormatter={yLabelFormatter}
         {...scaleProps}
-        bucketColors={resolvedBucketColors}
+        legendColors={resolvedLegendColors}
         legendLabels={resolvedLegendLabels}
-        valueRange={resolvedValueRange}
         tooltipFormatter={resolvedTooltipFormatter}
         {...tooltipProps}
         classes={resolvedClasses}
@@ -448,8 +430,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
-    ${data.valueRangePreset === "data" ? "" : "valueRange={[0, 2000]}"}
-    ${data.bucketBoundaryPreset === "none" ? `bucketCount={${data.bucketCount ?? 4}}` : data.bucketBoundaryPreset === "six-buckets" ? `bucketBoundaries={[300, 600, 900, 1200, 1600]}` : `bucketBoundaries={[400, 800, 1200]}`}
+    ${data.legendBoundaryPreset === "none" ? `legendCount={${data.legendCount ?? 4}}` : data.legendBoundaryPreset === "six-segments" ? `legendBoundaries={[300, 600, 900, 1200, 1600]}` : `legendBoundaries={[400, 800, 1200]}`}
     ${data.tooltip !== false ? `tooltipValueLabel="${data.tooltipValueLabel || "Power"}"` : ""}
     ${data.color ? `color="${data.color}"` : ""}
     ${getPropsToString(getPropsMapping(data, inputConfig), {
@@ -457,15 +438,14 @@ const generateSnippet: CodeSnippetFunction = (data) =>
       skip: [
         "showEmptyState",
         "color",
-        "bucketCount",
+        "legendCount",
         "tooltipValueLabel",
         "xAxisLabelFormatter",
         "yAxisLabelFormatter",
         "tooltipFormatterPreset",
-        "bucketBoundaryPreset",
-        "bucketColorsPreset",
+        "legendBoundaryPreset",
+        "legendColorsPreset",
         "legendLabels",
-        "valueRangePreset",
         "classesPreset",
       ],
     })}

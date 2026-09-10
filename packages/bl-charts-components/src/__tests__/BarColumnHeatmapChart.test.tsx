@@ -44,7 +44,7 @@ describe('BarColumnHeatmapChart', () => {
                 data={data}
                 xAxisLabels={days}
                 yAxisLabels={hours}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
             />
         );
@@ -61,7 +61,7 @@ describe('BarColumnHeatmapChart', () => {
                 data={data}
                 xAxisLabels={days}
                 yAxisLabels={hours}
-                bucketCount={4}
+                legendCount={4}
                 cellHeight={10}
                 cellGap={4}
                 columnGap={12}
@@ -81,7 +81,7 @@ describe('BarColumnHeatmapChart', () => {
                 xAxisLabels={days}
                 yAxisLabels={hours}
                 legendStyle="row"
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
             />
         );
@@ -97,7 +97,7 @@ describe('BarColumnHeatmapChart', () => {
                 xAxisLabels={days}
                 yAxisLabels={hours}
                 legendStyle="gradient"
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
             />
         );
@@ -106,53 +106,17 @@ describe('BarColumnHeatmapChart', () => {
         expect(chart).toHaveAttribute('data-replace-merge', 'visualMap,graphic');
     });
 
-    it('filters rendered cells to the configured value range', () => {
+    it('renders all matching cells across the data range', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={[...data, { x: 'Sunday', y: '12 AM', value: 4830 }]}
                 xAxisLabels={days}
                 yAxisLabels={hours}
-                bucketCount={4}
-                valueRange={[0, 2000]}
-                tooltipValueLabel="Power"
-            />
-        );
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
-    });
-
-    it('renders all matching cells when valueRange is omitted', () => {
-        wrap(
-            <BarColumnHeatmapChart
-                data={[...data, { x: 'Sunday', y: '12 AM', value: 4830 }]}
-                xAxisLabels={days}
-                yAxisLabels={hours}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
             />
         );
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length + 1));
-    });
-
-    it('keeps valueRange boundary values and preserves configured axes', () => {
-        wrap(
-            <BarColumnHeatmapChart
-                data={[
-                    { x: 'Sunday', y: '12 AM', value: -1 },
-                    { x: 'Sunday', y: '12 AM', value: 0 },
-                    { x: 'Monday', y: '2 AM', value: 2000 },
-                    { x: 'Tuesday', y: '2 AM', value: 2001 },
-                ]}
-                xAxisLabels={days}
-                yAxisLabels={hours}
-                bucketCount={4}
-                valueRange={[0, 2000]}
-                tooltipValueLabel="Power"
-            />
-        );
-        const chart = screen.getByTestId('echarts-mock');
-        expect(chart).toHaveAttribute('data-series-count', '2');
-        expect(chart).toHaveAttribute('data-x-count', String(days.length));
-        expect(chart).toHaveAttribute('data-y-count', String(hours.length));
     });
 
     it('formats axis labels and escapes the default tooltip content', () => {
@@ -163,7 +127,7 @@ describe('BarColumnHeatmapChart', () => {
                 yAxisLabels={['12 AM']}
                 xAxisTooltipLabels={['<Sun & day>']}
                 xAxisLabelFormatter={(label) => label.replace(/[<>]/g, '')}
-                bucketCount={4}
+                legendCount={4}
                 unit={'<kW>'}
                 tooltipValueLabel={'Power & load'}
             />
@@ -182,7 +146,7 @@ describe('BarColumnHeatmapChart', () => {
                 data={data}
                 xAxisLabels={days}
                 yAxisLabels={hours}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
                 tooltipFormatter={({ xLabel, yLabel, formattedValue }) => `${xLabel}:${yLabel}:${formattedValue}`}
             />
@@ -197,7 +161,7 @@ describe('BarColumnHeatmapChart', () => {
                 xAxisLabels={days}
                 yAxisLabels={hours}
                 yAxisLabelFormatter={(label, index) => `${index}-${label}`}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
             />
         );
@@ -212,7 +176,7 @@ describe('BarColumnHeatmapChart', () => {
                     xAxisLabels={days}
                     yAxisLabels={hours}
                     legendStyle="gradient"
-                    bucketCount={4}
+                    legendCount={4}
                     gradientGap={40}
                     tooltipValueLabel="Power"
                 />
@@ -229,7 +193,7 @@ describe('BarColumnHeatmapChart', () => {
                     xAxisLabels={days}
                     yAxisLabels={hours}
                     legendStyle="gradient"
-                    bucketCount={4}
+                    legendCount={4}
                     gradientGap={16}
                     tooltipValueLabel="Power"
                 />
@@ -241,7 +205,7 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('derives axis labels from data when not provided', () => {
-        wrap(<BarColumnHeatmapChart data={data} bucketCount={4} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={data} legendCount={4} tooltipValueLabel="Power" />);
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-x-count', String(days.length));
         expect(chart).toHaveAttribute('data-y-count', String(hours.length));
@@ -249,7 +213,7 @@ describe('BarColumnHeatmapChart', () => {
 
     it('uses fixed cell geometry and grows the chart height from row count', () => {
         wrap(
-            <BarColumnHeatmapChart data={data} bucketCount={4} cellHeight={10} cellGap={14} tooltipValueLabel="Power" />
+            <BarColumnHeatmapChart data={data} legendCount={4} cellHeight={10} cellGap={14} tooltipValueLabel="Power" />
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-grid-height', '68');
@@ -257,7 +221,7 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('honors an explicit chart height and width', () => {
-        wrap(<BarColumnHeatmapChart data={data} bucketCount={4} height={420} width={640} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={data} legendCount={4} height={420} width={640} tooltipValueLabel="Power" />);
         const root = screen.getByTestId('echarts-mock').parentElement;
         expect(root).toHaveStyle({ width: '640px', height: '420px' });
     });
@@ -266,7 +230,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={data}
-                bucketCount={4}
+                legendCount={4}
                 classes={{ root: 'custom-root', chartContainer: 'custom-chart' }}
                 tooltipValueLabel="Power"
             />
@@ -279,7 +243,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={[]}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
                 emptyStateProps={{ title: 'No readings', description: 'Try another range.', icon: <span>icon</span> }}
             />
@@ -290,7 +254,7 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('renders the default empty state when data is empty', () => {
-        wrap(<BarColumnHeatmapChart data={[]} bucketCount={4} tooltipValueLabel="Power" />);
+        wrap(<BarColumnHeatmapChart data={[]} legendCount={4} tooltipValueLabel="Power" />);
         expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
         expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
@@ -299,7 +263,7 @@ describe('BarColumnHeatmapChart', () => {
         wrap(
             <BarColumnHeatmapChart
                 data={[]}
-                bucketCount={4}
+                legendCount={4}
                 tooltipValueLabel="Power"
                 emptyStateProps={{ title: 'Custom Title', description: 'Custom description', icon: <Description /> }}
             />

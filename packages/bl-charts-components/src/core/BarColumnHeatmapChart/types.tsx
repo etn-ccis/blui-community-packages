@@ -1,5 +1,5 @@
 import { BoxProps } from '@mui/material';
-import type { HeatmapBucketColors, HeatmapLegendStyle } from '../shared/heatmap';
+import type { HeatmapLegendColors, HeatmapLegendStyle } from '../shared/heatmap';
 import type { BarColumnHeatmapChartClasses } from './BarColumnHeatmapChartClasses';
 import { EmptyStateProps } from '@brightlayer-ui/react-components';
 
@@ -70,20 +70,20 @@ type BarColumnHeatmapChartBaseProps = {
     yAxisLabelFormatter?: (label: string, index: number) => string;
     /** Legend presentation. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
-    /** Custom text for each `row` legend bucket, ordered highest → lowest. */
+    /** Custom text for each `row` legend segment, ordered highest → lowest. */
     legendLabels?: string[];
     /** Base cell color. Defaults to the theme's data-visualization blue. */
     color?: string;
     /**
-     * Per-bucket color and opacity overrides, ordered highest → lowest bucket.
+     * Per-segment color and opacity overrides, ordered highest → lowest legend segment.
      *
      * Each entry is either a hex string (`'#C2130E'`) or a `{ color, opacity }`
-     * object; use `null` to leave a bucket at its default so a single bucket can
-     * be recolored on its own. Cells whose value falls in a bucket are painted
-     * with that bucket's color, and the `gradient` legend blends through the
+     * object; use `null` to leave a segment at its default so a single segment can
+     * be recolored on its own. Cells whose value falls in a segment are painted
+     * with that segment's color, and the `gradient` legend blends through the
      * same colors instead of ramping the base color's opacity.
      */
-    bucketColors?: HeatmapBucketColors;
+    legendColors?: HeatmapLegendColors;
     /** Cell corner radius in px. Default: `1`. */
     cornerRadius?: number;
     /** Cell height in px. Default: `8.75` (Figma cell specification). */
@@ -92,8 +92,6 @@ type BarColumnHeatmapChartBaseProps = {
     columnGap?: number;
     /** Minimum vertical gap between cells within a column in px. Default: `12`. */
     cellGap?: number;
-    /** Fixed lower/upper bounds for rendered values and the color scale. Values outside the range are excluded. */
-    valueRange?: [number, number];
     /** Unit appended to values (tooltip, legend, gradient bar), e.g. `kW`. */
     unit?: string;
     /** When true, the unit is placed before the value. Default: `false`. */
@@ -128,22 +126,22 @@ type BarColumnHeatmapChartBaseProps = {
 /** At least one scale configuration prop must be provided. */
 type BarColumnHeatmapScaleProps =
     | {
-          /** Number of discrete buckets for the `row` legend. Ignored when `bucketBoundaries` are provided. */
-          bucketCount: number;
+          /** Number of discrete legend segments. Ignored when `legendBoundaries` are provided. */
+          legendCount: number;
           /**
-           * Explicit interior boundaries for the `row` legend buckets. When provided,
-           * these define the number of buckets (`bucketBoundaries.length + 1`).
+           * Explicit interior boundaries for the `row` legend segments. When provided,
+           * these define the number of legend segments (`legendBoundaries.length + 1`).
            */
-          bucketBoundaries?: number[];
+          legendBoundaries?: number[];
       }
     | {
-          /** Number of discrete buckets for the `row` legend. Ignored when `bucketBoundaries` are provided. */
-          bucketCount?: number;
+          /** Number of discrete legend segments. Ignored when `legendBoundaries` are provided. */
+          legendCount?: number;
           /**
-           * Explicit interior boundaries for the `row` legend buckets. When provided,
-           * these define the number of buckets (`bucketBoundaries.length + 1`).
+           * Explicit interior boundaries for the `row` legend segments. When provided,
+           * these define the number of legend segments (`legendBoundaries.length + 1`).
            */
-          bucketBoundaries: number[];
+          legendBoundaries: number[];
       };
 
 /**
