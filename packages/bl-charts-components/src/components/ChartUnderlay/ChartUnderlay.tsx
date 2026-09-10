@@ -4,6 +4,13 @@ import { Box } from '@mui/material';
 import { CheckCircle, Warning, NotificationImportant, NightlightRound, WbSunny } from '@mui/icons-material';
 import { dataVisUnderlay } from '../../tokens';
 
+type threshold = {
+    value: number | string;
+    color: string;
+    icon?: JSX.Element;
+    iconColor?: string;
+};
+
 export type ChartUnderlayProps = {
     // Direction of the threshold bands
     orientation: 'horizontal' | 'vertical';
@@ -28,6 +35,9 @@ export type ChartUnderlayProps = {
 
     // The categories of the chart's x-axis, if applicable. Used to align the underlay zones with the chart's categories.
     categories?: Array<number | string>;
+
+    // The thresholds with optional icons for each zone
+    thresholdsWithIcons: threshold[];
 };
 
 // Builds the small icon shown in a zone's top-left corner
@@ -41,6 +51,25 @@ const iconLabel =
                     alignItems: 'center',
                     justifyContent: 'center',
                     color,
+                    '& svg': { width: 14, height: 14 },
+                }}
+            >
+                {icon}
+            </Box>
+        </foreignObject>
+    );
+
+// Builds the small icon shown in a zone's top-left corner
+const refAreaIcon =
+    (iconColor: string, icon: JSX.Element) =>
+    ({ viewBox }: { viewBox?: { x?: number; y?: number } }): JSX.Element => (
+        <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: iconColor,
                     '& svg': { width: 14, height: 14 },
                 }}
             >
@@ -128,6 +157,50 @@ const renderAreas = ({
                         (isVerticalUnderlay ? <NightlightRound fontSize="small" /> : <CheckCircle fontSize="small" />)
                 )}
             />
+        </>
+    );
+};
+
+// Renders ReferenceArea zones dynamically from the thresholdsWithIcons prop. Entries are
+// sorted by value, and each entry colors/icons the zone from its value down to the previous
+// entry's value (the lowest entry is open below), so a single entry renders one zone from
+// its value to the bottom of the chart, and any number of entries can be provided.
+const renderRefAreas = ({
+    orientation,
+    thresholdsWithIcons,
+}: {
+    orientation: 'horizontal' | 'vertical';
+    thresholdsWithIcons: threshold[];
+}): JSX.Element => {
+    const sorted = [...thresholdsWithIcons].sort((a, b) => Number(a.value) - Number(b.value));
+
+    return (
+        <>
+            {sorted.map((zone, index) => {
+                const lowerBound = index === 0 ? undefined : sorted[index - 1].value;
+                const upperBound = zone.value;
+                const icon = zone.icon ?? <CheckCircle fontSize="small" />;
+
+                return orientation === 'horizontal' ? (
+                    <ReferenceArea
+                        key={`ref-area-${index}`}
+                        fill={zone.color}
+                        fillOpacity="1"
+                        y1={upperBound}
+                        y2={lowerBound}
+                        label={refAreaIcon(zone.iconColor ?? '', icon)}
+                    />
+                ) : (
+                    <ReferenceArea
+                        key={`ref-area-${index}`}
+                        fill={zone.color}
+                        fillOpacity="1"
+                        x1={lowerBound}
+                        x2={upperBound}
+                        label={refAreaIcon(zone.iconColor ?? '', icon)}
+                    />
+                );
+            })}
         </>
     );
 };
@@ -511,7 +584,12 @@ export const renderChartUnderlay = ({
     upperIcon,
     chartType,
     categories,
+    thresholdsWithIcons,
 }: ChartUnderlayProps): JSX.Element => {
+    if (thresholdsWithIcons && thresholdsWithIcons.length > 0) {
+        return renderRefAreas({ orientation, thresholdsWithIcons });
+    }
+
     const [first, second] = thresholds;
 
     if (first === undefined || second === undefined) return <></>;
@@ -528,14 +606,16 @@ export const renderChartUnderlay = ({
         });
     }
 
-    return renderAreas({
-        orientation,
-        first,
-        second,
-        lowerIcon,
-        middleIcon,
-        upperIcon,
-    });
+    // return renderAreas({
+    //     orientation,
+    //     first,
+    //     second,
+    //     lowerIcon,
+    //     middleIcon,
+    //     upperIcon,
+    // });
+
+    return renderRefAreas({ orientation, thresholdsWithIcons });
 };
 
 // Declarative configuration element for generic charts
