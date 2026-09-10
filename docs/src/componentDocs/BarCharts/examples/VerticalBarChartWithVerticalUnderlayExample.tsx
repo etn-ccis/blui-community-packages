@@ -1,8 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import {
-  BarChart,
-  ChartUnderlay,
-} from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "00:00", Battery: 3490 },
@@ -24,10 +21,7 @@ export const VerticalBarChartWithVerticalUnderlayExample = (): JSX.Element => (
       orientation="vertical"
       bars={[{ dataKey: "Battery" }]}
       underlay={
-        <ChartUnderlay
-          orientation="vertical"
-          thresholds={["08:00", "20:00"]}
-        />
+        <ChartUnderlay orientation="vertical" thresholds={["08:00", "20:00"]} />
       }
       tooltip
     />

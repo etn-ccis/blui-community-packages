@@ -1,6 +1,10 @@
 import { ExampleShowcase } from "../../../shared";
 import { LineChart, ChartUnderlay } from "@blui-community/bl-charts-components";
-import { CheckCircle, Warning, NotificationImportant } from "@mui/icons-material";
+import {
+  CheckCircle,
+  Warning,
+  NotificationImportant,
+} from "@mui/icons-material";
 
 const powerData = [
   { name: "00:00", Power: 55 },
@@ -48,12 +52,30 @@ export const LineChartWithThreshold3Example = (): JSX.Element => (
       yAxisUnit="kW"
       lines={[{ dataKey: "Power" }]}
       underlay={
-        <ChartUnderlay orientation="horizontal" thresholds={[130, 195]} 
-        thresholdsWithIcons={[
-          { value: 130, color: 'rgba(57, 182, 32, 0.10)', icon: <CheckCircle fontSize="small" />, iconColor: 'rgba(57, 182, 32, 1)' }, 
-          { value: 195, color: 'rgba(240, 203, 47, 0.10)', icon: <Warning fontSize="small" />, iconColor: 'rgba(240, 203, 47, 1)'  }, 
-          { value: 260, color: 'rgba(202, 60, 61, 0.10)', icon: <NotificationImportant fontSize="small" />, iconColor: 'rgba(202, 60, 61, 1)' }
-        ]} />
+        <ChartUnderlay
+          orientation="horizontal"
+          thresholds={[130, 195]}
+          thresholdsWithIcons={[
+            {
+              value: 130,
+              color: "rgba(57, 182, 32, 0.10)",
+              icon: <CheckCircle fontSize="small" />,
+              iconColor: "rgba(57, 182, 32, 1)",
+            },
+            {
+              value: 195,
+              color: "rgba(240, 203, 47, 0.10)",
+              icon: <Warning fontSize="small" />,
+              iconColor: "rgba(240, 203, 47, 1)",
+            },
+            {
+              value: 260,
+              color: "rgba(202, 60, 61, 0.10)",
+              icon: <NotificationImportant fontSize="small" />,
+              iconColor: "rgba(202, 60, 61, 1)",
+            },
+          ]}
+        />
       }
     />
   </ExampleShowcase>

@@ -1,8 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import {
-  BarChart,
-  ChartUnderlay,
-} from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "00:00", Battery: 3490 },

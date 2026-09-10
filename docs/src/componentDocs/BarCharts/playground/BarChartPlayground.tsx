@@ -9,10 +9,7 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import { data as chartData } from "../../data/data.js";
-import {
-  BarChart,
-  ChartUnderlay,
-} from "@blui-community/bl-charts-components";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 type BarChartPlaygroundData = {
   tooltip?: boolean;
