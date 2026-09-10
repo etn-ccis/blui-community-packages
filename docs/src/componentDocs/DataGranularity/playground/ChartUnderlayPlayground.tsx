@@ -1,4 +1,3 @@
-import type { ComponentType } from "react";
 import Box from "@mui/material/Box";
 import {
   CheckCircle,
