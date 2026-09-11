@@ -5,11 +5,7 @@ import {
   CodeBlockActionButtonRow,
   ExampleShowcase,
 } from "../../../shared";
-import {
-  barColumnHeatmapData,
-  heatmapDays,
-  heatmapHours,
-} from "../data";
+import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const codeSnippet = `<BarColumnHeatmapChart
     data={barColumnHeatmapData}
@@ -31,7 +27,14 @@ export const LegendBoundariesHeatmapExample = (): JSX.Element => (
         yAxisLabels={heatmapHours}
         xAxisLabelFormatter={(day) => day.charAt(0)}
         legendBoundaries={[300, 600, 900, 1200, 1600]}
-        legendLabels={["Very high", "High", "Elevated", "Moderate", "Low", "Very low"]}
+        legendLabels={[
+          "Very high",
+          "High",
+          "Elevated",
+          "Moderate",
+          "Low",
+          "Very low",
+        ]}
         unit="kW"
         tooltipValueLabel="Power"
       />

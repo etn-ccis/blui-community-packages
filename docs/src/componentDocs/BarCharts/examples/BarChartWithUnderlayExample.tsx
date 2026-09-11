@@ -3,6 +3,11 @@ import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import WarningIcon from "@mui/icons-material/Warning";
 import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
+import {
+  CheckCircle,
+  NotificationImportant,
+  Warning,
+} from "@mui/icons-material";
 
 const data = [
   { name: "00:00", Battery: 3490 },
@@ -25,10 +30,26 @@ export const BarChartWithUnderlayExample = (): JSX.Element => (
       underlay={
         <ChartUnderlay
           orientation="horizontal"
-          thresholds={[2000, 3000]}
-          lowerIcon={<CheckCircleIcon fontSize="small" />}
-          middleIcon={<WarningIcon fontSize="small" />}
-          upperIcon={<NotificationImportantIcon fontSize="small" />}
+          thresholds={[
+            {
+              value: 2000,
+              color: "rgba(57, 182, 32, 0.10)",
+              icon: <CheckCircle fontSize="small" />,
+              iconColor: "rgba(57, 182, 32, 1)",
+            },
+            {
+              value: 3000,
+              color: "rgba(240, 203, 47, 0.10)",
+              icon: <Warning fontSize="small" />,
+              iconColor: "rgba(240, 203, 47, 1)",
+            },
+            {
+              value: 4000,
+              color: "rgba(202, 60, 61, 0.10)",
+              icon: <NotificationImportant fontSize="small" />,
+              iconColor: "rgba(202, 60, 61, 1)",
+            },
+          ]}
         />
       }
       tooltip

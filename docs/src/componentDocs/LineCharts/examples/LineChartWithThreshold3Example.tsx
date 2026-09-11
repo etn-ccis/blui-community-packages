@@ -54,8 +54,7 @@ export const LineChartWithThreshold3Example = (): JSX.Element => (
       underlay={
         <ChartUnderlay
           orientation="horizontal"
-          thresholds={[130, 195]}
-          thresholdsWithIcons={[
+          thresholds={[
             {
               value: 130,
               color: "rgba(57, 182, 32, 0.10)",

@@ -20,20 +20,20 @@ import {
 
 type IconName = "default" | "check" | "warning" | "critical" | "night" | "day";
 
-type PlaygroundUnderlayProps = ChartUnderlayProps & {
-  chartType?: "bar";
-  categories?: Array<number | string>;
-};
-
 type ChartUnderlayPlaygroundData = {
   orientation: ChartUnderlayProps["orientation"];
-  thresholdOne: number | string;
-  thresholdTwo: number | string;
-  chartType?: "bar";
-  categories: string;
-  lowerIcon: IconName;
-  middleIcon: IconName;
-  upperIcon: IconName;
+  thresholdOneValue?: number | string;
+  thresholdOneColor?: string;
+  thresholdOneIcon?: IconName;
+  thresholdOneIconColor?: string;
+  thresholdTwoValue?: number | string;
+  thresholdTwoColor?: string;
+  thresholdTwoIcon?: IconName;
+  thresholdTwoIconColor?: string;
+  thresholdThreeValue?: number | string;
+  thresholdThreeColor?: string;
+  thresholdThreeIcon?: IconName;
+  thresholdThreeIconColor?: string;
 };
 
 const data = [
@@ -62,6 +62,37 @@ const iconComponentNames: Record<Exclude<IconName, "default">, string> = {
   day: "WbSunny",
 };
 
+const getThresholds = (
+  orientation: ChartUnderlayProps["orientation"],
+  thresholds: Array<{
+    value?: number | string;
+    color?: string;
+    icon?: IconName;
+    iconColor?: string;
+  }>,
+) =>
+  thresholds.flatMap((threshold) => {
+    if (
+      threshold.value === undefined ||
+      threshold.value === null ||
+      threshold.value === ""
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        value:
+          orientation === "horizontal"
+            ? Number(threshold.value)
+            : String(threshold.value),
+        color: threshold.color || undefined,
+        icon: icons[threshold.icon || "default"],
+        iconColor: threshold.iconColor || undefined,
+      },
+    ];
+  });
+
 const inputConfig: InputConfig = [
   {
     id: "orientation",
@@ -76,53 +107,73 @@ const inputConfig: InputConfig = [
     ],
     category: "Required Props",
   },
-  {
-    id: "thresholdOne",
-    type: "string",
-    typeLabel: "number | string",
-    description: "First threshold boundary",
-    required: true,
-    initialValue: "60",
-    category: "Required Props",
-  },
-  {
-    id: "thresholdTwo",
-    type: "string",
-    typeLabel: "number | string",
-    description: "Second threshold boundary",
-    required: true,
-    initialValue: "120",
-    category: "Required Props",
-  },
-  ...(["lowerIcon", "middleIcon", "upperIcon"] as const).map((id) => ({
-    id,
-    type: "select" as const,
-    typeLabel: "JSX.Element",
-    description: `${id.replace("Icon", "")} zone icon`,
-    required: false,
-    initialValue: "default",
-    options: [
-      { label: "default", value: "default" },
-      { label: "check", value: "check" },
-      { label: "warning", value: "warning" },
-      { label: "critical", value: "critical" },
-      { label: "night", value: "night" },
-      { label: "day", value: "day" },
-    ],
-    category: "Optional Props",
-  })),
+  ...(["One", "Two", "Three"] as const).flatMap((position) => [
+    {
+      id: `threshold${position}Value`,
+      type: "string" as const,
+      typeLabel: "number | string",
+      description: `The value of the ${position.toLowerCase()} threshold object`,
+      required: false,
+      category: "Optional Props",
+    },
+    {
+      id: `threshold${position}Color`,
+      type: "color" as const,
+      typeLabel: "string",
+      description: `The color of the ${position.toLowerCase()} threshold object`,
+      required: false,
+      category: "Optional Props",
+    },
+    {
+      id: `threshold${position}Icon`,
+      type: "select" as const,
+      typeLabel: "JSX.Element",
+      description: `The icon of the ${position.toLowerCase()} threshold object`,
+      required: false,
+      initialValue: "default",
+      options: [
+        { label: "Default", value: "default" },
+        { label: "Check", value: "check" },
+        { label: "Warning", value: "warning" },
+        { label: "Critical", value: "critical" },
+        { label: "Night", value: "night" },
+        { label: "Day", value: "day" },
+      ],
+      category: "Optional Props",
+    },
+    {
+      id: `threshold${position}IconColor`,
+      type: "color" as const,
+      typeLabel: "string",
+      description: `The icon color of the ${position.toLowerCase()} threshold object`,
+      required: false,
+      category: "Optional Props",
+    },
+  ]),
 ];
 
 const ChartUnderlayPreview: PreviewComponent = ({ data: previewData }) => {
   const playgroundData = previewData as ChartUnderlayPlaygroundData;
-  const underlayProps: PlaygroundUnderlayProps = {
-    orientation: playgroundData.orientation,
-    thresholds: [playgroundData.thresholdOne, playgroundData.thresholdTwo],
-    chartType: playgroundData.chartType || undefined,
-    lowerIcon: icons[playgroundData.lowerIcon],
-    middleIcon: icons[playgroundData.middleIcon],
-    upperIcon: icons[playgroundData.upperIcon],
-  };
+  const thresholds = getThresholds(playgroundData.orientation, [
+    {
+      value: playgroundData.thresholdOneValue,
+      color: playgroundData.thresholdOneColor,
+      icon: playgroundData.thresholdOneIcon,
+      iconColor: playgroundData.thresholdOneIconColor,
+    },
+    {
+      value: playgroundData.thresholdTwoValue,
+      color: playgroundData.thresholdTwoColor,
+      icon: playgroundData.thresholdTwoIcon,
+      iconColor: playgroundData.thresholdTwoIconColor,
+    },
+    {
+      value: playgroundData.thresholdThreeValue,
+      color: playgroundData.thresholdThreeColor,
+      icon: playgroundData.thresholdThreeIcon,
+      iconColor: playgroundData.thresholdThreeIconColor,
+    },
+  ]);
 
   return (
     <Box sx={{ width: "100%", p: 2 }}>
@@ -139,7 +190,14 @@ const ChartUnderlayPreview: PreviewComponent = ({ data: previewData }) => {
         yAxisUnitPrefix={false}
         yAxisDomain={[0, 180]}
         lines={[{ dataKey: "value" }]}
-        underlay={<ChartUnderlay {...underlayProps} />}
+        underlay={
+          thresholds.length > 0 ? (
+            <ChartUnderlay
+              orientation={playgroundData.orientation}
+              thresholds={thresholds}
+            />
+          ) : undefined
+        }
       />
     </Box>
   );
@@ -147,20 +205,51 @@ const ChartUnderlayPreview: PreviewComponent = ({ data: previewData }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) => {
   const previewData = data as ChartUnderlayPlaygroundData;
+  const thresholds = [
+    {
+      value: previewData.thresholdOneValue,
+      color: previewData.thresholdOneColor,
+      icon: previewData.thresholdOneIcon,
+      iconColor: previewData.thresholdOneIconColor,
+    },
+    {
+      value: previewData.thresholdTwoValue,
+      color: previewData.thresholdTwoColor,
+      icon: previewData.thresholdTwoIcon,
+      iconColor: previewData.thresholdTwoIconColor,
+    },
+    {
+      value: previewData.thresholdThreeValue,
+      color: previewData.thresholdThreeColor,
+      icon: previewData.thresholdThreeIcon,
+      iconColor: previewData.thresholdThreeIconColor,
+    },
+  ].filter(
+    (threshold) =>
+      threshold.value !== undefined &&
+      threshold.value !== null &&
+      threshold.value !== "",
+  );
+  const thresholdsSnippet = thresholds
+    .map((threshold) => {
+      const value =
+        previewData.orientation === "horizontal"
+          ? Number(threshold.value)
+          : `"${String(threshold.value)}"`;
+
+      return `{ value: ${value}, color: "${threshold.color ?? ""}"${
+        threshold.icon && threshold.icon !== "default"
+          ? `, icon: <${
+              iconComponentNames[threshold.icon as Exclude<IconName, "default">]
+            } />`
+          : ""
+      }${threshold.iconColor ? `, iconColor: "${threshold.iconColor}"` : ""} }`;
+    })
+    .join(", ");
   const props = [
     `orientation="${previewData.orientation}"`,
-    `thresholds={[${previewData.thresholdOne}, ${previewData.thresholdTwo}]}`,
-    previewData.chartType ? `chartType="${previewData.chartType}"` : undefined,
-    previewData.lowerIcon !== "default"
-      ? `lowerIcon={<${iconComponentNames[previewData.lowerIcon]} />}`
-      : undefined,
-    previewData.middleIcon !== "default"
-      ? `middleIcon={<${iconComponentNames[previewData.middleIcon]} />}`
-      : undefined,
-    previewData.upperIcon !== "default"
-      ? `upperIcon={<${iconComponentNames[previewData.upperIcon]} />}`
-      : undefined,
-  ].filter(Boolean);
+    `thresholds={[${thresholdsSnippet}]}`,
+  ];
 
   return `<ChartUnderlay\n  ${props.join("\n  ")}\n/>`;
 };

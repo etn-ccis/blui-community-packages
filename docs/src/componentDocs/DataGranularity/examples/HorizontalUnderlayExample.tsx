@@ -35,8 +35,7 @@ export const HorizontalUnderlayExample = (): JSX.Element => (
       underlay={
         <ChartUnderlay
           orientation={"horizontal"}
-          thresholds={[60, 120]}
-          thresholdsWithIcons={[
+          thresholds={[
             {
               value: 60,
               color: "rgba(57, 182, 32, 0.10)",

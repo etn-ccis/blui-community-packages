@@ -54,8 +54,7 @@ export const LineChartWithPredictionExample = (): JSX.Element => (
       underlay={
         <ChartUnderlay
           orientation="vertical"
-          thresholds={["06:00", "18:00"]}
-          thresholdsWithIcons={[
+          thresholds={[
             {
               value: "06:00",
               color: "rgba(85, 144, 239, 0.10)",

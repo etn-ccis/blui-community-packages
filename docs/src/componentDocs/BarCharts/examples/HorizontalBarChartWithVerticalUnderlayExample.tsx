@@ -1,3 +1,4 @@
+import { NightlightRound, WbSunny } from "@mui/icons-material";
 import { ExampleShowcase } from "../../../shared";
 import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
@@ -22,7 +23,29 @@ export const HorizontalBarChartWithVerticalUnderlayExample =
         orientation="horizontal"
         bars={[{ dataKey: "Battery" }]}
         underlay={
-          <ChartUnderlay orientation="vertical" thresholds={[2000, 3000]} />
+          <ChartUnderlay
+            orientation="vertical"
+            thresholds={[
+              {
+                value: 2000,
+                color: "rgba(85, 144, 239, 0.10)",
+                icon: <NightlightRound fontSize="small" />,
+                iconColor: "rgba(0, 94, 184, 1)",
+              },
+              {
+                value: 3000,
+                color: "rgba(242, 183, 65, 0.10)",
+                icon: <WbSunny fontSize="small" />,
+                iconColor: "#F0A920",
+              },
+              {
+                value: 4000,
+                color: "rgba(85, 144, 239, 0.10)",
+                icon: <NightlightRound fontSize="small" />,
+                iconColor: "rgba(0, 94, 184, 1)",
+              },
+            ]}
+          />
         }
         tooltip
       />

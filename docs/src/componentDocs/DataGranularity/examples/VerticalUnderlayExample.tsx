@@ -39,40 +39,39 @@ const powerData = [
 export const VerticalUnderlayExample = (): JSX.Element => (
   <ExampleShowcase sx={{ justifyContent: "center" }}>
     <LineChart
-          type="standard"
-          data={powerData}
-          xAxisKey="name"
-          xAxisInterval={5}
-          legendType="none"
-          tooltipType="single"
-          yAxisUnit="kW"
-          lines={[{ dataKey: "Power" }]}
-          underlay={
-            <ChartUnderlay
-              orientation="vertical"
-              thresholds={[130, 195]}
-              thresholdsWithIcons={[
-                {
-                  value: "04:00",
-                  color: "rgba(85, 144, 239, 0.10)",
-                  icon: <NightlightRound fontSize="small" />,
-                  iconColor: "rgba(0, 94, 184, 1)",
-                },
-                {
-                  value: "10:00",
-                  color: "rgba(242, 183, 65, 0.10)",
-                  icon: <WbSunny fontSize="small" />,
-                  iconColor: "#F0A920",
-                },
-                {
-                  value: "15:00",
-                  color: "rgba(85, 144, 239, 0.10)",
-                  icon: <NightlightRound fontSize="small" />,
-                  iconColor: "rgba(0, 94, 184, 1)",
-                },
-              ]}
-            />
-          }
+      type="standard"
+      data={powerData}
+      xAxisKey="name"
+      xAxisInterval={5}
+      legendType="none"
+      tooltipType="single"
+      yAxisUnit="kW"
+      lines={[{ dataKey: "Power" }]}
+      underlay={
+        <ChartUnderlay
+          orientation="vertical"
+          thresholds={[
+            {
+              value: "04:00",
+              color: "rgba(85, 144, 239, 0.10)",
+              icon: <NightlightRound fontSize="small" />,
+              iconColor: "rgba(0, 94, 184, 1)",
+            },
+            {
+              value: "10:00",
+              color: "rgba(242, 183, 65, 0.10)",
+              icon: <WbSunny fontSize="small" />,
+              iconColor: "#F0A920",
+            },
+            {
+              value: "15:00",
+              color: "rgba(85, 144, 239, 0.10)",
+              icon: <NightlightRound fontSize="small" />,
+              iconColor: "rgba(0, 94, 184, 1)",
+            },
+          ]}
         />
+      }
+    />
   </ExampleShowcase>
 );

@@ -46,6 +46,7 @@ The `LineChart` props are a discriminated union based on the `type` prop. Props 
 | `xReferenceLines` | An array of vertical reference lines with optional labels using the shared `ChartReferenceLine` shape. See [referenceLine](#reference-line). | `ChartReferenceLine[]`                                                                                      | No                               |           |
 | `yReferenceLines` | An array of horizontal reference lines with optional labels using the shared `ChartReferenceLine` shape. See [referenceLine](#reference-line). | `ChartReferenceLine[]`                                                                                    | No                               |           |
 | `classes`         | Style overrides - see [Style Overrides](#style-overrides) below.                                                                     | `LineChartClasses`                                                                                          | No                               |           |
+| `emptyStateProps` | Props for the empty state displayed when the chart has no data.                                                                      | `EmptyStateProps`                                                                                           | No                               |           |
 
 ## Line
 
@@ -94,15 +95,10 @@ Shape of each object in the `xReferenceLines` and `yReferenceLines` arrays.
 
 The element passed to the `underlay` prop. It renders horizontal or vertical threshold bands behind the chart.
 
-| Prop Name     | Description                                          | Type                           | Required | Default           |
-|---------------|-----------------------------------------------------|--------------------------------|----------|-------------------|
-| `orientation` | The direction of the threshold bands.               | `'horizontal'` \| `'vertical'` | Yes      |                   |
-| `thresholds`  | The two boundary values that define the three zones. | `Array<number \| string>`      | Yes      |                   |
-| `lowerIcon`   | Icon for the lowest/first (safe) zone.              | `JSX.Element`                  | No       | check-circle      |
-| `middleIcon`  | Icon for the middle (warning) zone.                 | `JSX.Element`                  | No       | warning triangle  |
-| `upperIcon`   | Icon for the highest/critical zone.                 | `JSX.Element`                  | No       | notification bell |
-| `chartType`   | The type of chart the underlay is used with. When `'bar'`, uses a different color scheme and icon defaults for horizontal bar charts. | `'bar'` | No | |
-| `categories`  | The categories of the chart's x-axis, used to align the underlay zones with the chart's categories. | `Array<number \| string>` | No | |
+| Prop Name     | Description                                                                                         | Type                                                                                         | Required | Default |
+|---------------|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|----------|---------|
+| `orientation` | The direction of the threshold bands.                                                              | `'horizontal'` \| `'vertical'`                                                              | Yes      |         |
+| `thresholds`  | Optional threshold zones. Each entry defines the zone boundary and may provide a color and icon. | `Array<{ value: number \| string; color?: string; icon?: JSX.Element; iconColor?: string }>` | No       |         |
 
 ## Style Overrides
 
