@@ -322,7 +322,16 @@ describe('LineBarComposedChart — underlay', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
@@ -588,10 +597,11 @@ describe('LineBarComposedChart — underlay with icons', () => {
                 underlay={
                     <ChartUnderlay
                         orientation="horizontal"
-                        thresholds={[30, 60]}
-                        lowerIcon={<LowerIcon />}
-                        middleIcon={<MiddleIcon />}
-                        upperIcon={<UpperIcon />}
+                        thresholds={[
+                            { value: 30, color: '#39B6201A', icon: <LowerIcon />, iconColor: '#39B620' },
+                            { value: 60, color: '#F0CB2F1A', icon: <MiddleIcon />, iconColor: '#F0CB2F' },
+                            { value: 90, color: '#CA3C3D1A', icon: <UpperIcon />, iconColor: '#CA3C3D' },
+                        ]}
                     />
                 }
             />
@@ -1333,10 +1343,18 @@ describe('LineBarComposedChart — underlay vertical orientation', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                underlay={<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="vertical"
+                        thresholds={[
+                            { value: 'Feb', color: 'rgba(85, 144, 239, 0.10)' },
+                            { value: 'Apr', color: 'rgba(242, 183, 65, 0.10)' },
+                        ]}
+                    />
+                }
             />
         );
-        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
+        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(2);
     });
 });
 

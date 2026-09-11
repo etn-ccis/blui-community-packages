@@ -42,44 +42,53 @@ const customMiddleIcon = <svg data-testid="custom-middle-icon" />;
 const customUpperIcon = <svg data-testid="custom-upper-icon" />;
 
 describe('ChartUnderlay', () => {
-    it('renders nothing when fewer than two thresholds are provided', () => {
-        const { container } = render(<ChartUnderlay orientation="horizontal" thresholds={[30]} />);
+    it('renders nothing when no thresholds are provided', () => {
+        const { container } = render(<ChartUnderlay orientation="horizontal" />);
 
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('renders horizontal bands and custom icons', () => {
+    it('renders horizontal zones and custom icons', () => {
         render(
             <ChartUnderlay
                 orientation="horizontal"
-                thresholds={[30, 60]}
-                lowerIcon={customLowerIcon}
-                middleIcon={customMiddleIcon}
-                upperIcon={customUpperIcon}
+                thresholds={[
+                    { value: 30, color: '#39B6201A', icon: customLowerIcon, iconColor: '#39B620' },
+                    { value: 60, color: '#F0CB2F1A', icon: customMiddleIcon, iconColor: '#F0CB2F' },
+                    { value: 90, color: '#CA3C3D1A', icon: customUpperIcon, iconColor: '#CA3C3D' },
+                ]}
             />
         );
 
         const referenceAreas = screen.getAllByTestId('recharts-reference-area');
 
         expect(referenceAreas).toHaveLength(3);
-        expect(referenceAreas[0]).toHaveAttribute('data-y2', '60');
-        expect(referenceAreas[1]).toHaveAttribute('data-y1', '30');
-        expect(referenceAreas[1]).toHaveAttribute('data-y2', '60');
-        expect(referenceAreas[2]).toHaveAttribute('data-y1', '30');
+        expect(referenceAreas[0]).toHaveAttribute('data-y1', '30');
+        expect(referenceAreas[1]).toHaveAttribute('data-y1', '60');
+        expect(referenceAreas[1]).toHaveAttribute('data-y2', '30');
+        expect(referenceAreas[2]).toHaveAttribute('data-y1', '90');
+        expect(referenceAreas[2]).toHaveAttribute('data-y2', '60');
         expect(screen.getByTestId('custom-lower-icon')).toBeInTheDocument();
         expect(screen.getByTestId('custom-middle-icon')).toBeInTheDocument();
         expect(screen.getByTestId('custom-upper-icon')).toBeInTheDocument();
     });
 
-    it('renders vertical bands with default icons', () => {
-        render(<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />);
+    it('renders vertical zones with default icons', () => {
+        render(
+            <ChartUnderlay
+                orientation="vertical"
+                thresholds={[
+                    { value: 'Feb', color: 'rgba(85, 144, 239, 0.10)' },
+                    { value: 'Apr', color: 'rgba(242, 183, 65, 0.10)' },
+                ]}
+            />
+        );
 
         const referenceAreas = screen.getAllByTestId('recharts-reference-area');
 
-        expect(referenceAreas).toHaveLength(3);
+        expect(referenceAreas).toHaveLength(2);
         expect(referenceAreas[0]).toHaveAttribute('data-x2', 'Feb');
         expect(referenceAreas[1]).toHaveAttribute('data-x1', 'Feb');
         expect(referenceAreas[1]).toHaveAttribute('data-x2', 'Apr');
-        expect(referenceAreas[2]).toHaveAttribute('data-x1', 'Apr');
     });
 });

@@ -316,7 +316,21 @@ describe('BarChart — threshold', () => {
 
 describe('BarChart — underlay', () => {
     it('renders underlay reference areas', () => {
-        wrap(<BarChart {...singleBar} underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />} />);
+        wrap(
+            <BarChart
+                {...singleBar}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 
@@ -331,10 +345,11 @@ describe('BarChart — underlay', () => {
                 underlay={
                     <ChartUnderlay
                         orientation="horizontal"
-                        thresholds={[30, 60]}
-                        lowerIcon={<LowerIcon />}
-                        middleIcon={<MiddleIcon />}
-                        upperIcon={<UpperIcon />}
+                        thresholds={[
+                            { value: 30, color: '#39B6201A', icon: <LowerIcon />, iconColor: '#39B620' },
+                            { value: 60, color: '#F0CB2F1A', icon: <MiddleIcon />, iconColor: '#F0CB2F' },
+                            { value: 90, color: '#CA3C3D1A', icon: <UpperIcon />, iconColor: '#CA3C3D' },
+                        ]}
                     />
                 }
             />
@@ -348,7 +363,15 @@ describe('BarChart — underlay', () => {
             <BarChart
                 {...singleBar}
                 thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.queryAllByTestId('recharts-reference-line')).toHaveLength(0);
@@ -668,7 +691,16 @@ describe('BarChart — threshold with horizontal', () => {
             <BarChart
                 {...singleBar}
                 orientation="horizontal"
-                underlay={<ChartUnderlay orientation="vertical" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="vertical"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
@@ -737,7 +769,15 @@ describe('BarChart — tooltip with underlay', () => {
             <BarChart
                 {...singleBar}
                 tooltip
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
