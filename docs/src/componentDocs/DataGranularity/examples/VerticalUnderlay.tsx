@@ -3,17 +3,19 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { VerticalUnderlayExample } from "./VerticalUnderlayExample";
 
-const codeSnippet = `<BarChart
-  size="large"
-  data={data}
+const codeSnippet = `<LineChart
+  type="standard"
+  data={powerData}
   xAxisKey="name"
-  yAxisUnit="W"
-  orientation="vertical"
-  bars={[{ dataKey: "Battery" }]}
+  xAxisInterval={5}
+  legendType="none"
+  tooltipType="single"
+  yAxisUnit="kW"
+  lines={[{ dataKey: "Power" }]}
   underlay={
     <ChartUnderlay
       orientation="vertical"
-      thresholdsWithIcons={[
+      thresholds={[
         {
           value: "04:00",
           color: "rgba(85, 144, 239, 0.10)",
@@ -35,7 +37,6 @@ const codeSnippet = `<BarChart
       ]}
     />
   }
-  tooltip
 />`;
 
 export const VerticalUnderlay = (): JSX.Element => (

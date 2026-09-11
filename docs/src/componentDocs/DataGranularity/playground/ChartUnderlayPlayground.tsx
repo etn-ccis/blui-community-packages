@@ -237,7 +237,9 @@ const generateSnippet: CodeSnippetFunction = (data) => {
           ? Number(threshold.value)
           : `"${String(threshold.value)}"`;
 
-      return `{ value: ${value}, color: "${threshold.color ?? ""}"${
+      return `{ value: ${value}${
+        threshold.color ? `, color: "${threshold.color}"` : ""
+      }${
         threshold.icon && threshold.icon !== "default"
           ? `, icon: <${
               iconComponentNames[threshold.icon as Exclude<IconName, "default">]

@@ -109,8 +109,8 @@ const BandRefAreasX = ({
     return (
         <>
             {zones.map((zone, index) => {
-                const start = index === 0 ? left : (pixelCenters[index - 1] as number);
-                const end = pixelCenters[index] as number;
+                const start = index === 0 ? left : pixelCenters[index - 1]!;
+                const end = pixelCenters[index]!;
                 const width = end - start;
                 if (width <= 0) return null;
                 const icon = zone.icon ?? <CheckCircle fontSize="small" />;
@@ -151,8 +151,8 @@ const BandRefAreasY = ({
     return (
         <>
             {zones.map((zone, index) => {
-                const start = index === 0 ? bottom : (pixelCenters[index - 1] as number);
-                const end = pixelCenters[index] as number;
+                const start = index === 0 ? bottom : pixelCenters[index - 1]!;
+                const end = pixelCenters[index]!;
                 const y = Math.min(start, end);
                 const zoneHeight = Math.abs(start - end);
                 if (zoneHeight <= 0) return null;
@@ -194,9 +194,9 @@ const renderBarRefAreas = ({
 
     if (allResolved) {
         return orientation === 'horizontal' ? (
-            <BandRefAreasY zones={sorted} centers={resolvedCategories as Array<number | string>} />
+            <BandRefAreasY zones={sorted} centers={resolvedCategories} />
         ) : (
-            <BandRefAreasX zones={sorted} centers={resolvedCategories as Array<number | string>} />
+            <BandRefAreasX zones={sorted} centers={resolvedCategories} />
         );
     }
 

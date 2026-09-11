@@ -615,7 +615,7 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
 
   const resolvedYAxisDomainMin = resolveLineDomainValue(yAxisDomainMin);
   const resolvedYAxisDomainMax = resolveLineDomainValue(yAxisDomainMax);
-  const yAxisDomain =
+  const yAxisDomain: [number, number] | undefined =
     resolvedYAxisDomainMin !== undefined && resolvedYAxisDomainMax !== undefined
       ? [resolvedYAxisDomainMin, resolvedYAxisDomainMax]
       : undefined;
@@ -774,7 +774,9 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     Number(data.thresholdValue) !== 0
       ? `\n    thresholds={[\n        { ifAbove: ${Number(
           data.thresholdValue,
-        )}, color: "${data.thresholdColor ?? ""}" },\n    ]}`
+        )}${
+          data.thresholdColor ? `, color: "${data.thresholdColor}"` : ""
+        } },\n    ]}`
       : "";
 
   const resolvedXAxisInterval = resolveLineXAxisInterval(data.xAxisInterval);
@@ -846,9 +848,9 @@ const generateSnippet: CodeSnippetFunction = (data) => {
         }" thresholds={[${underlaySnippetThresholds
           .map(
             ({ value, color, icon, iconColor }) =>
-              `{ value: ${
-                typeof value === "number" ? value : `"${value}"`
-              }, color: "${color ?? ""}"${
+              `{ value: ${typeof value === "number" ? value : `"${value}"`}${
+                color ? `, color: "${color}"` : ""
+              }${
                 icon && icon !== "default"
                   ? `, icon: <${
                       underlayIconComponentNames[

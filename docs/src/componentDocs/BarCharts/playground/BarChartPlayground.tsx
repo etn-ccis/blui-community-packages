@@ -585,7 +585,9 @@ const generateSnippet: CodeSnippetFunction = (data) => {
                 : Number(threshold.value);
             const icon = threshold.icon as UnderlayIconName | undefined;
 
-            return `{ value: ${value}, color: "${threshold.color ?? ""}"${
+            return `{ value: ${value}${
+              threshold.color ? `, color: "${threshold.color}"` : ""
+            }${
               icon && icon !== "default"
                 ? `, icon: <${
                     underlayIconComponentNames[

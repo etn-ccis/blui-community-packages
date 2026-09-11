@@ -1,8 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
 import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import WarningIcon from "@mui/icons-material/Warning";
-import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
 import {
   CheckCircle,
   NotificationImportant,

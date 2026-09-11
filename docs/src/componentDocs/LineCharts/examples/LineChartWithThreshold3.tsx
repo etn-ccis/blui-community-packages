@@ -14,7 +14,7 @@ const codeSnippet = `<LineChart
   underlay={
     <ChartUnderlay
       orientation="horizontal"
-      thresholdsWithIcons={[
+      thresholds={[
         {
           value: 130,
           color: "rgba(57, 182, 32, 0.10)",
