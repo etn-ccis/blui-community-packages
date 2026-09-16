@@ -3,20 +3,40 @@ import Box from "@mui/material/Box";
 import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { VerticalUnderlayExample } from "./VerticalUnderlayExample";
 
-const codeSnippet = `<BarChart
-  size="large"
-  data={data}
+const codeSnippet = `<LineChart
+  type="standard"
+  data={powerData}
   xAxisKey="name"
-  yAxisUnit="W"
-  orientation="vertical"
-  bars={[{ dataKey: "Battery" }]}
+  xAxisInterval={5}
+  legendType="none"
+  tooltipType="single"
+  yAxisUnit="kW"
+  lines={[{ dataKey: "Power" }]}
   underlay={
     <ChartUnderlay
       orientation="vertical"
-      thresholds={["08:00", "20:00"]}
+      thresholds={[
+        {
+          value: "04:00",
+          color: "rgba(85, 144, 239, 0.10)",
+          icon: <NightlightRound fontSize="small" />,
+          iconColor: "rgba(0, 94, 184, 1)",
+        },
+        {
+          value: "10:00",
+          color: "rgba(242, 183, 65, 0.10)",
+          icon: <WbSunny fontSize="small" />,
+          iconColor: "#F0A920",
+        },
+        {
+          value: "15:00",
+          color: "rgba(85, 144, 239, 0.10)",
+          icon: <NightlightRound fontSize="small" />,
+          iconColor: "rgba(0, 94, 184, 1)",
+        },
+      ]}
     />
   }
-  tooltip
 />`;
 
 export const VerticalUnderlay = (): JSX.Element => (

@@ -1,8 +1,10 @@
-import { ExampleShowcase } from "../../../shared";
 import {
-  BarChart,
-  ChartUnderlay,
-} from "@blui-community/bl-charts-components";
+  CheckCircle,
+  NotificationImportant,
+  Warning,
+} from "@mui/icons-material";
+import { ExampleShowcase } from "../../../shared";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Sun", Battery: 280, "EV Charger": 140 },
@@ -38,7 +40,29 @@ export const FullConfigBarChartExample = (): JSX.Element => (
       tooltip={true}
       // Underlay
       underlay={
-        <ChartUnderlay orientation="horizontal" thresholds={[300, 500]} />
+        <ChartUnderlay
+          orientation="horizontal"
+          thresholds={[
+            {
+              value: 300,
+              color: "rgba(57, 182, 32, 0.10)",
+              icon: <CheckCircle fontSize="small" />,
+              iconColor: "rgba(57, 182, 32, 1)",
+            },
+            {
+              value: 500,
+              color: "rgba(240, 203, 47, 0.10)",
+              icon: <Warning fontSize="small" />,
+              iconColor: "rgba(240, 203, 47, 1)",
+            },
+            {
+              value: 800,
+              color: "rgba(202, 60, 61, 0.10)",
+              icon: <NotificationImportant fontSize="small" />,
+              iconColor: "rgba(202, 60, 61, 1)",
+            },
+          ]}
+        />
       }
       // Reference lines
       xReferenceLines={[{ value: "Thu", label: "Midweek", style: "chip" }]}

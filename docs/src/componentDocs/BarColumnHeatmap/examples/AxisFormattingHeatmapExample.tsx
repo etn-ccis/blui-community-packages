@@ -5,11 +5,7 @@ import {
   CodeBlockActionButtonRow,
   ExampleShowcase,
 } from "../../../shared";
-import {
-  barColumnHeatmapData,
-  heatmapDays,
-  heatmapHours,
-} from "../data";
+import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const shortDays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const shortDayData = barColumnHeatmapData.map((point) => ({

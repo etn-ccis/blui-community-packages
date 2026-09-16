@@ -1,23 +1,31 @@
-import type { BarColumnHeatmapDataPoint } from '@blui-community/bl-charts-components';
+import type { BarColumnHeatmapDataPoint } from "@blui-community/bl-charts-components";
 
 /** Full day names (unique cell identity + tooltip title). */
-export const heatmapDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const heatmapDays = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 /** Two-hour time blocks shown on the y-axis, top → bottom. */
 export const heatmapHours = [
-  '12 AM',
-  '2 AM',
-  '4 AM',
-  '6 AM',
-  '8 AM',
-  '10 AM',
-  '12 PM',
-  '2 PM',
-  '4 PM',
-  '6 PM',
-  '8 PM',
-  '10 PM',
-  '11 PM',
+  "12 AM",
+  "2 AM",
+  "4 AM",
+  "6 AM",
+  "8 AM",
+  "10 AM",
+  "12 PM",
+  "2 PM",
+  "4 PM",
+  "6 PM",
+  "8 PM",
+  "10 PM",
+  "11 PM",
 ];
 
 // Deterministic sample power readings (kW) for each day/hour cell.
@@ -39,10 +47,11 @@ const values: number[][] = [
 ];
 
 /** Flattened day × hour heatmap cells. */
-export const barColumnHeatmapData: BarColumnHeatmapDataPoint[] = heatmapHours.flatMap((hour, hourIndex) =>
-  heatmapDays.map((day, dayIndex) => ({
-    x: day,
-    y: hour,
-    value: values[hourIndex][dayIndex],
-  }))
-);
+export const barColumnHeatmapData: BarColumnHeatmapDataPoint[] =
+  heatmapHours.flatMap((hour, hourIndex) =>
+    heatmapDays.map((day, dayIndex) => ({
+      x: day,
+      y: hour,
+      value: values[hourIndex][dayIndex],
+    })),
+  );

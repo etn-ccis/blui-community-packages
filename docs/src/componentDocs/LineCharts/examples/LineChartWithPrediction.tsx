@@ -18,7 +18,6 @@ const codeSnippet = `<LineChart
       dataKey2: "forecast",
       dataLabel1: "ElectricGridMeasured",
       dataLabel2: "ElectricGridPredicted",
-      stroke: "#0088f2",
     },
     {
       dataKey: "EV Chargers",
@@ -26,7 +25,6 @@ const codeSnippet = `<LineChart
       dataKey2: "forecast",
       dataLabel1: "EVChargersMeasured",
       dataLabel2: "EVChargersPredicted",
-      stroke: "#E2721A",
     },
     {
       dataKey: "Solar Panels",
@@ -34,7 +32,6 @@ const codeSnippet = `<LineChart
       dataKey2: "forecast",
       dataLabel1: "SolarPanelsMeasured",
       dataLabel2: "SolarPanelsPredicted",
-      stroke: "#F0C808",
     },
     {
       dataKey: "xStorage",
@@ -42,7 +39,6 @@ const codeSnippet = `<LineChart
       dataKey2: "forecast",
       dataLabel1: "StorageMeasured",
       dataLabel2: "StoragePredicted",
-      stroke: "#39A0AB",
     },
     {
       dataKey: "Other Loads",
@@ -50,11 +46,32 @@ const codeSnippet = `<LineChart
       dataKey2: "forecast",
       dataLabel1: "OtherLoadsMeasured",
       dataLabel2: "OtherLoadsPredicted",
-      stroke: "#9B59B6",
     },
   ]}
   underlay={
-    <ChartUnderlay orientation="vertical" thresholds={["06:00", "18:00"]} />
+    <ChartUnderlay
+      orientation="vertical"
+      thresholds={[
+        {
+          value: "06:00",
+          color: "rgba(85, 144, 239, 0.10)",
+          icon: <NightlightRound fontSize="small" />,
+          iconColor: "rgba(0, 94, 184, 1)",
+        },
+        {
+          value: "18:00",
+          color: "rgba(242, 183, 65, 0.10)",
+          icon: <WbSunny fontSize="small" />,
+          iconColor: "#F0A920",
+        },
+        {
+          value: "24:00",
+          color: "rgba(85, 144, 239, 0.10)",
+          icon: <NightlightRound fontSize="small" />,
+          iconColor: "rgba(0, 94, 184, 1)",
+        },
+      ]}
+    />
   }
   xReferenceLines={[
     { value: "18:00", label: "current time", style: "chip" },

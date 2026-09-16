@@ -5,11 +5,7 @@ import {
   CodeBlockActionButtonRow,
   ExampleShowcase,
 } from "../../../shared";
-import {
-  barColumnHeatmapData,
-  heatmapDays,
-  heatmapHours,
-} from "../data";
+import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const codeSnippet = `<BarColumnHeatmapChart
     data={barColumnHeatmapData}

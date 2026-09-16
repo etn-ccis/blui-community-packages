@@ -5,11 +5,7 @@ import {
   CodeBlockActionButtonRow,
   ExampleShowcase,
 } from "../../../shared";
-import {
-  barColumnHeatmapData,
-  heatmapDays,
-  heatmapHours,
-} from "../data";
+import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const codeSnippet = `<BarColumnHeatmapChart
     data={barColumnHeatmapData}
@@ -40,12 +36,7 @@ export const CustomTooltipHeatmapExample = (): JSX.Element => (
         legendBoundaries={[400, 800, 1200]}
         unit="kW"
         tooltipValueLabel="Power"
-        tooltipFormatter={({
-          xLabel,
-          yLabel,
-          formattedValue,
-          color,
-        }) =>
+        tooltipFormatter={({ xLabel, yLabel, formattedValue, color }) =>
           `<div style="min-width:180px">
             <strong>${xLabel} at ${yLabel}</strong>
             <div style="margin-top:8px;border-left:4px solid ${color};padding-left:8px">

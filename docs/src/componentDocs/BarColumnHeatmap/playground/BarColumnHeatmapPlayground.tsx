@@ -13,11 +13,7 @@ import {
   BarColumnHeatmapChartProps,
   BarColumnHeatmapTooltipContext,
 } from "@blui-community/bl-charts-components";
-import {
-  barColumnHeatmapData,
-  heatmapDays,
-  heatmapHours,
-} from "../data";
+import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const inputConfig: InputConfig = [
   {
@@ -67,7 +63,8 @@ const inputConfig: InputConfig = [
     id: "tooltipValueLabel",
     type: "string",
     typeLabel: "string",
-    description: "Required when tooltip is enabled; not needed when tooltip is disabled",
+    description:
+      "Required when tooltip is enabled; not needed when tooltip is disabled",
     required: false,
     initialValue: "Power",
     category: "Required Props",
@@ -132,7 +129,8 @@ const inputConfig: InputConfig = [
     id: "legendBoundaryPreset",
     type: "select",
     typeLabel: `'none', 'default', 'six-segments'`,
-    description: "Preset legend boundaries; when selected, these define the legend count",
+    description:
+      "Preset legend boundaries; when selected, these define the legend count",
     required: false,
     options: [
       { label: "none", value: "none" },
@@ -360,22 +358,36 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         ? undefined
         : [400, 800, 1200];
   const legendCount = Number(legendCountInput ?? 4);
-  const effectiveLegendCount = legendBoundaries ? legendBoundaries.length + 1 : Math.max(1, Math.floor(legendCount));
+  const effectiveLegendCount = legendBoundaries
+    ? legendBoundaries.length + 1
+    : Math.max(1, Math.floor(legendCount));
   const scaleProps = legendBoundaries ? { legendBoundaries } : { legendCount };
   const resolvedLegendColors =
     legendColorsPreset === "multi-color"
-      ? Array.from({ length: effectiveLegendCount }, (_, index) =>
-          ["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F", "#A5B51C", "#39B620"][
-            index % 6
-          ],
+      ? Array.from(
+          { length: effectiveLegendCount },
+          (_, index) =>
+            ["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F", "#A5B51C", "#39B620"][
+              index % 6
+            ],
         )
       : legendColorsPreset === "highest-only"
-        ? [{ color: "#C2130E", opacity: 0.9 }, ...Array.from({ length: effectiveLegendCount - 1 }, () => null)]
+        ? [
+            { color: "#C2130E", opacity: 0.9 },
+            ...Array.from({ length: effectiveLegendCount - 1 }, () => null),
+          ]
         : undefined;
   const resolvedLegendLabels =
     legendLabels === "named"
       ? effectiveLegendCount === 6
-        ? ["Very high", "High", "Upper typical", "Lower typical", "Low", "Very low"]
+        ? [
+            "Very high",
+            "High",
+            "Upper typical",
+            "Lower typical",
+            "Low",
+            "Very low",
+          ]
         : ["High", "Typical high", "Typical", "Typical low"]
       : undefined;
   const resolvedTooltipValueLabel =
@@ -394,12 +406,18 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
       : undefined;
   const resolvedClasses =
     classesPreset === "custom"
-      ? { root: "playground-heatmap", chartContainer: "playground-heatmap-chart" }
+      ? {
+          root: "playground-heatmap",
+          chartContainer: "playground-heatmap-chart",
+        }
       : undefined;
   const tooltipProps =
     tooltip === false
       ? { tooltip: false as const }
-      : { tooltip: true as const, tooltipValueLabel: resolvedTooltipValueLabel };
+      : {
+          tooltip: true as const,
+          tooltipValueLabel: resolvedTooltipValueLabel,
+        };
   return (
     <Box sx={{ alignItems: "center", mx: 4, mt: 4, maxWidth: "100%" }}>
       <BarColumnHeatmapChart
@@ -417,7 +435,10 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         color={resolvedColor}
         ariaLabel={typeof ariaLabel === "string" ? ariaLabel : undefined}
         {...(removeEmptyProps(rest) as Partial<
-          Omit<BarColumnHeatmapChartProps, "tooltip" | "tooltipValueLabel" | "ref">
+          Omit<
+            BarColumnHeatmapChartProps,
+            "tooltip" | "tooltipValueLabel" | "ref"
+          >
         >)}
       />
     </Box>
