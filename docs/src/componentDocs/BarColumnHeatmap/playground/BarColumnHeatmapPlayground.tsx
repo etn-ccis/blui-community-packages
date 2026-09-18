@@ -11,12 +11,11 @@ import { removeEmptyProps } from "../../../utils";
 import {
   BarColumnHeatmapChart,
   BarColumnHeatmapChartProps,
-  BarColumnHeatmapTooltipContext,
 } from "@blui-community/bl-charts-components";
 import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const inputConfig: InputConfig = [
-    {
+  {
     id: "tooltipValueLabel",
     type: "string",
     typeLabel: "string",

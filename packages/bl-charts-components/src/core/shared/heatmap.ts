@@ -1,4 +1,3 @@
-import { BLUIColors } from '@brightlayer-ui/colors';
 import type { VisualMapComponentOption } from 'echarts';
 import { dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
 
