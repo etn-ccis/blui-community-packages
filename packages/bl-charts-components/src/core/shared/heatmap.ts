@@ -1,6 +1,5 @@
-import { BLUIColors } from '@brightlayer-ui/colors';
 import type { VisualMapComponentOption } from 'echarts';
-import { dataVisLightPalette } from '../../tokens';
+import { dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
 
 /**
  * Shared heatmap utilities.
@@ -14,8 +13,8 @@ import { dataVisLightPalette } from '../../tokens';
 
 /** Base cell color per color scheme (Figma "Data vis / Primary Blue"). */
 export const heatmapBaseColor = {
-    light: BLUIColors.blue[500],
-    dark: dataVisLightPalette.primaryBlue,
+    light: dataVisLightPalette.primaryBlue,
+    dark: dataVisDarkPalette.primaryBlue,
 } as const;
 
 /** Legend presentation for a heatmap. */

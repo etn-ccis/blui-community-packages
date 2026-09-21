@@ -400,6 +400,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 formatter: xAxisLabelFormatter
                     ? (label: string, index: number): string => xAxisLabelFormatter(label, index)
                     : undefined,
+                interval: 0,
             },
         },
         yAxis: {

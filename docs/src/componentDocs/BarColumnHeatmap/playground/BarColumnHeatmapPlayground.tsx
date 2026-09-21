@@ -11,11 +11,20 @@ import { removeEmptyProps } from "../../../utils";
 import {
   BarColumnHeatmapChart,
   BarColumnHeatmapChartProps,
-  BarColumnHeatmapTooltipContext,
 } from "@blui-community/bl-charts-components";
 import { barColumnHeatmapData, heatmapDays, heatmapHours } from "../data";
 
 const inputConfig: InputConfig = [
+  {
+    id: "tooltipValueLabel",
+    type: "string",
+    typeLabel: "string",
+    description:
+      "Required when tooltip is enabled; not needed when tooltip is disabled",
+    required: false,
+    initialValue: "Power",
+    category: "Required Props",
+  },
   {
     id: "legendStyle",
     type: "select",
@@ -57,30 +66,6 @@ const inputConfig: InputConfig = [
     required: false,
     initialValue: false,
     defaultValue: false,
-    category: "Optional Props",
-  },
-  {
-    id: "tooltipValueLabel",
-    type: "string",
-    typeLabel: "string",
-    description:
-      "Required when tooltip is enabled; not needed when tooltip is disabled",
-    required: false,
-    initialValue: "Power",
-    category: "Required Props",
-  },
-  {
-    id: "tooltipFormatterPreset",
-    type: "select",
-    typeLabel: `'default', 'compact'`,
-    description: "Preset tooltip content",
-    required: false,
-    options: [
-      { label: "default", value: "default" },
-      { label: "compact", value: "compact" },
-    ],
-    initialValue: "default",
-    defaultValue: "default",
     category: "Optional Props",
   },
   {
@@ -279,26 +264,16 @@ const inputConfig: InputConfig = [
   },
   {
     id: "width",
-    type: "select",
-    typeLabel: `'100%', '620px'`,
-    description: "Responsive or fixed chart width",
+    type: "number",
+    typeLabel: "number",
+    description: "Chart width in px",
     required: false,
-    options: [
-      { label: "100%", value: "100%" },
-      { label: "620px", value: "620px" },
-    ],
-    initialValue: "100%",
-    defaultValue: "100%",
+    minValue: 200,
+    maxValue: 2000,
+    valueStep: 10,
+    initialValue: 960,
+    defaultValue: 960,
     category: "Optional Props",
-  },
-  {
-    id: "ariaLabel",
-    type: "string",
-    typeLabel: "string",
-    description: "Accessible label for the chart",
-    required: false,
-    initialValue: "Weekly power demand heatmap",
-    category: "Other Configuration",
   },
   {
     id: "color",
@@ -331,7 +306,6 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     ariaLabel,
     xAxisLabelFormatter,
     yAxisLabelFormatter,
-    tooltipFormatterPreset,
     tooltipValueLabel,
     legendBoundaryPreset,
     legendColorsPreset,
@@ -394,16 +368,6 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
     typeof tooltipValueLabel === "string" && tooltipValueLabel.trim()
       ? tooltipValueLabel
       : "Power";
-  const resolvedTooltipFormatter =
-    tooltipFormatterPreset === "compact"
-      ? ({
-          xLabel,
-          yLabel,
-          formattedValue,
-          color,
-        }: BarColumnHeatmapTooltipContext) =>
-          `<div style="font-family:Open Sans;padding:4px"><strong>${xLabel} ${yLabel}</strong><div style="color:${color};margin-top:4px">${formattedValue}</div></div>`
-      : undefined;
   const resolvedClasses =
     classesPreset === "custom"
       ? {
@@ -429,7 +393,6 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
         {...scaleProps}
         legendColors={resolvedLegendColors}
         legendLabels={resolvedLegendLabels}
-        tooltipFormatter={resolvedTooltipFormatter}
         {...tooltipProps}
         classes={resolvedClasses}
         color={resolvedColor}
