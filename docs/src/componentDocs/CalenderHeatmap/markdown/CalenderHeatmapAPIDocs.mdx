@@ -29,12 +29,12 @@
 | `gradientBarWidth` | Gradient width, clamped to 8-24px in multiples of four. Applies when `legendStyle="gradient"`. | `number` | `8` |
 | `tooltip` | Enables hover and keyboard-focus tooltip. | `boolean` | `true` |
 | `tooltipValueLabel` | Label beside the tooltip value. | `string` | `'Value'` |
-| `tooltipFormatter` | Replaces the default tooltip body. Context includes `date`, `dateLabel`, `dayLabel`, `value`, `formattedValue`, and `color`. | `(context: CalenderHeatmapTooltipContext) => ReactNode` | |
+| `tooltipFormatter` | Replaces the default tooltip body with an HTML string. Context includes `date`, `dateLabel`, `dayLabel`, `value`, `formattedValue`, and `color`. | `(context: CalenderHeatmapTooltipContext) => string` | |
 | `height` | Chart height in px. | `number` | `236` |
 | `width` | Chart width. | `number \| string` | `'100%'` |
 | `ariaLabel` | Accessible chart label. | `string` | `'Calendar heatmap'` |
 | `emptyStateProps` | Overrides empty-state content when no valid data exists for the selected year. `EmptyStateProps` requires `icon` and `title`. | `EmptyStateProps` | Default title, description, and icon |
-| `classes` | Inner style classes: `root`, `chartContainer`, `legend`, `tooltip`, `emptyState`. | `Partial<CalenderHeatmapChartClasses>` | |
+| `classes` | Inner style classes: `root`, `chartContainer`, `legend`, `emptyState`. | `Partial<CalenderHeatmapChartClasses>` | |
 
 ## Style Override Classes
 
@@ -43,5 +43,4 @@
 | `root` | Outermost wrapper |
 | `chartContainer` | Weekday labels and calendar grid |
 | `legend` | Active row or gradient legend |
-| `tooltip` | Active tooltip |
 | `emptyState` | Empty-state container |

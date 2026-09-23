@@ -454,12 +454,8 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
           dateLabel,
           dayLabel,
           formattedValue,
-        }: CalenderHeatmapTooltipContext) => (
-          <Box sx={{ fontFamily: "Open Sans", p: 0.5 }}>
-            <strong>{`${dateLabel} · ${dayLabel}`}</strong>
-            <Box sx={{ mt: 0.5 }}>{formattedValue}</Box>
-          </Box>
-        )
+        }: CalenderHeatmapTooltipContext): string =>
+          `<div style="font-family:Open Sans;padding:4px"><strong>${dateLabel} · ${dayLabel}</strong><div style="margin-top:4px">${formattedValue}</div></div>`
       : undefined;
   const classes =
     classesPreset === "outlined"

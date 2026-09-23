@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { BoxProps } from '@mui/material';
 import type { EmptyStateProps } from '@brightlayer-ui/react-components';
 import type { HeatmapLegendColors, HeatmapLegendStyle } from '../shared/heatmap';
@@ -63,8 +62,8 @@ export type CalenderHeatmapChartProps = Omit<BoxProps, 'color'> & {
     tooltip?: boolean;
     /** Label shown beside the tooltip value. Default: `'Value'`. */
     tooltipValueLabel?: string;
-    /** Replace the default tooltip body. */
-    tooltipFormatter?: (context: CalenderHeatmapTooltipContext) => ReactNode;
+    /** Replace the default tooltip body with an HTML string. */
+    tooltipFormatter?: (context: CalenderHeatmapTooltipContext) => string;
     /** Chart height in px. Default: `236`. */
     height?: number;
     /** Chart width. Default: `'100%'`. */

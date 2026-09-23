@@ -4,7 +4,6 @@ export type CalenderHeatmapChartClasses = {
     root: string;
     chartContainer: string;
     legend: string;
-    tooltip: string;
     emptyState: string;
 };
 
@@ -17,7 +16,6 @@ const calenderHeatmapChartClasses: CalenderHeatmapChartClasses = generateUtility
     'root',
     'chartContainer',
     'legend',
-    'tooltip',
     'emptyState',
 ]);
 

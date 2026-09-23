@@ -43,12 +43,9 @@ const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
 const ROOT_HORIZONTAL_PADDING = 24;
 const ROOT_VERTICAL_PADDING = 16;
 const MONTH_LABEL_LANE_HEIGHT = 23;
-const ROW_LEGEND_LANE_HEIGHT = 36;
 const GRADIENT_GAP = 40;
 const GRADIENT_LANE_WIDTH = 73.5;
 const DEFAULT_GRADIENT_BAR_WIDTH = 8;
-
-type ActiveTooltip = CalenderHeatmapTooltipContext & { left: number; top: number };
 
 const useUtilityClasses = (
     classes?: Partial<CalenderHeatmapChartClasses>
@@ -58,7 +55,6 @@ const useUtilityClasses = (
             root: ['root'],
             chartContainer: ['chartContainer'],
             legend: ['legend'],
-            tooltip: ['tooltip'],
             emptyState: ['emptyState'],
         },
         getCalenderHeatmapChartUtilityClass,
@@ -102,7 +98,6 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     const isDark = (schemeMode === 'system' || schemeMode === undefined ? theme.palette.mode : schemeMode) === 'dark';
     const uiColors = isDark ? chartUIDark : chartUILight;
     const classes = useUtilityClasses(classesProp);
-    const [activeTooltip, setActiveTooltip] = React.useState<ActiveTooltip | null>(null);
 
     const normalizedData = normalizeCalendarData(data);
     const year = yearProp ?? normalizedData[0]?.date.getFullYear() ?? new Date().getFullYear();
@@ -225,12 +220,53 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         };
     };
 
+    const escapeHtml = (value: string): string =>
+        value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+    const buildTooltipHtml = (context: CalenderHeatmapTooltipContext): string => {
+        if (tooltipFormatter) return tooltipFormatter(context);
+        const safeUnit = escapeHtml(unit);
+        const prefix = unit && unitPrefix ? `<span style="font-weight:300;margin-right:2px">${safeUnit}</span>` : '';
+        const suffix = unit && !unitPrefix ? `<span style="font-weight:300;margin-left:2px">${safeUnit}</span>` : '';
+        return (
+            `<div style="min-width:196px;font-family:${theme.typography.fontFamily ?? 'Open Sans, sans-serif'}">` +
+            `<div style="display:flex;justify-content:space-between;gap:24px;font-weight:600;font-size:16px;margin-bottom:12px">` +
+            `<span>${escapeHtml(context.dateLabel)}</span><span>${escapeHtml(context.dayLabel)}</span></div>` +
+            `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">` +
+            `<span style="display:flex;align-items:center;gap:8px">` +
+            `<span style="width:12px;height:12px;border-radius:50%;background:${escapeHtml(context.color)};display:inline-block"></span>` +
+            `<span style="font-size:16px">${escapeHtml(tooltipValueLabel)}</span></span>` +
+            `<span style="font-size:16px">${prefix}<span style="font-weight:600">${context.value.toLocaleString('en-US')}</span>${suffix}</span>` +
+            `</div></div>`
+        );
+    };
+
     const calendarOption: EChartsOption = {
         animation: false,
         backgroundColor: 'transparent',
         aria: { enabled: true, label: { description: ariaLabel } },
         grid: { left: 86, right: 0, top: 0, bottom: MONTH_LABEL_LANE_HEIGHT, containLabel: false },
-        tooltip: { show: false },
+        tooltip: {
+            show: tooltip,
+            trigger: 'item',
+            backgroundColor: uiColors.tooltipBg,
+            borderColor: uiColors.tooltipBorder,
+            borderWidth: 1,
+            padding: [16, 20],
+            textStyle: { color: uiColors.tooltipText, fontFamily: theme.typography.fontFamily },
+            extraCssText:
+                'border-radius:8px;box-shadow:0 3px 5px -1px rgba(0,0,0,0.2),0 6px 10px rgba(0,0,0,0.14),0 1px 18px rgba(0,0,0,0.12);',
+            formatter: (params: unknown): string => {
+                const value = (params as { value?: number[] }).value;
+                const point = value ? yearData[value[4]] : undefined;
+                return point ? buildTooltipHtml(getTooltipContext(point)) : '';
+            },
+        },
         xAxis: { type: 'value', min: 0, max: 1, show: false },
         yAxis: {
             type: 'category',
@@ -268,23 +304,6 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                 tooltip: { show: false },
             },
         ],
-    };
-
-    const showChartTooltip = (params: unknown): void => {
-        if (!tooltip) return;
-        const eventParams = params as { value?: number[]; event?: { offsetX?: number; offsetY?: number } };
-        const point = eventParams.value ? yearData[eventParams.value[4]] : undefined;
-        if (!point) return;
-        const gradientLeftOffset =
-            legendStyle === 'gradient' && gradientPosition === 'left' ? gradientLaneWidth + GRADIENT_GAP : 0;
-        setActiveTooltip({
-            ...getTooltipContext(point),
-            left: ROOT_HORIZONTAL_PADDING + gradientLeftOffset + (eventParams.event?.offsetX ?? 0),
-            top:
-                ROOT_VERTICAL_PADDING +
-                (legendStyle === 'row' ? ROW_LEGEND_LANE_HEIGHT : 0) +
-                (eventParams.event?.offsetY ?? 0),
-        });
     };
 
     const legend =
@@ -379,7 +398,6 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     aria-label={ariaLabel}
                     style={{ width: '100%', height: '100%' }}
                     replaceMerge={['series']}
-                    onEvents={{ mouseover: showChartTooltip, mouseout: () => setActiveTooltip(null) }}
                 />
                 {legendStyle === 'gradient' && (
                     <Box
@@ -425,76 +443,6 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     </Box>
                 )}
             </Box>
-            {activeTooltip && (
-                <Box
-                    className={classes.tooltip}
-                    role="tooltip"
-                    sx={{
-                        position: 'absolute',
-                        zIndex: 2,
-                        left: activeTooltip.left,
-                        top: activeTooltip.top,
-                        transform: 'translate(-50%, calc(-100% - 8px))',
-                        minWidth: 196,
-                        p: '16px 20px',
-                        borderRadius: 1,
-                        bgcolor: uiColors.tooltipBg,
-                        color: uiColors.tooltipText,
-                        border: `1px solid ${uiColors.tooltipBorder}`,
-                        boxShadow: 6,
-                        pointerEvents: 'none',
-                    }}
-                >
-                    {tooltipFormatter ? (
-                        tooltipFormatter(activeTooltip)
-                    ) : (
-                        <>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    gap: 3,
-                                    mb: 1.5,
-                                    fontSize: 16,
-                                    fontWeight: 600,
-                                }}
-                            >
-                                <span>{activeTooltip.dateLabel}</span>
-                                <span>{activeTooltip.dayLabel}</span>
-                            </Box>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    gap: 3,
-                                    fontSize: 16,
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Box
-                                        sx={{
-                                            width: 12,
-                                            height: 12,
-                                            borderRadius: '50%',
-                                            bgcolor: activeTooltip.color,
-                                        }}
-                                    />
-                                    <span>{tooltipValueLabel}</span>
-                                </Box>
-                                <ChannelValue
-                                    value={activeTooltip.value.toLocaleString('en-US')}
-                                    units={unit}
-                                    prefix={unitPrefix}
-                                    fontSize={16}
-                                    unitSpace="auto"
-                                    color={uiColors.tooltipText}
-                                />
-                            </Box>
-                        </>
-                    )}
-                </Box>
-            )}
         </Box>
     );
 });

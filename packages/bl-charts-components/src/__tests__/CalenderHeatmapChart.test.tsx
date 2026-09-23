@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { CalenderHeatmapChart } from '../core/CalenderHeatmapChart';
@@ -77,11 +77,25 @@ describe('CalenderHeatmapChart', () => {
 
     it('shows the matching date and value in the tooltip', () => {
         wrap(<CalenderHeatmapChart data={data} year={2026} tooltipValueLabel="Power" unit="kW" />);
-        fireEvent.mouseEnter(screen.getByTestId('echarts-mock'));
-        expect(screen.getByRole('tooltip')).toHaveTextContent('1st January');
-        expect(screen.getByRole('tooltip')).toHaveTextContent('Thursday');
-        expect(screen.getByRole('tooltip')).toHaveTextContent('Power');
-        expect(screen.getByRole('tooltip')).toHaveTextContent('200');
+        const tooltipHtml = screen.getByTestId('echarts-mock').getAttribute('data-tooltip-html');
+        expect(tooltipHtml).toContain('1st January');
+        expect(tooltipHtml).toContain('Thursday');
+        expect(tooltipHtml).toContain('Power');
+        expect(tooltipHtml).toContain('200');
+    });
+
+    it('uses a custom HTML tooltip formatter', () => {
+        wrap(
+            <CalenderHeatmapChart
+                data={data}
+                year={2026}
+                tooltipFormatter={({ dateLabel, formattedValue }) => `<strong>${dateLabel}: ${formattedValue}</strong>`}
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute(
+            'data-tooltip-html',
+            '<strong>1st January: 200</strong>'
+        );
     });
 
     it('renders the empty state when no values exist for the selected year', () => {
