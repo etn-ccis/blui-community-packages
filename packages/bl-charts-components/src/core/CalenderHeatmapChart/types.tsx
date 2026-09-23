@@ -1,0 +1,78 @@
+import type { ReactNode } from 'react';
+import type { BoxProps } from '@mui/material';
+import type { EmptyStateProps } from '@brightlayer-ui/react-components';
+import type { HeatmapLegendColors, HeatmapLegendStyle } from '../shared/heatmap';
+import type { CalenderHeatmapChartClasses } from './CalenderHeatmapChartClasses';
+
+/** A dated value rendered in the calendar heatmap. */
+export type CalenderHeatmapDataPoint = {
+    /** Date represented by this cell. ISO `YYYY-MM-DD` strings are interpreted as local calendar dates. */
+    date: Date | string | number;
+    /** Numeric value that determines the cell color. */
+    value: number;
+};
+
+/** Context passed to the custom tooltip renderer. */
+export type CalenderHeatmapTooltipContext = {
+    date: Date;
+    dayLabel: string;
+    dateLabel: string;
+    value: number;
+    formattedValue: string;
+    color: string;
+};
+
+export type CalenderHeatmapChartProps = Omit<BoxProps, 'color'> & {
+    /** Dated values to render. */
+    data: CalenderHeatmapDataPoint[];
+    /** Calendar year to display. Defaults to the year of the first valid data point. */
+    year?: number;
+    /** Legend presentation. Default: `'row'`. */
+    legendStyle?: HeatmapLegendStyle;
+    /** Number of legend buckets. Default: `4`. */
+    legendCount?: number;
+    /** Explicit interior bucket boundaries. Takes precedence over `legendCount`. */
+    legendBoundaries?: number[];
+    /** Custom row-legend labels, ordered highest to lowest. */
+    legendLabels?: string[];
+    /** Per-bucket colors, ordered highest to lowest. */
+    legendColors?: HeatmapLegendColors;
+    /** Explicit color-scale range. Defaults to the minimum and maximum data values. */
+    valueRange?: readonly [number, number];
+    /** Base cell color. Defaults to the theme's data-visualization blue. */
+    color?: string;
+    /** Cell corner radius in px. Default: `1`. */
+    cornerRadius?: number;
+    /** Gap between cells in px. Default: `2`. */
+    cellGap?: number;
+    /** Gap between month groups in px. Default: `2`. */
+    columnGap?: number;
+    /** Custom formatter for visible month x-axis labels. */
+    xAxisLabelFormatter?: (label: string, index: number) => string;
+    /** Custom formatter for visible weekday y-axis labels. */
+    yAxisLabelFormatter?: (label: string, index: number) => string;
+    /** Unit shown with legend and tooltip values. */
+    unit?: string;
+    /** Place the unit before the value. Default: `false`. */
+    unitPrefix?: boolean;
+    /** Gradient bar side. Default: `'right'`. */
+    gradientPosition?: 'left' | 'right';
+    /** Gradient bar width, clamped to 8-24px in multiples of four. Default: `8`. */
+    gradientBarWidth?: number;
+    /** Show the hover/focus tooltip. Default: `true`. */
+    tooltip?: boolean;
+    /** Label shown beside the tooltip value. Default: `'Value'`. */
+    tooltipValueLabel?: string;
+    /** Replace the default tooltip body. */
+    tooltipFormatter?: (context: CalenderHeatmapTooltipContext) => ReactNode;
+    /** Chart height in px. Default: `236`. */
+    height?: number;
+    /** Chart width. Default: `'100%'`. */
+    width?: number | string;
+    /** Accessible chart label. */
+    ariaLabel?: string;
+    /** Override or extend inner-element classes. */
+    classes?: Partial<CalenderHeatmapChartClasses>;
+    /** Props used to customize the empty state. */
+    emptyStateProps?: EmptyStateProps;
+};
