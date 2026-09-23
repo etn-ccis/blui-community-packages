@@ -1,6 +1,13 @@
 import React from 'react';
 import { Box, unstable_composeClasses as composeClasses, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
+import EChartsReact from 'react-echarts-library';
+import type {
+    EChartsOption,
+    CustomSeriesRenderItemAPI,
+    CustomSeriesRenderItemParams,
+    CustomSeriesRenderItemReturn,
+} from 'echarts';
 import { ChannelValue, EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
 import { chartUIDark, chartUILight } from '../../tokens';
@@ -12,20 +19,35 @@ import {
     getHeatmapGradientColors,
     heatmapBaseColor,
     isHexColor,
-    normalizeHeatmapBucketCount,
 } from '../shared/heatmap';
-import type { CalenderHeatmapChartProps, CalenderHeatmapDataPoint, CalenderHeatmapTooltipContext } from './types';
+import type { CalenderHeatmapChartProps, CalenderHeatmapTooltipContext } from './types';
 import {
     CalenderHeatmapChartClasses,
     CalenderHeatmapChartClassKey,
     getCalenderHeatmapChartUtilityClass,
 } from './CalenderHeatmapChartClasses';
+import {
+    CalendarCell,
+    CartesianCoordinateSystem,
+    getCalendarLegendLabels,
+    getCalendarScale,
+    getMonthGeometry,
+    getMonthWeekCounts,
+    getOrdinalDay,
+    normalizeCalendarData,
+    NormalizedCalendarPoint,
+} from './calendarUtils';
 
 const DEFAULT_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ROOT_HORIZONTAL_PADDING = 24;
+const ROOT_VERTICAL_PADDING = 16;
 const MONTH_LABEL_LANE_HEIGHT = 23;
+const ROW_LEGEND_LANE_HEIGHT = 36;
+const GRADIENT_GAP = 40;
+const GRADIENT_LANE_WIDTH = 73.5;
+const DEFAULT_GRADIENT_BAR_WIDTH = 8;
 
-type NormalizedPoint = { date: Date; value: number; key: string };
 type ActiveTooltip = CalenderHeatmapTooltipContext & { left: number; top: number };
 
 const useUtilityClasses = (
@@ -42,75 +64,6 @@ const useUtilityClasses = (
         getCalenderHeatmapChartUtilityClass,
         classes
     );
-
-const parseDate = (value: Date | string | number): Date | null => {
-    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : new Date(value.getTime());
-    if (typeof value === 'string') {
-        const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-        if (isoDate) {
-            const parsed = new Date(Number(isoDate[1]), Number(isoDate[2]) - 1, Number(isoDate[3]));
-            return Number.isNaN(parsed.getTime()) ? null : parsed;
-        }
-    }
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
-
-const twoDigits = (value: number): string => (value < 10 ? `0${value}` : String(value));
-
-const dateKey = (date: Date): string =>
-    `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
-
-const getOrdinal = (day: number): string => {
-    if (day % 100 >= 11 && day % 100 <= 13) return `${day}th`;
-    return `${day}${day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th'}`;
-};
-
-const normalizeData = (data: CalenderHeatmapDataPoint[]): NormalizedPoint[] =>
-    data.reduce<NormalizedPoint[]>((points, point) => {
-        const date = parseDate(point.date);
-        if (date && Number.isFinite(point.value)) points.push({ date, value: point.value, key: dateKey(date) });
-        return points;
-    }, []);
-
-const getScale = (
-    values: number[],
-    valueRange: readonly [number, number] | undefined,
-    legendCount: number | undefined,
-    legendBoundaries: number[] | undefined
-): { min: number; max: number; count: number; boundaries: number[] } => {
-    const dataMin = Math.min(...values);
-    const dataMax = Math.max(...values);
-    const requestedMin = valueRange?.[0];
-    const requestedMax = valueRange?.[1];
-    const min = Number.isFinite(requestedMin) ? requestedMin! : dataMin;
-    const max = Number.isFinite(requestedMax) ? requestedMax! : dataMax;
-    const boundaries = legendBoundaries?.filter(Number.isFinite).sort((a, b) => a - b) ?? [];
-    const count = boundaries.length > 0 ? boundaries.length + 1 : normalizeHeatmapBucketCount(legendCount ?? 4);
-    return { min: Math.min(min, max), max: Math.max(min, max), count, boundaries };
-};
-
-const getDefaultLegendLabels = (
-    min: number,
-    max: number,
-    count: number,
-    boundaries: number[],
-    unit: string,
-    unitPrefix: boolean
-): string[] => {
-    const resolved = boundaries.length
-        ? boundaries
-        : Array.from({ length: count - 1 }, (_, index) => min + ((max - min) / count) * (index + 1));
-    const format = (value: number): string =>
-        `${unitPrefix ? unit : ''}${Math.round(value).toLocaleString('en-US')}${unitPrefix ? '' : unit}`;
-    return Array.from({ length: count }, (_, highIndex) => {
-        const index = count - 1 - highIndex;
-        if (count === 1) return `${format(min)}-${format(max)}`;
-        if (index === count - 1) return `>${format(resolved[index - 1])}`;
-        if (index === 0) return `<${format(resolved[0])}`;
-        return `${format(resolved[index - 1])}-${format(resolved[index])}`;
-    });
-};
 
 /** Calendar heatmap grouped by month, with Monday-through-Sunday rows. */
 export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHeatmapChartProps>((props, ref) => {
@@ -149,21 +102,11 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     const isDark = (schemeMode === 'system' || schemeMode === undefined ? theme.palette.mode : schemeMode) === 'dark';
     const uiColors = isDark ? chartUIDark : chartUILight;
     const classes = useUtilityClasses(classesProp);
-    const rootRef = React.useRef<HTMLDivElement | null>(null);
     const [activeTooltip, setActiveTooltip] = React.useState<ActiveTooltip | null>(null);
-    const setRootRef = React.useCallback(
-        (node: HTMLDivElement | null): void => {
-            rootRef.current = node;
-            if (typeof ref === 'function') ref(node);
-            else if (ref) ref.current = node;
-        },
-        [ref]
-    );
 
-    const normalizedData = normalizeData(data);
+    const normalizedData = normalizeCalendarData(data);
     const year = yearProp ?? normalizedData[0]?.date.getFullYear() ?? new Date().getFullYear();
     const yearData = normalizedData.filter((point) => point.date.getFullYear() === year);
-    const valueByDate = new Map(yearData.map((point) => [point.key, point]));
     const requestedColor = color?.trim();
     const baseColor =
         requestedColor && isHexColor(requestedColor)
@@ -171,7 +114,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
             : isDark
               ? heatmapBaseColor.dark
               : heatmapBaseColor.light;
-    const { min, max, count, boundaries } = getScale(
+    const { min, max, count, boundaries } = getCalendarScale(
         yearData.map((point) => point.value),
         valueRange,
         legendCount,
@@ -180,21 +123,94 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     const valueFormat = { unit, unitPrefix };
     const bucketColors = getHeatmapBucketColors(baseColor, count, legendColors);
     const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors: legendColors, bucketCount: count });
-    const rowLabels = legendLabels ?? getDefaultLegendLabels(min, max, count, boundaries, unit, unitPrefix);
+    const rowLabels = legendLabels ?? getCalendarLegendLabels(min, max, count, boundaries, unit, unitPrefix);
     const barWidth = clampGradientBarWidth(gradientBarWidth);
+    const gradientLaneWidth = GRADIENT_LANE_WIDTH + barWidth - DEFAULT_GRADIENT_BAR_WIDTH;
+    const monthWeekCounts = getMonthWeekCounts(year);
+    const calendarCells: CalendarCell[] = yearData.map((point, pointIndex) => {
+        const month = point.date.getMonth();
+        const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+        return {
+            month,
+            week: Math.floor((firstWeekday + point.date.getDate() - 1) / 7),
+            weekday: (point.date.getDay() + 6) % 7,
+            value: point.value,
+            pointIndex,
+        };
+    });
+    const calendarSeriesData = calendarCells.map((cell) => [
+        cell.month,
+        cell.week,
+        cell.weekday,
+        cell.value,
+        cell.pointIndex,
+    ]);
+    const renderCalendarCell = (
+        params: CustomSeriesRenderItemParams,
+        api: CustomSeriesRenderItemAPI
+    ): CustomSeriesRenderItemReturn => {
+        const coordinateSystem = params.coordSys as unknown as CartesianCoordinateSystem;
+        const month = Number(api.value(0));
+        const week = Number(api.value(1));
+        const weekday = Number(api.value(2));
+        const value = Number(api.value(3));
+        const monthGeometry = getMonthGeometry(month, coordinateSystem.width, monthWeekCounts, columnGap);
+        const cellWidth = Math.max(
+            0,
+            (monthGeometry.width - Math.max(0, cellGap) * (monthWeekCounts[month] - 1)) / monthWeekCounts[month]
+        );
+        const cellHeight = Math.max(0, (coordinateSystem.height - Math.max(0, cellGap) * 6) / 7);
+        return {
+            type: 'rect',
+            shape: {
+                x: coordinateSystem.x + monthGeometry.x + week * (cellWidth + Math.max(0, cellGap)),
+                y: coordinateSystem.y + weekday * (cellHeight + Math.max(0, cellGap)),
+                width: cellWidth,
+                height: cellHeight,
+                r: Math.max(0, cornerRadius),
+            },
+            style: {
+                fill: getHeatmapColorForValue(value, {
+                    legendStyle,
+                    min,
+                    max,
+                    baseColor,
+                    bucketCount: count,
+                    bucketBoundaries: boundaries,
+                    bucketColors: legendColors,
+                }),
+            },
+        };
+    };
+    const renderMonthLabel = (
+        params: CustomSeriesRenderItemParams,
+        api: CustomSeriesRenderItemAPI
+    ): CustomSeriesRenderItemReturn => {
+        const coordinateSystem = params.coordSys as unknown as CartesianCoordinateSystem;
+        const month = Number(api.value(0));
+        const monthGeometry = getMonthGeometry(month, coordinateSystem.width, monthWeekCounts, columnGap);
+        const defaultLabel = DEFAULT_MONTHS[month];
+        return {
+            type: 'text',
+            x: coordinateSystem.x + monthGeometry.x + monthGeometry.width / 2,
+            y: coordinateSystem.y + coordinateSystem.height + 4,
+            style: {
+                text: xAxisLabelFormatter ? xAxisLabelFormatter(defaultLabel, month) : defaultLabel,
+                fill: uiColors.labelColor,
+                font: `600 12px ${theme.typography.fontFamily ?? 'Open Sans, sans-serif'}`,
+                align: 'center',
+                verticalAlign: 'top',
+            },
+            silent: true,
+        };
+    };
 
-    const showTooltip = (
-        event: React.MouseEvent<HTMLElement> | React.FocusEvent<HTMLElement>,
-        point: NormalizedPoint
-    ): void => {
-        if (!tooltip || !rootRef.current) return;
-        const cell = event.currentTarget.getBoundingClientRect();
-        const root = rootRef.current.getBoundingClientRect();
-        const dayIndex = (point.date.getDay() + 6) % 7;
-        setActiveTooltip({
+    const getTooltipContext = (point: NormalizedCalendarPoint): CalenderHeatmapTooltipContext => {
+        const weekday = (point.date.getDay() + 6) % 7;
+        return {
             date: point.date,
-            dateLabel: `${getOrdinal(point.date.getDate())} ${new Intl.DateTimeFormat('en-US', { month: 'long' }).format(point.date)}`,
-            dayLabel: DEFAULT_WEEKDAYS[dayIndex],
+            dateLabel: `${getOrdinalDay(point.date.getDate())} ${new Intl.DateTimeFormat('en-US', { month: 'long' }).format(point.date)}`,
+            dayLabel: DEFAULT_WEEKDAYS[weekday],
             value: point.value,
             formattedValue: formatHeatmapValue(point.value, valueFormat),
             color: getHeatmapColorForValue(point.value, {
@@ -206,8 +222,68 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                 bucketBoundaries: boundaries,
                 bucketColors: legendColors,
             }),
-            left: cell.left - root.left + cell.width / 2,
-            top: cell.top - root.top,
+        };
+    };
+
+    const calendarOption: EChartsOption = {
+        animation: false,
+        backgroundColor: 'transparent',
+        aria: { enabled: true, label: { description: ariaLabel } },
+        grid: { left: 86, right: 0, top: 0, bottom: MONTH_LABEL_LANE_HEIGHT, containLabel: false },
+        tooltip: { show: false },
+        xAxis: { type: 'value', min: 0, max: 1, show: false },
+        yAxis: {
+            type: 'category',
+            data: DEFAULT_WEEKDAYS,
+            inverse: true,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            splitLine: { show: false },
+            axisLabel: {
+                color: uiColors.labelColor,
+                fontFamily: theme.typography.fontFamily,
+                fontSize: 14,
+                fontWeight: 600,
+                margin: 8,
+                formatter: yAxisLabelFormatter
+                    ? (label: string, index: number): string => yAxisLabelFormatter(label, index)
+                    : undefined,
+            },
+        },
+        series: [
+            {
+                type: 'custom',
+                coordinateSystem: 'cartesian2d',
+                renderItem: renderCalendarCell,
+                data: calendarSeriesData,
+                encode: { tooltip: 3 },
+            },
+            {
+                type: 'custom',
+                coordinateSystem: 'cartesian2d',
+                renderItem: renderMonthLabel,
+                data: DEFAULT_MONTHS.map((_, month) => [month]),
+                silent: true,
+                clip: false,
+                tooltip: { show: false },
+            },
+        ],
+    };
+
+    const showChartTooltip = (params: unknown): void => {
+        if (!tooltip) return;
+        const eventParams = params as { value?: number[]; event?: { offsetX?: number; offsetY?: number } };
+        const point = eventParams.value ? yearData[eventParams.value[4]] : undefined;
+        if (!point) return;
+        const gradientLeftOffset =
+            legendStyle === 'gradient' && gradientPosition === 'left' ? gradientLaneWidth + GRADIENT_GAP : 0;
+        setActiveTooltip({
+            ...getTooltipContext(point),
+            left: ROOT_HORIZONTAL_PADDING + gradientLeftOffset + (eventParams.event?.offsetX ?? 0),
+            top:
+                ROOT_VERTICAL_PADDING +
+                (legendStyle === 'row' ? ROW_LEGEND_LANE_HEIGHT : 0) +
+                (eventParams.event?.offsetY ?? 0),
         });
     };
 
@@ -252,7 +328,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     if (yearData.length === 0) {
         return (
             <Box
-                ref={setRootRef}
+                ref={ref}
                 className={classes.root}
                 sx={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center', ...sx }}
                 {...boxProps}
@@ -269,145 +345,16 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         );
     }
 
-    const calendar = (
-        <Box
-            className={classes.chartContainer}
-            role="img"
-            aria-label={ariaLabel}
-            sx={{ display: 'flex', flex: 1, minHeight: 0, columnGap: '8px', overflowX: 'auto', alignItems: 'stretch' }}
-        >
-            <Box
-                sx={{
-                    width: 78,
-                    flex: '0 0 78px',
-                    display: 'grid',
-                    height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
-                    gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
-                    rowGap: `${Math.max(0, cellGap)}px`,
-                }}
-            >
-                {DEFAULT_WEEKDAYS.map((_, index) => (
-                    <Box
-                        key={index}
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'flex-end',
-                            color: uiColors.labelColor,
-                            fontSize: 14,
-                            fontWeight: 600,
-                            whiteSpace: 'nowrap',
-                        }}
-                    >
-                        {yAxisLabelFormatter
-                            ? yAxisLabelFormatter(DEFAULT_WEEKDAYS[index], index)
-                            : DEFAULT_WEEKDAYS[index]}
-                    </Box>
-                ))}
-            </Box>
-            <Box sx={{ display: 'flex', flex: 1, minWidth: 0, gap: `${Math.max(0, columnGap)}px` }}>
-                {Array.from({ length: 12 }, (_monthValue, month) => {
-                    const firstDay = new Date(year, month, 1);
-                    const daysInMonth = new Date(year, month + 1, 0).getDate();
-                    const firstRow = (firstDay.getDay() + 6) % 7;
-                    const weekCount = Math.ceil((firstRow + daysInMonth) / 7);
-                    return (
-                        <Box
-                            key={month}
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                flexGrow: weekCount,
-                                flexBasis: 0,
-                                minWidth: 0,
-                                gap: 0.5,
-                            }}
-                        >
-                            <Box
-                                sx={{
-                                    display: 'grid',
-                                    flex: 1,
-                                    minHeight: 0,
-                                    gridTemplateColumns: `repeat(${weekCount}, minmax(0, 1fr))`,
-                                    gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
-                                    gap: `${Math.max(0, cellGap)}px`,
-                                }}
-                            >
-                                {Array.from({ length: daysInMonth }, (_dayValue, dayOffset) => {
-                                    const date = new Date(year, month, dayOffset + 1);
-                                    const row = (date.getDay() + 6) % 7;
-                                    const column = Math.floor((firstRow + dayOffset) / 7);
-                                    const point = valueByDate.get(dateKey(date));
-                                    if (!point) return null;
-                                    const cellColor = getHeatmapColorForValue(point.value, {
-                                        legendStyle,
-                                        min,
-                                        max,
-                                        baseColor,
-                                        bucketCount: count,
-                                        bucketBoundaries: boundaries,
-                                        bucketColors: legendColors,
-                                    });
-                                    return (
-                                        <Box
-                                            component="button"
-                                            type="button"
-                                            key={point.key}
-                                            aria-label={`${DEFAULT_WEEKDAYS[row]}, ${point.date.toLocaleDateString('en-US')}: ${formatHeatmapValue(point.value, valueFormat)}`}
-                                            onMouseEnter={(event) => showTooltip(event, point)}
-                                            onMouseLeave={() => setActiveTooltip(null)}
-                                            onFocus={(event) => showTooltip(event, point)}
-                                            onBlur={() => setActiveTooltip(null)}
-                                            sx={{
-                                                gridColumn: column + 1,
-                                                gridRow: row + 1,
-                                                width: '100%',
-                                                height: '100%',
-                                                minWidth: 0,
-                                                border: 0,
-                                                p: 0,
-                                                bgcolor: cellColor,
-                                                borderRadius: `${Math.max(0, cornerRadius)}px`,
-                                                cursor: tooltip ? 'pointer' : 'default',
-                                                '&:focus-visible': {
-                                                    outline: `2px solid ${uiColors.labelColor}`,
-                                                    outlineOffset: 1,
-                                                },
-                                            }}
-                                        />
-                                    );
-                                })}
-                            </Box>
-                            <Box
-                                sx={{
-                                    color: uiColors.labelColor,
-                                    fontSize: 12,
-                                    fontWeight: 600,
-                                    lineHeight: '16px',
-                                    textAlign: 'center',
-                                }}
-                            >
-                                {xAxisLabelFormatter
-                                    ? xAxisLabelFormatter(DEFAULT_MONTHS[month], month)
-                                    : DEFAULT_MONTHS[month]}
-                            </Box>
-                        </Box>
-                    );
-                })}
-            </Box>
-        </Box>
-    );
-
     return (
         <Box
-            ref={setRootRef}
+            ref={ref}
             className={classes.root}
             sx={{
                 position: 'relative',
                 boxSizing: 'border-box',
                 width,
                 height,
-                p: '16px 24px',
+                p: `${ROOT_VERTICAL_PADDING}px ${ROOT_HORIZONTAL_PADDING}px`,
                 display: 'flex',
                 flexDirection: 'column',
                 fontFamily: theme.typography.fontFamily,
@@ -421,18 +368,26 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     display: 'flex',
                     flex: 1,
                     minHeight: 0,
-                    gap: legendStyle === 'gradient' ? '40px' : 2,
+                    gap: legendStyle === 'gradient' ? `${GRADIENT_GAP}px` : 2,
                     flexDirection: gradientPosition === 'left' ? 'row-reverse' : 'row',
                 }}
             >
-                {calendar}
+                <EChartsReact
+                    className={classes.chartContainer}
+                    option={calendarOption}
+                    role="img"
+                    aria-label={ariaLabel}
+                    style={{ width: '100%', height: '100%' }}
+                    replaceMerge={['series']}
+                    onEvents={{ mouseover: showChartTooltip, mouseout: () => setActiveTooltip(null) }}
+                />
                 {legendStyle === 'gradient' && (
                     <Box
                         className={classes.legend}
                         sx={{
                             display: 'flex',
-                            flex: '0 0 73.5px',
-                            width: 73.5,
+                            flex: `0 0 ${gradientLaneWidth}px`,
+                            width: gradientLaneWidth,
                             gap: 0.75,
                             height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
                         }}
@@ -440,6 +395,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                         <Box
                             sx={{
                                 width: barWidth,
+                                flexShrink: 0,
                                 height: '100%',
                                 borderRadius: `${barWidth / 2}px`,
                                 background: `linear-gradient(to bottom, ${[...gradientColors].reverse().join(', ')})`,

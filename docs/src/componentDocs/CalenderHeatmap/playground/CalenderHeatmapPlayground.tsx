@@ -537,7 +537,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     ${data.xAxisLabelFormatter === "numeric" ? "xAxisLabelFormatter={(_label, index) => String(index + 1)}" : data.xAxisLabelFormatter === "full" ? 'xAxisLabelFormatter={(_label, index) => ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][index]}' : ""}
     ${data.tooltipFormatterPreset === "compact" ? "tooltipFormatter={({ dateLabel, dayLabel, formattedValue }) => `${dateLabel} · ${dayLabel}: ${formattedValue}`}" : ""}
     ${data.classesPreset === "outlined" ? 'classes={{ root: "playground-calendar-heatmap", chartContainer: "playground-calendar-canvas" }}' : ""}
-    ${data.showEmptyState ? `emptyStateProps={{ title: "${data.emptyStateTitle || "No daily readings"}", description: "${data.emptyStateDescription || "Choose another year or connect a data source."}" }}` : ""}
+    ${data.showEmptyState ? `emptyStateProps={{ icon: <Description />, title: "${data.emptyStateTitle || "No daily readings"}", description: "${data.emptyStateDescription || "Choose another year or connect a data source."}" }}` : ""}
     ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n    ", skip: ["year", "legendCount", "legendBoundaryPreset", "legendLabelsPreset", "legendColorsPreset", "rangeMin", "rangeMax", "tooltipFormatterPreset", "yAxisLabelFormatter", "xAxisLabelFormatter", "classesPreset", "showEmptyState", "emptyStateTitle", "emptyStateDescription"] })}
 />`.replace(/^\s*$(?:\r\n?|\n)/gm, "");
 };

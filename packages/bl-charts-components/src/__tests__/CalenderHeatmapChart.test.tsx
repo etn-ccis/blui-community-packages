@@ -11,17 +11,17 @@ const data = [
     { date: '2026-12-31', value: 900 },
 ];
 
-const wrap = (ui: React.ReactElement): void => {
+const wrap = (ui: React.ReactElement): ReturnType<typeof render> =>
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
-};
 
 describe('CalenderHeatmapChart', () => {
     it('renders dated cells, weekday labels, and all month labels', () => {
         wrap(<CalenderHeatmapChart data={data} year={2026} unit="kW" />);
-        expect(screen.getAllByRole('button')).toHaveLength(data.length);
-        expect(screen.getByText('Monday')).toBeInTheDocument();
-        expect(screen.getByText('Jan')).toBeInTheDocument();
-        expect(screen.getByText('Dec')).toBeInTheDocument();
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-series-count', String(data.length));
+        expect(chart).toHaveAttribute('data-secondary-series-count', '12');
+        expect(chart).toHaveAttribute('data-y-label', 'Monday');
+        expect(chart).toHaveAttribute('data-secondary-render-text', 'Jan');
     });
 
     it('formats visible month and weekday axis labels', () => {
@@ -33,13 +33,13 @@ describe('CalenderHeatmapChart', () => {
                 yAxisLabelFormatter={(label) => label.slice(0, 3)}
             />
         );
-        expect(screen.getByText('Jan.')).toBeInTheDocument();
-        expect(screen.getByText('Mon')).toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /^Thursday,/ })).toHaveLength(2);
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveAttribute('data-secondary-render-text', 'Jan.');
+        expect(chart).toHaveAttribute('data-y-label', 'Mon');
     });
 
     it('renders a custom row legend and applies cell appearance overrides', () => {
-        wrap(
+        const view = wrap(
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
@@ -48,19 +48,15 @@ describe('CalenderHeatmapChart', () => {
                 legendLabels={['Critical', 'High', 'Medium', 'Low']}
             />
         );
-        const rowLegend = document.querySelector('.BluiCalenderHeatmapChart-legend');
+        const rowLegend = view.container.querySelector('.BluiCalenderHeatmapChart-legend');
         expect(rowLegend).toHaveStyle({ paddingBottom: '8px', marginBottom: '4px' });
         expect(screen.getByText('Critical')).toHaveStyle({ fontSize: '16px', fontWeight: '400' });
         expect(screen.getByText('Low')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /1\/1\/2026/ })).toHaveStyle({
-            width: '100%',
-            height: '100%',
-            borderRadius: '4px',
-        });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-radius', '4');
     });
 
     it('renders a clamped gradient legend and configured value range', () => {
-        wrap(
+        const view = wrap(
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
@@ -70,21 +66,22 @@ describe('CalenderHeatmapChart', () => {
                 unit="kW"
             />
         );
-        const legend = document.querySelector('.BluiCalenderHeatmapChart-legend');
+        const legend = view.container.querySelector('.BluiCalenderHeatmapChart-legend');
         expect(legend).toHaveTextContent('2,000');
         expect(legend).toHaveTextContent('0');
         expect(legend).toHaveStyle({ height: 'calc(100% - 23px)' });
-        expect(legend?.firstElementChild).toHaveStyle({ width: '20px', borderRadius: '10px' });
+        expect(legend).toHaveStyle({ width: '85.5px' });
+        expect(legend?.firstElementChild).toHaveStyle({ width: '20px', flexShrink: '0', borderRadius: '10px' });
         expect(legend?.parentElement).toHaveStyle({ gap: '40px' });
     });
 
     it('shows the matching date and value in the tooltip', () => {
         wrap(<CalenderHeatmapChart data={data} year={2026} tooltipValueLabel="Power" unit="kW" />);
-        fireEvent.mouseEnter(screen.getByRole('button', { name: /4\/20\/2026/ }));
-        expect(screen.getByRole('tooltip')).toHaveTextContent('20th April');
-        expect(screen.getByRole('tooltip')).toHaveTextContent('Monday');
+        fireEvent.mouseEnter(screen.getByTestId('echarts-mock'));
+        expect(screen.getByRole('tooltip')).toHaveTextContent('1st January');
+        expect(screen.getByRole('tooltip')).toHaveTextContent('Thursday');
         expect(screen.getByRole('tooltip')).toHaveTextContent('Power');
-        expect(screen.getByRole('tooltip')).toHaveTextContent('1,820');
+        expect(screen.getByRole('tooltip')).toHaveTextContent('200');
     });
 
     it('renders the empty state when no values exist for the selected year', () => {
