@@ -8,7 +8,7 @@ import type {
     CustomSeriesRenderItemParams,
     CustomSeriesRenderItemReturn,
 } from 'echarts';
-import { ChannelValue, EmptyState } from '@brightlayer-ui/react-components';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
 import { chartUIDark, chartUILight } from '../../tokens';
 import {
@@ -20,6 +20,8 @@ import {
     heatmapBaseColor,
     isHexColor,
 } from '../shared/heatmap';
+import { HeatmapLegend } from '../shared/HeatmapLegend';
+import { buildHeatmapTooltipHtml } from '../shared/heatmapTooltip';
 import type { CalenderHeatmapChartProps, CalenderHeatmapTooltipContext } from './types';
 import {
     CalenderHeatmapChartClasses,
@@ -220,29 +222,18 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         };
     };
 
-    const escapeHtml = (value: string): string =>
-        value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-
     const buildTooltipHtml = (context: CalenderHeatmapTooltipContext): string => {
         if (tooltipFormatter) return tooltipFormatter(context);
-        const safeUnit = escapeHtml(unit);
-        const prefix = unit && unitPrefix ? `<span style="font-weight:300;margin-right:2px">${safeUnit}</span>` : '';
-        const suffix = unit && !unitPrefix ? `<span style="font-weight:300;margin-left:2px">${safeUnit}</span>` : '';
-        return (
-            `<div style="min-width:196px;font-family:${theme.typography.fontFamily ?? 'Open Sans, sans-serif'}">` +
-            `<div style="display:flex;justify-content:space-between;gap:24px;font-weight:600;font-size:16px;margin-bottom:12px">` +
-            `<span>${escapeHtml(context.dateLabel)}</span><span>${escapeHtml(context.dayLabel)}</span></div>` +
-            `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">` +
-            `<span style="display:flex;align-items:center;gap:8px">` +
-            `<span style="width:12px;height:12px;border-radius:50%;background:${escapeHtml(context.color)};display:inline-block"></span>` +
-            `<span style="font-size:16px">${escapeHtml(tooltipValueLabel)}</span></span>` +
-            `<span style="font-size:16px">${prefix}<span style="font-weight:600">${context.value.toLocaleString('en-US')}</span>${suffix}</span>` +
-            `</div></div>`
+        return buildHeatmapTooltipHtml(
+            {
+                title: context.dateLabel,
+                subtitle: context.dayLabel,
+                value: context.value,
+                color: context.color,
+                valueLabel: tooltipValueLabel,
+            },
+            valueFormat,
+            { fontFamily: theme.typography.fontFamily ?? 'Open Sans, sans-serif' }
         );
     };
 
@@ -308,40 +299,14 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
 
     const legend =
         legendStyle === 'row' ? (
-            <Box
+            <HeatmapLegend
+                variant="row"
                 className={classes.legend}
-                sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '20px', pb: '8px', mb: '4px' }}
-            >
-                {[...bucketColors].reverse().map((legendColor, index) => (
-                    <Box key={`${legendColor}-${index}`} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Box
-                            sx={{
-                                width: 24,
-                                height: 24,
-                                flex: '0 0 24px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                        >
-                            <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: legendColor }} />
-                        </Box>
-                        <Box
-                            component="span"
-                            sx={{
-                                maxWidth: 160,
-                                color: uiColors.legendTextColor,
-                                fontSize: 16,
-                                fontWeight: 400,
-                                lineHeight: 'normal',
-                                whiteSpace: 'nowrap',
-                            }}
-                        >
-                            {rowLabels[index] ?? ''}
-                        </Box>
-                    </Box>
-                ))}
-            </Box>
+                colors={bucketColors}
+                labels={rowLabels}
+                textColor={uiColors.legendTextColor}
+                sx={{ mb: '4px' }}
+            />
         ) : null;
 
     if (yearData.length === 0) {
@@ -400,47 +365,23 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     replaceMerge={['series']}
                 />
                 {legendStyle === 'gradient' && (
-                    <Box
+                    <HeatmapLegend
+                        variant="gradient"
                         className={classes.legend}
+                        colors={gradientColors}
+                        textColor={uiColors.labelColor}
+                        min={min}
+                        max={max}
+                        unit={unit}
+                        unitPrefix={unitPrefix}
+                        barWidth={barWidth}
+                        labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                         sx={{
-                            display: 'flex',
                             flex: `0 0 ${gradientLaneWidth}px`,
                             width: gradientLaneWidth,
-                            gap: 0.75,
                             height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
                         }}
-                    >
-                        <Box
-                            sx={{
-                                width: barWidth,
-                                flexShrink: 0,
-                                height: '100%',
-                                borderRadius: `${barWidth / 2}px`,
-                                background: `linear-gradient(to bottom, ${[...gradientColors].reverse().join(', ')})`,
-                            }}
-                        />
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                width: 59.5,
-                                flexDirection: 'column',
-                                justifyContent: 'space-between',
-                                color: uiColors.labelColor,
-                            }}
-                        >
-                            {[max, min].map((value) => (
-                                <ChannelValue
-                                    key={value}
-                                    value={value.toLocaleString('en-US')}
-                                    units={unit}
-                                    prefix={unitPrefix}
-                                    fontSize={14}
-                                    unitSpace="auto"
-                                    color={uiColors.labelColor}
-                                />
-                            ))}
-                        </Box>
-                    </Box>
+                    />
                 )}
             </Box>
         </Box>
