@@ -18,22 +18,16 @@ import {
     heatmapBaseColor,
     isHexColor,
 } from '../shared/heatmap';
+import { HeatmapLegend } from '../../components/HeatmapLegend';
+import { buildHeatmapTooltipHtml } from '../../components/HeatmapTooltip';
 import { BarColumnHeatmapChartProps, BarColumnHeatmapTooltipContext } from './types';
 import {
     BarColumnHeatmapChartClasses,
     BarColumnHeatmapChartClassKey,
     getBarColumnHeatmapChartUtilityClass,
 } from './BarColumnHeatmapChartClasses';
-import { ChannelValue, EmptyState } from '@brightlayer-ui/react-components';
+import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
-
-const escapeHtml = (value: string): string =>
-    value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 
 const useUtilityClasses = (ownerState: {
     classes?: Partial<BarColumnHeatmapChartClasses>;
@@ -270,8 +264,17 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const gradientLegendLabels =
         legendStyle === 'gradient' ? (
-            <Box
-                aria-hidden
+            <HeatmapLegend
+                variant="gradient"
+                colors={gradientColors}
+                textColor={labelColor}
+                min={min}
+                max={max}
+                unit={unit}
+                unitPrefix={unitPrefix}
+                barWidth={gradientWidth}
+                labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
+                showBar={false}
                 sx={{
                     position: 'absolute',
                     top: gridTop,
@@ -283,63 +286,21 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         ? { left: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }
                         : { right: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }),
                 }}
-            >
-                {[max, min].map((value, index) => (
-                    <Box
-                        key={`${index}-${value}`}
-                        sx={{
-                            position: 'absolute',
-                            top: index === 0 ? 0 : 'auto',
-                            bottom: index === 0 ? 'auto' : 0,
-                            width: '100%',
-                            textAlign: gradientPosition === 'right' ? 'left' : 'right',
-                            '& .BluiChannelValue-root': {
-                                display: 'block',
-                                width: '100%',
-                                minWidth: 0,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                            },
-                            '& .BluiChannelValue-root > *': {
-                                display: 'inline',
-                            },
-                        }}
-                    >
-                        <ChannelValue
-                            value={value.toLocaleString('en-US')}
-                            units={unit}
-                            prefix={unitPrefix}
-                            fontSize={14}
-                            unitSpace="auto"
-                            color={labelColor}
-                        />
-                    </Box>
-                ))}
-            </Box>
+            />
         ) : null;
 
     const buildTooltipHtml = (context: BarColumnHeatmapTooltipContext): string => {
         if (tooltipFormatter) return tooltipFormatter(context);
-        const numberText = escapeHtml(context.value.toLocaleString('en-US'));
-        const safeUnit = escapeHtml(unit);
-        const safeLabel = tooltipValueLabel ? escapeHtml(tooltipValueLabel) : '';
-        const safeColor = escapeHtml(context.color);
-        const prefixHtml =
-            unit && unitPrefix ? `<span style="font-weight:300;margin-right:2px">${safeUnit}</span>` : '';
-        const suffixHtml =
-            unit && !unitPrefix ? `<span style="font-weight:300;margin-left:2px">${safeUnit}</span>` : '';
-        return (
-            `<div style="min-width:196px;font-family:${fontFamily}">` +
-            `<div style="display:flex;justify-content:space-between;gap:24px;font-weight:600;font-size:16px;margin-bottom:12px">` +
-            `<span>${escapeHtml(context.xLabel)}</span><span>${escapeHtml(context.yLabel)}</span></div>` +
-            `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">` +
-            `<span style="display:flex;align-items:center;gap:8px">` +
-            `<span style="width:12px;height:12px;border-radius:50%;background:${safeColor};display:inline-block"></span>` +
-            `${tooltipValueLabel ? `<span style="font-size:16px">${safeLabel}</span>` : ''}` +
-            `</span>` +
-            `<span style="font-size:16px">${prefixHtml}<span style="font-weight:600">${numberText}</span>${suffixHtml}</span>` +
-            `</div></div>`
+        return buildHeatmapTooltipHtml(
+            {
+                title: context.xLabel,
+                subtitle: context.yLabel,
+                value: context.value,
+                color: context.color,
+                valueLabel: tooltipValueLabel,
+            },
+            valueFormat,
+            { fontFamily }
         );
     };
 
