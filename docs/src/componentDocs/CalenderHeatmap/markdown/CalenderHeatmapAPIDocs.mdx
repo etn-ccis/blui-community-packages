@@ -26,6 +26,7 @@
 | `unitPrefix` | Places the unit before the value. | `boolean` | `false` |
 | `gradientPosition` | Gradient legend side. Applies when `legendStyle="gradient"`. | `'left' \| 'right'` | `'right'` |
 | `gradientBarWidth` | Gradient width, clamped to 8-24px in multiples of four. Applies when `legendStyle="gradient"`. | `number` | `8` |
+| `gradientGap` | Gap in px between the fixed heatmap plot and gradient legend. Values below `0` resolve to `0`; reducing the gap widens endpoint labels. Applies when `legendStyle="gradient"`. | `number` | `40` |
 | `tooltip` | Enables hover and keyboard-focus tooltip. | `boolean` | `true` |
 | `tooltipValueLabel` | Label beside the tooltip value. | `string` | `'Value'` |
 | `tooltipFormatter` | Replaces the default tooltip body with an HTML string. Context includes `date`, `dateLabel`, `dayLabel`, `value`, `formattedValue`, and `color`. | `(context: CalenderHeatmapTooltipContext) => string` | |

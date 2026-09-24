@@ -57,24 +57,42 @@ describe('CalenderHeatmapChart', () => {
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-radius', '4');
     });
 
-    it('renders a clamped gradient legend with the data value range', () => {
-        const view = wrap(
+    it('moves only the gradient legend when gradientGap changes', () => {
+        const { container, rerender } = wrap(
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
                 legendCount={4}
                 legendStyle="gradient"
                 gradientBarWidth={21}
+                gradientGap={16}
                 unit="kW"
             />
         );
-        const legend = view.container.querySelector('.BluiCalenderHeatmapChart-legend');
+        const legend = container.querySelector('.BluiCalenderHeatmapChart-legend');
         expect(legend).toHaveTextContent('1,820');
         expect(legend).toHaveTextContent('200');
         expect(legend).toHaveStyle({ height: 'calc(100% - 23px)' });
-        expect(legend).toHaveStyle({ width: '85.5px' });
+        expect(legend).toHaveStyle({ width: '109.5px', left: '16px', overflow: 'hidden' });
         expect(legend?.firstElementChild).toHaveStyle({ width: '20px', flexShrink: '0', borderRadius: '10px' });
-        expect(legend?.parentElement).toHaveStyle({ gap: '40px' });
+        expect(legend?.parentElement).toHaveStyle({ width: '125.5px', flex: '0 0 125.5px' });
+
+        rerender(
+            <ThemeProvider theme={theme}>
+                <CalenderHeatmapChart
+                    data={data}
+                    year={2026}
+                    legendCount={4}
+                    legendStyle="gradient"
+                    gradientBarWidth={21}
+                    gradientGap={40}
+                    unit="kW"
+                />
+            </ThemeProvider>
+        );
+
+        expect(legend).toHaveStyle({ width: '85.5px', left: '40px' });
+        expect(legend?.parentElement).toHaveStyle({ width: '125.5px', flex: '0 0 125.5px' });
     });
 
     it('shows the matching date and value in the tooltip', () => {

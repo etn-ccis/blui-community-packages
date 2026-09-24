@@ -52,6 +52,8 @@ type CalenderHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     gradientPosition?: 'left' | 'right';
     /** Gradient bar width, clamped to 8-24px in multiples of four. Default: `8`. */
     gradientBarWidth?: number;
+    /** Gap between the heatmap plot and gradient legend in px. Values below `0` resolve to `0`. Reducing the gap widens endpoint labels. Default: `40`. */
+    gradientGap?: number;
     /** Show the hover/focus tooltip. Default: `true`. */
     tooltip?: boolean;
     /** Label shown beside the tooltip value. Default: `'Value'`. */

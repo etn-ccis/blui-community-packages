@@ -185,6 +185,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     // visible cell edge while the heatmap grid remains stationary.
     const outerCellMargin = columnGap / 2;
     const gradientBarOffset = gradientSideReserve - gradientGap - gradientWidth + outerCellMargin;
+    const gradientLabelWidth = Math.max(0, gradientBarOffset - gradientLabelGap);
     const gridLeft = hasGradientLegend && reserveGradientLeft ? gradientSideReserve : 8;
     const gridRight = hasGradientLegend && !reserveGradientLeft ? gradientSideReserve : 16;
     const gridTop = 44;
@@ -277,9 +278,10 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 sx={{
                     position: 'absolute',
                     top: gridTop,
-                    width: 59.5,
+                    width: gradientLabelWidth,
                     height: plotHeight,
                     pointerEvents: 'none',
+                    overflow: 'hidden',
                     ...(gradientPosition === 'right'
                         ? { left: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }
                         : { right: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }),

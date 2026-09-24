@@ -45,7 +45,7 @@ const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
 const ROOT_HORIZONTAL_PADDING = 24;
 const ROOT_VERTICAL_PADDING = 16;
 const MONTH_LABEL_LANE_HEIGHT = 23;
-const GRADIENT_GAP = 40;
+const DEFAULT_GRADIENT_GAP = 40;
 const GRADIENT_LANE_WIDTH = 73.5;
 const DEFAULT_GRADIENT_BAR_WIDTH = 8;
 
@@ -83,6 +83,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         unitPrefix = false,
         gradientPosition = 'right',
         gradientBarWidth = 8,
+        gradientGap: gradientGapProp = DEFAULT_GRADIENT_GAP,
         tooltip = true,
         tooltipValueLabel = 'Value',
         tooltipFormatter,
@@ -120,7 +121,10 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors: legendColors, bucketCount: count });
     const rowLabels = legendLabels ?? getCalendarLegendLabels(min, max, count, boundaries, unit, unitPrefix);
     const barWidth = clampGradientBarWidth(gradientBarWidth);
+    const gradientGap = Math.max(0, gradientGapProp);
     const gradientLaneWidth = GRADIENT_LANE_WIDTH + barWidth - DEFAULT_GRADIENT_BAR_WIDTH;
+    const gradientSideReserve = DEFAULT_GRADIENT_GAP + gradientLaneWidth;
+    const gradientLegendWidth = Math.max(0, gradientSideReserve - gradientGap);
     const monthWeekCounts = getMonthWeekCounts(year);
     const calendarCells: CalendarCell[] = yearData.map((point, pointIndex) => {
         const month = point.date.getMonth();
@@ -350,7 +354,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     display: 'flex',
                     flex: 1,
                     minHeight: 0,
-                    gap: legendStyle === 'gradient' ? `${GRADIENT_GAP}px` : 2,
+                    gap: legendStyle === 'gradient' ? 0 : 2,
                     flexDirection: gradientPosition === 'left' ? 'row-reverse' : 'row',
                 }}
             >
@@ -363,23 +367,35 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
                     replaceMerge={['series']}
                 />
                 {legendStyle === 'gradient' && (
-                    <HeatmapLegend
-                        variant="gradient"
-                        className={classes.legend}
-                        colors={gradientColors}
-                        textColor={uiColors.labelColor}
-                        min={min}
-                        max={max}
-                        unit={unit}
-                        unitPrefix={unitPrefix}
-                        barWidth={barWidth}
-                        labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
+                    <Box
                         sx={{
-                            flex: `0 0 ${gradientLaneWidth}px`,
-                            width: gradientLaneWidth,
-                            height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
+                            position: 'relative',
+                            flex: `0 0 ${gradientSideReserve}px`,
+                            width: gradientSideReserve,
                         }}
-                    />
+                    >
+                        <HeatmapLegend
+                            variant="gradient"
+                            className={classes.legend}
+                            colors={gradientColors}
+                            textColor={uiColors.labelColor}
+                            min={min}
+                            max={max}
+                            unit={unit}
+                            unitPrefix={unitPrefix}
+                            barWidth={barWidth}
+                            labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
+                            sx={{
+                                position: 'absolute',
+                                width: gradientLegendWidth,
+                                height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
+                                overflow: 'hidden',
+                                ...(gradientPosition === 'right'
+                                    ? { left: `${gradientGap}px` }
+                                    : { right: `${gradientGap}px` }),
+                            }}
+                        />
+                    </Box>
                 )}
             </Box>
         </Box>
