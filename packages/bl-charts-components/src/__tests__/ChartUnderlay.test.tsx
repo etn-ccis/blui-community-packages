@@ -53,7 +53,7 @@ describe('ChartUnderlay', () => {
     });
 
     it('renders horizontal zones and custom icons', () => {
-        const { container } = render(
+        render(
             <ChartUnderlay
                 orientation="horizontal"
                 thresholds={[
@@ -97,7 +97,7 @@ describe('ChartUnderlay', () => {
     });
 
     it('keeps icons inside a short threshold band', () => {
-        const { container } = render(
+        render(
             <ChartUnderlay
                 orientation="horizontal"
                 thresholds={[{ value: 1, color: '#39B6201A', icon: customLowerIcon }]}
