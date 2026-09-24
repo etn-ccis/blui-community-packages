@@ -1,4 +1,4 @@
-import { HeatmapValueFormatOptions } from './heatmap';
+import { HeatmapValueFormatOptions } from '../../core/shared/heatmap';
 
 export type HeatmapTooltipContent = {
     title: string;

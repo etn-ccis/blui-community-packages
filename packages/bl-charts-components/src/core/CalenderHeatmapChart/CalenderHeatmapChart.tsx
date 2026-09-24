@@ -20,8 +20,8 @@ import {
     heatmapBaseColor,
     isHexColor,
 } from '../shared/heatmap';
-import { HeatmapLegend } from '../shared/HeatmapLegend';
-import { buildHeatmapTooltipHtml } from '../shared/heatmapTooltip';
+import { HeatmapLegend } from '../../components/HeatmapLegend';
+import { buildHeatmapTooltipHtml } from '../../components/HeatmapTooltip';
 import type { CalenderHeatmapChartProps, CalenderHeatmapTooltipContext } from './types';
 import {
     CalenderHeatmapChartClasses,
@@ -69,11 +69,10 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         data,
         year: yearProp,
         legendStyle = 'row',
-        legendCount = 4,
+        legendCount,
         legendBoundaries,
         legendLabels,
         legendColors,
-        valueRange,
         color,
         cornerRadius = 1,
         cellGap = 2,
@@ -113,7 +112,6 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
               : heatmapBaseColor.light;
     const { min, max, count, boundaries } = getCalendarScale(
         yearData.map((point) => point.value),
-        valueRange,
         legendCount,
         legendBoundaries
     );

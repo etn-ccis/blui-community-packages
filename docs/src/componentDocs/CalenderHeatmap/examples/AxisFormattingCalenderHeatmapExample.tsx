@@ -25,6 +25,7 @@ const fullMonthNames = [
 const codeSnippet = `<CalenderHeatmapChart
     data={calendarHeatmapData}
     year={2026}
+  legendCount={4}
     yAxisLabelFormatter={(label) => label.slice(0, 3)}
     xAxisLabelFormatter={(_label, index) => fullMonthNames[index]}
     unit="$"
@@ -39,6 +40,7 @@ export const AxisFormattingCalenderHeatmapExample = (): JSX.Element => (
         <CalenderHeatmapChart
           data={calendarHeatmapData}
           year={calendarHeatmapYear}
+          legendCount={4}
           yAxisLabelFormatter={(label) => label.slice(0, 3)}
           xAxisLabelFormatter={(_label, index) => fullMonthNames[index]}
           unit="$"

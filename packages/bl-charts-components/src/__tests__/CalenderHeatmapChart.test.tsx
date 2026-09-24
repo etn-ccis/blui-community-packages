@@ -16,7 +16,7 @@ const wrap = (ui: React.ReactElement): ReturnType<typeof render> =>
 
 describe('CalenderHeatmapChart', () => {
     it('renders dated cells, weekday labels, and all month labels', () => {
-        wrap(<CalenderHeatmapChart data={data} year={2026} unit="kW" />);
+        wrap(<CalenderHeatmapChart data={data} year={2026} legendCount={4} unit="kW" />);
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-series-count', String(data.length));
         expect(chart).toHaveAttribute('data-secondary-series-count', '12');
@@ -29,6 +29,7 @@ describe('CalenderHeatmapChart', () => {
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
+                legendCount={4}
                 xAxisLabelFormatter={(label) => `${label}.`}
                 yAxisLabelFormatter={(label) => label.slice(0, 3)}
             />
@@ -43,6 +44,7 @@ describe('CalenderHeatmapChart', () => {
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
+                legendCount={4}
                 color="#C2130E"
                 cornerRadius={4}
                 legendLabels={['Critical', 'High', 'Medium', 'Low']}
@@ -55,20 +57,20 @@ describe('CalenderHeatmapChart', () => {
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-radius', '4');
     });
 
-    it('renders a clamped gradient legend and configured value range', () => {
+    it('renders a clamped gradient legend with the data value range', () => {
         const view = wrap(
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
+                legendCount={4}
                 legendStyle="gradient"
-                valueRange={[0, 2000]}
                 gradientBarWidth={21}
                 unit="kW"
             />
         );
         const legend = view.container.querySelector('.BluiCalenderHeatmapChart-legend');
-        expect(legend).toHaveTextContent('2,000');
-        expect(legend).toHaveTextContent('0');
+        expect(legend).toHaveTextContent('1,820');
+        expect(legend).toHaveTextContent('200');
         expect(legend).toHaveStyle({ height: 'calc(100% - 23px)' });
         expect(legend).toHaveStyle({ width: '85.5px' });
         expect(legend?.firstElementChild).toHaveStyle({ width: '20px', flexShrink: '0', borderRadius: '10px' });
@@ -76,7 +78,15 @@ describe('CalenderHeatmapChart', () => {
     });
 
     it('shows the matching date and value in the tooltip', () => {
-        wrap(<CalenderHeatmapChart data={data} year={2026} tooltipValueLabel="Power" unit="kW" />);
+        wrap(
+            <CalenderHeatmapChart
+                data={data}
+                year={2026}
+                legendCount={4}
+                tooltipValueLabel="Power"
+                unit="kW"
+            />
+        );
         const tooltipHtml = screen.getByTestId('echarts-mock').getAttribute('data-tooltip-html');
         expect(tooltipHtml).toContain('1st January');
         expect(tooltipHtml).toContain('Thursday');
@@ -89,6 +99,7 @@ describe('CalenderHeatmapChart', () => {
             <CalenderHeatmapChart
                 data={data}
                 year={2026}
+                legendCount={4}
                 tooltipFormatter={({ dateLabel, formattedValue }) => `<strong>${dateLabel}: ${formattedValue}</strong>`}
             />
         );
@@ -99,7 +110,7 @@ describe('CalenderHeatmapChart', () => {
     });
 
     it('renders the empty state when no values exist for the selected year', () => {
-        wrap(<CalenderHeatmapChart data={data} year={2025} />);
+        wrap(<CalenderHeatmapChart data={data} year={2025} legendCount={4} />);
         expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 });

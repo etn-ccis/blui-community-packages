@@ -18,8 +18,8 @@ import {
     heatmapBaseColor,
     isHexColor,
 } from '../shared/heatmap';
-import { HeatmapLegend } from '../shared/HeatmapLegend';
-import { buildHeatmapTooltipHtml } from '../shared/heatmapTooltip';
+import { HeatmapLegend } from '../../components/HeatmapLegend';
+import { buildHeatmapTooltipHtml } from '../../components/HeatmapTooltip';
 import { BarColumnHeatmapChartProps, BarColumnHeatmapTooltipContext } from './types';
 import {
     BarColumnHeatmapChartClasses,

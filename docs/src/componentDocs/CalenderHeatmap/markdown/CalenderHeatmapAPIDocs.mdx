@@ -12,11 +12,10 @@
 | `data` | Dated values to render. | `CalenderHeatmapDataPoint[]` | Required |
 | `year` | Calendar year to display. Data from other years is ignored. | `number` | First valid data year, then current year |
 | `legendStyle` | Discrete row or continuous gradient legend. | `'row' \| 'gradient'` | `'row'` |
-| `legendCount` | Number of generated legend buckets when `legendBoundaries` is omitted. Invalid values resolve to one bucket. | `number` | `4` |
-| `legendBoundaries` | Explicit interior bucket boundaries. When provided, these take precedence over `legendCount` and create `length + 1` buckets. | `number[]` | |
+| `legendCount` | Number of generated legend buckets when `legendBoundaries` is omitted. Invalid values resolve to one bucket. Either `legendCount` or `legendBoundaries` must be provided. | `number` | Conditional |
+| `legendBoundaries` | Explicit interior bucket boundaries. When provided, these take precedence over `legendCount` and create `length + 1` buckets. Either `legendBoundaries` or `legendCount` must be provided. | `number[]` | Conditional |
 | `legendLabels` | Custom row labels ordered highest to lowest. Provide one label per resolved bucket. | `string[]` | Generated ranges |
 | `legendColors` | Per-bucket color/opacity overrides ordered highest to lowest. Entries can be a hex color, `{ color?, opacity? }`, or `null` to retain the generated color. | `HeatmapLegendColors` | |
-| `valueRange` | Explicit `[minimum, maximum]` for a stable color scale. Values are normalized if supplied in reverse order. | `readonly [number, number]` | Data range |
 | `color` | Base cell color. | `string` | Theme data-vis blue |
 | `cornerRadius` | Cell corner radius in px. | `number` | `1` |
 | `cellGap` | Gap between adjacent cells in px. | `number` | `2` |

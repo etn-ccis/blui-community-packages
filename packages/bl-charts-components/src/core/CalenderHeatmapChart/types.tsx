@@ -21,23 +21,17 @@ export type CalenderHeatmapTooltipContext = {
     color: string;
 };
 
-export type CalenderHeatmapChartProps = Omit<BoxProps, 'color'> & {
+type CalenderHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     /** Dated values to render. */
     data: CalenderHeatmapDataPoint[];
     /** Calendar year to display. Defaults to the year of the first valid data point. */
     year?: number;
     /** Legend presentation. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
-    /** Number of legend buckets. Default: `4`. */
-    legendCount?: number;
-    /** Explicit interior bucket boundaries. Takes precedence over `legendCount`. */
-    legendBoundaries?: number[];
     /** Custom row-legend labels, ordered highest to lowest. */
     legendLabels?: string[];
     /** Per-bucket colors, ordered highest to lowest. */
     legendColors?: HeatmapLegendColors;
-    /** Explicit color-scale range. Defaults to the minimum and maximum data values. */
-    valueRange?: readonly [number, number];
     /** Base cell color. Defaults to the theme's data-visualization blue. */
     color?: string;
     /** Cell corner radius in px. Default: `1`. */
@@ -75,3 +69,20 @@ export type CalenderHeatmapChartProps = Omit<BoxProps, 'color'> & {
     /** Props used to customize the empty state. */
     emptyStateProps?: EmptyStateProps;
 };
+
+/** At least one scale configuration prop must be provided. */
+type CalenderHeatmapScaleProps =
+    | {
+          /** Number of legend buckets. Ignored when `legendBoundaries` are provided. */
+          legendCount: number;
+          /** Explicit interior bucket boundaries. Takes precedence over `legendCount`. */
+          legendBoundaries?: number[];
+      }
+    | {
+          /** Number of legend buckets. Ignored when `legendBoundaries` are provided. */
+          legendCount?: number;
+          /** Explicit interior bucket boundaries. Takes precedence over `legendCount`. */
+          legendBoundaries: number[];
+      };
+
+export type CalenderHeatmapChartProps = CalenderHeatmapChartBaseProps & CalenderHeatmapScaleProps;

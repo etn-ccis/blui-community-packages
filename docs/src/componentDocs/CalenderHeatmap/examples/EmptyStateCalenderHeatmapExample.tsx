@@ -13,6 +13,7 @@ import {
 const codeSnippet = `<CalenderHeatmapChart
     data={[]}
     year={2026}
+  legendCount={4}
     width={620}
     height={300}
     emptyStateProps={{
@@ -37,6 +38,7 @@ export const EmptyStateCalenderHeatmapExample = (): JSX.Element => (
         <CalenderHeatmapChart
           data={[]}
           year={2026}
+          legendCount={4}
           width={620}
           height={300}
           emptyStateProps={emptyStateProps}

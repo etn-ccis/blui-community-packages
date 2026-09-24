@@ -23,13 +23,13 @@ const inputConfig: InputConfig = [
     type: "number",
     typeLabel: "number",
     description: "Calendar year to display",
-    required: true,
+    required: false,
     minValue: 2020,
     maxValue: 2030,
     valueStep: 1,
     initialValue: calendarHeatmapYear,
     defaultValue: calendarHeatmapYear,
-    category: "Required Props",
+    category: "Optional Props",
   },
   {
     id: "legendStyle",
@@ -115,7 +115,7 @@ const inputConfig: InputConfig = [
     id: "cornerRadius",
     type: "number",
     typeLabel: "number",
-    description: "Cell corner radius",
+    description: "Cell corner radius in px",
     required: false,
     minValue: 0,
     maxValue: 8,
@@ -128,7 +128,7 @@ const inputConfig: InputConfig = [
     id: "cellGap",
     type: "number",
     typeLabel: "number",
-    description: "Gap between cells",
+    description: "Gap between cells in px",
     required: false,
     minValue: 0,
     maxValue: 8,
@@ -141,7 +141,7 @@ const inputConfig: InputConfig = [
     id: "columnGap",
     type: "number",
     typeLabel: "number",
-    description: "Gap between month groups",
+    description: "Gap between month groups in px",
     required: false,
     minValue: 0,
     maxValue: 40,
@@ -177,32 +177,6 @@ const inputConfig: InputConfig = [
     initialValue: 8,
     defaultValue: 8,
     category: "Optional Props",
-  },
-  {
-    id: "rangeMin",
-    type: "number",
-    typeLabel: "number",
-    description: "Color scale minimum",
-    required: false,
-    minValue: 0,
-    maxValue: 1000,
-    valueStep: 100,
-    initialValue: 0,
-    defaultValue: 0,
-    category: "Other Configuration",
-  },
-  {
-    id: "rangeMax",
-    type: "number",
-    typeLabel: "number",
-    description: "Color scale maximum",
-    required: false,
-    minValue: 1000,
-    maxValue: 4000,
-    valueStep: 100,
-    initialValue: 2000,
-    defaultValue: 2000,
-    category: "Other Configuration",
   },
   {
     id: "unit",
@@ -301,16 +275,15 @@ const inputConfig: InputConfig = [
   },
   {
     id: "width",
-    type: "select",
-    typeLabel: "'100%' | '1514px'",
-    description: "Responsive or fixed chart width",
+    type: "number",
+    typeLabel: "number",
+    description: "Chart width in px",
     required: false,
-    options: [
-      { label: "100%", value: "100%" },
-      { label: "1514px", value: "1514px" },
-    ],
-    initialValue: "100%",
-    defaultValue: "100%",
+    minValue: 900,
+    maxValue: 2000,
+    valueStep: 10,
+    initialValue: 1514,
+    defaultValue: 1514,
     category: "Optional Props",
   },
   {
@@ -380,8 +353,6 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
     legendBoundaryPreset,
     legendLabelsPreset,
     legendColorsPreset,
-    rangeMin,
-    rangeMax,
     tooltipFormatterPreset,
     yAxisLabelFormatter,
     xAxisLabelFormatter,
@@ -489,7 +460,6 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
         {...(legendBoundaries ? { legendBoundaries } : { legendCount })}
         legendLabels={legendLabels}
         legendColors={legendColors}
-        valueRange={[Number(rangeMin ?? 0), Number(rangeMax ?? 2000)]}
         tooltipFormatter={tooltipFormatter}
         xAxisLabelFormatter={resolvedXAxisLabelFormatter}
         yAxisLabelFormatter={resolvedYAxisLabelFormatter}
@@ -525,7 +495,6 @@ const generateSnippet: CodeSnippetFunction = (data) => {
   return `<CalenderHeatmapChart
     data={${data.showEmptyState ? "[]" : "calendarHeatmapData"}}
     year={${data.year ?? calendarHeatmapYear}}
-    valueRange={[${data.rangeMin ?? 0}, ${data.rangeMax ?? 2000}]}
     ${data.legendBoundaryPreset === "default" ? "legendBoundaries={[500, 1000, 1500]}" : data.legendBoundaryPreset === "three-level" ? "legendBoundaries={[600, 1400]}" : `legendCount={${data.legendCount ?? 4}}`}
     ${data.legendLabelsPreset === "named" ? `legendLabels={[${namedLegendLabels}]}` : ""}
     ${data.legendColorsPreset === "multi-color" ? 'legendColors={["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F"]}' : data.legendColorsPreset === "highest-only" ? 'legendColors={[{ color: "#C2130E", opacity: 0.9 }, null, null, null]}' : ""}
@@ -534,7 +503,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     ${data.tooltipFormatterPreset === "compact" ? "tooltipFormatter={({ dateLabel, dayLabel, formattedValue }) => `${dateLabel} · ${dayLabel}: ${formattedValue}`}" : ""}
     ${data.classesPreset === "outlined" ? 'classes={{ root: "playground-calendar-heatmap", chartContainer: "playground-calendar-canvas" }}' : ""}
     ${data.showEmptyState ? `emptyStateProps={{ icon: <Description />, title: "${data.emptyStateTitle || "No daily readings"}", description: "${data.emptyStateDescription || "Choose another year or connect a data source."}" }}` : ""}
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n    ", skip: ["year", "legendCount", "legendBoundaryPreset", "legendLabelsPreset", "legendColorsPreset", "rangeMin", "rangeMax", "tooltipFormatterPreset", "yAxisLabelFormatter", "xAxisLabelFormatter", "classesPreset", "showEmptyState", "emptyStateTitle", "emptyStateDescription"] })}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n    ", skip: ["year", "legendCount", "legendBoundaryPreset", "legendLabelsPreset", "legendColorsPreset", "tooltipFormatterPreset", "yAxisLabelFormatter", "xAxisLabelFormatter", "classesPreset", "showEmptyState", "emptyStateTitle", "emptyStateDescription"] })}
 />`.replace(/^\s*$(?:\r\n?|\n)/gm, "");
 };
 

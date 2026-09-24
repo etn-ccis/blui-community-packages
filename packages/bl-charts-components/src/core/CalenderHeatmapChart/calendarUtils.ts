@@ -32,19 +32,14 @@ export const normalizeCalendarData = (data: CalenderHeatmapDataPoint[]): Normali
 
 export const getCalendarScale = (
     values: number[],
-    valueRange: readonly [number, number] | undefined,
     legendCount: number | undefined,
     legendBoundaries: number[] | undefined
 ): { min: number; max: number; count: number; boundaries: number[] } => {
     const dataMin = Math.min(...values);
     const dataMax = Math.max(...values);
-    const requestedMin = valueRange?.[0];
-    const requestedMax = valueRange?.[1];
-    const min = Number.isFinite(requestedMin) ? requestedMin! : dataMin;
-    const max = Number.isFinite(requestedMax) ? requestedMax! : dataMax;
     const boundaries = legendBoundaries?.filter(Number.isFinite).sort((a, b) => a - b) ?? [];
     const count = boundaries.length > 0 ? boundaries.length + 1 : normalizeHeatmapBucketCount(legendCount ?? 4);
-    return { min: Math.min(min, max), max: Math.max(min, max), count, boundaries };
+    return { min: dataMin, max: dataMax, count, boundaries };
 };
 
 export const getCalendarLegendLabels = (

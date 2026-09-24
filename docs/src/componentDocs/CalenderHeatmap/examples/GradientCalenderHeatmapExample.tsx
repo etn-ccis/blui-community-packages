@@ -10,8 +10,8 @@ import { calendarHeatmapData, calendarHeatmapYear } from "../data";
 const codeSnippet = `<CalenderHeatmapChart
     data={calendarHeatmapData}
     year={2026}
+  legendCount={4}
     legendStyle="gradient"
-    valueRange={[0, 2000]}
     gradientPosition="right"
     gradientBarWidth={8}
     unit="kW"
@@ -25,8 +25,8 @@ export const GradientCalenderHeatmapExample = (): JSX.Element => (
         <CalenderHeatmapChart
           data={calendarHeatmapData}
           year={calendarHeatmapYear}
+          legendCount={4}
           legendStyle="gradient"
-          valueRange={[0, 2000]}
           gradientPosition="right"
           gradientBarWidth={8}
           unit="kW"
