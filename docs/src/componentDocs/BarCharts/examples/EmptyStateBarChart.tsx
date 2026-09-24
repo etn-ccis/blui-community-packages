@@ -3,12 +3,12 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { EmptyStateBarChartExample } from "./EmptyStateBarChartExample";
 
 const codeSnippet = `<BarChart
-      data={[]}
-      xAxisKey="name"
-      yAxisUnit="W"
-      size="large"
-      bars={[{ dataKey: "Battery" }]}
-    />`;
+  data={[]}
+  xAxisKey="name"
+  yAxisUnit="W"
+  size="large"
+  bars={[{ dataKey: "Battery" }]}
+/>`;
 
 export const EmptyStateBarChart = (): JSX.Element => (
   <Box>

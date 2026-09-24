@@ -98,13 +98,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/compat-data@npm:^7.25.2":
-  version: 7.25.2
-  resolution: "@babel/compat-data@npm:7.25.2"
-  checksum: b61bc9da7cfe249f19d08da00f4f0c20550cd9ad5bffcde787c2bf61a8a6fa5b66d92bbd89031f3a6e5495a799a2a2499f2947b6cc7964be41979377473ab132
-  languageName: node
-  linkType: hard
-
 "@babel/compat-data@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/compat-data@npm:7.29.7"
@@ -132,29 +125,6 @@ __metadata:
     json5: ^2.2.2
     semver: ^6.3.1
   checksum: cc4efa09209fe1f733cf512e9e4bb50870b191ab2dee8014e34cd6e731f204e48476cc53b4bbd0825d4d342304d577ae43ff5fd8ab3896080673c343321acb32
-  languageName: node
-  linkType: hard
-
-"@babel/core@npm:^7.15.5":
-  version: 7.25.2
-  resolution: "@babel/core@npm:7.25.2"
-  dependencies:
-    "@ampproject/remapping": ^2.2.0
-    "@babel/code-frame": ^7.24.7
-    "@babel/generator": ^7.25.0
-    "@babel/helper-compilation-targets": ^7.25.2
-    "@babel/helper-module-transforms": ^7.25.2
-    "@babel/helpers": ^7.25.0
-    "@babel/parser": ^7.25.0
-    "@babel/template": ^7.25.0
-    "@babel/traverse": ^7.25.2
-    "@babel/types": ^7.25.2
-    convert-source-map: ^2.0.0
-    debug: ^4.1.0
-    gensync: ^1.0.0-beta.2
-    json5: ^2.2.3
-    semver: ^6.3.1
-  checksum: 9a1ef604a7eb62195f70f9370cec45472a08114e3934e3eaaedee8fd754edf0730e62347c7b4b5e67d743ce57b5bb8cf3b92459482ca94d06e06246ef021390a
   languageName: node
   linkType: hard
 
@@ -255,19 +225,6 @@ __metadata:
     lru-cache: ^5.1.1
     semver: ^6.3.1
   checksum: f6f1896816392bcff671bbe6e277307729aee53befb4a66ea126e2a91eda78d819a70d06fa384c74ef46c1595544b94dca50bef6c78438d9ffd31776dafbd435
-  languageName: node
-  linkType: hard
-
-"@babel/helper-compilation-targets@npm:^7.25.2":
-  version: 7.25.2
-  resolution: "@babel/helper-compilation-targets@npm:7.25.2"
-  dependencies:
-    "@babel/compat-data": ^7.25.2
-    "@babel/helper-validator-option": ^7.24.8
-    browserslist: ^4.23.1
-    lru-cache: ^5.1.1
-    semver: ^6.3.1
-  checksum: aed33c5496cb9db4b5e2d44e26bf8bc474074cc7f7bb5ebe1d4a20fdeb362cb3ba9e1596ca18c7484bcd6e5c3a155ab975e420d520c0ae60df81f9de04d0fd16
   languageName: node
   linkType: hard
 
@@ -444,7 +401,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/helper-module-transforms@npm:^7.24.8, @babel/helper-module-transforms@npm:^7.25.2":
+"@babel/helper-module-transforms@npm:^7.24.8":
   version: 7.25.2
   resolution: "@babel/helper-module-transforms@npm:7.25.2"
   dependencies:
@@ -645,7 +602,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/helper-validator-option@npm:^7.24.7, @babel/helper-validator-option@npm:^7.24.8":
+"@babel/helper-validator-option@npm:^7.24.7":
   version: 7.24.8
   resolution: "@babel/helper-validator-option@npm:7.24.8"
   checksum: a52442dfa74be6719c0608fee3225bd0493c4057459f3014681ea1a4643cd38b68ff477fe867c4b356da7330d085f247f0724d300582fa4ab9a02efaf34d107c
@@ -678,16 +635,6 @@ __metadata:
     "@babel/traverse": ^7.22.10
     "@babel/types": ^7.22.10
   checksum: 3b1219e362df390b6c5d94b75a53fc1c2eb42927ced0b8022d6a29b833a839696206b9bdad45b4805d05591df49fc16b6fb7db758c9c2ecfe99e3e94cb13020f
-  languageName: node
-  linkType: hard
-
-"@babel/helpers@npm:^7.25.0":
-  version: 7.25.0
-  resolution: "@babel/helpers@npm:7.25.0"
-  dependencies:
-    "@babel/template": ^7.25.0
-    "@babel/types": ^7.25.0
-  checksum: 739e3704ff41a30f5eaac469b553f4d3ab02be6ced083f5925851532dfbd9efc5c347728e77b754ed0b262a4e5e384e60932a62c192d338db7e4b7f3adf9f4a7
   languageName: node
   linkType: hard
 
@@ -2214,7 +2161,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@brightlayer-ui/colors@npm:3.2.0-alpha.4, @brightlayer-ui/colors@npm:^3.2.0-alpha.4":
+"@brightlayer-ui/colors@npm:3.2.0-alpha.4":
   version: 3.2.0-alpha.4
   resolution: "@brightlayer-ui/colors@npm:3.2.0-alpha.4"
   dependencies:
@@ -2227,6 +2174,15 @@ __metadata:
   version: 4.0.0
   resolution: "@brightlayer-ui/colors@npm:4.0.0"
   checksum: 0d3e8094fd5b9d7170e4c8e3b1b303633ba5e95a9b041721079dcd39c7a3adbd4b67a3e6711a709fab0968a7791dae28267eec11d462a4d1baccaa461f1c54bb
+  languageName: node
+  linkType: hard
+
+"@brightlayer-ui/colors@npm:^3.3.0-alpha.1":
+  version: 3.3.0-alpha.1
+  resolution: "@brightlayer-ui/colors@npm:3.3.0-alpha.1"
+  dependencies:
+    "@brightlayer-ui/types": ^2.0.0
+  checksum: a09537181fcfdd96ec044069a28b42a933fe3ded441156c79d98113a2c83289f5bb492b1ada74d40a60adcc47d5e0f1fee1ea5af9e417be3218f32db6845cbfd
   languageName: node
   linkType: hard
 
@@ -2384,17 +2340,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@brightlayer-ui/react-themes@npm:^9.1.0-alpha.5":
-  version: 9.1.0-alpha.5
-  resolution: "@brightlayer-ui/react-themes@npm:9.1.0-alpha.5"
+"@brightlayer-ui/react-themes@npm:^9.1.1-alpha.0":
+  version: 9.1.1-alpha.0
+  resolution: "@brightlayer-ui/react-themes@npm:9.1.1-alpha.0"
   dependencies:
-    "@brightlayer-ui/colors": ^3.2.0-alpha.4
+    "@brightlayer-ui/colors": ^3.3.0-alpha.1
     "@brightlayer-ui/types": ^2.0.0
     "@fontsource/open-sans": ^5.0.3
     color: ^4.2.3
   peerDependencies:
     "@mui/material": ^7.1.1
-  checksum: 94fe169f28bc1bf35502f0862dbebef1c29b525e318aca301d889cfcfe871a837bdb8afb672d3e336b5b7ab3bed23a9bc3674e3cb6e57ed394449ed391428d20
+  checksum: 2f632143e1499fcbfff274be9df124ee3e350e462ec3446817fc727437a6221066247753b418a0c1425f17ced827157be6e07648d441bb3d4772563d8eb02738
   languageName: node
   linkType: hard
 
@@ -8604,15 +8560,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"babel-plugin-prismjs@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "babel-plugin-prismjs@npm:2.1.0"
-  peerDependencies:
-    prismjs: ^1.18.0
-  checksum: 8bc59ca46b493cb255ec914e26a0dd39c1aaee881e3701d6726db40152d4a176a96ac1438f80b0d705b188bee4106538de809bc79dff9774400da3d8331affce
-  languageName: node
-  linkType: hard
-
 "babel-preset-current-node-syntax@npm:^1.2.0":
   version: 1.2.0
   resolution: "babel-preset-current-node-syntax@npm:1.2.0"
@@ -8831,20 +8778,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browserslist@npm:^4.23.1":
-  version: 4.23.2
-  resolution: "browserslist@npm:4.23.2"
-  dependencies:
-    caniuse-lite: ^1.0.30001640
-    electron-to-chromium: ^1.4.820
-    node-releases: ^2.0.14
-    update-browserslist-db: ^1.1.0
-  bin:
-    browserslist: cli.js
-  checksum: 8212af37f6ca6355da191cf2d4ad49bd0b82854888b9a7e103638fada70d38cbe36d28feeeaa98344cb15d9128f9f74bcc8ce1bfc9011b5fd14381c1c6fb542c
-  languageName: node
-  linkType: hard
-
 "browserslist@npm:^4.24.0":
   version: 4.24.4
   resolution: "browserslist@npm:4.24.4"
@@ -9048,13 +8981,6 @@ __metadata:
   version: 1.0.30001520
   resolution: "caniuse-lite@npm:1.0.30001520"
   checksum: 59991ad8f36cf282f81abbcc6074c3097c21914cdd54bd2b3f73ac9462f57fc74e90371cd22bcdff4d085d09da42a07dcea384cb81e4ac260496e1bd79e1fe7c
-  languageName: node
-  linkType: hard
-
-"caniuse-lite@npm:^1.0.30001640":
-  version: 1.0.30001644
-  resolution: "caniuse-lite@npm:1.0.30001644"
-  checksum: 7572bf7554093bcdadcc85a7ae562af6ba9e2704816d116fb884353eec1a59d7d110e0dfc80f23fc6819f2bea8fb99b75988a474ce53e50c6f83cdd906fab4ff
   languageName: node
   linkType: hard
 
@@ -9425,7 +9351,7 @@ __metadata:
     "@brightlayer-ui/react-native-components": ^8.0.4
     "@brightlayer-ui/react-native-themes": ^7.0.1
     "@brightlayer-ui/react-native-vector-icons": ^2.2.0
-    "@brightlayer-ui/react-themes": ^9.1.0-alpha.5
+    "@brightlayer-ui/react-themes": ^9.1.1-alpha.0
     "@emotion/css": ^11.11.2
     "@emotion/react": ^11.11.4
     "@emotion/styled": ^11.11.5
@@ -9464,7 +9390,6 @@ __metadata:
     vite: ^8.1.3
     vite-plugin-dts: ^5.0.3
     vite-plugin-mdx: ^3.6.1
-    vite-plugin-prismjs: ^0.0.11
     vite-tsconfig-paths: ^6.1.1
   languageName: unknown
   linkType: soft
@@ -10418,13 +10343,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron-to-chromium@npm:^1.4.820":
-  version: 1.5.3
-  resolution: "electron-to-chromium@npm:1.5.3"
-  checksum: e2ec7a2b1bfbc1299d04b205f7c041f96eb3bf5180730b475e73135b00567f87a27ed92edc53beebe78ed537e7a22c4a2790e40e6d8169b654ec382b9b4dbe51
-  languageName: node
-  linkType: hard
-
 "electron-to-chromium@npm:^1.5.73":
   version: 1.5.92
   resolution: "electron-to-chromium@npm:1.5.92"
@@ -11065,13 +10983,6 @@ __metadata:
   version: 3.1.1
   resolution: "escalade@npm:3.1.1"
   checksum: a3e2a99f07acb74b3ad4989c48ca0c3140f69f923e56d0cba0526240ee470b91010f9d39001f2a4a313841d237ede70a729e92125191ba5d21e74b106800b133
-  languageName: node
-  linkType: hard
-
-"escalade@npm:^3.1.2":
-  version: 3.1.2
-  resolution: "escalade@npm:3.1.2"
-  checksum: 1ec0977aa2772075493002bdbd549d595ff6e9393b1cb0d7d6fcaf78c750da0c158f180938365486f75cb69fba20294351caddfce1b46552a7b6c3cde52eaa02
   languageName: node
   linkType: hard
 
@@ -16554,13 +16465,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-releases@npm:^2.0.14":
-  version: 2.0.18
-  resolution: "node-releases@npm:2.0.18"
-  checksum: ef55a3d853e1269a6d6279b7692cd6ff3e40bc74947945101138745bfdc9a5edabfe72cb19a31a8e45752e1910c4c65c77d931866af6357f242b172b7283f5b3
-  languageName: node
-  linkType: hard
-
 "node-releases@npm:^2.0.19":
   version: 2.0.19
   resolution: "node-releases@npm:2.0.19"
@@ -17129,13 +17033,6 @@ __metadata:
   version: 1.0.0
   resolution: "picocolors@npm:1.0.0"
   checksum: a2e8092dd86c8396bdba9f2b5481032848525b3dc295ce9b57896f931e63fc16f79805144321f72976383fc249584672a75cc18d6777c6b757603f372f745981
-  languageName: node
-  linkType: hard
-
-"picocolors@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "picocolors@npm:1.0.1"
-  checksum: fa68166d1f56009fc02a34cdfd112b0dd3cf1ef57667ac57281f714065558c01828cdf4f18600ad6851cbe0093952ed0660b1e0156bddf2184b6aaf5817553a5
   languageName: node
   linkType: hard
 
@@ -20797,20 +20694,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"update-browserslist-db@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "update-browserslist-db@npm:1.1.0"
-  dependencies:
-    escalade: ^3.1.2
-    picocolors: ^1.0.1
-  peerDependencies:
-    browserslist: ">= 4.21.0"
-  bin:
-    update-browserslist-db: cli.js
-  checksum: 7b74694d96f0c360f01b702e72353dc5a49df4fe6663d3ee4e5c628f061576cddf56af35a3a886238c01dd3d8f231b7a86a8ceaa31e7a9220ae31c1c1238e562
-  languageName: node
-  linkType: hard
-
 "update-browserslist-db@npm:^1.1.1":
   version: 1.1.2
   resolution: "update-browserslist-db@npm:1.1.2"
@@ -21084,16 +20967,6 @@ __metadata:
     "@mdx-js/mdx": <2
     vite: <3
   checksum: 1b63b70e04636c7531bb10b5c0d556af6ab24c82d9b6ce6e0603c795627336af1a8502892721edf712b92663f6df9b6ba483c41e65759f8b9549fe335f3cfe97
-  languageName: node
-  linkType: hard
-
-"vite-plugin-prismjs@npm:^0.0.11":
-  version: 0.0.11
-  resolution: "vite-plugin-prismjs@npm:0.0.11"
-  dependencies:
-    "@babel/core": ^7.15.5
-    babel-plugin-prismjs: ^2.1.0
-  checksum: d4081da34fb837c9e0c3e3d4804f70d087855cd6c8473490eedf37b8aaad66ffab6230c1d0c52288e11e114308d94f5b7918243501b97b942491dc9f8ddd8d33
   languageName: node
   linkType: hard
 

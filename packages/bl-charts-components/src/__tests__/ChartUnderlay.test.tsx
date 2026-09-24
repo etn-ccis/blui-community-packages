@@ -16,9 +16,9 @@ jest.mock('recharts', (): Record<string, unknown> => ({
         x1?: number;
         x2?: number;
         fill?: string;
-        label?: (props: { viewBox: { x: number; y: number } }) => React.ReactNode;
+        label?: (props: { viewBox: { x: number; y: number; height: number } }) => React.ReactNode;
     }): JSX.Element => {
-        const labelNode = typeof label === 'function' ? label({ viewBox: { x: 10, y: 20 } }) : null;
+        const labelNode = typeof label === 'function' ? label({ viewBox: { x: 10, y: 20, height: 2 } }) : null;
 
         return (
             <g
@@ -29,7 +29,11 @@ jest.mock('recharts', (): Record<string, unknown> => ({
                 data-x2={x2}
                 data-fill={fill}
             >
-                {labelNode}
+                {React.isValidElement(labelNode)
+                    ? React.cloneElement(labelNode as React.ReactElement<{ 'data-testid'?: string }>, {
+                          'data-testid': 'underlay-icon',
+                      })
+                    : labelNode}
             </g>
         );
     },
@@ -49,7 +53,7 @@ describe('ChartUnderlay', () => {
     });
 
     it('renders horizontal zones and custom icons', () => {
-        render(
+        const { container } = render(
             <ChartUnderlay
                 orientation="horizontal"
                 thresholds={[
@@ -90,5 +94,16 @@ describe('ChartUnderlay', () => {
         expect(referenceAreas[0]).toHaveAttribute('data-x2', 'Feb');
         expect(referenceAreas[1]).toHaveAttribute('data-x1', 'Feb');
         expect(referenceAreas[1]).toHaveAttribute('data-x2', 'Apr');
+    });
+
+    it('keeps icons inside a short threshold band', () => {
+        const { container } = render(
+            <ChartUnderlay
+                orientation="horizontal"
+                thresholds={[{ value: 1, color: '#39B6201A', icon: customLowerIcon }]}
+            />
+        );
+
+        expect(screen.getByTestId('underlay-icon')).toHaveAttribute('y', '2');
     });
 });

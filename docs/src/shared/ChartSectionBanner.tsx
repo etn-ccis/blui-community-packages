@@ -8,7 +8,8 @@ import { BANNER_MESSAGE } from "../utils";
 import { useColorScheme } from "@mui/material/styles";
 
 export const ChartSectionBanner: React.FC = (): JSX.Element => {
-  const { mode } = useColorScheme();
+  const { mode, systemMode } = useColorScheme();
+  const isDark = (mode === "system" ? systemMode : mode) === "dark";
 
   return (
     <Box
@@ -19,7 +20,7 @@ export const ChartSectionBanner: React.FC = (): JSX.Element => {
         py: 2,
         minHeight: 78,
         borderRadius: 1,
-        backgroundColor: mode === "dark" ? "#f0aa1f26" : Colors.gold[50],
+        backgroundColor: isDark ? "#f0aa1f26" : Colors.gold[50],
       }}
     >
       <Stack direction={"row"} sx={{ alignItems: "center", gap: 2 }}>

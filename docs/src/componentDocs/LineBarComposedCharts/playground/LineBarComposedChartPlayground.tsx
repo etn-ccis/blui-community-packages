@@ -93,7 +93,7 @@ const inputConfig: InputConfig = [
       { label: "large", value: "large" },
     ],
     defaultValue: "medium",
-    category: "Required Props",
+    category: "Optional Props",
   },
   {
     id: "legendType",

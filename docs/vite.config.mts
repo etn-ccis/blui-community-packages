@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import viteTsconfigPaths from 'vite-tsconfig-paths';
 import mdx from '@mdx-js/rollup';
 import remarkGfm from "remark-gfm";
-import prism from "vite-plugin-prismjs";
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -55,12 +54,6 @@ export default defineConfig({
         mdx({
             remarkPlugins: [remarkGfm],
             providerImportSource: "@mdx-js/react",
-          }) as unknown as PluginOption,
-          prism({
-            languages: ["javascript", "css", "html", "typescript", "jsx", "tsx"],
-            plugins: ["line-numbers"],
-            theme: "tomorrow",
-            css: true,
           }) as unknown as PluginOption,
     ],
     server: {
