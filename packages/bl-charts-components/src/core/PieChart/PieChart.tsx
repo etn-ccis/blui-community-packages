@@ -118,7 +118,7 @@ const HighlightPieChartSegment = (shapeProps: any): JSX.Element => {
             outerRadius={outerRadius}
             startAngle={startAngle}
             endAngle={endAngle}
-            fill={`${color || fill}D8`}
+            fill={color || fill}
             stroke={theme.palette.background.paper}
             strokeWidth={2}
             style={{ cursor: 'pointer' }}
@@ -239,12 +239,26 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
     };
 
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
     const onMouseOver = useCallback((_: any, index: number) => {
         setActiveIndex(index);
     }, []);
     const onMouseLeave = useCallback(() => {
         setActiveIndex(null);
     }, []);
+    const onLegendHover = useCallback((name: string) => {
+        setHoveredLegendKey(name);
+    }, []);
+    const onLegendLeave = useCallback(() => {
+        setHoveredLegendKey(null);
+    }, []);
+
+    // Slice hover and legend hover drive the same highlight/dim state, keyed by slice name.
+    const activeSliceName =
+        hoveredLegendKey ?? (activeIndex !== null ? (enrichedData[activeIndex]?.name ?? null) : null);
+    const pieActiveIndex =
+        activeIndex ??
+        (hoveredLegendKey !== null ? enrichedData.findIndex((item) => item.name === hoveredLegendKey) : null);
 
     if (!data || data.length === 0) {
         return (
@@ -291,6 +305,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     formatLegendLabel={getLegendLabel}
                     formatLegendValue={getLegendValue}
                     formatLegendPercentage={getLegendPercentage}
+                    hoveredLegendKey={activeSliceName}
+                    onLegendHover={onLegendHover}
+                    onLegendLeave={onLegendLeave}
                 />
             )}
             <Box
@@ -312,7 +329,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 <ResponsiveContainer width="100%" height="100%">
                     <RechartsPieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
-                            {...({ activeIndex: activeIndex ?? undefined } as any)}
+                            {...({
+                                activeIndex:
+                                    pieActiveIndex !== null && pieActiveIndex >= 0 ? pieActiveIndex : undefined,
+                            } as any)}
                             data={enrichedData}
                             startAngle={90}
                             endAngle={resolvedEndAngle}
@@ -335,6 +355,11 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                                     fill={sector.fill}
                                     stroke={theme.palette.background.paper}
                                     strokeWidth={2}
+                                    opacity={
+                                        activeSliceName !== null && sector.name !== activeSliceName
+                                            ? chartMotion.hover.pie.unselectedOpacity
+                                            : 1
+                                    }
                                 />
                             ))}
                         </Pie>
@@ -467,6 +492,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     formatLegendLabel={getLegendLabel}
                     formatLegendValue={getLegendValue}
                     formatLegendPercentage={getLegendPercentage}
+                    hoveredLegendKey={activeSliceName}
+                    onLegendHover={onLegendHover}
+                    onLegendLeave={onLegendLeave}
                 />
             )}
         </Box>

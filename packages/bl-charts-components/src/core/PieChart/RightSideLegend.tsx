@@ -4,6 +4,7 @@ import React from 'react';
 import { cx } from '@emotion/css';
 import pieChartClasses, { getPieChartUtilityClass, PieChartClasses } from './PieChartClasses';
 import { PieChartData } from './types';
+import { chartMotion } from '../../tokens/motion';
 
 type EnrichedPieChartData = PieChartData & { fill: string };
 
@@ -19,6 +20,9 @@ export type RightSideLegendProps = {
     formatLegendLabel: (item: EnrichedPieChartData, index: number) => React.ReactNode;
     formatLegendValue: (item: EnrichedPieChartData, index: number) => string | null;
     formatLegendPercentage: (item: EnrichedPieChartData, index: number) => string | null;
+    hoveredLegendKey?: string | null;
+    onLegendHover?: (name: string) => void;
+    onLegendLeave?: () => void;
 };
 
 const useUtilityClasses = (classes?: PieChartClasses): Record<string, string> =>
@@ -47,6 +51,9 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
     formatLegendLabel,
     formatLegendValue,
     formatLegendPercentage,
+    hoveredLegendKey = null,
+    onLegendHover,
+    onLegendLeave,
 }) => {
     const themeBase = useTheme();
     const theme = { ...themeBase, palette: themeBase.vars?.palette ?? themeBase.palette };
@@ -55,6 +62,20 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
     const isVertical = legendValueOrientation === 'vertical';
     const isHorizontal = legendValueOrientation === 'horizontal';
     const fontSize = '16px';
+
+    const getItemHoverProps = (
+        item: EnrichedPieChartData
+    ): { style: React.CSSProperties; onMouseEnter: () => void; onMouseLeave: () => void } => ({
+        style: {
+            opacity:
+                hoveredLegendKey !== null && hoveredLegendKey !== item.name
+                    ? chartMotion.hover.legend.unselectedOpacity
+                    : 1,
+            cursor: onLegendHover ? 'pointer' : undefined,
+        },
+        onMouseEnter: () => onLegendHover?.(item.name),
+        onMouseLeave: () => onLegendLeave?.(),
+    });
 
     const verticalLegendGridStyle: React.CSSProperties = {
         display: 'inline-grid',
@@ -130,12 +151,15 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                             <Box
                                 key={`legend-right-${item.name}`}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                onMouseEnter={getItemHoverProps(item).onMouseEnter}
+                                onMouseLeave={getItemHoverProps(item).onMouseLeave}
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: '2px',
                                     alignItems: 'flex-start',
                                     width: verticalLegendItemWidth,
+                                    ...getItemHoverProps(item).style,
                                 }}
                             >
                                 <Box
@@ -217,12 +241,15 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                             <Box
                                 key={`legend-right-${item.name}`}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                onMouseEnter={getItemHoverProps(item).onMouseEnter}
+                                onMouseLeave={getItemHoverProps(item).onMouseLeave}
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: '2px',
                                     alignItems: 'flex-start',
                                     width: verticalLegendItemWidth,
+                                    ...getItemHoverProps(item).style,
                                 }}
                             >
                                 <Box
@@ -295,11 +322,14 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                             <Box
                                 key={`legend-right-${item.name}`}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
+                                onMouseEnter={getItemHoverProps(item).onMouseEnter}
+                                onMouseLeave={getItemHoverProps(item).onMouseLeave}
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: '2px',
                                     alignItems: 'flex-start',
+                                    ...getItemHoverProps(item).style,
                                 }}
                             >
                                 <Box style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -350,7 +380,15 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                         <Box
                             key={`legend-right-${item.name}`}
                             className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
-                            style={{ display: 'flex', alignItems: 'center', gap: '24px', height: '24px' }}
+                            onMouseEnter={getItemHoverProps(item).onMouseEnter}
+                            onMouseLeave={getItemHoverProps(item).onMouseLeave}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '24px',
+                                height: '24px',
+                                ...getItemHoverProps(item).style,
+                            }}
                         >
                             <Box
                                 style={{
@@ -440,7 +478,15 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                         <Box
                             key={`legend-right-${item.name}`}
                             className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
-                            style={{ display: 'flex', alignItems: 'center', gap: '8px', minHeight: '24px' }}
+                            onMouseEnter={getItemHoverProps(item).onMouseEnter}
+                            onMouseLeave={getItemHoverProps(item).onMouseLeave}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                minHeight: '24px',
+                                ...getItemHoverProps(item).style,
+                            }}
                         >
                             <Box
                                 className={cx(pieChartClasses.legendIcon, generatedClasses.legendIcon)}
