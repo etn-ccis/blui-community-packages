@@ -26,21 +26,29 @@ type ChartUnderlayContext = {
 // Builds the small icon shown in a zone's top-left corner
 const refAreaIcon =
     (iconColor: string, icon: JSX.Element) =>
-    ({ viewBox }: { viewBox?: { x?: number; y?: number } }): JSX.Element => (
-        <foreignObject x={(viewBox?.x || 0) + 4} y={(viewBox?.y || 0) + 4} width={16} height={16}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: iconColor,
-                    '& svg': { width: 14, height: 14 },
-                }}
-            >
-                {icon}
-            </Box>
-        </foreignObject>
-    );
+    ({ viewBox }: { viewBox?: { x?: number; y?: number; height?: number } }): JSX.Element => {
+        const x = viewBox?.x || 0;
+        const y = viewBox?.y || 0;
+        const bandHeight = viewBox?.height;
+        const bandBottom = bandHeight === undefined ? y : Math.max(y, y + bandHeight);
+        const iconY = bandHeight !== undefined && Math.abs(bandHeight) < 20 ? bandBottom - 20 : y + 4;
+
+        return (
+            <foreignObject x={x + 4} y={iconY} width={16} height={16}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: iconColor,
+                        '& svg': { width: 14, height: 14 },
+                    }}
+                >
+                    {icon}
+                </Box>
+            </foreignObject>
+        );
+    };
 
 // Renders ReferenceArea zones dynamically from the thresholdsWithIcons prop. Entries are
 // sorted by value, and each entry colors/icons the zone from its value down to the previous

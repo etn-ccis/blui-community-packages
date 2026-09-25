@@ -13,8 +13,8 @@ const codeSnippet = `const data = [
 
 <PieChart
     data={data}
-  legendValueOrientation="vertical"
-      showLegendValue
+    legendValueOrientation="vertical"
+    showLegendValue
     showLegendPercentage
 />`;
 

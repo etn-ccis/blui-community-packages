@@ -22,9 +22,9 @@
 | `xReferenceLines`| Array of X-axis reference line configurations using the shared `ChartReferenceLine` shape. | `ChartReferenceLine[]` | No      | `[]` |
 | `yReferenceLines`| Array of Y-axis reference line configurations using the shared `ChartReferenceLine` shape. | `ChartReferenceLine[]` | No      | `[]` |
 | `thresholds`    | Array of threshold configurations for bar coloring. When `underlay` is not provided, each numeric `ifAbove` value also renders a threshold reference line. If a threshold entry omits `color`, it defaults to `dataVisUnderlay.danger`. See [Threshold Configuration](#threshold-configuration). | `Array` | No | `[]` |
-| `isThreshold`   | Deprecated compatibility flag for legacy threshold-based bar color switching. | `boolean`| No      | `false`     |
-| `threshold`     | Deprecated compatibility threshold value. Use `thresholds` instead.         | `number` | No      |             |
-| `thresholdColor`| Deprecated compatibility color for the legacy `threshold` prop.             | `string` | No      | `dataVisUnderlay.danger` |
+| `isThreshold`   | **Deprecated** compatibility flag for legacy threshold-based bar color switching. | `boolean`| No      | `false`     |
+| `threshold`     | **Deprecated** compatibility threshold value. Use `thresholds` instead.         | `number` | No      |             |
+| `thresholdColor`| **Deprecated** compatibility color for the legacy `threshold` prop.             | `string` | No      | `dataVisUnderlay.danger` |
 | `underlay`      | A custom underlay element rendered behind bars and lines. See [Chart Underlay](#chart-underlay). | `React.ReactElement<ChartUnderlayProps>` | No | |
 | `barGap`        | The gap between bars in a grouped bar chart.                                | `number` | No      |             |
 | `barSize`       | Size of each bar in pixels.                                                 | `number` | No      |             |
@@ -105,7 +105,7 @@ You can override the default styles used by Brightlayer UI by:
 - passing a `classes` prop with keys from the Name column below
 - using the Global CSS Class in your main stylesheet
 
-For more details on styling options check out our [Styling Guide](https://github.com/etn-ccis/blui-react-component-library/blob/master/docs/src/shared/markdown/StyleOverridesGuide.md).
+For more details on styling options check out our [Styling Guide](https://github.com/etn-ccis/blui-react/blob/master/docs/src/shared/markdown/StyleOverridesGuide.md).
 
 | Name           | Global CSS Class | Description                                              |
 | :------------- | :--------------- | :------------------------------------------------------- |

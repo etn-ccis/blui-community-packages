@@ -6,22 +6,12 @@ const codeSnippet = `<GaugeChart
     value={NaN}
     max={115000}
     unit="kW"
-    emptyStateContent={
-        <Box sx={{ p: 4, textAlign: 'center', bgcolor: 'action.hover', borderRadius: 1 }}>
-            <Typography variant="h6" color="text.secondary">
-                No Data Available
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-                Data will appear here once available
-            </Typography>
-        </Box>
-    }
 />`;
 
 export const EmptyStateGaugeChart = (): JSX.Element => (
   <Box>
     <EmptyStateGaugeChartExample />
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="5-14" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="6-8" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/GaugeCharts/examples/EmptyStateGaugeChartExample.tsx"

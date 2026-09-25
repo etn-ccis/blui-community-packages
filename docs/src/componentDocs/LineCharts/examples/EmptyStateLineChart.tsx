@@ -12,11 +12,6 @@ const codeSnippet = `<LineChart
     { dataKey: "Legend 2" },
     { dataKey: "Legend 3" },
   ]}
-  emptyStateProps={{
-      title: "No Data Available",
-      description: "There is no data to display for this chart.",
-      icon: <ShowChartIcon fontSize='large' />,
-    }}
 />`;
 
 export const EmptyStateLineChart = (): JSX.Element => (

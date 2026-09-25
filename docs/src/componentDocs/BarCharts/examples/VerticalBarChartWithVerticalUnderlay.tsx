@@ -3,17 +3,17 @@ import { CodeBlock, CodeBlockActionButtonRow } from "../../../shared";
 import { VerticalBarChartWithVerticalUnderlayExample } from "./VerticalBarChartWithVerticalUnderlayExample";
 
 const codeSnippet = `<BarChart
-      size="large"
-      data={data}
-      xAxisKey="name"
-      yAxisUnit="W"
-      orientation="vertical"
-      bars={[{ dataKey: "Battery" }]}
-      underlay={
-        <ChartUnderlay orientation="vertical" thresholds={["08:00", "20:00"]} />
-      }
-      tooltip
-    />`;
+    size="large"
+    data={data}
+    xAxisKey="name"
+    yAxisUnit="W"
+    orientation="vertical"
+    bars={[{ dataKey: "Battery" }]}
+    underlay={
+      <ChartUnderlay orientation="vertical" thresholds={["08:00", "20:00"]} />
+    }
+    tooltip
+/>`;
 
 export const VerticalBarChartWithVerticalUnderlay = (): JSX.Element => (
   <Box>
