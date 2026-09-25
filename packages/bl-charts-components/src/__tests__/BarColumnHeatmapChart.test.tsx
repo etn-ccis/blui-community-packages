@@ -168,8 +168,8 @@ describe('BarColumnHeatmapChart', () => {
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-y-label', '0-12 AM');
     });
 
-    it('moves only the gradient legend when gradientGap changes', () => {
-        const { rerender } = render(
+    it('moves only the gradient legend and clips labels when gradientGap changes', () => {
+        const { container, rerender } = render(
             <ThemeProvider theme={theme}>
                 <BarColumnHeatmapChart
                     data={data}
@@ -202,6 +202,10 @@ describe('BarColumnHeatmapChart', () => {
 
         expect(chart).toHaveAttribute('data-grid-right', gridRight ?? '');
         expect(Number(chart.getAttribute('data-graphic-right'))).toBe(initialLegendOffset + 24);
+        const gradientLabels = Array.from(container.querySelectorAll('div')).find(
+            (element) => getComputedStyle(element).position === 'absolute'
+        );
+        expect(gradientLabels).toHaveStyle({ overflow: 'hidden' });
     });
 
     it('derives axis labels from data when not provided', () => {
