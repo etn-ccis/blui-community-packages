@@ -11,7 +11,7 @@ const codeSnippet = `<GaugeChart
 export const EmptyStateGaugeChart = (): JSX.Element => (
   <Box>
     <EmptyStateGaugeChartExample />
-    <CodeBlock code={codeSnippet} language="jsx" dataLine="5-14" />
+    <CodeBlock code={codeSnippet} language="jsx" dataLine="6-8" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
       url="componentDocs/GaugeCharts/examples/EmptyStateGaugeChartExample.tsx"

@@ -85,7 +85,7 @@ const inputConfig: InputConfig = [
     type: "select",
     typeLabel: `'small', 'medium', 'large'`,
     description: "Size of line bar chart",
-    required: true,
+    required: false,
     initialValue: "large",
     options: [
       { label: "small", value: "small" },

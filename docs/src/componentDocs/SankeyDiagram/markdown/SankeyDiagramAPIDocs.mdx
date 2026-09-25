@@ -26,7 +26,7 @@
 | `showLabels`   | When `true`, renders the node `label` (or `id`) as text next to each node rectangle. SVG text labels have no built-in max-width; for best results keep labels to ≈ 20 characters at the default font size. | `boolean` | No | `true` |
 | `showNodeValues` | When `true` and `showLabels` is enabled, renders each node's primary value below its label. | `boolean` | No | `false` |
 | `flowOpacity`  | Fill opacity of the flow band paths, in the range `0.10`–`0.30`.                             | `number`                      | No       | `0.15`      |
-| `nodeWidth`    | Width of each node rectangle in pixels. Floored to the nearest lower multiple of 4 and clamped to `16`–`40` (e.g. `23` → `24`, `15` → `16`). | `number` | No | `24` |
+| `nodeWidth`    | Width of each node rectangle in pixels. Floored to the nearest lower multiple of 4 and clamped to `16`–`40` (e.g. `23` → `20`, `15` → `16`). | `number` | No | `24` |
 | `nodePadding`  | Vertical gap between nodes that share the same column, in pixels.                            | `number`                      | No       | `20`        |
 | `levelColors`  | Per-level color overrides. Index `0` = Level 1, `1` = Level 2, etc. When fewer colors are supplied than there are columns, the array **wraps cyclically** — e.g. two colors for a 5-level diagram assigns color 0 to levels 1 and 3, color 1 to levels 2 and 4. A per-node `color` prop takes precedence. | `string[]` | No | |
 | `tooltip`      | Enable the hover tooltip.                                                                    | `boolean`                     | No       | `true`      |
