@@ -96,15 +96,7 @@ describe('CalenderHeatmapChart', () => {
     });
 
     it('shows the matching date and value in the tooltip', () => {
-        wrap(
-            <CalenderHeatmapChart
-                data={data}
-                year={2026}
-                legendCount={4}
-                tooltipValueLabel="Power"
-                unit="kW"
-            />
-        );
+        wrap(<CalenderHeatmapChart data={data} year={2026} legendCount={4} tooltipValueLabel="Power" unit="kW" />);
         const tooltipHtml = screen.getByTestId('echarts-mock').getAttribute('data-tooltip-html');
         expect(tooltipHtml).toContain('1st January');
         expect(tooltipHtml).toContain('Thursday');
