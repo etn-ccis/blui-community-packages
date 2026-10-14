@@ -4,7 +4,6 @@ import React from 'react';
 import { cx } from '@emotion/css';
 import pieChartClasses, { getPieChartUtilityClass, PieChartClasses } from './PieChartClasses';
 import { PieChartData } from './types';
-import { chartMotion } from '../../tokens/motion';
 
 type EnrichedPieChartData = PieChartData & { fill: string };
 
@@ -20,7 +19,6 @@ export type RightSideLegendProps = {
     formatLegendLabel: (item: EnrichedPieChartData, index: number) => React.ReactNode;
     formatLegendValue: (item: EnrichedPieChartData, index: number) => string | null;
     formatLegendPercentage: (item: EnrichedPieChartData, index: number) => string | null;
-    hoveredLegendKey?: string | null;
     onLegendHover?: (name: string) => void;
     onLegendLeave?: () => void;
 };
@@ -51,7 +49,6 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
     formatLegendLabel,
     formatLegendValue,
     formatLegendPercentage,
-    hoveredLegendKey = null,
     onLegendHover,
     onLegendLeave,
 }) => {
@@ -67,10 +64,6 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
         item: EnrichedPieChartData
     ): { style: React.CSSProperties; onMouseEnter: () => void; onMouseLeave: () => void } => ({
         style: {
-            opacity:
-                hoveredLegendKey !== null && hoveredLegendKey !== item.name
-                    ? chartMotion.hover.legend.unselectedOpacity
-                    : 1,
             cursor: onLegendHover ? 'pointer' : undefined,
         },
         onMouseEnter: () => onLegendHover?.(item.name),
@@ -150,6 +143,7 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                         {data.map((item, index) => (
                             <Box
                                 key={`legend-right-${item.name}`}
+                                data-pie-legend-index={index}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                                 onMouseEnter={getItemHoverProps(item).onMouseEnter}
                                 onMouseLeave={getItemHoverProps(item).onMouseLeave}
@@ -240,6 +234,7 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                         {data.map((item, index) => (
                             <Box
                                 key={`legend-right-${item.name}`}
+                                data-pie-legend-index={index}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                                 onMouseEnter={getItemHoverProps(item).onMouseEnter}
                                 onMouseLeave={getItemHoverProps(item).onMouseLeave}
@@ -321,6 +316,7 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                         {data.map((item, index) => (
                             <Box
                                 key={`legend-right-${item.name}`}
+                                data-pie-legend-index={index}
                                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                                 onMouseEnter={getItemHoverProps(item).onMouseEnter}
                                 onMouseLeave={getItemHoverProps(item).onMouseLeave}
@@ -379,6 +375,7 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                     {data.map((item, index) => (
                         <Box
                             key={`legend-right-${item.name}`}
+                            data-pie-legend-index={index}
                             className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                             onMouseEnter={getItemHoverProps(item).onMouseEnter}
                             onMouseLeave={getItemHoverProps(item).onMouseLeave}
@@ -477,6 +474,7 @@ export const RightSideLegend: React.FC<RightSideLegendProps> = ({
                     {data.map((item, index) => (
                         <Box
                             key={`legend-right-${item.name}`}
+                            data-pie-legend-index={index}
                             className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                             onMouseEnter={getItemHoverProps(item).onMouseEnter}
                             onMouseLeave={getItemHoverProps(item).onMouseLeave}

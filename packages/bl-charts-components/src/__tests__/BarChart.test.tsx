@@ -821,3 +821,67 @@ describe('BarChart — displayName', () => {
         expect(BarChart.displayName).toBe('BarChart');
     });
 });
+
+describe('BarChart hover isolation', () => {
+    it.each(['vertical', 'horizontal'] as const)(
+        'keeps unfinished animation elements mounted without React commits on %s bar hover',
+        (orientation) => {
+            const onRender = jest.fn();
+            const { container } = wrap(
+                <React.Profiler id="bar-hover" onRender={onRender}>
+                    <BarChart {...stackedBars} orientation={orientation} tooltip />
+                </React.Profiler>
+            );
+            const root = screen.getByTestId('blui-bar-chart-root');
+            const animatedBar = container.querySelector('[data-bar-category="1"] > g')!;
+            const animation = (animatedBar as SVGElement).style.animation;
+            const bar = screen.getAllByTestId('recharts-bar')[0];
+            onRender.mockClear();
+
+            for (let index = 0; index < 5; index++) {
+                fireEvent.mouseEnter(bar);
+                expect(root).toHaveAttribute('data-hovered-category', '0');
+                fireEvent.mouseLeave(bar);
+                expect(root).not.toHaveAttribute('data-hovered-category');
+            }
+
+            expect(onRender).not.toHaveBeenCalled();
+            expect(container.querySelector('[data-bar-category="1"] > g')).toBe(animatedBar);
+            expect((animatedBar as SVGElement).style.animation).toBe(animation);
+            expect(animation).toContain('blui-bar-grow');
+        }
+    );
+
+    it('updates legend highlighting without committing the chart or replacing animated bars', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="legend-hover" onRender={onRender}>
+                <BarChart {...twoBars} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('blui-bar-chart-root');
+        const animatedBar = container.querySelector('[data-bar-category="1"] > g');
+        const legendItem = screen.getByText('Solar').closest('[data-bar-legend-series]')!;
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-series', '1');
+        fireEvent.mouseLeave(root);
+        expect(root).not.toHaveAttribute('data-hovered-series');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-bar-category="1"] > g')).toBe(animatedBar);
+    });
+
+    it('scopes hover to the chart under the pointer', () => {
+        wrap(
+            <>
+                <BarChart {...singleBar} />
+                <BarChart {...singleBar} />
+            </>
+        );
+        const roots = screen.getAllByTestId('blui-bar-chart-root');
+        fireEvent.mouseEnter(screen.getAllByTestId('recharts-bar')[0]);
+        expect(roots[0]).toHaveAttribute('data-hovered-category', '0');
+        expect(roots[1]).not.toHaveAttribute('data-hovered-category');
+    });
+});

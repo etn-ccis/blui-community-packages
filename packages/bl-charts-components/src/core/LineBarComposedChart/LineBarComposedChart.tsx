@@ -101,14 +101,21 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
     const totalSeriesCount = bars.length + lines.length;
     const [disable, setDisable] = useState<string[]>([]);
     const [checked, setChecked] = useState(new Array(totalSeriesCount).fill(true));
-    const [focusBar, setFocusBar] = useState<number | null>(null);
-    const [mouseLeave, setMouseLeave] = useState(true);
-    const [isHoveringBar, setIsHoveringBar] = useState(false);
-    const [hoveredBarKey, setHoveredBarKey] = useState<string | null>(null);
-    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
-    // Recharts remounts custom shapes while processing hover state, so retain completed
-    // animations outside of each shape to keep entry motion from replaying.
+    const rootRef = useRef<HTMLDivElement | null>(null);
     const animatedBarsRef = useRef<Set<string>>(new Set());
+
+    const clearChartHover = (): void => {
+        rootRef.current?.removeAttribute('data-active-category');
+        rootRef.current?.removeAttribute('data-tooltip-active');
+        rootRef.current?.removeAttribute('data-hovered-series');
+    };
+    const setLegendHover = (dataKey: string): void => {
+        const seriesIndex = legendPayload.findIndex((item) => item.dataKey === dataKey);
+        rootRef.current?.setAttribute('data-hovered-series', String(seriesIndex));
+    };
+    const clearLegendHover = (): void => {
+        rootRef.current?.removeAttribute('data-hovered-series');
+    };
 
     const xReferenceLines = normalizeReferenceLines(xReferenceLinesProp);
     const yReferenceLines = normalizeReferenceLines(yReferenceLinesProp);
@@ -148,7 +155,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
 
     const tooltipComponent = tooltip && (
         <Tooltip
-            wrapperStyle={{ outline: 'none', visibility: !mouseLeave || isHoveringBar ? 'visible' : 'hidden' }}
+            wrapperStyle={{ outline: 'none' }}
             cursor={{
                 stroke: theme.palette.text.primary,
                 strokeWidth: '1px',
@@ -214,6 +221,46 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
     const showLegend = totalSeriesCount > 1 && legendType !== 'none';
+    const hoverStyles = {
+        '& .recharts-tooltip-wrapper': { visibility: 'hidden !important' },
+        '&[data-tooltip-active="true"] .recharts-tooltip-wrapper': { visibility: 'visible !important' },
+        ...Object.fromEntries(
+            data.map((_, index) => [
+                `&[data-active-category="${index}"] [data-composed-category]:not([data-composed-category="${index}"])`,
+                { opacity: chartMotion.hover.bar.unselectedOpacity },
+            ])
+        ),
+        ...Object.fromEntries(
+            bars.map((_, index) => [
+                `&[data-hovered-series="${index}"] [data-composed-series]:not([data-composed-series="${index}"]), &[data-hovered-series="${index}"] [data-composed-legend-series]:not([data-composed-legend-series="${index}"])`,
+                { opacity: chartMotion.hover.legend.unselectedOpacity },
+            ])
+        ),
+        ...Object.fromEntries(
+            lines.map((_, index) => {
+                const seriesIndex = bars.length + index;
+                return [
+                    `&[data-hovered-series="${seriesIndex}"] [data-composed-series], &[data-hovered-series="${seriesIndex}"] .line-series-${seriesIndex}, &[data-hovered-series="${seriesIndex}"] [data-composed-legend-series]:not([data-composed-legend-series="${seriesIndex}"])`,
+                    { opacity: chartMotion.hover.legend.unselectedOpacity },
+                ];
+            })
+        ),
+        ...Object.fromEntries(
+            lines.map((_, index) => {
+                const seriesIndex = bars.length + index;
+                return [
+                    `&[data-hovered-series]:not([data-hovered-series="${seriesIndex}"]) .line-series-${seriesIndex}`,
+                    { opacity: chartMotion.hover.line.unselectedOpacity },
+                ];
+            })
+        ),
+        ...Object.fromEntries(
+            data.map((_, index) => [
+                `&[data-active-category="${index}"] [data-composed-category="${index}"]`,
+                { opacity: 0.7 },
+            ])
+        ),
+    };
 
     // Determine all unique right Y-axis IDs being used
     const rightAxisIds = new Set<string>();
@@ -251,8 +298,10 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         <Box
             data-testid="line-bar-chart"
             className={['blui-LineBarComposedChart-root', generatedClasses.root].filter(Boolean).join(' ')}
-            sx={sx}
+            ref={rootRef}
+            sx={[hoverStyles, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
             style={style}
+            onMouseLeave={clearChartHover}
         >
             {barEntryKeyframes}
             <Box
@@ -265,10 +314,9 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                     (legendType === 'standard' ? (
                         <CircleLegend
                             payload={legendPayload}
-                            hoveredLegendKey={hoveredLegendKey}
                             generatedClasses={generatedClasses}
-                            onLegendHover={setHoveredLegendKey}
-                            onLegendLeave={() => setHoveredLegendKey(null)}
+                            onLegendHover={setLegendHover}
+                            onLegendLeave={clearLegendHover}
                         />
                     ) : (
                         <CheckboxLegend
@@ -289,7 +337,7 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                         barSize={barSize}
                         height={size === 'large' ? 540 : size === 'medium' ? 355 : 255}
                         data={data}
-                        style={{ cursor: mouseLeave ? 'default' : 'pointer' }}
+                        style={{ cursor: 'pointer' }}
                         margin={{
                             right: chartRightMargin,
                             top: 18,
@@ -297,21 +345,19 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                         }}
                         onMouseMove={(state) => {
                             if (state?.isTooltipActive) {
-                                setFocusBar(
-                                    state.activeTooltipIndex === null ? null : Number(state.activeTooltipIndex)
-                                );
-                                setMouseLeave(false);
+                                rootRef.current?.setAttribute('data-tooltip-active', 'true');
+                                if (state.activeTooltipIndex !== null && state.activeTooltipIndex !== undefined) {
+                                    rootRef.current?.setAttribute(
+                                        'data-active-category',
+                                        String(Number(state.activeTooltipIndex))
+                                    );
+                                }
                             } else {
-                                setFocusBar(null);
-                                setMouseLeave(true);
+                                rootRef.current?.removeAttribute('data-tooltip-active');
+                                rootRef.current?.removeAttribute('data-active-category');
                             }
                         }}
-                        onMouseLeave={() => {
-                            setFocusBar(null);
-                            setMouseLeave(true);
-                            setIsHoveringBar(false);
-                            setHoveredBarKey(null);
-                        }}
+                        onMouseLeave={clearChartHover}
                     >
                         {underlay && renderChartUnderlay(underlay.props)}
 
@@ -484,13 +530,13 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                             style={{ cursor: 'pointer' }}
                                             isAnimationActive={false}
                                             onMouseEnter={(_data: unknown, dataIndex: number) => {
-                                                setIsHoveringBar(true);
-                                                setHoveredBarKey(String(dataIndex));
+                                                rootRef.current?.setAttribute('data-tooltip-active', 'true');
+                                                rootRef.current?.setAttribute(
+                                                    'data-active-category',
+                                                    String(dataIndex)
+                                                );
                                             }}
-                                            onMouseLeave={() => {
-                                                setIsHoveringBar(false);
-                                                setHoveredBarKey(null);
-                                            }}
+                                            onMouseLeave={clearChartHover}
                                             shape={(shapeProps: any) => {
                                                 const resolvedValue = Number(
                                                     shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
@@ -501,41 +547,38 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                                 const barOrder =
                                                     Number(shapeProps.index ?? 0) * filteredBars.length + barIndex;
                                                 const animationKey = `${bar.dataKey}-${String(shapeProps.index ?? 0)}`;
-                                                const cellKey = String(shapeProps.index ?? 0);
-                                                const barOpacity = hoveredBarKey
-                                                    ? hoveredBarKey === cellKey
-                                                        ? 1
-                                                        : chartMotion.hover.bar.unselectedOpacity
-                                                    : hoveredLegendKey && hoveredLegendKey !== bar.dataKey
-                                                      ? chartMotion.hover.legend.unselectedOpacity
-                                                      : 1;
-
                                                 return (
-                                                    <ThresholdBarShape
-                                                        {...shapeProps}
-                                                        fill={barFill}
-                                                        thresholds={resolvedThresholds}
-                                                        value={resolvedValue}
-                                                        stackStartValue={stackStartValue}
-                                                        stackEndValue={stackEndValue}
-                                                        radius={barRadius}
-                                                        isHorizontal={isHorizontal}
-                                                        strokeWidth={bar.stackId ? 2 : 0}
-                                                        opacity={barOpacity}
-                                                        animate={!animatedBarsRef.current.has(animationKey)}
-                                                        onAnimationComplete={() => {
-                                                            animatedBarsRef.current.add(animationKey);
-                                                        }}
-                                                        animationDelay={barOrder * chartMotion.duration.staggerDelay}
-                                                        animationDuration={chartMotion.duration.barEntry}
-                                                        animationEasing={chartMotion.easing.dataEntry}
-                                                    />
+                                                    <g
+                                                        data-composed-category={String(shapeProps.index ?? 0)}
+                                                        data-composed-series={originalIndex}
+                                                    >
+                                                        <ThresholdBarShape
+                                                            {...shapeProps}
+                                                            fill={barFill}
+                                                            thresholds={resolvedThresholds}
+                                                            value={resolvedValue}
+                                                            stackStartValue={stackStartValue}
+                                                            stackEndValue={stackEndValue}
+                                                            radius={barRadius}
+                                                            isHorizontal={isHorizontal}
+                                                            strokeWidth={bar.stackId ? 2 : 0}
+                                                            animate={!animatedBarsRef.current.has(animationKey)}
+                                                            onAnimationComplete={() => {
+                                                                animatedBarsRef.current.add(animationKey);
+                                                            }}
+                                                            animationDelay={
+                                                                barOrder * chartMotion.duration.staggerDelay
+                                                            }
+                                                            animationDuration={chartMotion.duration.barEntry}
+                                                            animationEasing={chartMotion.easing.dataEntry}
+                                                        />
+                                                    </g>
                                                 );
                                             }}
                                         >
                                             {data.map((entry, idx) => (
                                                 <Cell
-                                                    opacity={focusBar !== idx || mouseLeave ? '100%' : '70%'}
+                                                    data-composed-category={idx}
                                                     key={`${entry[xAxisKey || '']}${bar.dataKey}`}
                                                 />
                                             ))}
@@ -549,17 +592,17 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                 .map((line) => {
                                     const originalIndex = lines.findIndex((l) => l.dataKey === line.dataKey);
                                     const lineColor = getLineColor(line, originalIndex);
-                                    const isDimmed = hoveredLegendKey !== null && hoveredLegendKey !== line.dataKey;
+                                    const seriesIndex = bars.length + originalIndex;
 
                                     return (
                                         <Line
                                             key={line.dataKey}
                                             type="linear"
                                             dataKey={line.dataKey}
+                                            className={`line-series-${seriesIndex}`}
                                             yAxisId={resolveLineYAxisId(line.yAxisId)}
                                             stroke={lineColor}
                                             strokeWidth={lineStroke}
-                                            opacity={isDimmed ? chartMotion.hover.line.unselectedOpacity : 1}
                                             dot={
                                                 line.dot !== false && {
                                                     r: 4,
@@ -577,8 +620,10 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
                                                 fill: theme.palette.background.paper,
                                                 stroke: lineColor,
                                                 strokeWidth: 2,
-                                                onMouseEnter: () => setIsHoveringBar(true),
-                                                onMouseLeave: () => setIsHoveringBar(false),
+                                                onMouseEnter: () => {
+                                                    rootRef.current?.setAttribute('data-tooltip-active', 'true');
+                                                },
+                                                onMouseLeave: clearChartHover,
                                             }}
                                         />
                                     );

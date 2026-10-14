@@ -95,12 +95,40 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
           : [3, 3, 0, 0];
     const [disable, setDisable] = useState<string[]>([]); // Use string[] for disable
     const [checked, setChecked] = useState<boolean[]>(() => Array(bars.length).fill(true));
-    const [isHoveringBar, setIsHoveringBar] = useState(false);
-    const [hoveredBarKey, setHoveredBarKey] = useState<string | null>(null);
-    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
-    // Kept outside the shape components because recharts remounts them on every re-render,
-    // which would otherwise replay the entry animation on hover.
+    const rootRef = useRef<HTMLDivElement | null>(null);
     const animatedBarsRef = useRef<Set<string>>(new Set());
+
+    const clearBarHover = (): void => {
+        rootRef.current?.removeAttribute('data-hovered-category');
+    };
+    const setLegendHover = (dataKey: string): void => {
+        rootRef.current?.setAttribute('data-hovered-series', String(bars.findIndex((bar) => bar.dataKey === dataKey)));
+    };
+    const clearLegendHover = (): void => {
+        rootRef.current?.removeAttribute('data-hovered-series');
+    };
+    const hoverStyles = {
+        '& .recharts-tooltip-wrapper': { visibility: 'hidden !important' },
+        '&[data-hovered-category] .recharts-tooltip-wrapper': { visibility: 'visible !important' },
+        ...Object.fromEntries(
+            (data ?? []).map((_, index) => [
+                `&[data-hovered-category="${index}"] [data-bar-category]:not([data-bar-category="${index}"])`,
+                { opacity: chartMotion.hover.bar.unselectedOpacity },
+            ])
+        ),
+        ...Object.fromEntries(
+            bars.flatMap((_, index) => [
+                [
+                    `&[data-hovered-series="${index}"]:not([data-hovered-category]) [data-bar-series]:not([data-bar-series="${index}"])`,
+                    { opacity: chartMotion.hover.legend.unselectedOpacity },
+                ],
+                [
+                    `&[data-hovered-series="${index}"] [data-bar-legend-series]:not([data-bar-legend-series="${index}"])`,
+                    { opacity: chartMotion.hover.legend.unselectedOpacity },
+                ],
+            ])
+        ),
+    };
 
     // Calculate dimensions early so they're available for empty state
     const defaultHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
@@ -153,7 +181,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
 
     const tooltipon = tooltip && (
         <Tooltip
-            wrapperStyle={{ outline: 'none', visibility: isHoveringBar ? 'visible' : 'hidden' }}
+            wrapperStyle={{ outline: 'none' }}
             cursor={false}
             filterNull
             content={
@@ -209,10 +237,18 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
     return (
         <Box
             data-testid="blui-bar-chart-root"
-            ref={ref}
-            sx={sx}
+            ref={(node: HTMLDivElement | null) => {
+                rootRef.current = node;
+                if (typeof ref === 'function') ref(node);
+                else if (ref) ref.current = node;
+            }}
+            sx={[hoverStyles, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
             className={[className, generatedClasses.root].filter(Boolean).join(' ')}
             style={style}
+            onMouseLeave={() => {
+                clearBarHover();
+                clearLegendHover();
+            }}
             role="img"
             aria-label={ariaLabel || 'Bar chart'}
         >
@@ -222,10 +258,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                     (legendType === 'standard' ? (
                         <CircleLegend
                             payload={legendPayload}
-                            hoveredLegendKey={hoveredLegendKey}
                             generatedClasses={generatedClasses}
-                            onLegendHover={setHoveredLegendKey}
-                            onLegendLeave={() => setHoveredLegendKey(null)}
+                            onLegendHover={setLegendHover}
+                            onLegendLeave={clearLegendHover}
                         />
                     ) : (
                         <CheckboxLegend
@@ -253,10 +288,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                         }}
                         // Safety net: per-bar mouseleave can be missed when the cursor exits the chart
                         // quickly (e.g. over a foreignObject label), leaving the hover state stuck.
-                        onMouseLeave={() => {
-                            setIsHoveringBar(false);
-                            setHoveredBarKey(null);
-                        }}
+                        onMouseLeave={clearBarHover}
                     >
                         <CartesianAxis tickMargin={4} />
                         {underlay &&
@@ -412,15 +444,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                             style={{ cursor: 'pointer' }}
                                             isAnimationActive={false}
                                             onMouseEnter={(_data: unknown, dataIndex: number) => {
-                                                setIsHoveringBar(true);
-                                                // Track by category only so paired/stacked bars in the same
-                                                // category all stay fully opaque together.
-                                                setHoveredBarKey(String(dataIndex));
+                                                rootRef.current?.setAttribute(
+                                                    'data-hovered-category',
+                                                    String(dataIndex)
+                                                );
                                             }}
-                                            onMouseLeave={() => {
-                                                setIsHoveringBar(false);
-                                                setHoveredBarKey(null);
-                                            }}
+                                            onMouseLeave={clearBarHover}
                                             shape={(shapeProps: any) => {
                                                 const resolvedValue = Number(
                                                     shapeProps.payload?.[bar.dataKey] ?? shapeProps.value ?? 0
@@ -432,38 +461,33 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>((props, ref) =
                                                 const barOrder =
                                                     Number(shapeProps.index ?? 0) * filteredBars.length + index;
                                                 const animationKey = `${bar.dataKey}-${String(shapeProps.index ?? 0)}`;
-                                                const cellKey = String(shapeProps.index ?? 0);
-                                                // Keep every bar in the hovered category fully opaque (so paired/stacked
-                                                // bars aren't dimmed alongside the one under the cursor); dim other
-                                                // categories. Falls back to dimming non-matching series on legend hover.
-                                                const cellOpacity = hoveredBarKey
-                                                    ? hoveredBarKey === cellKey
-                                                        ? 1
-                                                        : chartMotion.hover.bar.unselectedOpacity
-                                                    : hoveredLegendKey && hoveredLegendKey !== bar.dataKey
-                                                      ? chartMotion.hover.legend.unselectedOpacity
-                                                      : 1;
 
                                                 return (
-                                                    <ThresholdBarShape
-                                                        {...shapeProps}
-                                                        fill={barFill}
-                                                        thresholds={resolvedThresholds}
-                                                        value={resolvedValue}
-                                                        stackStartValue={stackStartValue}
-                                                        stackEndValue={stackEndValue}
-                                                        radius={barRadius}
-                                                        isHorizontal={isHorizontal}
-                                                        strokeWidth={bar.stackId ? 2 : 0}
-                                                        opacity={cellOpacity}
-                                                        animate={!animatedBarsRef.current.has(animationKey)}
-                                                        onAnimationComplete={() => {
-                                                            animatedBarsRef.current.add(animationKey);
-                                                        }}
-                                                        animationDelay={barOrder * chartMotion.duration.staggerDelay}
-                                                        animationDuration={chartMotion.duration.barEntry}
-                                                        animationEasing={chartMotion.easing.dataEntry}
-                                                    />
+                                                    <g
+                                                        data-bar-category={String(shapeProps.index ?? 0)}
+                                                        data-bar-series={originalIndex}
+                                                    >
+                                                        <ThresholdBarShape
+                                                            {...shapeProps}
+                                                            fill={barFill}
+                                                            thresholds={resolvedThresholds}
+                                                            value={resolvedValue}
+                                                            stackStartValue={stackStartValue}
+                                                            stackEndValue={stackEndValue}
+                                                            radius={barRadius}
+                                                            isHorizontal={isHorizontal}
+                                                            strokeWidth={bar.stackId ? 2 : 0}
+                                                            animate={!animatedBarsRef.current.has(animationKey)}
+                                                            onAnimationComplete={() => {
+                                                                animatedBarsRef.current.add(animationKey);
+                                                            }}
+                                                            animationDelay={
+                                                                barOrder * chartMotion.duration.staggerDelay
+                                                            }
+                                                            animationDuration={chartMotion.duration.barEntry}
+                                                            animationEasing={chartMotion.easing.dataEntry}
+                                                        />
+                                                    </g>
                                                 );
                                             }}
                                         >
