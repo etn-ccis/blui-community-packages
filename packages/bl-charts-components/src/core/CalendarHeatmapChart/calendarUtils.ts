@@ -87,9 +87,7 @@ export const getMonthGeometry = (
     const totalColumns = totalWeeks + totalDefaultGapColumns;
     const columnWidth = totalColumns > 0 ? availableWidth / totalColumns : 0;
     const precedingWeeks = weekCounts.slice(0, month).reduce((sum, weeks) => sum + weeks, 0);
-    const precedingGapColumns = defaultGapColumns
-        .slice(0, month)
-        .reduce<number>((sum, columns) => sum + columns, 0);
+    const precedingGapColumns = defaultGapColumns.slice(0, month).reduce<number>((sum, columns) => sum + columns, 0);
     return {
         x: columnWidth * (precedingWeeks + precedingGapColumns) + month * extraGap,
         width: columnWidth * weekCounts[month],

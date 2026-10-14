@@ -97,4 +97,6 @@ type CalendarHeatmapTooltipProps =
           tooltipValueLabel?: string;
       };
 
-export type CalendarHeatmapChartProps = CalendarHeatmapChartBaseProps & CalendarHeatmapScaleProps & CalendarHeatmapTooltipProps;
+export type CalendarHeatmapChartProps = CalendarHeatmapChartBaseProps &
+    CalendarHeatmapScaleProps &
+    CalendarHeatmapTooltipProps;
