@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { CalenderHeatmapChart } from "@blui-community/bl-charts-components";
+import { CalendarHeatmapChart } from "@blui-community/bl-charts-components";
 import {
   CodeBlock,
   CodeBlockActionButtonRow,
@@ -7,24 +7,32 @@ import {
 } from "../../../shared";
 import { calendarHeatmapData, calendarHeatmapYear } from "../data";
 
-const codeSnippet = `<CalenderHeatmapChart
+const codeSnippet = `<CalendarHeatmapChart
     data={calendarHeatmapData}
     year={2026}
-    legendStyle="row"
-    legendBoundaries={[400, 800, 1200]}
+    legendBoundaries={[600, 1400]}
+    legendLabels={["High demand", "Typical demand", "Low demand"]}
+    color="#00998F"
+    cornerRadius={4}
+    columnGap={8}
+    cellGap={4}
     unit="kW"
     tooltipValueLabel="Power"
 />`;
 
-export const CalenderHeatmapExample = (): JSX.Element => (
+export const CustomScaleCalendarHeatmapExample = (): JSX.Element => (
   <Box>
     <ExampleShowcase sx={{ p: 0, overflowX: "auto" }}>
       <Box sx={{ width: 1514 }}>
-        <CalenderHeatmapChart
+        <CalendarHeatmapChart
           data={calendarHeatmapData}
           year={calendarHeatmapYear}
-          legendStyle="row"
-          legendBoundaries={[400, 800, 1200]}
+          legendBoundaries={[600, 1400]}
+          legendLabels={["High demand", "Typical demand", "Low demand"]}
+          color="#00998F"
+          cornerRadius={4}
+          columnGap={8}
+          cellGap={4}
           unit="kW"
           tooltipValueLabel="Power"
           width={1514}
@@ -34,7 +42,7 @@ export const CalenderHeatmapExample = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/CalenderHeatmap/examples/CalenderHeatmapExample.tsx"
+      url="componentDocs/CalendarHeatmap/examples/CustomScaleCalendarHeatmapExample.tsx"
     />
   </Box>
 );

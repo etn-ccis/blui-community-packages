@@ -1,10 +1,10 @@
 import type { BoxProps } from '@mui/material';
 import type { EmptyStateProps } from '@brightlayer-ui/react-components';
 import type { HeatmapLegendColors, HeatmapLegendStyle } from '../shared/heatmap';
-import type { CalenderHeatmapChartClasses } from './CalenderHeatmapChartClasses';
+import type { CalendarHeatmapChartClasses } from './CalendarHeatmapChartClasses';
 
 /** A dated value rendered in the calendar heatmap. */
-export type CalenderHeatmapDataPoint = {
+export type CalendarHeatmapDataPoint = {
     /** Date represented by this cell. ISO `YYYY-MM-DD` strings are interpreted as local calendar dates. */
     date: Date | string | number;
     /** Numeric value that determines the cell color. */
@@ -12,7 +12,7 @@ export type CalenderHeatmapDataPoint = {
 };
 
 /** Context passed to the custom tooltip renderer. */
-export type CalenderHeatmapTooltipContext = {
+export type CalendarHeatmapTooltipContext = {
     date: Date;
     dayLabel: string;
     dateLabel: string;
@@ -21,9 +21,9 @@ export type CalenderHeatmapTooltipContext = {
     color: string;
 };
 
-type CalenderHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
+type CalendarHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     /** Dated values to render. */
-    data: CalenderHeatmapDataPoint[];
+    data: CalendarHeatmapDataPoint[];
     /** Calendar year to display. Defaults to the year of the first valid data point. */
     year?: number;
     /** Legend presentation. Default: `'row'`. */
@@ -38,7 +38,7 @@ type CalenderHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     cornerRadius?: number;
     /** Gap between cells in px. Default: `2`. */
     cellGap?: number;
-    /** Gap between month groups in px. Default: `2`. */
+    /** Additional gap between month groups in px. A blank week-column is added only when the next month starts on Monday. Default: `2`. */
     columnGap?: number;
     /** Custom formatter for visible month x-axis labels. */
     xAxisLabelFormatter?: (label: string, index: number) => string;
@@ -54,26 +54,22 @@ type CalenderHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     gradientBarWidth?: number;
     /** Gap between the heatmap plot and gradient legend in px. Values below `0` resolve to `0`. Reducing the gap widens endpoint labels. Default: `40`. */
     gradientGap?: number;
-    /** Show the hover/focus tooltip. Default: `true`. */
-    tooltip?: boolean;
-    /** Label shown beside the tooltip value. Default: `'Value'`. */
-    tooltipValueLabel?: string;
     /** Replace the default tooltip body with an HTML string. */
-    tooltipFormatter?: (context: CalenderHeatmapTooltipContext) => string;
+    tooltipFormatter?: (context: CalendarHeatmapTooltipContext) => string;
     /** Chart height in px. Default: `236`. */
     height?: number;
     /** Chart width. Default: `'100%'`. */
     width?: number | string;
-    /** Accessible chart label. */
+    /** Accessible chart label. Default: `'Calendar heatmap'`. */
     ariaLabel?: string;
     /** Override or extend inner-element classes. */
-    classes?: Partial<CalenderHeatmapChartClasses>;
+    classes?: Partial<CalendarHeatmapChartClasses>;
     /** Props used to customize the empty state. */
     emptyStateProps?: EmptyStateProps;
 };
 
 /** At least one scale configuration prop must be provided. */
-type CalenderHeatmapScaleProps =
+type CalendarHeatmapScaleProps =
     | {
           /** Number of legend buckets. Ignored when `legendBoundaries` are provided. */
           legendCount: number;
@@ -87,4 +83,18 @@ type CalenderHeatmapScaleProps =
           legendBoundaries: number[];
       };
 
-export type CalenderHeatmapChartProps = CalenderHeatmapChartBaseProps & CalenderHeatmapScaleProps;
+type CalendarHeatmapTooltipProps =
+    | {
+          /** Show the hover/focus tooltip. Default: `true`. */
+          tooltip?: true;
+          /** Label shown next to the tooltip value. */
+          tooltipValueLabel: string;
+      }
+    | {
+          /** Disable the hover/focus tooltip. */
+          tooltip: false;
+          /** Optional because the tooltip is disabled. */
+          tooltipValueLabel?: string;
+      };
+
+export type CalendarHeatmapChartProps = CalendarHeatmapChartBaseProps & CalendarHeatmapScaleProps & CalendarHeatmapTooltipProps;

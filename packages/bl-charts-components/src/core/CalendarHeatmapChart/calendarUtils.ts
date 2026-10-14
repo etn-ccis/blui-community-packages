@@ -1,5 +1,5 @@
 import { normalizeHeatmapBucketCount } from '../shared/heatmap';
-import type { CalenderHeatmapDataPoint } from './types';
+import type { CalendarHeatmapDataPoint } from './types';
 
 export type NormalizedCalendarPoint = { date: Date; value: number };
 export type CalendarCell = { month: number; week: number; weekday: number; value: number; pointIndex: number };
@@ -23,7 +23,7 @@ export const getOrdinalDay = (day: number): string => {
     return `${day}${day % 10 === 1 ? 'st' : day % 10 === 2 ? 'nd' : day % 10 === 3 ? 'rd' : 'th'}`;
 };
 
-export const normalizeCalendarData = (data: CalenderHeatmapDataPoint[]): NormalizedCalendarPoint[] =>
+export const normalizeCalendarData = (data: CalendarHeatmapDataPoint[]): NormalizedCalendarPoint[] =>
     data.reduce<NormalizedCalendarPoint[]>((points, point) => {
         const date = parseDate(point.date);
         if (date && Number.isFinite(point.value)) points.push({ date, value: point.value });
@@ -72,16 +72,26 @@ export const getMonthWeekCounts = (year: number): number[] =>
 
 export const getMonthGeometry = (
     month: number,
+    year: number,
     plotWidth: number,
     weekCounts: number[],
     columnGap: number
 ): { x: number; width: number } => {
     const totalWeeks = weekCounts.reduce((sum, weeks) => sum + weeks, 0);
-    const gap = Math.max(0, columnGap);
-    const availableWidth = Math.max(0, plotWidth - gap * 11);
+    const extraGap = Math.max(0, columnGap);
+    const availableWidth = Math.max(0, plotWidth - extraGap * 11);
+    const defaultGapColumns = Array.from({ length: 11 }, (_, boundary) =>
+        new Date(year, boundary + 1, 1).getDay() === 1 ? 1 : 0
+    );
+    const totalDefaultGapColumns = defaultGapColumns.reduce<number>((sum, columns) => sum + columns, 0);
+    const totalColumns = totalWeeks + totalDefaultGapColumns;
+    const columnWidth = totalColumns > 0 ? availableWidth / totalColumns : 0;
     const precedingWeeks = weekCounts.slice(0, month).reduce((sum, weeks) => sum + weeks, 0);
+    const precedingGapColumns = defaultGapColumns
+        .slice(0, month)
+        .reduce<number>((sum, columns) => sum + columns, 0);
     return {
-        x: (availableWidth * precedingWeeks) / totalWeeks + month * gap,
-        width: (availableWidth * weekCounts[month]) / totalWeeks,
+        x: columnWidth * (precedingWeeks + precedingGapColumns) + month * extraGap,
+        width: columnWidth * weekCounts[month],
     };
 };
