@@ -141,6 +141,34 @@ describe('CalendarHeatmapChart', () => {
         expect(legend?.parentElement).toHaveStyle({ width: '125.5px', flex: '0 0 125.5px' });
     });
 
+    it.each(['left', 'right'] as const)('uses ellipsis for shrinking gradient labels on the %s', (gradientPosition) => {
+        const { container } = wrap(
+            <CalendarHeatmapChart
+                data={data}
+                year={2026}
+                legendCount={4}
+                legendStyle="gradient"
+                gradientPosition={gradientPosition}
+                gradientGap={68}
+                unit="kW"
+                tooltipValueLabel="Power"
+            />
+        );
+        const legend = container.querySelector('.BluiCalendarHeatmapChart-legend');
+        expect(legend).toHaveStyle({
+            width: '45.5px',
+            [gradientPosition === 'right' ? 'left' : 'right']: '68px',
+        });
+        const labels = container.querySelectorAll('[data-testid="channel-value"]');
+        labels.forEach((label) =>
+            expect(label.parentElement).toHaveStyle({
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+            })
+        );
+    });
+
     it('shows the matching date and value in the tooltip', () => {
         wrap(<CalendarHeatmapChart data={data} year={2026} legendCount={4} tooltipValueLabel="Power" unit="kW" />);
         const tooltipHtml = screen.getByTestId('echarts-mock').getAttribute('data-tooltip-html');

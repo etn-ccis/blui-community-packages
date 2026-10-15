@@ -117,6 +117,10 @@ export const HeatmapLegend = ({
                         prefix={unitPrefix}
                         unitSpace="show"
                         fontSize={14}
+                        sx={{
+                            display: 'inline',
+                            '& .BluiChannelValue-text': { display: 'inline' },
+                        }}
                     />
                 </Box>
             ))}
