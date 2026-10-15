@@ -5,9 +5,7 @@ import { chartMotion } from '../../tokens';
 
 type DotLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
-    hoveredDataKey: string | null;
     disable: string[];
-    setHoveredDataKey: React.Dispatch<React.SetStateAction<string | null>>;
     generatedClasses: Record<LineChartClassKey, string>;
     onLegendHover?: (dataKey: string) => void;
     onLegendLeave?: () => void;
@@ -15,9 +13,7 @@ type DotLegendProps = {
 
 export const DotLegend: React.FC<DotLegendProps> = ({
     payload,
-    hoveredDataKey,
     disable,
-    setHoveredDataKey,
     generatedClasses,
     onLegendHover,
     onLegendLeave,
@@ -26,12 +22,13 @@ export const DotLegend: React.FC<DotLegendProps> = ({
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
         className={generatedClasses.legend}
     >
-        {payload.map((entry) => {
+        {payload.map((entry, index) => {
             const { dataKey, color, value } = entry;
-            const isDimmed = disable.includes(dataKey) || (hoveredDataKey !== null && hoveredDataKey !== dataKey);
+            const isDimmed = disable.includes(dataKey);
             return (
                 <Box
                     key={dataKey}
+                    data-line-legend-index={index}
                     sx={{
                         display: 'flex',
                         flexDirection: 'row',
@@ -41,11 +38,9 @@ export const DotLegend: React.FC<DotLegendProps> = ({
                         opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                     }}
                     onMouseEnter={() => {
-                        setHoveredDataKey(dataKey);
                         onLegendHover?.(dataKey);
                     }}
                     onMouseLeave={() => {
-                        setHoveredDataKey(null);
                         onLegendLeave?.();
                     }}
                     className={generatedClasses.legendItem}

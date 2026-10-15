@@ -194,6 +194,29 @@ describe('SankeyDiagram — invalid prop clamping', () => {
 // --------------------------------------------------------------------------
 
 describe('SankeyDiagram — hover interactions', () => {
+    it('highlights connected elements without chart commits or replacing entry groups', () => {
+        const onRender = jest.fn();
+        wrap(
+            <React.Profiler id="sankey-hover" onRender={onRender}>
+                <SankeyDiagram nodes={nodes} flow={links} tooltip={false} />
+            </React.Profiler>
+        );
+        const svg = screen.getByRole('img');
+        const node = svg.querySelector('[data-sankey-node="1"]')!;
+        const shape = node.querySelector('rect')!.closest('g')!;
+        const entryGroup = node.parentElement;
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(shape);
+        expect(svg).toHaveAttribute('data-sankey-hover', 'node');
+        expect(svg.querySelectorAll('[data-dimmed="true"]').length).toBeGreaterThan(0);
+        fireEvent.mouseMove(svg, { clientX: 150, clientY: 200 });
+        fireEvent.mouseLeave(svg);
+        expect(svg).not.toHaveAttribute('data-sankey-hover');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(svg.querySelector('[data-sankey-node="1"]')!.parentElement).toBe(entryGroup);
+    });
+
     it('shows the tooltip when hovering a node rect', async () => {
         wrap(
             <SankeyDiagram
