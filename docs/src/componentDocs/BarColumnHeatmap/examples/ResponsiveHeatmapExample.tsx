@@ -11,8 +11,7 @@ import { barColumnHeatmapData } from "../data";
 const codeSnippet = `<GlobalStyles
     styles={{
         ".compact-heatmap": { maxWidth: 760, margin: "0 auto" },
-        ".compact-heatmap-canvas": { borderBottom: "1px solid rgba(66, 78, 84, 0.12)" },
-    }}
+\    }}
 />
 <BarColumnHeatmapChart
     data={barColumnHeatmapData}
@@ -23,7 +22,6 @@ const codeSnippet = `<GlobalStyles
     ariaLabel="Weekly demand heatmap without interactive tooltips"
     classes={{
         root: "compact-heatmap",
-        chartContainer: "compact-heatmap-canvas",
     }}
 />`;
 
@@ -32,9 +30,6 @@ export const ResponsiveHeatmapExample = (): JSX.Element => (
     <GlobalStyles
       styles={{
         ".compact-heatmap": { maxWidth: 760, margin: "0 auto" },
-        ".compact-heatmap-canvas": {
-          borderBottom: "1px solid rgba(66, 78, 84, 0.12)",
-        },
       }}
     />
     <ExampleShowcase>
@@ -47,7 +42,6 @@ export const ResponsiveHeatmapExample = (): JSX.Element => (
         ariaLabel="Weekly demand heatmap without interactive tooltips"
         classes={{
           root: "compact-heatmap",
-          chartContainer: "compact-heatmap-canvas",
         }}
       />
     </ExampleShowcase>

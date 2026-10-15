@@ -17,5 +17,4 @@ export const calendarHeatmapData: CalenderHeatmapDataPoint[] = Array.from(
   },
 );
 
-
 console.log(calendarHeatmapData);
