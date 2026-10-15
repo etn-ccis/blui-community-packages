@@ -89,6 +89,7 @@ export const HeatmapLegend = ({
                 display: 'flex',
                 width: 59.5,
                 minWidth: 0,
+                flexGrow: 1,
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 color: textColor,
