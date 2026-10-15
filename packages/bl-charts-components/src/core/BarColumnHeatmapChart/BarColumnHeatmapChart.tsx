@@ -184,7 +184,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     // that outer margin in the legend offset so gradientGap measures from the
     // visible cell edge while the heatmap grid remains stationary.
     const outerCellMargin = columnGap / 2;
-    const gradientBarOffset = gradientSideReserve - gradientGap - gradientWidth + outerCellMargin;
+    const gradientBarOffset =
+        gradientSideReserve - gradientGap - gradientWidth + (reserveGradientLeft ? 0 : outerCellMargin);
     const gradientLabelWidth = Math.max(0, gradientBarOffset - gradientLabelGap);
     const gridLeft = hasGradientLegend && reserveGradientLeft ? gradientSideReserve : 8;
     const gridRight = hasGradientLegend && !reserveGradientLeft ? gradientSideReserve : 16;
