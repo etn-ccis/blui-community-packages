@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import GlobalStyles from "@mui/material/GlobalStyles";
 import Description from "@mui/icons-material/Description";
 import {
   CodeSnippetFunction,
@@ -11,13 +10,22 @@ import {
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
 import {
-  CalenderHeatmapChart,
-  CalenderHeatmapChartProps,
-  CalenderHeatmapTooltipContext,
+  CalendarHeatmapChart,
+  CalendarHeatmapChartProps,
 } from "@blui-community/bl-charts-components";
 import { calendarHeatmapData, calendarHeatmapYear } from "../data";
 
 const inputConfig: InputConfig = [
+  {
+    id: "tooltipValueLabel",
+    type: "string",
+    typeLabel: "string",
+    description: "Required when tooltip is enabled; not needed when tooltip is disabled",
+    required: false,
+    initialValue: "Power",
+    defaultValue: "Value",
+    category: "Required Props",
+  },
   {
     id: "year",
     type: "number",
@@ -141,7 +149,7 @@ const inputConfig: InputConfig = [
     id: "columnGap",
     type: "number",
     typeLabel: "number",
-    description: "Gap between month groups in px",
+    description: "Additional gap in px beyond the default blank week-column",
     required: false,
     minValue: 0,
     maxValue: 40,
@@ -222,30 +230,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "tooltipValueLabel",
-    type: "string",
-    typeLabel: "string",
-    description: "Label shown beside the tooltip value",
-    required: false,
-    initialValue: "Power",
-    defaultValue: "Value",
-    category: "Optional Props",
-  },
-  {
-    id: "tooltipFormatterPreset",
-    type: "select",
-    typeLabel: "'default' | 'compact'",
-    description: "Preset custom tooltip content",
-    required: false,
-    options: [
-      { label: "default", value: "default" },
-      { label: "compact", value: "compact" },
-    ],
-    initialValue: "default",
-    defaultValue: "default",
-    category: "Other Configuration",
-  },
-  {
     id: "yAxisLabelFormatter",
     type: "select",
     typeLabel: "'full' | 'short'",
@@ -301,29 +285,6 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "ariaLabel",
-    type: "string",
-    typeLabel: "string",
-    description: "Accessible label for the chart",
-    required: false,
-    initialValue: "Annual power demand heatmap",
-    category: "Other Configuration",
-  },
-  {
-    id: "classesPreset",
-    type: "select",
-    typeLabel: "'default' | 'outlined'",
-    description: "Preset root and chart-container class overrides",
-    required: false,
-    options: [
-      { label: "default", value: "default" },
-      { label: "outlined", value: "outlined" },
-    ],
-    initialValue: "default",
-    defaultValue: "default",
-    category: "Other Configuration",
-  },
-  {
     id: "showEmptyState",
     type: "boolean",
     typeLabel: "boolean",
@@ -339,7 +300,7 @@ const inputConfig: InputConfig = [
     typeLabel: "string",
     description: "Empty-state title",
     required: false,
-    initialValue: "No daily readings",
+    initialValue: "No Data Available",
     category: "Other Configuration",
   },
   {
@@ -359,7 +320,7 @@ const getEffectiveLegendCount = (data: Record<string, unknown>): number => {
   return Math.max(1, Math.floor(Number(data.legendCount ?? 4)));
 };
 
-const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
+const CalendarHeatmapPreview: PreviewComponent = ({ data }) => {
   const typedData = data as Record<string, unknown>;
   const {
     year: yearInput,
@@ -367,14 +328,13 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
     legendBoundaryPreset,
     legendLabelsPreset,
     legendColorsPreset,
-    tooltipFormatterPreset,
+    tooltip: tooltipInput,
+    tooltipValueLabel: tooltipValueLabelInput,
     yAxisLabelFormatter,
     xAxisLabelFormatter,
-    classesPreset,
     showEmptyState,
     emptyStateTitle,
     emptyStateDescription,
-    ariaLabel,
     color,
     ...rest
   } = typedData;
@@ -433,22 +393,22 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
               "December",
             ][index]
         : undefined;
-  const tooltipFormatter =
-    tooltipFormatterPreset === "compact"
-      ? ({
-          dateLabel,
-          dayLabel,
-          formattedValue,
-        }: CalenderHeatmapTooltipContext): string =>
-          `<div style="font-family:Open Sans;padding:4px"><strong>${dateLabel} · ${dayLabel}</strong><div style="margin-top:4px">${formattedValue}</div></div>`
-      : undefined;
-  const classes =
-    classesPreset === "outlined"
+  const tooltipProps =
+    tooltipInput === false
       ? {
-          root: "playground-calendar-heatmap",
-          chartContainer: "playground-calendar-canvas",
+          tooltip: false as const,
+          tooltipValueLabel:
+            typeof tooltipValueLabelInput === "string"
+              ? tooltipValueLabelInput
+              : undefined,
         }
-      : undefined;
+      : {
+          tooltip: true as const,
+          tooltipValueLabel:
+            typeof tooltipValueLabelInput === "string"
+              ? tooltipValueLabelInput
+              : "Value",
+        };
   const resolvedColor =
     typeof color === "string" && color.trim() ? color.trim() : undefined;
   const yearData = calendarHeatmapData.map((point) => ({
@@ -458,42 +418,28 @@ const CalenderHeatmapPreview: PreviewComponent = ({ data }) => {
 
   return (
     <Box sx={{ width: "100%", minWidth: 900, p: 3 }}>
-      <GlobalStyles
-        styles={{
-          ".playground-calendar-heatmap": {
-            border: "1px solid rgba(66, 78, 84, 0.2)",
-          },
-          ".playground-calendar-canvas": {
-            borderBottom: "1px solid rgba(66, 78, 84, 0.12)",
-          },
-        }}
-      />
-      <CalenderHeatmapChart
+      <CalendarHeatmapChart
         data={showEmptyState ? [] : yearData}
         year={year}
+        {...tooltipProps}
         {...(legendBoundaries ? { legendBoundaries } : { legendCount })}
         legendLabels={legendLabels}
         legendColors={legendColors}
-        tooltipFormatter={tooltipFormatter}
         xAxisLabelFormatter={resolvedXAxisLabelFormatter}
         yAxisLabelFormatter={resolvedYAxisLabelFormatter}
-        classes={classes}
         color={resolvedColor}
-        ariaLabel={typeof ariaLabel === "string" ? ariaLabel : undefined}
         emptyStateProps={{
           icon: <Description />,
           title:
             typeof emptyStateTitle === "string"
               ? emptyStateTitle
-              : "No daily readings",
+              : "No Data Available",
           description:
             typeof emptyStateDescription === "string"
               ? emptyStateDescription
               : "Choose another year or connect a data source.",
         }}
-        {...(removeEmptyProps(rest) as Partial<
-          Omit<CalenderHeatmapChartProps, "data" | "year" | "ref">
-        >)}
+        {...(removeEmptyProps(rest) as Partial<Omit<CalendarHeatmapChartProps, "data" | "year" | "ref" | "tooltip" | "tooltipValueLabel">>)}
       />
     </Box>
   );
@@ -506,7 +452,7 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     (_, index) => `"Level ${effectiveLegendCount - index}"`,
   ).join(", ");
 
-  return `<CalenderHeatmapChart
+  return `<CalendarHeatmapChart
     data={${data.showEmptyState ? "[]" : "calendarHeatmapData"}}
     year={${data.year ?? calendarHeatmapYear}}
     ${data.legendBoundaryPreset === "default" ? "legendBoundaries={[500, 1000, 1500]}" : data.legendBoundaryPreset === "three-level" ? "legendBoundaries={[600, 1400]}" : `legendCount={${data.legendCount ?? 4}}`}
@@ -514,14 +460,12 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     ${data.legendColorsPreset === "multi-color" ? 'legendColors={["#8B1A1A", "#CA3C3D", "#F47721", "#F0CB2F"]}' : data.legendColorsPreset === "highest-only" ? 'legendColors={[{ color: "#C2130E", opacity: 0.9 }, null, null, null]}' : ""}
     ${data.yAxisLabelFormatter === "short" ? "yAxisLabelFormatter={(label) => label.slice(0, 3)}" : ""}
     ${data.xAxisLabelFormatter === "numeric" ? "xAxisLabelFormatter={(_label, index) => String(index + 1)}" : data.xAxisLabelFormatter === "full" ? 'xAxisLabelFormatter={(_label, index) => ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][index]}' : ""}
-    ${data.tooltipFormatterPreset === "compact" ? "tooltipFormatter={({ dateLabel, dayLabel, formattedValue }) => `${dateLabel} · ${dayLabel}: ${formattedValue}`}" : ""}
-    ${data.classesPreset === "outlined" ? 'classes={{ root: "playground-calendar-heatmap", chartContainer: "playground-calendar-canvas" }}' : ""}
-    ${data.showEmptyState ? `emptyStateProps={{ icon: <Description />, title: "${data.emptyStateTitle || "No daily readings"}", description: "${data.emptyStateDescription || "Choose another year or connect a data source."}" }}` : ""}
-    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n    ", skip: ["year", "legendCount", "legendBoundaryPreset", "legendLabelsPreset", "legendColorsPreset", "tooltipFormatterPreset", "yAxisLabelFormatter", "xAxisLabelFormatter", "classesPreset", "showEmptyState", "emptyStateTitle", "emptyStateDescription"] })}
+    ${data.showEmptyState ? `emptyStateProps={{ icon: <Description />, title: "${data.emptyStateTitle || "No Data Available"}", description: "${data.emptyStateDescription || "Choose another year or connect a data source."}" }}` : ""}
+    ${getPropsToString(getPropsMapping(data, inputConfig), { join: "\n    ", skip: ["year", "legendCount", "legendBoundaryPreset", "legendLabelsPreset", "legendColorsPreset", "yAxisLabelFormatter", "xAxisLabelFormatter", "showEmptyState", "emptyStateTitle", "emptyStateDescription"] })}
 />`.replace(/^\s*$(?:\r\n?|\n)/gm, "");
 };
 
-export const CalenderHeatmapPlayground = (): JSX.Element => (
+export const CalendarHeatmapPlayground = (): JSX.Element => (
   <Box
     sx={{
       width: "100%",
@@ -531,7 +475,7 @@ export const CalenderHeatmapPlayground = (): JSX.Element => (
     <Playground
       inputConfig={inputConfig}
       codeSnippet={generateSnippet}
-      previewComponent={CalenderHeatmapPreview}
+      previewComponent={CalendarHeatmapPreview}
     />
   </Box>
 );

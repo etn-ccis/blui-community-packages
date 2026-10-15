@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, SxProps, Theme } from '@mui/material';
+import { ChannelValue } from '@brightlayer-ui/react-components';
 
 export type HeatmapLegendProps = {
     variant: 'row' | 'gradient';
@@ -88,6 +89,7 @@ export const HeatmapLegend = ({
                 display: 'flex',
                 width: 59.5,
                 minWidth: 0,
+                flexGrow: 1,
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 color: textColor,
@@ -110,11 +112,17 @@ export const HeatmapLegend = ({
                         lineHeight: 1.5,
                     }}
                 >
-                    {unitPrefix ? unit : ''}
-                    <Box component="span" sx={{ fontWeight: 600 }}>
-                        {value.toLocaleString('en-US')}
-                    </Box>
-                    {unitPrefix ? '' : unit}
+                    <ChannelValue
+                        value={value.toLocaleString('en-US')}
+                        units={unit}
+                        prefix={unitPrefix}
+                        unitSpace="show"
+                        fontSize={14}
+                        sx={{
+                            display: 'inline',
+                            '& .BluiChannelValue-text': { display: 'inline' },
+                        }}
+                    />
                 </Box>
             ))}
         </Box>

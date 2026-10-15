@@ -11,7 +11,7 @@ const data = Array.from({ length: 365 }, (_, index) => {
   };
 });`;
 
-export const DataCalenderHeatmap = (): JSX.Element => (
+export const DataCalendarHeatmap = (): JSX.Element => (
   <Box>
     <CodeBlock code={codeSnippet} language="jsx" />
   </Box>

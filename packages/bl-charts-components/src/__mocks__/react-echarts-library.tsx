@@ -16,12 +16,15 @@ type MockEChartsProps = {
             renderItem?: (
                 params: unknown,
                 api: unknown
-            ) => { shape?: { width?: number; height?: number; r?: number }; style?: unknown };
+            ) => { shape?: { width?: number; height?: number; r?: number }; style?: { text?: string; font?: string } };
         }>;
         tooltip?: { formatter?: (params: unknown) => string };
         visualMap?: { type?: string; hoverLink?: boolean };
         xAxis?: { data?: unknown[]; axisLabel?: { formatter?: (label: string, index: number) => string } };
-        yAxis?: { data?: unknown[]; axisLabel?: { formatter?: (label: string, index: number) => string } };
+        yAxis?: {
+            data?: unknown[];
+            axisLabel?: { formatter?: (label: string, index: number) => string; fontSize?: number };
+        };
         grid?: { left?: number; right?: number; height?: number };
         graphic?: { left?: number; right?: number };
     };
@@ -72,9 +75,11 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-render-style={JSON.stringify(renderedItem?.style ?? null)}
             data-secondary-series-count={secondSeries?.data?.length ?? 0}
             data-secondary-render-text={(renderedSecondItem?.style as { text?: string } | undefined)?.text ?? ''}
+            data-secondary-font={(renderedSecondItem?.style as { font?: string } | undefined)?.font ?? ''}
             data-tooltip-html={tooltipHtml ?? ''}
             data-x-label={xAxisLabel ?? ''}
             data-y-label={yAxisLabel ?? ''}
+            data-y-font-size={option?.yAxis?.axisLabel?.fontSize ?? ''}
             data-visualmap-type={option?.visualMap?.type ?? ''}
             data-visualmap-hover-link={String(option?.visualMap?.hoverLink)}
             data-x-count={option?.xAxis?.data?.length ?? 0}

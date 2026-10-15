@@ -1,11 +1,11 @@
-import type { CalenderHeatmapDataPoint } from "@blui-community/bl-charts-components";
+import type { CalendarHeatmapDataPoint } from "@blui-community/bl-charts-components";
 
 export const calendarHeatmapYear = 2026;
 
 const twoDigits = (value: number): string =>
   value < 10 ? `0${value}` : String(value);
 
-export const calendarHeatmapData: CalenderHeatmapDataPoint[] = Array.from(
+export const calendarHeatmapData: CalendarHeatmapDataPoint[] = Array.from(
   { length: 365 },
   (_, index) => {
     const date = new Date(calendarHeatmapYear, 0, index + 1);
