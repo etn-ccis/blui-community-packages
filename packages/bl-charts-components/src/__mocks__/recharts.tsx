@@ -260,18 +260,16 @@ export const ComposedChart = ({
     data?: unknown[];
     onMouseMove?: (state: { isTooltipActive?: boolean; activeTooltipIndex?: number | null }) => void;
     onMouseLeave?: () => void;
-}): JSX.Element => {
-    return (
-        <svg
-            data-testid="recharts-composed-chart"
-            data-items={(data as any[])?.length ?? 0}
-            onMouseMove={() => onMouseMove?.({ isTooltipActive: true, activeTooltipIndex: 1 })}
-            onMouseLeave={onMouseLeave}
-        >
-            {children}
-        </svg>
-    );
-};
+}): JSX.Element => (
+    <svg
+        data-testid="recharts-composed-chart"
+        data-items={(data as any[])?.length ?? 0}
+        onMouseMove={() => onMouseMove?.({ isTooltipActive: true, activeTooltipIndex: 1 })}
+        onMouseLeave={onMouseLeave}
+    >
+        {children}
+    </svg>
+);
 
 export const Bar = ({
     dataKey,

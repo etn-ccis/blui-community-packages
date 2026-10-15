@@ -109,10 +109,6 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
         rootRef.current?.removeAttribute('data-tooltip-active');
         rootRef.current?.removeAttribute('data-hovered-series');
     };
-    const setLegendHover = (dataKey: string): void => {
-        const seriesIndex = legendPayload.findIndex((item) => item.dataKey === dataKey);
-        rootRef.current?.setAttribute('data-hovered-series', String(seriesIndex));
-    };
     const clearLegendHover = (): void => {
         rootRef.current?.removeAttribute('data-hovered-series');
     };
@@ -218,6 +214,11 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
             };
         }),
     ];
+
+    const setLegendHover = (dataKey: string): void => {
+        const seriesIndex = legendPayload.findIndex((item) => item.dataKey === dataKey);
+        rootRef.current?.setAttribute('data-hovered-series', String(seriesIndex));
+    };
 
     const maxHeight = size === 'large' ? 480 : size === 'medium' ? 355 : 255;
     const showLegend = totalSeriesCount > 1 && legendType !== 'none';
