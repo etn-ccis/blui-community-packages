@@ -409,7 +409,6 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     if (isEmpty) {
         return (
             <Box
-                {...otherProps}
                 ref={ref}
                 className={[composedClasses.root, className].filter(Boolean).join(' ')}
                 data-testid="blui-bar-column-heatmap-chart-root"
@@ -423,6 +422,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                     },
                     ...(Array.isArray(sx) ? sx : [sx]),
                 ]}
+                {...otherProps}
             >
                 <EmptyState
                     title={'No Data Available'}
@@ -436,11 +436,11 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     return (
         <Box
-            {...otherProps}
             ref={ref}
             className={[composedClasses.root, className].filter(Boolean).join(' ')}
             data-testid="blui-bar-column-heatmap-chart-root"
             sx={[{ position: 'relative', width, height: chartHeight }, ...(Array.isArray(sx) ? sx : [sx])]}
+            {...otherProps}
         >
             <EChartsReact
                 className={composedClasses.chartContainer}

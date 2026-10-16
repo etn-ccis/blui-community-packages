@@ -9,6 +9,7 @@ const codeSnippet = `<BarColumnHeatmapChart
     data={[]}
     width={620}
     height={300}
+    legendBoundaries={[200, 600, 1000]}
     tooltipValueLabel="Power"
 />`;
 
