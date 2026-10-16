@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { CalenderHeatmapChart } from "@blui-community/bl-charts-components";
+import { CalendarHeatmapChart } from "@blui-community/bl-charts-components";
 import {
   CodeBlock,
   CodeBlockActionButtonRow,
@@ -14,7 +14,7 @@ const legendColors = [
   null,
 ];
 
-const codeSnippet = `<CalenderHeatmapChart
+const codeSnippet = `<CalendarHeatmapChart
     data={calendarHeatmapData}
     year={2026}
     legendBoundaries={[500, 1000, 1500]}
@@ -29,11 +29,11 @@ const codeSnippet = `<CalenderHeatmapChart
     tooltipValueLabel="Power"
 />`;
 
-export const LegendColorsCalenderHeatmapExample = (): JSX.Element => (
+export const LegendColorsCalendarHeatmapExample = (): JSX.Element => (
   <Box>
     <ExampleShowcase sx={{ p: 0, overflowX: "auto" }}>
       <Box sx={{ width: 1514 }}>
-        <CalenderHeatmapChart
+        <CalendarHeatmapChart
           data={calendarHeatmapData}
           year={calendarHeatmapYear}
           legendBoundaries={[500, 1000, 1500]}
@@ -48,7 +48,7 @@ export const LegendColorsCalenderHeatmapExample = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/CalenderHeatmap/examples/LegendColorsCalenderHeatmapExample.tsx"
+      url="componentDocs/CalendarHeatmap/examples/LegendColorsCalendarHeatmapExample.tsx"
     />
   </Box>
 );

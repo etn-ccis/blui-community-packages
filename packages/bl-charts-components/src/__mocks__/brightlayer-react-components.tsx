@@ -7,13 +7,15 @@ export const ChannelValue = ({
     value,
     units,
     prefix,
+    fontSize,
 }: {
     value?: React.ReactNode;
     units?: string;
     prefix?: boolean;
+    fontSize?: number | string;
     [key: string]: unknown;
 }): JSX.Element => (
-    <span data-testid="channel-value">
+    <span data-testid="channel-value" data-font-size={fontSize ?? ''}>
         {prefix && units ? units : null}
         {value}
         {!prefix && units ? units : null}

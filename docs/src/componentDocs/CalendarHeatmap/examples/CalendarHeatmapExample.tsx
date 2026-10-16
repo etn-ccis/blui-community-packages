@@ -1,5 +1,5 @@
 import Box from "@mui/material/Box";
-import { CalenderHeatmapChart } from "@blui-community/bl-charts-components";
+import { CalendarHeatmapChart } from "@blui-community/bl-charts-components";
 import {
   CodeBlock,
   CodeBlockActionButtonRow,
@@ -7,28 +7,24 @@ import {
 } from "../../../shared";
 import { calendarHeatmapData, calendarHeatmapYear } from "../data";
 
-const codeSnippet = `<CalenderHeatmapChart
+const codeSnippet = `<CalendarHeatmapChart
     data={calendarHeatmapData}
     year={2026}
-  legendCount={4}
-    legendStyle="gradient"
-    gradientPosition="right"
-    gradientBarWidth={8}
+    legendStyle="row"
+    legendBoundaries={[400, 800, 1200]}
     unit="kW"
     tooltipValueLabel="Power"
 />`;
 
-export const GradientCalenderHeatmapExample = (): JSX.Element => (
+export const CalendarHeatmapExample = (): JSX.Element => (
   <Box>
     <ExampleShowcase sx={{ p: 0, overflowX: "auto" }}>
       <Box sx={{ width: 1514 }}>
-        <CalenderHeatmapChart
+        <CalendarHeatmapChart
           data={calendarHeatmapData}
           year={calendarHeatmapYear}
-          legendCount={4}
-          legendStyle="gradient"
-          gradientPosition="right"
-          gradientBarWidth={8}
+          legendStyle="row"
+          legendBoundaries={[400, 800, 1200]}
           unit="kW"
           tooltipValueLabel="Power"
           width={1514}
@@ -38,7 +34,7 @@ export const GradientCalenderHeatmapExample = (): JSX.Element => (
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/CalenderHeatmap/examples/GradientCalenderHeatmapExample.tsx"
+      url="componentDocs/CalendarHeatmap/examples/CalendarHeatmapExample.tsx"
     />
   </Box>
 );

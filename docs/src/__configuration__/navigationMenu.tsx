@@ -44,9 +44,9 @@ import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram
 import BarColumnHeatmapExamples from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapExamples.mdx";
 import BarColumnHeatmapAPIDocs from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapAPIDocs.mdx";
 import { BarColumnHeatmapPlayground } from "../componentDocs/BarColumnHeatmap/playground";
-import CalenderHeatmapExamples from "../componentDocs/CalenderHeatmap/markdown/CalenderHeatmapExamples.mdx";
-import CalenderHeatmapAPIDocs from "../componentDocs/CalenderHeatmap/markdown/CalenderHeatmapAPIDocs.mdx";
-import { CalenderHeatmapPlayground } from "../componentDocs/CalenderHeatmap/playground";
+import CalendarHeatmapExamples from "../componentDocs/CalendarHeatmap/markdown/CalendarHeatmapExamples.mdx";
+import CalendarHeatmapAPIDocs from "../componentDocs/CalendarHeatmap/markdown/CalendarHeatmapAPIDocs.mdx";
+import { CalendarHeatmapPlayground } from "../componentDocs/CalendarHeatmap/playground";
 import ChartUnderlayExamples from "../componentDocs/DataGranularity/markdown/ChartUnderlayExamples.mdx";
 import { ChartUnderlayPlayground } from "../componentDocs/DataGranularity/playground/ChartUnderlayPlayground";
 import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/ChartUnderlayAPIDocs.mdx";
@@ -229,17 +229,17 @@ export const pageDefinitions: RouteConfig[] = [
               {
                 title: "examples",
                 path: "examples",
-                element: <CalenderHeatmapExamples />,
+                element: <CalendarHeatmapExamples />,
               },
               {
                 title: "API Docs",
                 path: "api-docs",
-                element: <CalenderHeatmapAPIDocs />,
+                element: <CalendarHeatmapAPIDocs />,
               },
               {
                 title: "playground",
                 path: "playground",
-                element: <CalenderHeatmapPlayground />,
+                element: <CalendarHeatmapPlayground />,
               },
             ],
           },

@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
-import { CalenderHeatmapChart } from "@blui-community/bl-charts-components";
+import { CalendarHeatmapChart } from "@blui-community/bl-charts-components";
 import {
   CodeBlock,
   CodeBlockActionButtonRow,
@@ -11,10 +11,9 @@ import { calendarHeatmapData, calendarHeatmapYear } from "../data";
 const codeSnippet = `<GlobalStyles
     styles={{
         ".responsive-calendar-heatmap": { maxWidth: 1100, margin: "0 auto" },
-        ".responsive-calendar-canvas": { borderBottom: "1px solid rgba(66, 78, 84, 0.12)" },
     }}
 />
-<CalenderHeatmapChart
+<CalendarHeatmapChart
     data={calendarHeatmapData}
     year={2026}
     width="100%"
@@ -24,11 +23,10 @@ const codeSnippet = `<GlobalStyles
     ariaLabel="Annual demand heatmap without interactive tooltips"
     classes={{
         root: "responsive-calendar-heatmap",
-        chartContainer: "responsive-calendar-canvas",
     }}
 />`;
 
-export const ResponsiveCalenderHeatmapExample = (): JSX.Element => (
+export const ResponsiveCalendarHeatmapExample = (): JSX.Element => (
   <Box>
     <GlobalStyles
       styles={{
@@ -36,13 +34,10 @@ export const ResponsiveCalenderHeatmapExample = (): JSX.Element => (
           maxWidth: 1100,
           margin: "0 auto",
         },
-        ".responsive-calendar-canvas": {
-          borderBottom: "1px solid rgba(66, 78, 84, 0.12)",
-        },
       }}
     />
     <ExampleShowcase sx={{ p: 0, overflowX: "auto" }}>
-      <CalenderHeatmapChart
+      <CalendarHeatmapChart
         data={calendarHeatmapData}
         year={calendarHeatmapYear}
         width="100%"
@@ -52,14 +47,13 @@ export const ResponsiveCalenderHeatmapExample = (): JSX.Element => (
         ariaLabel="Annual demand heatmap without interactive tooltips"
         classes={{
           root: "responsive-calendar-heatmap",
-          chartContainer: "responsive-calendar-canvas",
         }}
       />
     </ExampleShowcase>
     <CodeBlock code={codeSnippet} language="jsx" />
     <CodeBlockActionButtonRow
       copyText={codeSnippet}
-      url="componentDocs/CalenderHeatmap/examples/ResponsiveCalenderHeatmapExample.tsx"
+      url="componentDocs/CalendarHeatmap/examples/ResponsiveCalendarHeatmapExample.tsx"
     />
   </Box>
 );
