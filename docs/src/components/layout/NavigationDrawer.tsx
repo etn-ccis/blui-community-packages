@@ -180,12 +180,10 @@ export const NavigationDrawer: React.FC = () => {
 
   const handleNavigate = useCallback(
     (id: string): void => {
-      const pathArray = location.pathname.split("/");
-      const tabName = tabs.includes(pathArray[4])
-        ? pathArray[4]
-        : tabs.includes(pathArray[3])
-          ? pathArray[3]
-          : "";
+      const tabName =
+        location.pathname
+          .split("/")
+          .find((segment) => tabs.includes(segment)) || "";
       navigate(
         `${id}${id.includes("/charts") || !id.includes("/packages/") ? "" : tabName || ""}`,
       );
