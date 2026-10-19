@@ -22,12 +22,12 @@ import {
 } from '../shared/heatmap';
 import { HeatmapLegend } from '../../components/HeatmapLegend';
 import { buildHeatmapTooltipHtml } from '../../components/HeatmapTooltip';
-import type { CalenderHeatmapChartProps, CalenderHeatmapTooltipContext } from './types';
+import type { CalendarHeatmapChartProps, CalendarHeatmapTooltipContext } from './types';
 import {
-    CalenderHeatmapChartClasses,
-    CalenderHeatmapChartClassKey,
-    getCalenderHeatmapChartUtilityClass,
-} from './CalenderHeatmapChartClasses';
+    CalendarHeatmapChartClasses,
+    CalendarHeatmapChartClassKey,
+    getCalendarHeatmapChartUtilityClass,
+} from './CalendarHeatmapChartClasses';
 import {
     CalendarCell,
     CartesianCoordinateSystem,
@@ -50,8 +50,8 @@ const GRADIENT_LANE_WIDTH = 73.5;
 const DEFAULT_GRADIENT_BAR_WIDTH = 8;
 
 const useUtilityClasses = (
-    classes?: Partial<CalenderHeatmapChartClasses>
-): Record<CalenderHeatmapChartClassKey, string> =>
+    classes?: Partial<CalendarHeatmapChartClasses>
+): Record<CalendarHeatmapChartClassKey, string> =>
     composeClasses(
         {
             root: ['root'],
@@ -59,12 +59,12 @@ const useUtilityClasses = (
             legend: ['legend'],
             emptyState: ['emptyState'],
         },
-        getCalenderHeatmapChartUtilityClass,
+        getCalendarHeatmapChartUtilityClass,
         classes
     );
 
 /** Calendar heatmap grouped by month, with Monday-through-Sunday rows. */
-export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHeatmapChartProps>((props, ref) => {
+export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHeatmapChartProps>((props, ref) => {
     const {
         data,
         year: yearProp,
@@ -85,11 +85,12 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         gradientBarWidth = 8,
         gradientGap: gradientGapProp = DEFAULT_GRADIENT_GAP,
         tooltip = true,
-        tooltipValueLabel = 'Value',
+        tooltipValueLabel,
         tooltipFormatter,
         height = 236,
         width = '100%',
         ariaLabel = 'Calendar heatmap',
+        className,
         classes: classesProp,
         emptyStateProps,
         sx,
@@ -153,7 +154,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         const week = Number(api.value(1));
         const weekday = Number(api.value(2));
         const value = Number(api.value(3));
-        const monthGeometry = getMonthGeometry(month, coordinateSystem.width, monthWeekCounts, columnGap);
+        const monthGeometry = getMonthGeometry(month, year, coordinateSystem.width, monthWeekCounts, columnGap);
         const cellWidth = Math.max(
             0,
             (monthGeometry.width - Math.max(0, cellGap) * (monthWeekCounts[month] - 1)) / monthWeekCounts[month]
@@ -187,7 +188,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     ): CustomSeriesRenderItemReturn => {
         const coordinateSystem = params.coordSys as unknown as CartesianCoordinateSystem;
         const month = Number(api.value(0));
-        const monthGeometry = getMonthGeometry(month, coordinateSystem.width, monthWeekCounts, columnGap);
+        const monthGeometry = getMonthGeometry(month, year, coordinateSystem.width, monthWeekCounts, columnGap);
         const defaultLabel = DEFAULT_MONTHS[month];
         return {
             type: 'text',
@@ -196,7 +197,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
             style: {
                 text: xAxisLabelFormatter ? xAxisLabelFormatter(defaultLabel, month) : defaultLabel,
                 fill: uiColors.labelColor,
-                font: `600 12px ${theme.typography.fontFamily ?? 'Open Sans, sans-serif'}`,
+                font: `600 14px ${theme.typography.fontFamily ?? 'Open Sans, sans-serif'}`,
                 align: 'center',
                 verticalAlign: 'top',
             },
@@ -204,7 +205,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         };
     };
 
-    const getTooltipContext = (point: NormalizedCalendarPoint): CalenderHeatmapTooltipContext => {
+    const getTooltipContext = (point: NormalizedCalendarPoint): CalendarHeatmapTooltipContext => {
         const weekday = (point.date.getDay() + 6) % 7;
         return {
             date: point.date,
@@ -224,7 +225,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         };
     };
 
-    const buildTooltipHtml = (context: CalenderHeatmapTooltipContext): string => {
+    const buildTooltipHtml = (context: CalendarHeatmapTooltipContext): string => {
         if (tooltipFormatter) return tooltipFormatter(context);
         return buildHeatmapTooltipHtml(
             {
@@ -315,7 +316,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
         return (
             <Box
                 ref={ref}
-                className={classes.root}
+                className={[className, classes.root].filter(Boolean).join(' ')}
                 sx={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center', ...sx }}
                 {...boxProps}
             >
@@ -334,7 +335,7 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     return (
         <Box
             ref={ref}
-            className={classes.root}
+            className={[className, classes.root].filter(Boolean).join(' ')}
             sx={{
                 position: 'relative',
                 boxSizing: 'border-box',
@@ -402,4 +403,4 @@ export const CalenderHeatmapChart = React.forwardRef<HTMLDivElement, CalenderHea
     );
 });
 
-CalenderHeatmapChart.displayName = 'CalenderHeatmapChart';
+CalendarHeatmapChart.displayName = 'CalendarHeatmapChart';

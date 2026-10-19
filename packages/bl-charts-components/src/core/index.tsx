@@ -2,7 +2,7 @@ export * from './shared';
 export * from './LineChart';
 export * from './BarChart';
 export * from './BarColumnHeatmapChart';
-export * from './CalenderHeatmapChart';
+export * from './CalendarHeatmapChart';
 export * from './LineBarComposedChart';
 export * from './PieChart';
 export * from './GaugeChart';
