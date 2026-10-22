@@ -50,7 +50,7 @@ describe('BarColumnHeatmapChart', () => {
                 data={chartData}
                 legendCount={4}
                 tooltipValueLabel="Power"
-                data-testid="heatmap"
+                data-testid="blui-bar-column-heatmap-chart-root"
                 className="custom-heatmap"
                 classes={{ root: 'custom-root' }}
                 aria-label="Power heatmap"
@@ -79,7 +79,7 @@ describe('BarColumnHeatmapChart', () => {
                     data={chartData}
                     legendCount={4}
                     tooltipValueLabel="Power"
-                    data-testid="heatmap"
+                    data-testid="blui-bar-column-heatmap-chart-root"
                     width={640}
                     sx={{ width: 320, height: 200 }}
                 />
@@ -96,7 +96,7 @@ describe('BarColumnHeatmapChart', () => {
                     data={chartData}
                     legendCount={4}
                     tooltipValueLabel="Power"
-                    data-testid="heatmap"
+                    data-testid="blui-bar-column-heatmap-chart-root"
                     sx={[{ height: 220 }, false, { height: 240 }]}
                 />
             </ThemeProvider>
@@ -109,12 +109,20 @@ describe('BarColumnHeatmapChart', () => {
                     data={chartData}
                     legendCount={4}
                     tooltipValueLabel="Power"
-                    data-testid="heatmap"
+                    data-testid="blui-bar-column-heatmap-chart-root"
                     sx={(currentTheme) => ({ padding: currentTheme.spacing(2) })}
                 />
             </ThemeProvider>
         );
         expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveStyle({ padding: '16px' });
+    });
+
+    it.each([
+        ['populated', data],
+        ['empty', []],
+    ])('uses the default root test ID for the %s chart when not overridden', (_state, chartData) => {
+        wrap(<BarColumnHeatmapChart data={chartData} legendCount={4} tooltipValueLabel="Power" />);
+        expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveClass('BluiBarColumnHeatmapChart-root');
     });
 
     it('renders the chart with the expected cell/axis counts', () => {
