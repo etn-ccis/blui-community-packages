@@ -98,6 +98,9 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         ariaLabel = 'Bar column heatmap',
         classes: classesProp,
         emptyStateProps,
+        className,
+        sx,
+        ...otherProps
     } = props;
 
     const composedClasses = useUtilityClasses({ classes: classesProp });
@@ -407,14 +410,19 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         return (
             <Box
                 ref={ref}
-                className={composedClasses.root}
-                sx={{
-                    width: '100%',
-                    height: chartHeight,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
+                className={[composedClasses.root, className].filter(Boolean).join(' ')}
+                data-testid="blui-bar-column-heatmap-chart-root"
+                sx={[
+                    {
+                        width,
+                        height: chartHeight,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    },
+                    ...(Array.isArray(sx) ? sx : [sx]),
+                ]}
+                {...otherProps}
             >
                 <EmptyState
                     title={'No Data Available'}
@@ -427,7 +435,13 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     }
 
     return (
-        <Box ref={ref} className={composedClasses.root} sx={{ position: 'relative', width, height: chartHeight }}>
+        <Box
+            ref={ref}
+            className={[composedClasses.root, className].filter(Boolean).join(' ')}
+            data-testid="blui-bar-column-heatmap-chart-root"
+            sx={[{ position: 'relative', width, height: chartHeight }, ...(Array.isArray(sx) ? sx : [sx])]}
+            {...otherProps}
+        >
             <EChartsReact
                 className={composedClasses.chartContainer}
                 option={option}

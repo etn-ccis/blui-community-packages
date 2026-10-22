@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { BarColumnHeatmapChart } from '../core/BarColumnHeatmapChart/BarColumnHeatmapChart';
@@ -38,6 +38,85 @@ const data: BarColumnHeatmapDataPoint[] = hours.flatMap((hour) =>
 );
 
 describe('BarColumnHeatmapChart', () => {
+    it.each([
+        ['populated', data],
+        ['empty', []],
+    ])('forwards root BoxProps for the %s chart', (_state, chartData) => {
+        const onClick = jest.fn();
+        const ref = React.createRef<HTMLDivElement>();
+        wrap(
+            <BarColumnHeatmapChart
+                ref={ref}
+                data={chartData}
+                legendCount={4}
+                tooltipValueLabel="Power"
+                data-testid="heatmap"
+                className="custom-heatmap"
+                classes={{ root: 'custom-root' }}
+                aria-label="Power heatmap"
+                title="Power usage"
+                onClick={onClick}
+                style={{ opacity: 0.5 }}
+            />
+        );
+        const root = screen.getByTestId('blui-bar-column-heatmap-chart-root');
+        expect(root).toHaveClass('BluiBarColumnHeatmapChart-root', 'custom-root', 'custom-heatmap');
+        expect(root).toHaveAttribute('aria-label', 'Power heatmap');
+        expect(root).toHaveAttribute('title', 'Power usage');
+        expect(root).toHaveStyle({ opacity: '0.5' });
+        expect(ref.current).toBe(root);
+        fireEvent.click(root);
+        expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+        ['populated', data],
+        ['empty', []],
+    ])('merges object, array, and function sx for the %s chart', (_state, chartData) => {
+        const { rerender } = render(
+            <ThemeProvider theme={theme}>
+                <BarColumnHeatmapChart
+                    data={chartData}
+                    legendCount={4}
+                    tooltipValueLabel="Power"
+                    data-testid="heatmap"
+                    width={640}
+                    sx={{ width: 320, height: 200 }}
+                />
+            </ThemeProvider>
+        );
+        expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveStyle({
+            width: '320px',
+            height: '200px',
+        });
+
+        rerender(
+            <ThemeProvider theme={theme}>
+                <BarColumnHeatmapChart
+                    data={chartData}
+                    legendCount={4}
+                    tooltipValueLabel="Power"
+                    data-testid="heatmap"
+                    sx={[{ height: 220 }, false, { height: 240 }]}
+                />
+            </ThemeProvider>
+        );
+        expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveStyle({ height: '240px' });
+
+        rerender(
+            <ThemeProvider theme={theme}>
+                <BarColumnHeatmapChart
+                    data={chartData}
+                    legendCount={4}
+                    tooltipValueLabel="Power"
+                    data-testid="heatmap"
+                    sx={(currentTheme) => ({ padding: currentTheme.spacing(2) })}
+                />
+            </ThemeProvider>
+        );
+        expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveStyle({ padding: '16px' });
+    });
+
     it('renders the chart with the expected cell/axis counts', () => {
         wrap(
             <BarColumnHeatmapChart
