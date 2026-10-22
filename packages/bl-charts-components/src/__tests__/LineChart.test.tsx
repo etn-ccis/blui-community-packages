@@ -62,6 +62,42 @@ const twoLines: LineChartProps = {
     ],
 };
 
+describe('LineChart hover isolation', () => {
+    it('updates legend and active-dot hover without committing the chart', () => {
+        const onRender = jest.fn();
+        wrap(
+            <React.Profiler id="line-hover" onRender={onRender}>
+                <LineChart {...twoLines} legendType="standard" tooltipType="none" />
+            </React.Profiler>
+        );
+        const legend = screen.getByText('Cost').closest('[data-line-legend-index]')!;
+        const root = legend.closest('[class*="BluiLineChart-root"]')!;
+        const originalLine = screen.getAllByTestId('recharts-line')[0];
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legend);
+        expect(root).toHaveAttribute('data-hovered-line', '1');
+        fireEvent.mouseLeave(legend);
+        expect(root).not.toHaveAttribute('data-hovered-line');
+        fireEvent.mouseOver(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(root).toHaveAttribute('data-hovered-line', '0');
+        fireEvent.mouseLeave(root);
+        expect(root).not.toHaveAttribute('data-hovered-line');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-line')[0]).toBe(originalLine);
+    });
+
+    it('updates the single-series tooltip without replacing the line', () => {
+        wrap(<LineChart {...twoLines} tooltipType="single" />);
+        const originalLine = screen.getAllByTestId('recharts-line')[0];
+        fireEvent.mouseOver(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(screen.getByTestId('recharts-tooltip')).toHaveTextContent('Usage');
+        expect(screen.getAllByTestId('recharts-line')[0]).toBe(originalLine);
+        fireEvent.mouseLeave(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(screen.getByTestId('recharts-tooltip')).not.toHaveTextContent('Usage');
+    });
+});
+
 // ---------------------------------------------------------------------------
 // 1. Basic rendering
 // ---------------------------------------------------------------------------

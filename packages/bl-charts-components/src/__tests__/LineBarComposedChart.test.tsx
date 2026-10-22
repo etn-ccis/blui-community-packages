@@ -182,18 +182,68 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.getByText('temperature')).toBeInTheDocument();
     });
 
-    it('dims unselected bars and lines while a standard legend item is hovered', () => {
-        wrap(<LineBarComposedChart {...twoBarsOneLine} legendType="standard" />);
+    it('updates series hover attributes without rerendering bars or lines', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="composed-legend-hover" onRender={onRender}>
+                <LineBarComposedChart {...twoBarsOneLine} legendType="standard" />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('line-bar-chart');
+        const bars = screen.getAllByTestId('recharts-bar');
+        const line = screen.getByTestId('recharts-line');
+        onRender.mockClear();
 
         fireEvent.mouseEnter(screen.getByText('usage'));
-
-        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="0.5"]')).toBeTruthy();
-        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '0.3');
+        expect(root).toHaveAttribute('data-hovered-series', '0');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-bar')).toEqual(bars);
+        expect(screen.getByTestId('recharts-line')).toBe(line);
 
         fireEvent.mouseLeave(screen.getByText('usage'));
+        expect(root).not.toHaveAttribute('data-hovered-series');
+        expect(onRender).not.toHaveBeenCalled();
 
-        expect(screen.getAllByTestId('recharts-bar')[1].querySelector('g[opacity="1"]')).toBeTruthy();
-        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-opacity', '1');
+        fireEvent.mouseEnter(screen.getByText('temperature'));
+        expect(root).toHaveAttribute('data-hovered-series', '2');
+        expect(onRender).not.toHaveBeenCalled();
+        fireEvent.mouseLeave(screen.getByText('temperature'));
+        expect(root).not.toHaveAttribute('data-hovered-series');
+
+        fireEvent.mouseMove(screen.getByTestId('recharts-composed-chart'));
+        expect(root).toHaveAttribute('data-tooltip-active', 'true');
+        expect(root).toHaveAttribute('data-active-category', '1');
+        expect(onRender).not.toHaveBeenCalled();
+        fireEvent.mouseLeave(screen.getByTestId('recharts-composed-chart'));
+        expect(root).not.toHaveAttribute('data-active-category');
+        expect(root).not.toHaveAttribute('data-tooltip-active');
+
+        const lineGroup = container.querySelector('.line-series-2');
+        expect(lineGroup).toBe(line);
+    });
+
+    it('isolates bar and active-dot hover from composed chart renders', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="composed-shape-hover" onRender={onRender}>
+                <LineBarComposedChart {...barAndLine} tooltip />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('line-bar-chart');
+        const firstBar = screen.getAllByTestId('recharts-bar')[0];
+        const activeDot = screen.getByTestId('recharts-active-dot');
+        const animatedBar = container.querySelector('[data-composed-category="1"] > g');
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(firstBar);
+        expect(root).toHaveAttribute('data-active-category', '0');
+        fireEvent.mouseLeave(firstBar);
+        fireEvent.mouseEnter(activeDot);
+        expect(root).toHaveAttribute('data-tooltip-active', 'true');
+        fireEvent.mouseLeave(activeDot);
+
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-composed-category="1"] > g')).toBe(animatedBar);
     });
 
     it('legendType=interactive renders a checkbox per series', () => {

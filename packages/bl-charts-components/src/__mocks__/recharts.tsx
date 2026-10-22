@@ -17,13 +17,30 @@ export const PieChart = ({ children }: { children?: React.ReactNode }): JSX.Elem
     <svg data-testid="recharts-pie-chart">{children}</svg>
 );
 
-export const Pie = ({ children, data }: { children?: React.ReactNode; data?: unknown[] }): JSX.Element => (
-    <g data-testid="recharts-pie" data-items={(data as any[])?.length ?? 0}>
+export const Pie = ({
+    children,
+    data,
+    onMouseOver,
+    onMouseLeave,
+}: {
+    children?: React.ReactNode;
+    data?: unknown[];
+    onMouseOver?: (event: unknown, index: number) => void;
+    onMouseLeave?: () => void;
+}): JSX.Element => (
+    <g
+        data-testid="recharts-pie"
+        data-items={(data as any[])?.length ?? 0}
+        onMouseOver={(event) => onMouseOver?.(event, 1)}
+        onMouseLeave={onMouseLeave}
+    >
         {children}
     </g>
 );
 
-export const Cell = ({ fill }: { fill?: string }): JSX.Element => <rect data-testid="recharts-cell" fill={fill} />;
+export const Cell = ({ fill, ...props }: { fill?: string } & Record<string, unknown>): JSX.Element => (
+    <rect data-testid="recharts-cell" fill={fill} {...(props as React.SVGProps<SVGRectElement>)} />
+);
 
 export const Tooltip = ({ content }: { content?: React.ReactElement }): JSX.Element => {
     // Provide payload items matching different bar/line configurations to exercise tooltip unit formatting branches
@@ -89,6 +106,7 @@ export const LineChart = ({ children, data }: { children?: React.ReactNode; data
 export const Line = ({
     dataKey,
     name,
+    className,
     stroke,
     data,
     hide,
@@ -99,6 +117,7 @@ export const Line = ({
 }: {
     dataKey?: string;
     name?: string;
+    className?: string;
     stroke?: string;
     data?: Array<Record<string, unknown>>;
     hide?: boolean;
@@ -111,14 +130,6 @@ export const Line = ({
 }): JSX.Element | null => {
     let activeDotNode: React.ReactNode = null;
 
-    // Call activeDot event handlers if provided (for Line hover callbacks)
-    React.useEffect(() => {
-        if (activeDot && typeof activeDot === 'object' && 'onMouseEnter' in activeDot) {
-            activeDot.onMouseEnter?.();
-            activeDot.onMouseLeave?.();
-        }
-    }, [activeDot]);
-
     if (typeof activeDot === 'function') {
         const first = data?.[0] ?? {};
         const dotValue = typeof dataKey === 'string' ? (first[dataKey] ?? 0) : 0;
@@ -129,7 +140,14 @@ export const Line = ({
         });
     } else if (activeDot && typeof activeDot === 'object') {
         const { onMouseEnter, onMouseLeave, ...dotProps } = activeDot;
-        activeDotNode = <circle data-testid="recharts-active-dot" {...dotProps} />;
+        activeDotNode = (
+            <circle
+                data-testid="recharts-active-dot"
+                {...dotProps}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+            />
+        );
     }
 
     if (hide) return null;
@@ -137,6 +155,7 @@ export const Line = ({
     return (
         <g
             data-testid="recharts-line"
+            className={className}
             data-datakey={dataKey}
             data-name={name}
             data-stroke={stroke}
@@ -241,23 +260,16 @@ export const ComposedChart = ({
     data?: unknown[];
     onMouseMove?: (state: { isTooltipActive?: boolean; activeTooltipIndex?: number | null }) => void;
     onMouseLeave?: () => void;
-}): JSX.Element => {
-    // Call mouse handlers on mount to exercise the handler code paths
-    React.useEffect(() => {
-        // Simulate mouse move with tooltip active
-        onMouseMove?.({ isTooltipActive: true, activeTooltipIndex: 0 });
-        // Simulate mouse move with tooltip inactive
-        onMouseMove?.({ isTooltipActive: false, activeTooltipIndex: null });
-        // Simulate mouse leave
-        onMouseLeave?.();
-    }, [onMouseMove, onMouseLeave]);
-
-    return (
-        <svg data-testid="recharts-composed-chart" data-items={(data as any[])?.length ?? 0}>
-            {children}
-        </svg>
-    );
-};
+}): JSX.Element => (
+    <svg
+        data-testid="recharts-composed-chart"
+        data-items={(data as any[])?.length ?? 0}
+        onMouseMove={() => onMouseMove?.({ isTooltipActive: true, activeTooltipIndex: 1 })}
+        onMouseLeave={onMouseLeave}
+    >
+        {children}
+    </svg>
+);
 
 export const Bar = ({
     dataKey,
@@ -277,15 +289,9 @@ export const Bar = ({
     children?: React.ReactNode;
     radius?: [number, number, number, number];
     shape?: (props: Record<string, unknown>) => React.ReactNode;
-    onMouseEnter?: () => void;
+    onMouseEnter?: (data?: unknown, index?: number) => void;
     onMouseLeave?: () => void;
 }): JSX.Element => {
-    // Call mouse handlers to exercise bar hover code paths
-    React.useEffect(() => {
-        onMouseEnter?.();
-        onMouseLeave?.();
-    }, [onMouseEnter, onMouseLeave]);
-
     // Call the shape function multiple times with different configurations to exercise ThresholdBarShape branches
     const shapeNodes: React.ReactNode[] = [];
     if (shape) {
@@ -294,6 +300,7 @@ export const Bar = ({
             <React.Fragment key="shape-1">
                 {shape({
                     x: 50,
+                    index: 0,
                     y: 100,
                     width: 30,
                     height: 80,
@@ -308,6 +315,7 @@ export const Bar = ({
             <React.Fragment key="shape-2">
                 {shape({
                     x: 100,
+                    index: 1,
                     y: 50,
                     width: 30,
                     height: 120,
@@ -323,6 +331,7 @@ export const Bar = ({
             <React.Fragment key="shape-3">
                 {shape({
                     x: 150,
+                    index: 2,
                     y: 100,
                     width: 30,
                     height: 80,
@@ -338,6 +347,8 @@ export const Bar = ({
     return (
         <g
             data-testid="recharts-bar"
+            onMouseEnter={() => onMouseEnter?.({}, 0)}
+            onMouseLeave={onMouseLeave}
             data-datakey={dataKey}
             data-fill={fill}
             data-stackid={stackId}

@@ -27,6 +27,19 @@ import { MultiPointTooltipWithHeading } from './MultiPointTooltipWithHeading';
 import { DotLegend } from './DotLegend';
 import { CheckboxLegend } from './CheckboxLegend';
 
+type ActiveTooltipLine = { dataKey?: string; name?: string; stroke?: string };
+type LineTooltipHandle = { setLines: (lines: ActiveTooltipLine[]) => void };
+
+const HoverLineTooltip = React.forwardRef<
+    LineTooltipHandle,
+    React.ComponentProps<typeof SinglePointTooltipWithHeading>
+>((props, ref) => {
+    const [activeLines, setLines] = useState<ActiveTooltipLine[]>([]);
+    React.useImperativeHandle(ref, () => ({ setLines }), []);
+    return <SinglePointTooltipWithHeading {...props} lines={activeLines} />;
+});
+HoverLineTooltip.displayName = 'HoverLineTooltip';
+
 const useUtilityClasses = (ownerState: { classes?: LineChartClasses }): Record<LineChartClassKey, string> => {
     const { classes } = ownerState;
 
@@ -87,12 +100,39 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
     const channelFont = size === 'large' ? 16 : size === 'medium' ? 14 : 12;
     const isPredictiveData = type === 'predictive' && data?.[0]?.[lines[0]?.dataKey1]?.[0]?.[xAxisKey] !== undefined;
     const [disable, setDisable] = useState<string[]>([]);
-    const [hoveredDataKey, setHoveredDataKey] = useState<string | null>(null);
-    const [activeLine, setActiveLine] = useState<Array<{ dataKey?: string; name?: string; stroke?: string }>>([]);
-    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
     const lineStroke = lineWidth ?? Number(size === 'large' ? 3 : size === 'medium' ? 2 : 2);
     const lineAnimationDuration = 1000;
     const wrapperRef = useRef<HTMLDivElement>(null);
+    const tooltipRef = useRef<LineTooltipHandle>(null);
+    const setActiveLine = (activeLines: ActiveTooltipLine[]): void => {
+        const active = activeLines[0];
+        const index = active
+            ? lines.findIndex((line) =>
+                  'dataKey1' in line
+                      ? line.dataLabel1 === active.name || line.dataLabel2 === active.name
+                      : line.dataKey === active.dataKey
+              )
+            : -1;
+        if (index >= 0) wrapperRef.current?.setAttribute('data-hovered-line', String(index));
+        else wrapperRef.current?.removeAttribute('data-hovered-line');
+        tooltipRef.current?.setLines(activeLines);
+    };
+    const clearLineHover = (): void => {
+        wrapperRef.current?.removeAttribute('data-hovered-line');
+        tooltipRef.current?.setLines([]);
+    };
+    const hoverStyles = Object.fromEntries(
+        lines.flatMap((_, index) => [
+            [
+                `&[data-hovered-line="${index}"] .line-hover:not(.line-hover-${index})`,
+                { opacity: chartMotion.hover.line.unselectedOpacity },
+            ],
+            [
+                `&[data-hovered-line="${index}"] [data-line-legend-index]:not([data-line-legend-index="${index}"])`,
+                { opacity: chartMotion.hover.legend.unselectedOpacity },
+            ],
+        ])
+    );
     const maxHeight = size === 'large' ? 520 : size === 'medium' ? 355 : 255;
     const [checked, setChecked] = useState(lines.map(() => true));
 
@@ -196,11 +236,12 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
             <Tooltip
                 wrapperStyle={{ outline: 'none' }}
                 content={
-                    <SinglePointTooltipWithHeading
+                    <HoverLineTooltip
+                        ref={tooltipRef}
                         xAxisKey={xAxisKey}
                         yAxisUnit={yAxisUnit ?? ''}
                         yAxisUnitPrefix={yAxisUnitPrefix}
-                        lines={activeLine}
+                        lines={[]}
                         generatedClasses={generatedClasses}
                     />
                 }
@@ -228,16 +269,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         value: 'dataLabel' in line ? (line.dataLabel ?? line.dataKey) : line.dataKey,
     }));
 
-    const isAnyLineActive = activeLine.length > 0 || hoveredLegendKey !== null;
-    const getLineOpacity = (key: string, legendSeriesKey?: string): number => {
-        if (!isAnyLineActive) return 1;
-        if (activeLine.some((l) => l.dataKey === key || l.name === key)) return 1;
-        if (hoveredLegendKey === key || (legendSeriesKey !== undefined && hoveredLegendKey === legendSeriesKey)) {
-            return 1;
-        }
-        return chartMotion.hover.line.unselectedOpacity;
-    };
-
     const handleLegendChange = (index: number): void => {
         setChecked((prevChecked) => {
             const newStateCheck = [...prevChecked];
@@ -250,7 +281,9 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
         <Box
             className={`${generatedClasses.root} ${size}Axis`}
             ref={wrapperRef}
+            onMouseLeave={clearLineHover}
             sx={{
+                ...hoverStyles,
                 maxWidth: chartWidth ?? (size === 'large' ? '1080px' : size === 'medium' ? '540px' : '440px'),
             }}
         >
@@ -258,12 +291,15 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                 (legendType === 'standard' ? (
                     <DotLegend
                         payload={legendPayload}
-                        hoveredDataKey={hoveredDataKey}
                         disable={disable}
-                        setHoveredDataKey={setHoveredDataKey}
                         generatedClasses={generatedClasses}
-                        onLegendHover={(dataKey) => setHoveredLegendKey(dataKey)}
-                        onLegendLeave={() => setHoveredLegendKey(null)}
+                        onLegendHover={(dataKey) => {
+                            wrapperRef.current?.setAttribute(
+                                'data-hovered-line',
+                                String(lines.findIndex((line) => line.dataKey === dataKey))
+                            );
+                        }}
+                        onLegendLeave={clearLineHover}
                     />
                 ) : (
                     legendType === 'interactive' && (
@@ -335,7 +371,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                     {underlay && renderChartUnderlay(underlay.props)}
                     {lines.map((line, originalIndex) => {
                         const isDisabled = disable.includes(line.dataKey);
-                        const isDimmed = !isDisabled && hoveredDataKey !== null && hoveredDataKey !== line.dataKey;
                         const defaultLineColor = colorPalette[originalIndex % colorPalette.length];
                         const lineColor = line.stroke ?? defaultLineColor;
                         if (isPredictiveData && 'dataKey1' in line && 'dataKey2' in line) {
@@ -352,14 +387,13 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         dataKey={yAxisKey}
                                         stroke={lineColor}
                                         hide={isDisabled}
-                                        opacity={isDimmed ? 0.3 : 1}
+                                        className={`line-hover line-hover-${originalIndex}`}
                                         dot={
                                             dots && {
                                                 fill: lineColor,
                                             }
                                         }
                                         strokeWidth={lineStroke}
-                                        strokeOpacity={getLineOpacity(line.dataLabel1, line.dataKey)}
                                         animationDuration={chartMotion.duration.dataEntry}
                                         animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
@@ -382,7 +416,7 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         dataKey={yAxisKey}
                                         stroke={lineColor}
                                         hide={isDisabled}
-                                        opacity={isDimmed ? 0.3 : 1}
+                                        className={`line-hover line-hover-${originalIndex}`}
                                         animationBegin={lineAnimationDuration}
                                         dot={
                                             dots && {
@@ -391,7 +425,6 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                         }
                                         strokeDasharray="3 3"
                                         strokeWidth={lineStroke}
-                                        strokeOpacity={getLineOpacity(line.dataLabel2, line.dataKey)}
                                         animationDuration={chartMotion.duration.dataEntry}
                                         animationEasing={chartMotion.easing.dataEntry}
                                         activeDot={{
@@ -486,14 +519,13 @@ export const LineChart: React.FC<LineChartProps> = (props) => {
                                     dataKey={line.dataKey}
                                     stroke={strokeValue}
                                     hide={isDisabled}
-                                    opacity={isDimmed ? 0.3 : 1}
+                                    className={`line-hover line-hover-${originalIndex}`}
                                     dot={
                                         dots && {
                                             fill: lineColor,
                                         }
                                     }
                                     strokeWidth={lineStroke}
-                                    strokeOpacity={getLineOpacity(line.dataKey)}
                                     animationDuration={chartMotion.duration.dataEntry}
                                     animationEasing={chartMotion.easing.dataEntry}
                                     activeDot={
