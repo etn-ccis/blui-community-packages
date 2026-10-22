@@ -8,6 +8,32 @@ import { dataVisLightColors, dataVisDarkColors, chartMotion } from '../../tokens
 import { useUtilityClasses, SankeyTooltip, SankeyNodeShape, SankeyFlowShape } from './SankeyDiagramSubComponents';
 import { computeSankeyLayout } from './SankeyDiagramUtils';
 
+type SankeyTooltipProps = React.ComponentProps<typeof SankeyTooltip>;
+type SankeyHoverHandle = {
+    select: (node: SankeyTooltipProps['hoveredNode'], flow: SankeyTooltipProps['hoveredFlow']) => void;
+    move: (x: number, y: number) => void;
+};
+const HoverSankeyTooltip = React.forwardRef<
+    SankeyHoverHandle,
+    Omit<SankeyTooltipProps, 'hoveredNode' | 'hoveredFlow' | 'x' | 'y'>
+>((props, ref) => {
+    const [selection, setSelection] = useState<{
+        node: SankeyTooltipProps['hoveredNode'];
+        flow: SankeyTooltipProps['hoveredFlow'];
+    }>({ node: null, flow: null });
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    React.useImperativeHandle(
+        ref,
+        () => ({
+            select: (node, flow): void => setSelection({ node, flow }),
+            move: (x, y): void => setPosition({ x, y }),
+        }),
+        []
+    );
+    return <SankeyTooltip {...props} hoveredNode={selection.node} hoveredFlow={selection.flow} {...position} />;
+});
+HoverSankeyTooltip.displayName = 'HoverSankeyTooltip';
+
 // ---------------------------------------------------------------------------
 // SankeyDiagramInner
 // ---------------------------------------------------------------------------
@@ -63,9 +89,8 @@ const SankeyDiagramInner = ({
 
     const instanceId = useId();
     const [mounted, setMounted] = useState(false);
-    const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-    const [hoveredFlowIndex, setHoveredFlowIndex] = useState<number | null>(null);
-    const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+    const svgRef = useRef<SVGSVGElement | null>(null);
+    const tooltipRef = useRef<SankeyHoverHandle>(null);
 
     useEffect(() => {
         setMounted(true);
@@ -73,49 +98,38 @@ const SankeyDiagramInner = ({
 
     const NODE_DIM = chartMotion.hover.node.unselectedOpacity;
     const FLOW_DIM = chartMotion.hover.flow.unselectedOpacity;
-    const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
-
-    // Pre-compute the set of neighbour IDs so getNodeOpacity is O(1) per node rather than O(flows)
-    const neighborSet = useMemo(() => {
-        if (hoveredNodeId === null) return null;
-        const set = new Set<string>();
-        processedFlows.forEach((l) => {
-            if (l.source.id === hoveredNodeId || l.target.id === hoveredNodeId) {
-                set.add(l.source.id);
-                set.add(l.target.id);
+    const selectHover = (nodeIndex: number | null, flowIndex: number | null): void => {
+        const node = nodeIndex !== null ? processedNodes[nodeIndex] : null;
+        const link = flowIndex !== null ? processedFlows[flowIndex] : null;
+        const connectedNodes = new Set<string>();
+        const connectedFlows = new Set<number>();
+        processedFlows.forEach((entry, index) => {
+            if (node ? entry.source.id === node.id || entry.target.id === node.id : index === flowIndex) {
+                connectedNodes.add(entry.source.id);
+                connectedNodes.add(entry.target.id);
+                connectedFlows.add(index);
             }
         });
-        return set;
-    }, [hoveredNodeId, processedFlows]);
-
-    const getNodeOpacity = (nodeId: string): number => {
-        if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : NODE_DIM;
-        // hovering a link
-        const link = hoveredFlowIndex !== null ? processedFlows[hoveredFlowIndex] : undefined;
-        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : NODE_DIM;
-    };
-
-    const getFlowGroupOpacity = (index: number): number => {
-        if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) {
-            const link = processedFlows[index];
-            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : FLOW_DIM;
-        }
-        return index === hoveredFlowIndex ? 1 : FLOW_DIM;
+        svgRef.current?.setAttribute('data-sankey-hover', node ? 'node' : 'flow');
+        svgRef.current?.querySelectorAll('[data-sankey-node]').forEach((element) => {
+            const index = Number(element.getAttribute('data-sankey-node'));
+            element.setAttribute('data-dimmed', String(!connectedNodes.has(processedNodes[index].id)));
+        });
+        svgRef.current?.querySelectorAll('[data-sankey-flow]').forEach((element) => {
+            const index = Number(element.getAttribute('data-sankey-flow'));
+            element.setAttribute('data-dimmed', String(!connectedFlows.has(index)));
+        });
+        tooltipRef.current?.select(node ?? null, link ?? null);
     };
 
     const handleMouseLeave = useCallback((): void => {
-        setHoveredNodeId(null);
-        setHoveredFlowIndex(null);
+        svgRef.current?.removeAttribute('data-sankey-hover');
+        tooltipRef.current?.select(null, null);
     }, []);
 
     const handleMouseMove = useCallback((e: React.MouseEvent): void => {
-        setMousePos({ x: e.clientX, y: e.clientY });
+        tooltipRef.current?.move(e.clientX, e.clientY);
     }, []);
-
-    const hoveredNode = hoveredNodeId ? (processedNodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
-    const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
 
     const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
     const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
@@ -125,13 +139,20 @@ const SankeyDiagramInner = ({
     return (
         <>
             {/* overflow="visible" ensures labels in the last column are not clipped */}
-            <svg
+            <Box
+                component="svg"
+                ref={svgRef}
+                sx={{
+                    '&[data-sankey-hover] [data-sankey-node][data-dimmed="true"]': { opacity: NODE_DIM },
+                    '&[data-sankey-hover] [data-sankey-flow][data-dimmed="true"]': { opacity: FLOW_DIM },
+                }}
                 width={width}
                 height={height}
                 overflow="visible"
                 role="img"
                 aria-label={ariaLabel}
                 onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
             >
                 <g transform={`translate(${margin.left},${margin.top})`}>
                     {/* All gradient definitions hoisted into a single <defs> block */}
@@ -168,18 +189,20 @@ const SankeyDiagramInner = ({
                                     transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(flowCol)}ms`,
                                 }}
                             >
-                                <SankeyFlowShape
-                                    flow={link}
-                                    gradientId={gId}
-                                    groupOpacity={getFlowGroupOpacity(index)}
-                                    className={composedClasses.flow}
-                                    onMouseEnter={() => setHoveredFlowIndex(index)}
-                                    onMouseLeave={handleMouseLeave}
-                                />
+                                <g data-sankey-flow={index}>
+                                    <SankeyFlowShape
+                                        flow={link}
+                                        gradientId={gId}
+                                        groupOpacity={1}
+                                        className={composedClasses.flow}
+                                        onMouseEnter={() => selectHover(null, index)}
+                                        onMouseLeave={handleMouseLeave}
+                                    />
+                                </g>
                             </g>
                         );
                     })}
-                    {processedNodes.map((node) => (
+                    {processedNodes.map((node, index) => (
                         <g
                             key={node.id}
                             style={{
@@ -187,34 +210,33 @@ const SankeyDiagramInner = ({
                                 transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(node.column)}ms`,
                             }}
                         >
-                            <SankeyNodeShape
-                                node={node}
-                                showLabels={showLabels}
-                                showNodeValues={showNodeValues}
-                                primaryValueUnit={primaryValueUnit}
-                                primaryValueUnitType={primaryValueUnitType}
-                                nodeWidth={nodeWidth}
-                                labelColor={labelColor}
-                                fontFamily={fontFamily}
-                                nodeOpacity={getNodeOpacity(node.id)}
-                                className={composedClasses.node}
-                                onMouseEnter={() => setHoveredNodeId(node.id)}
-                                onMouseLeave={handleMouseLeave}
-                                labelStyle={{
-                                    opacity: mounted ? 1 : 0,
-                                    transition: `opacity ${chartMotion.duration.labelEntry}ms ${chartMotion.easing.labelEntry} ${labelDelay}ms`,
-                                }}
-                            />
+                            <g data-sankey-node={index}>
+                                <SankeyNodeShape
+                                    node={node}
+                                    showLabels={showLabels}
+                                    showNodeValues={showNodeValues}
+                                    primaryValueUnit={primaryValueUnit}
+                                    primaryValueUnitType={primaryValueUnitType}
+                                    nodeWidth={nodeWidth}
+                                    labelColor={labelColor}
+                                    fontFamily={fontFamily}
+                                    nodeOpacity={1}
+                                    className={composedClasses.node}
+                                    onMouseEnter={() => selectHover(index, null)}
+                                    onMouseLeave={handleMouseLeave}
+                                    labelStyle={{
+                                        opacity: mounted ? 1 : 0,
+                                        transition: `opacity ${chartMotion.duration.labelEntry}ms ${chartMotion.easing.labelEntry} ${labelDelay}ms`,
+                                    }}
+                                />
+                            </g>
                         </g>
                     ))}
                 </g>
-            </svg>
+            </Box>
             {tooltip && (
-                <SankeyTooltip
-                    hoveredNode={hoveredNode}
-                    hoveredFlow={hoveredFlow}
-                    x={mousePos.x}
-                    y={mousePos.y}
+                <HoverSankeyTooltip
+                    ref={tooltipRef}
                     primaryValueLabel={primaryValueLabel}
                     primaryValueUnit={primaryValueUnit}
                     secondaryValueLabel={secondaryValueLabel}

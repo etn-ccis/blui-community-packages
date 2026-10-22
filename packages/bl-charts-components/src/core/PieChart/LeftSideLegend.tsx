@@ -4,7 +4,6 @@ import React from 'react';
 import { cx } from '@emotion/css';
 import pieChartClasses, { getPieChartUtilityClass, PieChartClasses } from './PieChartClasses';
 import { PieChartData } from './types';
-import { chartMotion } from '../../tokens/motion';
 
 type EnrichedPieChartData = PieChartData & { fill: string };
 
@@ -20,7 +19,6 @@ export type LeftSideLegendProps = {
     formatLegendLabel: (item: EnrichedPieChartData, index: number) => React.ReactNode;
     formatLegendValue: (item: EnrichedPieChartData, index: number) => string | null;
     formatLegendPercentage: (item: EnrichedPieChartData, index: number) => string | null;
-    hoveredLegendKey?: string | null;
     onLegendHover?: (name: string) => void;
     onLegendLeave?: () => void;
 };
@@ -51,7 +49,6 @@ export const LeftSideLegend: React.FC<LeftSideLegendProps> = ({
     formatLegendLabel,
     formatLegendValue,
     formatLegendPercentage,
-    hoveredLegendKey = null,
     onLegendHover,
     onLegendLeave,
 }) => {
@@ -124,10 +121,8 @@ export const LeftSideLegend: React.FC<LeftSideLegendProps> = ({
     };
 
     const renderItem = (item: EnrichedPieChartData, index: number): JSX.Element => {
-        const isDimmed = hoveredLegendKey !== null && hoveredLegendKey !== item.name;
         const itemHoverProps = {
             style: {
-                opacity: isDimmed ? chartMotion.hover.legend.unselectedOpacity : 1,
                 cursor: onLegendHover ? 'pointer' : undefined,
             },
             onMouseEnter: (): void => onLegendHover?.(item.name),
@@ -137,6 +132,7 @@ export const LeftSideLegend: React.FC<LeftSideLegendProps> = ({
             return (
                 <Box
                     key={`legend-left-${item.name}`}
+                    data-pie-legend-index={index}
                     className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                     onMouseEnter={itemHoverProps.onMouseEnter}
                     onMouseLeave={itemHoverProps.onMouseLeave}
@@ -170,6 +166,7 @@ export const LeftSideLegend: React.FC<LeftSideLegendProps> = ({
         return (
             <Box
                 key={`legend-left-${item.name}`}
+                data-pie-legend-index={index}
                 className={cx(pieChartClasses.legendItem, generatedClasses.legendItem)}
                 onMouseEnter={itemHoverProps.onMouseEnter}
                 onMouseLeave={itemHoverProps.onMouseLeave}

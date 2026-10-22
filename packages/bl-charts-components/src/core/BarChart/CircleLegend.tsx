@@ -19,7 +19,7 @@ export const CircleLegend = ({
         sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingBottom: '16px', gap: '24px' }}
         className={generatedClasses.legend}
     >
-        {payload.map((entry) => {
+        {payload.map((entry, index) => {
             const { dataKey, color } = entry;
             // Bar hover dims by category (all paired/stacked series stay visible), so only
             // dim legend items in response to hovering the legend itself.
@@ -28,6 +28,7 @@ export const CircleLegend = ({
             return (
                 <Box
                     key={dataKey}
+                    data-bar-legend-series={index}
                     sx={{
                         display: 'flex',
                         flexDirection: 'row',

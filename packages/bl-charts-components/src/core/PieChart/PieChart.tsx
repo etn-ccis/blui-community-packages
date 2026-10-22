@@ -1,9 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useRef } from 'react';
 import { Box, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useTheme, useColorScheme } from '@mui/material/styles';
 import { Description } from '@mui/icons-material';
 import { EmptyState } from '@brightlayer-ui/react-components';
-import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer, Sector } from 'recharts';
+import { PieChart as RechartsPieChart, Pie, Tooltip, Cell, ResponsiveContainer } from 'recharts';
 import { PieChartProps, SinglePointTooltipNoHeadingProps } from './types';
 import { dataVisLightColors, dataVisDarkColors } from '../../tokens/colors';
 import { chartMotion } from '../../tokens/motion';
@@ -102,28 +102,6 @@ const SinglePointTooltipNoHeading = ({ active, payload }: SinglePointTooltipNoHe
         );
     }
     return null;
-};
-
-const HighlightPieChartSegment = (shapeProps: any): JSX.Element => {
-    const { cx: cxProp, cy: cyProp, innerRadius, outerRadius, startAngle, endAngle, fill, color } = shapeProps;
-    const base = useTheme();
-    // `theme.vars.palette` resolves colors to the active scheme via `var(--mui-palette-*)`.
-    const theme = { ...base, palette: base.vars?.palette ?? base.palette };
-
-    return (
-        <Sector
-            cx={cxProp}
-            cy={cyProp}
-            innerRadius={innerRadius}
-            outerRadius={outerRadius}
-            startAngle={startAngle}
-            endAngle={endAngle}
-            fill={color || fill}
-            stroke={theme.palette.background.paper}
-            strokeWidth={2}
-            style={{ cursor: 'pointer' }}
-        />
-    );
 };
 
 export const PieChart: React.FC<PieChartProps> = (props) => {
@@ -238,27 +216,40 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
         return String(Math.round((item.value / total) * 100));
     };
 
-    const [activeIndex, setActiveIndex] = useState<number | null>(null);
-    const [hoveredLegendKey, setHoveredLegendKey] = useState<string | null>(null);
-    const onMouseOver = useCallback((_: any, index: number) => {
-        setActiveIndex(index);
-    }, []);
-    const onMouseLeave = useCallback(() => {
-        setActiveIndex(null);
-    }, []);
-    const onLegendHover = useCallback((name: string) => {
-        setHoveredLegendKey(name);
-    }, []);
-    const onLegendLeave = useCallback(() => {
-        setHoveredLegendKey(null);
-    }, []);
-
-    // Slice hover and legend hover drive the same highlight/dim state, keyed by slice name.
-    const activeSliceName =
-        hoveredLegendKey ?? (activeIndex !== null ? (enrichedData[activeIndex]?.name ?? null) : null);
-    const pieActiveIndex =
-        activeIndex ??
-        (hoveredLegendKey !== null ? enrichedData.findIndex((item) => item.name === hoveredLegendKey) : null);
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const setHoveredSlice = (index: number): void => {
+        rootRef.current?.setAttribute('data-hovered-slice', String(index));
+    };
+    const clearHoveredSlice = (): void => {
+        rootRef.current?.removeAttribute('data-hovered-slice');
+    };
+    const onLegendHover = (name: string): void => {
+        setHoveredSlice(enrichedData.findIndex((item) => item.name === name));
+    };
+    const hoverStyles = {
+        ...Object.fromEntries(
+            enrichedData.map((_, index) => [
+                `&[data-hovered-slice="${index}"] .recharts-sector[data-pie-slice]:not([data-pie-slice="${index}"])`,
+                { opacity: chartMotion.hover.pie.unselectedOpacity },
+            ])
+        ),
+        ...Object.fromEntries(
+            enrichedData.map((_, index) => [
+                `&[data-hovered-slice="${index}"] .recharts-sector[data-pie-slice="${index}"]`,
+                {
+                    opacity: 1,
+                    transform: 'scale(1.04)',
+                    transformOrigin: 'center',
+                },
+            ])
+        ),
+        ...Object.fromEntries(
+            legendData.map((_, index) => [
+                `&[data-hovered-slice="${index}"] [data-pie-legend-index]:not([data-pie-legend-index="${index}"])`,
+                { opacity: chartMotion.hover.legend.unselectedOpacity },
+            ])
+        ),
+    };
 
     if (!data || data.length === 0) {
         return (
@@ -289,7 +280,9 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
             }}
             className={cx(pieChartClasses.root, generatedClasses.root, 'pieChartContainer', className)}
             data-testid="pie-chart"
-            sx={sx}
+            ref={rootRef}
+            onMouseLeave={clearHoveredSlice}
+            sx={[hoverStyles, ...(Array.isArray(sx) ? sx : sx ? [sx] : [])]}
             {...OtherProps}
         >
             {showLegend && legendPosition === 'left' && (
@@ -305,9 +298,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     formatLegendLabel={getLegendLabel}
                     formatLegendValue={getLegendValue}
                     formatLegendPercentage={getLegendPercentage}
-                    hoveredLegendKey={activeSliceName}
                     onLegendHover={onLegendHover}
-                    onLegendLeave={onLegendLeave}
+                    onLegendLeave={clearHoveredSlice}
                 />
             )}
             <Box
@@ -329,16 +321,11 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                 <ResponsiveContainer width="100%" height="100%">
                     <RechartsPieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                         <Pie
-                            {...({
-                                activeIndex:
-                                    pieActiveIndex !== null && pieActiveIndex >= 0 ? pieActiveIndex : undefined,
-                            } as any)}
                             data={enrichedData}
                             startAngle={90}
                             endAngle={resolvedEndAngle}
-                            activeShape={HighlightPieChartSegment}
-                            onMouseOver={onMouseOver}
-                            onMouseLeave={onMouseLeave}
+                            onMouseOver={(_event: unknown, index: number) => setHoveredSlice(index)}
+                            onMouseLeave={clearHoveredSlice}
                             dataKey="value"
                             cx="50%"
                             cy="50%"
@@ -352,14 +339,10 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                             {enrichedData.map((sector, index) => (
                                 <Cell
                                     key={`${sector.name}-${index}`}
+                                    data-pie-slice={index}
                                     fill={sector.fill}
                                     stroke={theme.palette.background.paper}
                                     strokeWidth={2}
-                                    opacity={
-                                        activeSliceName !== null && sector.name !== activeSliceName
-                                            ? chartMotion.hover.pie.unselectedOpacity
-                                            : 1
-                                    }
                                 />
                             ))}
                         </Pie>
@@ -492,9 +475,8 @@ export const PieChart: React.FC<PieChartProps> = (props) => {
                     formatLegendLabel={getLegendLabel}
                     formatLegendValue={getLegendValue}
                     formatLegendPercentage={getLegendPercentage}
-                    hoveredLegendKey={activeSliceName}
                     onLegendHover={onLegendHover}
-                    onLegendLeave={onLegendLeave}
+                    onLegendLeave={clearHoveredSlice}
                 />
             )}
         </Box>

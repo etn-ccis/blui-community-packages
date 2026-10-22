@@ -200,46 +200,52 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
-            title: "Bar Column Heatmap",
-            path: "bar-column-heatmap/",
-            element: <ComponentPreviewPage title={"Bar Column Heatmap"} />,
-            children: [
+            title: "Heatmap",
+            path: "heatmap/",
+            pages: [
               {
-                title: "examples",
-                path: "examples",
-                element: <BarColumnHeatmapExamples />,
+                title: "Bar Column Heatmap",
+                path: "bar-column-heatmap/",
+                element: <ComponentPreviewPage title={"Bar Column Heatmap"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <BarColumnHeatmapExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <BarColumnHeatmapAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <BarColumnHeatmapPlayground />,
+                  },
+                ],
               },
               {
-                title: "API Docs",
-                path: "api-docs",
-                element: <BarColumnHeatmapAPIDocs />,
-              },
-              {
-                title: "playground",
-                path: "playground",
-                element: <BarColumnHeatmapPlayground />,
-              },
-            ],
-          },
-          {
-            title: "Calendar Heatmap",
-            path: "calendar-heatmap/",
-            element: <ComponentPreviewPage title={"Calendar Heatmap"} />,
-            children: [
-              {
-                title: "examples",
-                path: "examples",
-                element: <CalendarHeatmapExamples />,
-              },
-              {
-                title: "API Docs",
-                path: "api-docs",
-                element: <CalendarHeatmapAPIDocs />,
-              },
-              {
-                title: "playground",
-                path: "playground",
-                element: <CalendarHeatmapPlayground />,
+                title: "Calendar Heatmap",
+                path: "calendar-heatmap/",
+                element: <ComponentPreviewPage title={"Calendar Heatmap"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <CalendarHeatmapExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <CalendarHeatmapAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <CalendarHeatmapPlayground />,
+                  },
+                ],
               },
             ],
           },

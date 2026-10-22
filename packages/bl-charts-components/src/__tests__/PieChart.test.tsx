@@ -19,7 +19,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 
@@ -95,6 +95,54 @@ describe('PieChart — basic rendering', () => {
     it('renders without tooltip when tooltip=false', async () => {
         wrap(<PieChart data={data} tooltip={false} />);
         expect(await screen.findByTestId('pie-chart')).toBeInTheDocument();
+    });
+});
+
+describe('PieChart hover isolation', () => {
+    it.each(['pie', 'ring'] as const)('does not rerender the %s chart for slice hover', (variant) => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id={`pie-hover-${variant}`} onRender={onRender}>
+                <PieChart data={data} variant={variant} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('pie-chart');
+        const chartNode = screen.getByTestId('recharts-pie');
+        const slices = screen.getAllByTestId('recharts-cell');
+        const legendItem = screen.getByText('Electric Grid').closest('[data-pie-legend-index]')!;
+        onRender.mockClear();
+
+        fireEvent.mouseOver(chartNode);
+        expect(root).toHaveAttribute('data-hovered-slice', '1');
+        fireEvent.mouseLeave(chartNode);
+        expect(root).not.toHaveAttribute('data-hovered-slice');
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-slice', '0');
+        fireEvent.mouseLeave(legendItem);
+        expect(root).not.toHaveAttribute('data-hovered-slice');
+
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-cell')).toEqual(slices);
+        expect(container.querySelectorAll('[data-pie-legend-index]')).toHaveLength(data.length);
+    });
+
+    it.each(['left', 'right'] as const)('isolates legend hover with %s-side legend', (legendPosition) => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id={`pie-legend-${legendPosition}`} onRender={onRender}>
+                <PieChart data={data} legendPosition={legendPosition} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('pie-chart');
+        const legendItem = screen.getByText('Solar Panels').closest('[data-pie-legend-index]')!;
+        const originalSlice = container.querySelector('[data-pie-slice="2"]');
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-slice', '1');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-pie-slice="2"]')).toBe(originalSlice);
     });
 });
 
