@@ -12,7 +12,7 @@ import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 import {
   createTheme,
-  ThemeProvider,
+  Experimental_CssVarsProvider as CssVarsProvider,
   StyledEngineProvider,
   useColorScheme,
 } from "@mui/material/styles";
@@ -85,13 +85,13 @@ const ThemedApp = (): JSX.Element => {
   );
 
   return (
-    <ThemeProvider theme={theme}>
+    <CssVarsProvider theme={theme}>
       <ColorSchemeSync mode={siteTheme} />
       <CssBaseline />
       <MDXProvider components={componentsMap}>
         <App />
       </MDXProvider>
-    </ThemeProvider>
+    </CssVarsProvider>
   );
 };
 

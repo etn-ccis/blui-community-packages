@@ -54,7 +54,6 @@ import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/Char
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
   icon?: JSX.Element;
-  listItemTag?: string;
   pages?: RouteConfig[];
   children?: RouteConfig[];
   hidden?: boolean;
@@ -86,7 +85,6 @@ export const pageDefinitions: RouteConfig[] = [
     pages: [
       {
         title: "Brightlayer Charts",
-        listItemTag: "IN ALPHA TEST",
         path: "brightlayer-charts/",
         pages: [
           {

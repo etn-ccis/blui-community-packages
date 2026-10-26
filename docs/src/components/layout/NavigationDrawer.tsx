@@ -7,7 +7,6 @@ import {
   DrawerBody,
   DrawerHeader,
   DrawerNavGroup,
-  ListItemTag,
   NavItem,
 } from "@brightlayer-ui/react-components";
 import {
@@ -25,7 +24,6 @@ import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { closeDrawer, toggleDrawer } from "../../redux/appState";
 import backgroundImage from "../../assets/cubes_tile.png";
-import * as Colors from "@brightlayer-ui/colors";
 
 // const backgroundImage = '../assets/cubes_tile.png';
 // const backgroundImage = require('../assets/cubes_tile.png');
@@ -54,46 +52,14 @@ const convertNavItems = (
       !!item.pages &&
       activeItem !== itemID &&
       activeItem.startsWith(`${itemID}/`);
-    const titleContent = item.listItemTag ? (
-      <Stack
-        direction={"row"}
-        sx={{
-          alignItems: "center",
-          gap: 1,
-          minWidth: 0,
-        }}
-      >
-        <Typography component={"span"} sx={{ fontSize: "inherit" }}>
-          {item.title}
-        </Typography>
-        <ListItemTag
-          label={item.listItemTag}
-          backgroundColor={Colors.yellow[500]}
-          fontColor={Colors.black[500]}
-          sx={{
-            fontSize: "0.625rem",
-            fontWeight: 700,
-            letterSpacing: "1px",
-            lineHeight: "1rem",
-            height: "1rem",
-          }}
-        />
-      </Stack>
-    ) : undefined;
     convertedItems.push({
       title: item.title,
       icon: depth === 0 ? item.icon : undefined,
       itemID,
       // hidePadding: depth > 0 ? false : true,
-      InfoListItemProps:
-        isActiveParent || titleContent
-          ? {
-              ...(isActiveParent
-                ? { sx: { "& .MuiListItemText-primary": { fontWeight: 600 } } }
-                : {}),
-              ...(titleContent ? { title: titleContent } : {}),
-            }
-          : undefined,
+      InfoListItemProps: isActiveParent
+        ? { sx: { "& .MuiListItemText-primary": { fontWeight: 600 } } }
+        : undefined,
       onClick: item.element
         ? (): void => {
             handleNavigate(fullURL);
