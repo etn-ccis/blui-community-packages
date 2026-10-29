@@ -20,7 +20,8 @@ const inputConfig: InputConfig = [
     id: "tooltipValueLabel",
     type: "string",
     typeLabel: "string",
-    description: "Required when tooltip is enabled; not needed when tooltip is disabled",
+    description:
+      "Required when tooltip is enabled; not needed when tooltip is disabled",
     required: false,
     initialValue: "Power",
     defaultValue: "Value",
@@ -439,7 +440,12 @@ const CalendarHeatmapPreview: PreviewComponent = ({ data }) => {
               ? emptyStateDescription
               : "Choose another year or connect a data source.",
         }}
-        {...(removeEmptyProps(rest) as Partial<Omit<CalendarHeatmapChartProps, "data" | "year" | "ref" | "tooltip" | "tooltipValueLabel">>)}
+        {...(removeEmptyProps(rest) as Partial<
+          Omit<
+            CalendarHeatmapChartProps,
+            "data" | "year" | "ref" | "tooltip" | "tooltipValueLabel"
+          >
+        >)}
       />
     </Box>
   );

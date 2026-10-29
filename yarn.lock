@@ -2111,7 +2111,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@blui-community/bl-charts-components@2.0.0-alpha.0, @blui-community/bl-charts-components@workspace:packages/bl-charts-components":
+"@blui-community/bl-charts-components@npm:2.0.0-alpha.0":
+  version: 2.0.0-alpha.0
+  resolution: "@blui-community/bl-charts-components@npm:2.0.0-alpha.0"
+  dependencies:
+    "@brightlayer-ui/colors": 3.2.0-alpha.4
+    lodash: ^4.18.1
+    moment: ^2.30.1
+  peerDependencies:
+    "@brightlayer-ui/react-components": ^8.0.4
+    "@mui/icons-material": ^9.1.0
+    "@mui/material": ^9.1.0
+    react: ^19.0.0
+    react-dom: ^19.0.0
+    recharts: ^3.8.1
+  checksum: 06ef534c3b2bfb873a7b45ce45eee3eea0d7716aca5486c00e617bdc229d9f827b5d03bd8516ff2ff366f3341dd95725b28aa2a048dfc600dd3fdd97562dc0cd
+  languageName: node
+  linkType: hard
+
+"@blui-community/bl-charts-components@workspace:packages/bl-charts-components":
   version: 0.0.0-use.local
   resolution: "@blui-community/bl-charts-components@workspace:packages/bl-charts-components"
   dependencies:
@@ -15049,7 +15067,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:4.18.1, lodash@npm:^4.17.15, lodash@npm:^4.17.21":
+"lodash@npm:4.18.1, lodash@npm:^4.17.15, lodash@npm:^4.17.21, lodash@npm:^4.18.1":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: bb5f5b49aad29614e709af02b64c56b0f8b78c6a81434a3c1ae527d2f0f78ca08f9d9fb22aa825a053876c9d2166e9c01f31c356014b5e2bdc0556c057433102

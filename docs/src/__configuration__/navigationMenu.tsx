@@ -51,13 +51,16 @@ import ChartUnderlayExamples from "../componentDocs/DataGranularity/markdown/Cha
 import { ChartUnderlayPlayground } from "../componentDocs/DataGranularity/playground/ChartUnderlayPlayground";
 import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/ChartUnderlayAPIDocs.mdx";
 
+import InstallationGuide from "../componentDocs/InstallationGuide.mdx";
+
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
   icon?: JSX.Element;
-  listItemTag?: string;
   pages?: RouteConfig[];
   children?: RouteConfig[];
   hidden?: boolean;
+  /** Rendered at the route's own path instead of redirecting to the first sub-page. */
+  indexElement?: JSX.Element;
 };
 
 export const pageDefinitions: RouteConfig[] = [
@@ -86,8 +89,14 @@ export const pageDefinitions: RouteConfig[] = [
     pages: [
       {
         title: "Brightlayer Charts",
-        listItemTag: "IN ALPHA TEST",
         path: "brightlayer-charts/",
+        element: <Outlet />,
+        indexElement: (
+          <MarkdownPage
+            title={"Installation Guide"}
+            markdown={InstallationGuide}
+          />
+        ),
         pages: [
           {
             title: "Bar Charts",
