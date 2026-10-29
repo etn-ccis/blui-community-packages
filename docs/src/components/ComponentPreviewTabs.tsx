@@ -76,7 +76,7 @@ export const ComponentPreviewTabs = (): JSX.Element => {
 
   const theme = useTheme();
   const handleChange = (
-    event: React.SyntheticEvent,
+    _event: React.SyntheticEvent,
     newValue: number,
   ): void => {
     navigate(
