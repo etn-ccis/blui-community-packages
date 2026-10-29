@@ -1,6 +1,5 @@
-import Box from '@mui/material/Box';
+import Box from "@mui/material/Box";
 import * as Colors from "@brightlayer-ui/colors";
-
 
 <Box sx={(theme) => ({
     minWidth: 0,
@@ -30,7 +29,7 @@ import * as Colors from "@brightlayer-ui/colors";
 
 ## Prerequisites
 
-Your application should be a React 19 project using Material UI v9. If you are starting a new project, we recommend using the [Brightlayer UI CLI](https://brightlayer-ui.github.io/development/cli) to scaffold an application that is already configured with the Brightlayer UI themes.
+Your application should be a React 19 project using Material UI v9. If you are starting a new project, we recommend using the [Brightlayer UI CLI](https://brightlayer-ui.github.io/development/frameworks-web/react) to scaffold an application that is already configured with the Brightlayer UI themes.
 
 ## Install the Package
 
@@ -67,51 +66,54 @@ yarn add @brightlayer-ui/react-components @mui/material @mui/icons-material @emo
 
 `@emotion/react` and `@emotion/styled` are required by Material UI.
 
-
 ## Using the Components
 
 Import the components you need directly from the package:
 
 ```tsx
-import { BarChart, LineChart, PieChart } from '@blui-community/bl-charts-components';
+import {
+  BarChart,
+  LineChart,
+  PieChart,
+} from "@blui-community/bl-charts-components";
 ```
 
 Each chart takes a `data` array, where every object represents one data point:
 
 ```tsx
-import React from 'react';
-import { BarChart } from '@blui-community/bl-charts-components';
+import React from "react";
+import { BarChart } from "@blui-community/bl-charts-components";
 
 const data = [
-    { name: 'Mon', Battery: 120 },
-    { name: 'Tue', Battery: 98 },
-    { name: 'Wed', Battery: 140 },
+  { name: "Mon", Battery: 120 },
+  { name: "Tue", Battery: 98 },
+  { name: "Wed", Battery: 140 },
 ];
 
 export const EnergyChart = (): JSX.Element => (
-    <BarChart
-        data={data}
-        xAxisKey="name"
-        yAxisUnit="W"
-        size="large"
-        bars={[{ dataKey: 'Battery' }]}
-        tooltip
-    />
+  <BarChart
+    data={data}
+    xAxisKey="name"
+    yAxisUnit="W"
+    size="large"
+    bars={[{ dataKey: "Battery" }]}
+    tooltip
+  />
 );
 ```
 
 ## Available Components
 
-| Category         | Components                                     |
-| ---------------- | ---------------------------------------------- |
-| Bar Charts       | `BarChart`                                     |
-| Line Charts      | `LineChart`                                    |
-| Pie Charts       | `PieChart`                                     |
-| Gauge Charts     | `GaugeChart`                                   |
-| Sankey Diagrams  | `SankeyDiagram`                                |
+| Category         | Components                                      |
+| ---------------- | ----------------------------------------------- |
+| Bar Charts       | `BarChart`                                      |
+| Line Charts      | `LineChart`                                     |
+| Pie Charts       | `PieChart`                                      |
+| Gauge Charts     | `GaugeChart`                                    |
+| Sankey Diagrams  | `SankeyDiagram`                                 |
 | Heatmaps         | `BarColumnHeatmapChart`, `CalendarHeatmapChart` |
-| Combo Charts     | `LineBarComposedChart`                         |
-| Data Granularity | `TimeSelector`, `ChartUnderlay`                |
+| Combo Charts     | `LineBarComposedChart`                          |
+| Data Granularity | `TimeSelector`, `ChartUnderlay`                 |
 
 Refer to the **Examples**, **API Docs** and **Playground** tabs of each component in the navigation menu for detailed usage and the full list of props.
 
