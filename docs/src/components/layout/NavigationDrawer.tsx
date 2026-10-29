@@ -35,7 +35,7 @@ const convertNavItems = (
   navData: RouteConfig[],
   parentUrl: string,
   depth: number,
-  handleNavigate: (u: string) => void,
+  handleNavigate: (u: string, appendTab: boolean) => void,
   dispatch: unknown,
   activeItem: string,
 ): NavItem[] => {
@@ -61,8 +61,16 @@ const convertNavItems = (
         ? { sx: { "& .MuiListItemText-primary": { fontWeight: 600 } } }
         : undefined,
       onClick: item.element
-        ? (): void => {
-            handleNavigate(fullURL);
+        ? (e: React.MouseEvent<HTMLElement>): void => {
+            // DrawerNavItem stops toggling its children once an onClick is
+            // provided and has no controlled `expanded` prop, so trigger its
+            // own expand icon to keep expand/collapse on row click.
+            if (item.pages) {
+              e.currentTarget
+                .querySelector<HTMLElement>(".BluiDrawerNavItem-expandIcon")
+                ?.click();
+            }
+            handleNavigate(fullURL, !!item.children);
             dispatch(closeDrawer());
           }
         : undefined,
@@ -145,14 +153,13 @@ export const NavigationDrawer: React.FC = () => {
     .replace(/\/$/, "");
 
   const handleNavigate = useCallback(
-    (id: string): void => {
+    (id: string, appendTab: boolean): void => {
       const tabName =
         location.pathname
           .split("/")
           .find((segment) => tabs.includes(segment)) || "";
-      navigate(
-        `${id}${id.includes("/charts") || !id.includes("/packages/") ? "" : tabName || ""}`,
-      );
+      // Only component preview pages (routes with tab children) keep the current tab.
+      navigate(`${id}${appendTab ? tabName : ""}`);
       dispatch(toggleDrawer());
     },
     [location.pathname, dispatch, navigate],

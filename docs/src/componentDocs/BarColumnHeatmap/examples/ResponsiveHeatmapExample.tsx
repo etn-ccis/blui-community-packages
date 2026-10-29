@@ -11,7 +11,7 @@ import { barColumnHeatmapData } from "../data";
 const codeSnippet = `<GlobalStyles
     styles={{
         ".compact-heatmap": { maxWidth: 760, margin: "0 auto" },
-\    }}
+    }}
 />
 <BarColumnHeatmapChart
     data={barColumnHeatmapData}

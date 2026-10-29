@@ -11,12 +11,15 @@ const buildRoutes = (routes: RouteConfig[]): JSX.Element[] =>
     return (
       <Route key={route.path} path={route.path} element={route.element}>
         {buildRoutes(subPages)}
+        {route.indexElement && <Route index element={route.indexElement} />}
         {subPages.length > 0 && (
           <>
-            <Route
-              path={""}
-              element={<Navigate replace to={subPages[0].path || ""} />}
-            />
+            {!route.indexElement && (
+              <Route
+                path={""}
+                element={<Navigate replace to={subPages[0].path || ""} />}
+              />
+            )}
             <Route
               path={"*"}
               element={<Navigate replace to={subPages[0].path || ""} />}
