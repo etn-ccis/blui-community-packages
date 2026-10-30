@@ -3,7 +3,7 @@
  *
  * Coverage:
  *  1. Basic rendering    — component mounts, renders the chart and one <Line> per series
- *  2. Empty / missing data — renders the "No data available" empty state
+ *  2. Empty / missing data — renders the "No Data Available" empty state
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className, don't crash
  *  4. Legend types       — none / standard / interactive render the right legend
  *  5. Interactive legend — unchecking a series hides its line
@@ -62,6 +62,42 @@ const twoLines: LineChartProps = {
     ],
 };
 
+describe('LineChart hover isolation', () => {
+    it('updates legend and active-dot hover without committing the chart', () => {
+        const onRender = jest.fn();
+        wrap(
+            <React.Profiler id="line-hover" onRender={onRender}>
+                <LineChart {...twoLines} legendType="standard" tooltipType="none" />
+            </React.Profiler>
+        );
+        const legend = screen.getByText('Cost').closest('[data-line-legend-index]')!;
+        const root = legend.closest('[class*="BluiLineChart-root"]')!;
+        const originalLine = screen.getAllByTestId('recharts-line')[0];
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legend);
+        expect(root).toHaveAttribute('data-hovered-line', '1');
+        fireEvent.mouseLeave(legend);
+        expect(root).not.toHaveAttribute('data-hovered-line');
+        fireEvent.mouseOver(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(root).toHaveAttribute('data-hovered-line', '0');
+        fireEvent.mouseLeave(root);
+        expect(root).not.toHaveAttribute('data-hovered-line');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-line')[0]).toBe(originalLine);
+    });
+
+    it('updates the single-series tooltip without replacing the line', () => {
+        wrap(<LineChart {...twoLines} tooltipType="single" />);
+        const originalLine = screen.getAllByTestId('recharts-line')[0];
+        fireEvent.mouseOver(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(screen.getByTestId('recharts-tooltip')).toHaveTextContent('Usage');
+        expect(screen.getAllByTestId('recharts-line')[0]).toBe(originalLine);
+        fireEvent.mouseLeave(screen.getAllByTestId('recharts-active-dot')[0]);
+        expect(screen.getByTestId('recharts-tooltip')).not.toHaveTextContent('Usage');
+    });
+});
+
 // ---------------------------------------------------------------------------
 // 1. Basic rendering
 // ---------------------------------------------------------------------------
@@ -94,15 +130,15 @@ describe('LineChart — basic rendering', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineChart — empty state', () => {
-    it('renders "No data available" when data is an empty array', () => {
+    it('renders "No Data Available" when data is an empty array', () => {
         wrap(<LineChart {...singleLine} data={[]} />);
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
         expect(screen.queryByTestId('recharts-line-chart')).not.toBeInTheDocument();
     });
 
-    it('renders "No data available" when data is undefined', () => {
+    it('renders "No Data Available" when data is undefined', () => {
         wrap(<LineChart {...singleLine} data={undefined as unknown as typeof data} />);
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 });
 

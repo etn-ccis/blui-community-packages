@@ -1,6 +1,8 @@
 import { SxProps, Theme } from '@mui/material';
 import { BarChartClasses } from './BarChartClasses';
 import type { ChartUnderlayProps } from '../../components/ChartUnderlay/ChartUnderlay';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 /**
  * Base type for bar chart data items.
@@ -58,7 +60,7 @@ export type CustomRefLabelProps = {
 
 export type MultiPointTooltipWithHeadingProps = {
     active: boolean;
-    payload: any[];
+    payload: TooltipPayloadItem[];
     xAxisKey: string;
     yAxisUnit: string;
     /** When true, displays the unit before the value in tooltip channel values. */
@@ -142,6 +144,8 @@ export type CheckboxLegendProps = {
 
 export type CircleLegendProps = {
     payload: Array<{ dataKey: string; color: string; value: string }>;
+    hoveredBarKey?: string | null;
+    hoveredLegendKey?: string | null;
 };
 
 /**
@@ -157,7 +161,7 @@ export type TooltipPayloadItem = {
     /** The fill/stroke color for this bar */
     color: string;
     /** The full data object for this point */
-    payload: Record<string, unknown>;
+    payload: BarChartDataItem;
 };
 
 /**
@@ -253,23 +257,9 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     /** Width of each bar in pixels (default: 24) */
     barSize?: number;
     /** X-axis reference lines (LineChart-compatible API). */
-    xReferenceLines?: Array<{
-        /** Value where the X-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    xReferenceLines?: ChartReferenceLine[];
     /** Y-axis reference lines (LineChart-compatible API). */
-    yReferenceLines?: Array<{
-        /** Value where the Y-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    yReferenceLines?: ChartReferenceLine[];
     /** MUI sx prop for custom styling of the root element */
     sx?: SxProps<Theme>;
     /** CSS class name for the root element */
@@ -280,12 +270,9 @@ export type BarChartProps<T extends BarChartDataItem = BarChartDataItem> = {
     style?: React.CSSProperties;
     /** Accessible label for screen readers (used with role="img") */
     ariaLabel?: string;
-    /**
-     * Custom content to display when data array is empty.
-     * If not provided, renders a placeholder box with "No data available" text
-     * that preserves the chart dimensions based on size/chartHeight/chartWidth props.
-     */
-    emptyStateContent?: React.ReactNode;
+
+    // Empty state message to display when there is no data
+    emptyStateProps?: EmptyStateProps;
 };
 
 export type ThresholdBarShapeProps = {
@@ -303,4 +290,16 @@ export type ThresholdBarShapeProps = {
     isHorizontal?: boolean;
     /** Gap size between stacked bar segments */
     strokeWidth?: number;
+    /** Delay in ms before this individual bar starts its entry animation */
+    animationDelay?: number;
+    /** Duration in ms of this individual bar's entry animation */
+    animationDuration?: number;
+    /** CSS easing function used for this individual bar's entry animation */
+    animationEasing?: string;
+    /** When false, the bar renders in its final state without replaying the entry animation */
+    animate?: boolean;
+    /** Called once this bar's entry animation finishes */
+    onAnimationComplete?: () => void;
+    /** Opacity applied to this individual bar (used to dim non-hovered bars) */
+    opacity?: number;
 };

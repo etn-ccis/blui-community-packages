@@ -1,6 +1,8 @@
-import { AxisInterval } from 'recharts/types/util/types';
-import { LineChartClasses } from './LineChartClasses';
+import { AxisInterval, CartesianViewBoxRequired } from 'recharts/types/util/types';
+import { LineChartClasses, LineChartClassKey } from './LineChartClasses';
 import { ChartUnderlayProps } from '../../components';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 type CommonLineChartProps = {
     // Dataset for the chart
@@ -58,13 +60,16 @@ type CommonLineChartProps = {
     tooltipType?: 'single' | 'multiple' | 'none';
 
     // xReferenceLines for lines, reference lines and labels
-    xReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+    xReferenceLines?: ChartReferenceLine[];
 
     // yReferenceLines for lines, reference lines and labels
-    yReferenceLines?: Array<{ value: string | number; label?: string; style?: 'text' | 'chip' }>;
+    yReferenceLines?: ChartReferenceLine[];
 
     // Override or extend styles applied to the component
     classes?: LineChartClasses;
+
+    // Empty state message to display when there is no data
+    emptyStateProps?: EmptyStateProps;
 };
 
 type StandardLine = {
@@ -116,18 +121,25 @@ export type LineChartYChannelValueLabelProps = {
 export type LineChartCustomRefLabelProps = {
     refLineStyle: string;
     pos?: string;
-    viewBox?: any;
+    viewBox?: CartesianViewBoxRequired;
     yRefLabelText?: string;
     xRefLabelText?: string;
     width?: string;
     isOutside?: boolean;
     size?: string;
     surfaceColor?: string;
+    generatedClasses: Record<LineChartClassKey, string>;
 };
 
 export type LineChartMultiPointTooltipWithHeadingProps = {
     active?: boolean;
-    payload?: any[];
+    payload?: Array<{
+        dataKey: string;
+        name?: string;
+        value: string | number;
+        color?: string;
+        payload: Record<string, string | number | undefined>;
+    }>;
     xAxisKey: string;
     yAxisUnit: string;
     yAxisUnitPrefix?: boolean;
@@ -142,41 +154,9 @@ export type LineChartCheckboxLegendProps = {
     handleLegendChange?: (index: number) => void;
 };
 
-export type LineChartCustomLegendProps = {
-    payload: Array<{ dataKey: string; color: string; value: string }>;
-};
-
 export type FindMinAndMaxYAxisValuesProps = {
     array: any[];
     lines: Array<StandardLine | PredictiveLine>;
     isPredictive?: boolean;
     yAxisKey?: string;
-};
-
-export type MultiPointTooltipWithHeadingEpochProps = {
-    active?: boolean;
-    payload?: any[];
-    label?: string | number;
-    xAxisKey: string;
-    yAxisKey: string;
-    yAxisUnit: string;
-    data?: any[];
-    lines?: Array<{
-        dataKey: string;
-        dataKey1: string;
-        dataKey2: string;
-        dataLabel1: string;
-        dataLabel2: string;
-        stroke?: string;
-    }>;
-    disable?: string[];
-};
-
-export type SinglePointTooltipWithHeadingProps = {
-    active?: boolean;
-    payload?: any[];
-    xAxisKey: string;
-    yAxisUnit: string;
-    yAxisUnitPrefix?: boolean;
-    lines: Array<{ dataKey?: string; name?: string; stroke?: string }>;
 };

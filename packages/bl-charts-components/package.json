@@ -1,6 +1,6 @@
 {
     "name": "@blui-community/bl-charts-components",
-    "version": "2.0.0-alpha.0",
+    "version": "2.0.0",
     "type": "module",
     "description": "A collection of custom charting components from Brightlayer Charts",
     "main": "dist/index.js",
@@ -18,16 +18,16 @@
     },
     "prettier": "@brightlayer-ui/prettier-config",
     "dependencies": {
-        "@brightlayer-ui/colors": "3.2.0-alpha.4",
-        "lodash": "^4.18.1",
-        "moment": "^2.30.1"
+        "@brightlayer-ui/colors": "3.2.0-alpha.4"
     },
     "peerDependencies": {
         "@brightlayer-ui/react-components": "^8.0.4",
         "@mui/icons-material": "^9.1.0",
         "@mui/material": "^9.1.0",
+        "echarts": "^6.1.0",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
+        "react-echarts-library": "^1.4.0",
         "recharts": "^3.8.1"
     },
     "devDependencies": {
@@ -46,6 +46,7 @@
         "@types/react": "19.2.17",
         "@typescript-eslint/eslint-plugin": "^8.61.0",
         "@typescript-eslint/parser": "^8.61.0",
+        "echarts": "^6.1.0",
         "eslint": "^9.13.0",
         "eslint-plugin-jest-dom": "^5.5.0",
         "eslint-plugin-testing-library": "^7.16.2",
@@ -53,6 +54,7 @@
         "jest-environment-jsdom": "^30.4.1",
         "prettier": "^3.8.4",
         "react": "19.2.7",
+        "react-echarts-library": "^1.4.0",
         "recharts": "^3.8.1",
         "ts-jest": "^29.4.11",
         "typescript": "^6.0.3"

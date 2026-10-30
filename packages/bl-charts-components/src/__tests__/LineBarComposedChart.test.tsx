@@ -3,7 +3,7 @@
  *
  * Coverage:
  *  1. Basic rendering    — component mounts, renders bars and lines
- *  2. Empty / missing data — chart still renders (no empty state like BarChart)
+ *  2. Empty / missing data — renders the empty state
  *  3. Sizes              — small / medium / large apply the `${size}Axis` className
  *  4. Legend types       — none / standard / interactive render properly
  *  5. Interactive legend — unchecking a series hides its bar/line
@@ -125,9 +125,29 @@ describe('LineBarComposedChart — basic rendering', () => {
 // ---------------------------------------------------------------------------
 
 describe('LineBarComposedChart — empty data', () => {
-    it('renders with empty data array (chart still mounts)', () => {
+    it('renders the default empty state when data array is empty', () => {
         wrap(<LineBarComposedChart {...barAndLine} data={[]} />);
-        expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
+        expect(screen.getByText('There is no data to display for this chart.')).toBeInTheDocument();
+        expect(screen.queryByTestId('recharts-composed-chart')).not.toBeInTheDocument();
+    });
+
+    it('renders custom empty state content when provided', () => {
+        wrap(
+            <LineBarComposedChart
+                {...barAndLine}
+                data={[]}
+                emptyStateProps={{
+                    icon: <span data-testid="custom-empty-state-icon" />,
+                    title: 'Nothing to chart',
+                    description: 'Try a different time range.',
+                }}
+            />
+        );
+        expect(screen.getByText('Nothing to chart')).toBeInTheDocument();
+        expect(screen.getByText('Try a different time range.')).toBeInTheDocument();
+        expect(screen.getByTestId('custom-empty-state-icon')).toBeInTheDocument();
     });
 });
 
@@ -160,6 +180,70 @@ describe('LineBarComposedChart — legend types', () => {
         expect(screen.getByText('usage')).toBeInTheDocument();
         expect(screen.getByText('cost')).toBeInTheDocument();
         expect(screen.getByText('temperature')).toBeInTheDocument();
+    });
+
+    it('updates series hover attributes without rerendering bars or lines', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="composed-legend-hover" onRender={onRender}>
+                <LineBarComposedChart {...twoBarsOneLine} legendType="standard" />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('line-bar-chart');
+        const bars = screen.getAllByTestId('recharts-bar');
+        const line = screen.getByTestId('recharts-line');
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(screen.getByText('usage'));
+        expect(root).toHaveAttribute('data-hovered-series', '0');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-bar')).toEqual(bars);
+        expect(screen.getByTestId('recharts-line')).toBe(line);
+
+        fireEvent.mouseLeave(screen.getByText('usage'));
+        expect(root).not.toHaveAttribute('data-hovered-series');
+        expect(onRender).not.toHaveBeenCalled();
+
+        fireEvent.mouseEnter(screen.getByText('temperature'));
+        expect(root).toHaveAttribute('data-hovered-series', '2');
+        expect(onRender).not.toHaveBeenCalled();
+        fireEvent.mouseLeave(screen.getByText('temperature'));
+        expect(root).not.toHaveAttribute('data-hovered-series');
+
+        fireEvent.mouseMove(screen.getByTestId('recharts-composed-chart'));
+        expect(root).toHaveAttribute('data-tooltip-active', 'true');
+        expect(root).toHaveAttribute('data-active-category', '1');
+        expect(onRender).not.toHaveBeenCalled();
+        fireEvent.mouseLeave(screen.getByTestId('recharts-composed-chart'));
+        expect(root).not.toHaveAttribute('data-active-category');
+        expect(root).not.toHaveAttribute('data-tooltip-active');
+
+        const lineGroup = container.querySelector('.line-series-2');
+        expect(lineGroup).toBe(line);
+    });
+
+    it('isolates bar and active-dot hover from composed chart renders', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="composed-shape-hover" onRender={onRender}>
+                <LineBarComposedChart {...barAndLine} tooltip />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('line-bar-chart');
+        const firstBar = screen.getAllByTestId('recharts-bar')[0];
+        const activeDot = screen.getByTestId('recharts-active-dot');
+        const animatedBar = container.querySelector('[data-composed-category="1"] > g');
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(firstBar);
+        expect(root).toHaveAttribute('data-active-category', '0');
+        fireEvent.mouseLeave(firstBar);
+        fireEvent.mouseEnter(activeDot);
+        expect(root).toHaveAttribute('data-tooltip-active', 'true');
+        fireEvent.mouseLeave(activeDot);
+
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-composed-category="1"] > g')).toBe(animatedBar);
     });
 
     it('legendType=interactive renders a checkbox per series', () => {
@@ -288,7 +372,16 @@ describe('LineBarComposedChart — underlay', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
@@ -437,6 +530,17 @@ describe('LineBarComposedChart — bar and line styling', () => {
         expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-stroke', '#f0ad4e');
     });
 
+    it('animates bars and lines using the chart motion tokens', () => {
+        wrap(<LineBarComposedChart {...barAndLine} />);
+
+        expect(screen.getByTestId('recharts-bar').querySelector('[style*="blui-line-bar-grow-vertical"]')).toBeTruthy();
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute('data-animation-duration', '1000');
+        expect(screen.getByTestId('recharts-line')).toHaveAttribute(
+            'data-animation-easing',
+            'cubic-bezier(0.4, 0, 0.2, 1)'
+        );
+    });
+
     it('applies barGap prop', () => {
         wrap(<LineBarComposedChart {...twoBarsOneLine} barGap={8} />);
         expect(screen.getByTestId('recharts-composed-chart')).toBeInTheDocument();
@@ -460,7 +564,7 @@ describe('LineBarComposedChart — reference line styles', () => {
 
     it('renders chip style reference line', () => {
         wrap(<LineBarComposedChart {...barAndLine} yReferenceLines={[{ value: 50, label: 'Limit', style: 'chip' }]} />);
-        expect(screen.getByText('Limit')).toBeInTheDocument();
+        expect(screen.getByText('LIMIT')).toBeInTheDocument();
     });
 });
 
@@ -543,10 +647,11 @@ describe('LineBarComposedChart — underlay with icons', () => {
                 underlay={
                     <ChartUnderlay
                         orientation="horizontal"
-                        thresholds={[30, 60]}
-                        lowerIcon={<LowerIcon />}
-                        middleIcon={<MiddleIcon />}
-                        upperIcon={<UpperIcon />}
+                        thresholds={[
+                            { value: 30, color: '#39B6201A', icon: <LowerIcon />, iconColor: '#39B620' },
+                            { value: 60, color: '#F0CB2F1A', icon: <MiddleIcon />, iconColor: '#F0CB2F' },
+                            { value: 90, color: '#CA3C3D1A', icon: <UpperIcon />, iconColor: '#CA3C3D' },
+                        ]}
                     />
                 }
             />
@@ -771,7 +876,7 @@ describe('LineBarComposedChart — reference line chip style', () => {
                 xReferenceLines={[{ value: 'Feb', label: 'Target', style: 'chip' }]}
             />
         );
-        expect(screen.getByText('Target')).toBeInTheDocument();
+        expect(screen.getByText('TARGET')).toBeInTheDocument();
     });
 });
 
@@ -999,7 +1104,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
                 yReferenceLines={[{ value: 50, label: 'Y Label', style: 'text' }]}
             />
         );
-        expect(screen.getByText('X Label')).toBeInTheDocument();
+        expect(screen.getByText('X LABEL')).toBeInTheDocument();
         expect(screen.getByText('Y Label')).toBeInTheDocument();
     });
 
@@ -1012,7 +1117,7 @@ describe('LineBarComposedChart — reference line style combinations', () => {
             />
         );
         expect(screen.getByText('March')).toBeInTheDocument();
-        expect(screen.getByText('75 units')).toBeInTheDocument();
+        expect(screen.getByText('75 UNITS')).toBeInTheDocument();
     });
 });
 
@@ -1288,10 +1393,18 @@ describe('LineBarComposedChart — underlay vertical orientation', () => {
         wrap(
             <LineBarComposedChart
                 {...barAndLine}
-                underlay={<ChartUnderlay orientation="vertical" thresholds={['Feb', 'Apr']} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="vertical"
+                        thresholds={[
+                            { value: 'Feb', color: 'rgba(85, 144, 239, 0.10)' },
+                            { value: 'Apr', color: 'rgba(242, 183, 65, 0.10)' },
+                        ]}
+                    />
+                }
             />
         );
-        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
+        expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(2);
     });
 });
 

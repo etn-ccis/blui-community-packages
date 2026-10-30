@@ -8,8 +8,9 @@ export const PieChartVerticalLegendPercentageExample = (): JSX.Element => (
     <PieChart
       data={data}
       size="large"
-      legendValuesPosition="vertical"
-      showVerticalLegendPercentage
+      legendValueOrientation="vertical"
+      showLegendValue
+      showLegendPercentage
     />
   </ExampleShowcase>
 );

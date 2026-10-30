@@ -1,8 +1,5 @@
 import { ExampleShowcase } from "../../../shared";
-import {
-  dataVisLightPalette,
-  LineBarComposedChart,
-} from "@blui-community/bl-charts-components";
+import { LineBarComposedChart } from "@blui-community/bl-charts-components";
 
 const data = [
   { name: "Jan", Legend1: 400, Legend2: 300, Legend3: 200 },
@@ -34,7 +31,6 @@ export const StackedLineBarComposedChartExample = (): JSX.Element => (
       tooltip={true}
       legendType="standard"
       size="large"
-      yAxisUnit="W"
     />
   </ExampleShowcase>
 );

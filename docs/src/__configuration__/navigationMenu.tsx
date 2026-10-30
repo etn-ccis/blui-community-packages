@@ -41,14 +41,26 @@ import { TimeSelectorPlaygroundComponent } from "../componentDocs/DataGranularit
 import SankeyDiagramExamples from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramExamples.mdx";
 import SankeyDiagramAPIDocs from "../componentDocs/SankeyDiagram/markdown/SankeyDiagramAPIDocs.mdx";
 import { SankeyDiagramPlaygroundComponent } from "../componentDocs/SankeyDiagram/playground";
+import BarColumnHeatmapExamples from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapExamples.mdx";
+import BarColumnHeatmapAPIDocs from "../componentDocs/BarColumnHeatmap/markdown/BarColumnHeatmapAPIDocs.mdx";
+import { BarColumnHeatmapPlayground } from "../componentDocs/BarColumnHeatmap/playground";
+import CalendarHeatmapExamples from "../componentDocs/CalendarHeatmap/markdown/CalendarHeatmapExamples.mdx";
+import CalendarHeatmapAPIDocs from "../componentDocs/CalendarHeatmap/markdown/CalendarHeatmapAPIDocs.mdx";
+import { CalendarHeatmapPlayground } from "../componentDocs/CalendarHeatmap/playground";
+import ChartUnderlayExamples from "../componentDocs/DataGranularity/markdown/ChartUnderlayExamples.mdx";
+import { ChartUnderlayPlayground } from "../componentDocs/DataGranularity/playground/ChartUnderlayPlayground";
+import ChartUnderlayAPIDocs from "../componentDocs/DataGranularity/markdown/ChartUnderlayAPIDocs.mdx";
+
+import InstallationGuide from "../componentDocs/InstallationGuide.mdx";
 
 export type RouteConfig = Omit<RouteProps, "children"> & {
   title: string;
   icon?: JSX.Element;
-  listItemTag?: string;
   pages?: RouteConfig[];
   children?: RouteConfig[];
   hidden?: boolean;
+  /** Rendered at the route's own path instead of redirecting to the first sub-page. */
+  indexElement?: JSX.Element;
 };
 
 export const pageDefinitions: RouteConfig[] = [
@@ -77,8 +89,14 @@ export const pageDefinitions: RouteConfig[] = [
     pages: [
       {
         title: "Brightlayer Charts",
-        listItemTag: "IN ALPHA TEST",
         path: "brightlayer-charts/",
+        element: <Outlet />,
+        indexElement: (
+          <MarkdownPage
+            title={"Installation Guide"}
+            markdown={InstallationGuide}
+          />
+        ),
         pages: [
           {
             title: "Bar Charts",
@@ -124,7 +142,6 @@ export const pageDefinitions: RouteConfig[] = [
               },
             ],
           },
-
           {
             title: "Pie Charts",
             path: "pie-charts/",
@@ -192,6 +209,56 @@ export const pageDefinitions: RouteConfig[] = [
             ],
           },
           {
+            title: "Heatmap",
+            path: "heatmap/",
+            pages: [
+              {
+                title: "Bar Column Heatmap",
+                path: "bar-column-heatmap/",
+                element: <ComponentPreviewPage title={"Bar Column Heatmap"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <BarColumnHeatmapExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <BarColumnHeatmapAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <BarColumnHeatmapPlayground />,
+                  },
+                ],
+              },
+              {
+                title: "Calendar Heatmap",
+                path: "calendar-heatmap/",
+                element: <ComponentPreviewPage title={"Calendar Heatmap"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <CalendarHeatmapExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <CalendarHeatmapAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <CalendarHeatmapPlayground />,
+                  },
+                ],
+              },
+            ],
+          },
+          {
             title: "Combo Charts",
             path: "combo-charts/",
             element: <ComponentPreviewPage title={"Combo Charts"} />,
@@ -242,6 +309,28 @@ export const pageDefinitions: RouteConfig[] = [
                         element: <TimeSelectorPlaygroundComponent />,
                       },
                     ],
+                  },
+                ],
+              },
+              {
+                title: "Chart Underlay",
+                path: "chartunderlay/",
+                element: <ComponentPreviewPage title={"Chart Underlay"} />,
+                children: [
+                  {
+                    title: "examples",
+                    path: "examples",
+                    element: <ChartUnderlayExamples />,
+                  },
+                  {
+                    title: "API Docs",
+                    path: "api-docs",
+                    element: <ChartUnderlayAPIDocs />,
+                  },
+                  {
+                    title: "playground",
+                    path: "playground",
+                    element: <ChartUnderlayPlayground />,
                   },
                 ],
               },

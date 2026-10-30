@@ -1,5 +1,10 @@
 import Box from "@mui/material/Box";
 import {
+  CheckCircle,
+  NotificationImportant,
+  Warning,
+} from "@mui/icons-material";
+import {
   InputConfig,
   PreviewComponent,
   CodeSnippetFunction,
@@ -10,6 +15,94 @@ import {
 import { removeEmptyProps } from "../../../utils";
 import { predictiveData } from "../../data/Linedata";
 import { ChartUnderlay, LineChart } from "@blui-community/bl-charts-components";
+
+type UnderlayIconName = "default" | "check" | "warning" | "critical";
+
+const underlayIcons = {
+  default: undefined,
+  check: <CheckCircle fontSize="small" />,
+  warning: <Warning fontSize="small" />,
+  critical: <NotificationImportant fontSize="small" />,
+} satisfies Record<UnderlayIconName, JSX.Element | undefined>;
+
+const underlayIconComponentNames: Record<
+  Exclude<UnderlayIconName, "default">,
+  string
+> = {
+  check: "CheckCircle",
+  warning: "Warning",
+  critical: "NotificationImportant",
+};
+
+const resolveLineXAxisInterval = (
+  value: unknown,
+):
+  | number
+  | "preserveStart"
+  | "preserveEnd"
+  | "preserveStartEnd"
+  | "equidistantPreserveStart"
+  | undefined => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+
+  const normalized = String(value).trim();
+  if (
+    normalized === "preserveStart" ||
+    normalized === "preserveEnd" ||
+    normalized === "preserveStartEnd" ||
+    normalized === "equidistantPreserveStart"
+  ) {
+    return normalized;
+  }
+
+  const parsed = Number(normalized);
+  return Number.isNaN(parsed) ? undefined : parsed;
+};
+
+const resolveLineDomainValue = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? undefined : parsed;
+};
+
+const getUnderlayThresholds = (
+  orientation: "horizontal" | "vertical",
+  thresholdValues: unknown[],
+  thresholdColors: unknown[],
+  thresholdIcons: unknown[],
+  thresholdIconColors: unknown[],
+): Array<{
+  value: number | string;
+  color?: string;
+  icon?: JSX.Element;
+  iconColor?: string;
+}> =>
+  thresholdValues.flatMap((thresholdValue, index) => {
+    if (
+      thresholdValue === undefined ||
+      thresholdValue === null ||
+      thresholdValue === ""
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        value:
+          orientation === "horizontal"
+            ? Number(thresholdValue)
+            : String(thresholdValue),
+        color: (thresholdColors[index] as string) || undefined,
+        icon: underlayIcons[thresholdIcons[index] as UnderlayIconName],
+        iconColor: (thresholdIconColors[index] as string) || undefined,
+      },
+    ];
+  });
 
 const monthlyData = [
   { name: "Jan", "Legend 1": 115, "Legend 2": 150, "Legend 3": 30 },
@@ -105,6 +198,16 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
+    id: "yAxisUnitPrefix",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Render the Y-axis unit before the value",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
+  },
+  {
     id: "useMinMaxDomain",
     type: "boolean",
     typeLabel: "boolean",
@@ -112,6 +215,52 @@ const inputConfig: InputConfig = [
       "Whether to use the minimum and maximum values of the dataset for the Y-axis domain",
     required: false,
     defaultValue: false,
+    category: "Optional Props",
+  },
+  {
+    id: "lineWidth",
+    type: "number",
+    typeLabel: "number",
+    description: "Line stroke width in pixels",
+    required: false,
+    minValue: 1,
+    maxValue: 8,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "gridLineCount",
+    type: "number",
+    typeLabel: "number",
+    description: "Number of horizontal grid lines to render",
+    required: false,
+    minValue: 2,
+    maxValue: 10,
+    valueStep: 1,
+    category: "Optional Props",
+  },
+  {
+    id: "xAxisInterval",
+    type: "string",
+    typeLabel: `number | 'preserveStart' | 'preserveEnd' | 'preserveStartEnd' | 'equidistantPreserveStart'`,
+    description: "X-axis tick interval strategy",
+    required: false,
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisDomainMin",
+    type: "string",
+    typeLabel: "number",
+    description: "Lower Y-axis domain bound",
+    required: false,
+    category: "Optional Props",
+  },
+  {
+    id: "yAxisDomainMax",
+    type: "string",
+    typeLabel: "number",
+    description: "Upper Y-axis domain bound",
+    required: false,
     category: "Optional Props",
   },
   {
@@ -195,7 +344,7 @@ const inputConfig: InputConfig = [
   },
   {
     id: "thresholdColor",
-    type: "string",
+    type: "color",
     typeLabel: "string",
     description: "The line color applied above the threshold value",
     required: false,
@@ -215,19 +364,127 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "underlayThresholdOne",
+    id: "underlayThresholdOneValue",
     type: "string",
-    typeLabel: "string or number",
-    description: "The first boundary value for the underlay bands",
+    typeLabel: "number | string",
+    description: "The value of the first underlay threshold object",
     required: false,
     defaultValue: "",
     category: "Optional Props",
   },
   {
-    id: "underlayThresholdTwo",
+    id: "underlayThresholdOneColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The color of the first underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdOneIcon",
+    type: "select",
+    typeLabel: "JSX.Element",
+    description: "The icon of the first underlay threshold object",
+    required: false,
+    initialValue: "default",
+    options: [
+      { label: "Default", value: "default" },
+      { label: "Check", value: "check" },
+      { label: "Warning", value: "warning" },
+      { label: "Critical", value: "critical" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdOneIconColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The icon color of the first underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdTwoValue",
     type: "string",
-    typeLabel: "string or number",
-    description: "The second boundary value for the underlay bands",
+    typeLabel: "number | string",
+    description: "The value of the second underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdTwoColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The color of the second underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdTwoIcon",
+    type: "select",
+    typeLabel: "JSX.Element",
+    description: "The icon of the second underlay threshold object",
+    required: false,
+    initialValue: "default",
+    options: [
+      { label: "Default", value: "default" },
+      { label: "Check", value: "check" },
+      { label: "Warning", value: "warning" },
+      { label: "Critical", value: "critical" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdTwoIconColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The icon color of the second underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdThreeValue",
+    type: "string",
+    typeLabel: "number | string",
+    description: "The value of the third underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdThreeColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The color of the third underlay threshold object",
+    required: false,
+    defaultValue: "",
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdThreeIcon",
+    type: "select",
+    typeLabel: "JSX.Element",
+    description: "The icon of the third underlay threshold object",
+    required: false,
+    initialValue: "default",
+    options: [
+      { label: "Default", value: "default" },
+      { label: "Check", value: "check" },
+      { label: "Warning", value: "warning" },
+      { label: "Critical", value: "critical" },
+    ],
+    category: "Optional Props",
+  },
+  {
+    id: "underlayThresholdThreeIconColor",
+    type: "color",
+    typeLabel: "string",
+    description: "The icon color of the third underlay threshold object",
     required: false,
     defaultValue: "",
     category: "Optional Props",
@@ -241,6 +498,12 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     size,
     lineType,
     tooltipType,
+    yAxisUnitPrefix,
+    lineWidth,
+    gridLineCount,
+    xAxisInterval,
+    yAxisDomainMin,
+    yAxisDomainMax,
     yRefLineValue,
     yRefLabelText,
     yRefLineStyle,
@@ -250,8 +513,18 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
     thresholdValue,
     thresholdColor,
     underlayOrientation,
-    underlayThresholdOne,
-    underlayThresholdTwo,
+    underlayThresholdOneValue,
+    underlayThresholdOneColor,
+    underlayThresholdOneIcon,
+    underlayThresholdOneIconColor,
+    underlayThresholdTwoValue,
+    underlayThresholdTwoColor,
+    underlayThresholdTwoIcon,
+    underlayThresholdTwoIconColor,
+    underlayThresholdThreeValue,
+    underlayThresholdThreeColor,
+    underlayThresholdThreeIcon,
+    underlayThresholdThreeIconColor,
     ...rest
   } = data;
 
@@ -340,26 +613,52 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
         ]
       : undefined;
 
-  // Build the underlay element from the flat playground controls. Horizontal bands use
-  // numeric boundaries while vertical bands use categorical/time-string boundaries.
+  const resolvedYAxisDomainMin = resolveLineDomainValue(yAxisDomainMin);
+  const resolvedYAxisDomainMax = resolveLineDomainValue(yAxisDomainMax);
+  const yAxisDomain: [number, number] | undefined =
+    resolvedYAxisDomainMin !== undefined && resolvedYAxisDomainMax !== undefined
+      ? [resolvedYAxisDomainMin, resolvedYAxisDomainMax]
+      : undefined;
+
+  const underlayThresholds = underlayOrientation
+    ? getUnderlayThresholds(
+        underlayOrientation as "horizontal" | "vertical",
+        [
+          underlayThresholdOneValue,
+          underlayThresholdTwoValue,
+          underlayThresholdThreeValue,
+        ],
+        [
+          underlayThresholdOneColor,
+          underlayThresholdTwoColor,
+          underlayThresholdThreeColor,
+        ],
+        [
+          underlayThresholdOneIcon,
+          underlayThresholdTwoIcon,
+          underlayThresholdThreeIcon,
+        ],
+        [
+          underlayThresholdOneIconColor,
+          underlayThresholdTwoIconColor,
+          underlayThresholdThreeIconColor,
+        ],
+      )
+    : [];
+
+  // Build the underlay element from the flat playground controls. A single threshold
+  // object is valid and renders the zone up to its boundary.
   const underlay =
-    underlayOrientation &&
-    underlayThresholdOne !== "" &&
-    underlayThresholdOne !== undefined &&
-    underlayThresholdTwo !== "" &&
-    underlayThresholdTwo !== undefined ? (
+    underlayOrientation && underlayThresholds.length > 0 ? (
       <ChartUnderlay
         orientation={underlayOrientation as "horizontal" | "vertical"}
-        thresholds={
-          underlayOrientation === "horizontal"
-            ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-            : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-        }
+        thresholds={underlayThresholds}
       />
     ) : undefined;
 
   const sharedProps = {
     yAxisUnit: "kW",
+    yAxisUnitPrefix: yAxisUnitPrefix as boolean,
     legendType: legendType as "none" | "standard" | "interactive",
     tooltipType: tooltipType as "none" | "single" | "multiple",
     size: size as "small" | "medium" | "large",
@@ -369,6 +668,18 @@ const LineChartPreview: PreviewComponent = ({ data }) => {
       | "step"
       | "stepBefore"
       | "stepAfter",
+    lineWidth:
+      lineWidth !== undefined && lineWidth !== null && lineWidth !== ""
+        ? Number(lineWidth)
+        : undefined,
+    gridLineCount:
+      gridLineCount !== undefined &&
+      gridLineCount !== null &&
+      gridLineCount !== ""
+        ? Number(gridLineCount)
+        : undefined,
+    xAxisInterval: resolveLineXAxisInterval(xAxisInterval),
+    yAxisDomain,
     yReferenceLines,
     xReferenceLines,
     thresholds,
@@ -416,9 +727,22 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     "xRefLineStyle",
     "thresholdValue",
     "thresholdColor",
+    "xAxisInterval",
+    "yAxisDomainMin",
+    "yAxisDomainMax",
     "underlayOrientation",
-    "underlayThresholdOne",
-    "underlayThresholdTwo",
+    "underlayThresholdOneValue",
+    "underlayThresholdOneColor",
+    "underlayThresholdOneIcon",
+    "underlayThresholdOneIconColor",
+    "underlayThresholdTwoValue",
+    "underlayThresholdTwoColor",
+    "underlayThresholdTwoIcon",
+    "underlayThresholdTwoIconColor",
+    "underlayThresholdThreeValue",
+    "underlayThresholdThreeColor",
+    "underlayThresholdThreeIcon",
+    "underlayThresholdThreeIconColor",
   ];
 
   const autoProps = getPropsToString(getPropsMapping(data, inputConfig), {
@@ -450,30 +774,101 @@ const generateSnippet: CodeSnippetFunction = (data) => {
     Number(data.thresholdValue) !== 0
       ? `\n    thresholds={[\n        { ifAbove: ${Number(
           data.thresholdValue,
-        )}, color: "${data.thresholdColor ?? ""}" },\n    ]}`
+        )}${
+          data.thresholdColor ? `, color: "${data.thresholdColor}"` : ""
+        } },\n    ]}`
       : "";
 
+  const resolvedXAxisInterval = resolveLineXAxisInterval(data.xAxisInterval);
+  const xAxisIntervalSnippet =
+    resolvedXAxisInterval !== undefined
+      ? `\n    xAxisInterval={${
+          typeof resolvedXAxisInterval === "number"
+            ? resolvedXAxisInterval
+            : `"${resolvedXAxisInterval}"`
+        }}`
+      : "";
+
+  const resolvedSnippetYAxisDomainMin = resolveLineDomainValue(
+    data.yAxisDomainMin,
+  );
+  const resolvedSnippetYAxisDomainMax = resolveLineDomainValue(
+    data.yAxisDomainMax,
+  );
+  const yAxisDomainSnippet =
+    resolvedSnippetYAxisDomainMin !== undefined &&
+    resolvedSnippetYAxisDomainMax !== undefined
+      ? `\n    yAxisDomain={[${resolvedSnippetYAxisDomainMin}, ${resolvedSnippetYAxisDomainMax}]}`
+      : "";
+
+  const underlaySnippetThresholds = data.underlayOrientation
+    ? [
+        {
+          value: data.underlayThresholdOneValue,
+          color: data.underlayThresholdOneColor,
+          icon: data.underlayThresholdOneIcon,
+          iconColor: data.underlayThresholdOneIconColor,
+        },
+        {
+          value: data.underlayThresholdTwoValue,
+          color: data.underlayThresholdTwoColor,
+          icon: data.underlayThresholdTwoIcon,
+          iconColor: data.underlayThresholdTwoIconColor,
+        },
+        {
+          value: data.underlayThresholdThreeValue,
+          color: data.underlayThresholdThreeColor,
+          icon: data.underlayThresholdThreeIcon,
+          iconColor: data.underlayThresholdThreeIconColor,
+        },
+      ].flatMap((threshold) => {
+        if (
+          threshold.value === undefined ||
+          threshold.value === null ||
+          threshold.value === ""
+        ) {
+          return [];
+        }
+
+        return [
+          {
+            ...threshold,
+            value:
+              data.underlayOrientation === "horizontal"
+                ? Number(threshold.value)
+                : String(threshold.value),
+          },
+        ];
+      })
+    : [];
   const underlaySnippet =
-    data.underlayOrientation &&
-    data.underlayThresholdOne !== "" &&
-    data.underlayThresholdOne !== undefined &&
-    data.underlayThresholdTwo !== "" &&
-    data.underlayThresholdTwo !== undefined
+    data.underlayOrientation && underlaySnippetThresholds.length > 0
       ? `\n    underlay={\n        <ChartUnderlay orientation="${
           data.underlayOrientation
-        }" thresholds={${
-          data.underlayOrientation === "horizontal"
-            ? `[${Number(data.underlayThresholdOne)}, ${Number(
-                data.underlayThresholdTwo,
-              )}]`
-            : `["${data.underlayThresholdOne}", "${data.underlayThresholdTwo}"]`
-        }} />\n    }`
+        }" thresholds={[${underlaySnippetThresholds
+          .map(
+            ({ value, color, icon, iconColor }) =>
+              `{ value: ${typeof value === "number" ? value : `"${value}"`}${
+                color ? `, color: "${color}"` : ""
+              }${
+                icon && icon !== "default"
+                  ? `, icon: <${
+                      underlayIconComponentNames[
+                        icon as Exclude<UnderlayIconName, "default">
+                      ]
+                    } />`
+                  : ""
+              }${iconColor ? `, iconColor: "${iconColor}"` : ""} }`,
+          )
+          .join(", ")}]}/>\n    }`
       : "";
 
   const manualProps = [
     thresholdsSnippet,
     yReferenceLinesSnippet,
     xReferenceLinesSnippet,
+    xAxisIntervalSnippet,
+    yAxisDomainSnippet,
     underlaySnippet,
   ].join("");
 

@@ -1,5 +1,9 @@
-import React from "react";
 import Box from "@mui/material/Box";
+import {
+  CheckCircle,
+  NotificationImportant,
+  Warning,
+} from "@mui/icons-material";
 import {
   InputConfig,
   PreviewComponent,
@@ -9,11 +13,60 @@ import {
   Playground,
 } from "@brightlayer-ui/react-doc-components";
 import { removeEmptyProps } from "../../../utils";
-import { data as chartData } from "../../data/data";
-import {
-  BarChart,
-  BarChartUnderlay,
-} from "@blui-community/bl-charts-components";
+import { data as chartData } from "../../data/data.js";
+import { BarChart, ChartUnderlay } from "@blui-community/bl-charts-components";
+
+type UnderlayIconName = "default" | "check" | "warning" | "critical";
+
+const underlayIcons = {
+  default: undefined,
+  check: <CheckCircle fontSize="small" />,
+  warning: <Warning fontSize="small" />,
+  critical: <NotificationImportant fontSize="small" />,
+} satisfies Record<UnderlayIconName, JSX.Element | undefined>;
+
+const underlayIconComponentNames: Record<
+  Exclude<UnderlayIconName, "default">,
+  string
+> = {
+  check: "CheckCircle",
+  warning: "Warning",
+  critical: "NotificationImportant",
+};
+
+type BarChartPlaygroundData = {
+  tooltip?: boolean;
+  size?: "small" | "medium" | "large";
+  yReferenceLineLabel?: string;
+  xReferenceLineLabel?: string;
+  xReferenceLineValue?: string | number;
+  yReferenceLineValue?: string | number;
+  yReferenceLineStyle?: "text" | "chip";
+  xReferenceLineStyle?: "text" | "chip";
+  yAxisUnitPrefix?: boolean;
+  orientation?: "vertical" | "horizontal";
+  legendType?: "standard" | "interactive" | "none";
+  thresholdValue?: string | number;
+  thresholdColor?: string;
+  underlayOrientation?: "horizontal" | "vertical";
+  underlayThresholdOneValue?: string | number;
+  underlayThresholdOneColor?: string;
+  underlayThresholdOneIcon?: UnderlayIconName;
+  underlayThresholdOneIconColor?: string;
+  underlayThresholdTwoValue?: string | number;
+  underlayThresholdTwoColor?: string;
+  underlayThresholdTwoIcon?: UnderlayIconName;
+  underlayThresholdTwoIconColor?: string;
+  underlayThresholdThreeValue?: string | number;
+  underlayThresholdThreeColor?: string;
+  underlayThresholdThreeIcon?: UnderlayIconName;
+  underlayThresholdThreeIconColor?: string;
+  barGap?: number;
+  barSize?: number;
+  gridLineCount?: number;
+  showEmptyState?: boolean;
+  [key: string]: unknown;
+};
 
 const inputConfig: InputConfig = [
   {
@@ -158,11 +211,11 @@ const inputConfig: InputConfig = [
     category: "Optional Props",
   },
   {
-    id: "threshold",
+    id: "thresholdValue",
     type: "number",
     typeLabel: "number",
     description:
-      "Threshold value used to generate a thresholds entry for bar coloring",
+      "Value used for thresholds[0].ifAbove in the generated thresholds array",
     required: false,
     minValue: 0,
     maxValue: 10000,
@@ -173,12 +226,23 @@ const inputConfig: InputConfig = [
   {
     id: "thresholdColor",
     label: "thresholdColor",
-    type: "string",
+    type: "color",
     typeLabel: "string",
-    description: "Color used for the generated thresholds entry",
+    description:
+      "Color used for thresholds[0].color in the generated thresholds array",
     required: false,
     category: "Other Configuration",
     initialValue: "#CA3C3D",
+  },
+  {
+    id: "useSvgText",
+    type: "boolean",
+    initialValue: false,
+    typeLabel: "boolean",
+    description: "Use native SVG text instead of foreignObject labels",
+    required: false,
+    defaultValue: false,
+    category: "Optional Props",
   },
   {
     id: "underlayOrientation",
@@ -194,22 +258,47 @@ const inputConfig: InputConfig = [
     defaultValue: "horizontal",
     category: "Other Configuration",
   },
-  {
-    id: "underlayThresholdOne",
-    type: "string",
-    typeLabel: "number | string",
-    description: "First underlay threshold boundary",
-    required: false,
-    category: "Other Configuration",
-  },
-  {
-    id: "underlayThresholdTwo",
-    type: "string",
-    typeLabel: "number | string",
-    description: "Second underlay threshold boundary",
-    required: false,
-    category: "Other Configuration",
-  },
+  ...(["One", "Two", "Three"] as const).flatMap((position) => [
+    {
+      id: `underlayThreshold${position}Value`,
+      type: "string" as const,
+      typeLabel: "number | string",
+      description: `The value of the ${position.toLowerCase()} underlay threshold object`,
+      required: false,
+      category: "Other Configuration",
+    },
+    {
+      id: `underlayThreshold${position}Color`,
+      type: "color" as const,
+      typeLabel: "string",
+      description: `The color of the ${position.toLowerCase()} underlay threshold object`,
+      required: false,
+      category: "Other Configuration",
+    },
+    {
+      id: `underlayThreshold${position}Icon`,
+      type: "select" as const,
+      typeLabel: "JSX.Element",
+      description: `The icon of the ${position.toLowerCase()} underlay threshold object`,
+      required: false,
+      initialValue: "default",
+      options: [
+        { label: "Default", value: "default" },
+        { label: "Check", value: "check" },
+        { label: "Warning", value: "warning" },
+        { label: "Critical", value: "critical" },
+      ],
+      category: "Other Configuration",
+    },
+    {
+      id: `underlayThreshold${position}IconColor`,
+      type: "color" as const,
+      typeLabel: "string",
+      description: `The icon color of the ${position.toLowerCase()} underlay threshold object`,
+      required: false,
+      category: "Other Configuration",
+    },
+  ]),
   {
     id: "barGap",
     type: "number",
@@ -263,7 +352,7 @@ const inputConfig: InputConfig = [
 ];
 
 const BarChartPreview: PreviewComponent = ({ data }) => {
-  const typedData = data as Record<string, any>;
+  const typedData = data as BarChartPlaygroundData;
   const {
     tooltip,
     size,
@@ -276,11 +365,21 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
     yAxisUnitPrefix,
     orientation,
     legendType,
-    threshold,
+    thresholdValue,
     thresholdColor,
     underlayOrientation,
-    underlayThresholdOne,
-    underlayThresholdTwo,
+    underlayThresholdOneValue,
+    underlayThresholdOneColor,
+    underlayThresholdOneIcon,
+    underlayThresholdOneIconColor,
+    underlayThresholdTwoValue,
+    underlayThresholdTwoColor,
+    underlayThresholdTwoIcon,
+    underlayThresholdTwoIconColor,
+    underlayThresholdThreeValue,
+    underlayThresholdThreeColor,
+    underlayThresholdThreeIcon,
+    underlayThresholdThreeIconColor,
     barGap,
     barSize,
     gridLineCount,
@@ -339,44 +438,63 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
           : 320
       : undefined;
 
-  const underlay =
-    (underlayOrientation === "horizontal" ||
-      underlayOrientation === "vertical") &&
-    underlayThresholdOne !== "" &&
-    underlayThresholdOne !== undefined &&
-    underlayThresholdTwo !== "" &&
-    underlayThresholdTwo !== undefined
-      ? (() => {
-          const resolvedOrientation =
-            orientation === "horizontal" || orientation === "vertical"
-              ? orientation
-              : "vertical";
-          const resolvedUnderlayOrientation =
-            underlayOrientation === "horizontal" ||
-            underlayOrientation === "vertical"
-              ? underlayOrientation
-              : "horizontal";
-
-          const thresholds =
-            resolvedOrientation === "horizontal"
-              ? resolvedUnderlayOrientation === "vertical"
-                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-                : [String(underlayThresholdOne), String(underlayThresholdTwo)]
-              : resolvedUnderlayOrientation === "horizontal"
-                ? [Number(underlayThresholdOne), Number(underlayThresholdTwo)]
-                : [String(underlayThresholdOne), String(underlayThresholdTwo)];
-
-          return React.createElement(
-            BarChartUnderlay as React.ComponentType<any>,
-            {
-              orientation: resolvedUnderlayOrientation as
-                | "horizontal"
-                | "vertical",
-              thresholds,
-            },
-          );
-        })()
+  const resolvedOrientation =
+    orientation === "horizontal" || orientation === "vertical"
+      ? orientation
+      : "vertical";
+  const resolvedUnderlayOrientation =
+    underlayOrientation === "horizontal" || underlayOrientation === "vertical"
+      ? underlayOrientation
       : undefined;
+  const underlayThresholds = resolvedUnderlayOrientation
+    ? [
+        {
+          value: underlayThresholdOneValue,
+          color: underlayThresholdOneColor,
+          icon: underlayThresholdOneIcon,
+          iconColor: underlayThresholdOneIconColor,
+        },
+        {
+          value: underlayThresholdTwoValue,
+          color: underlayThresholdTwoColor,
+          icon: underlayThresholdTwoIcon,
+          iconColor: underlayThresholdTwoIconColor,
+        },
+        {
+          value: underlayThresholdThreeValue,
+          color: underlayThresholdThreeColor,
+          icon: underlayThresholdThreeIcon,
+          iconColor: underlayThresholdThreeIconColor,
+        },
+      ].flatMap((threshold) => {
+        if (
+          threshold.value === undefined ||
+          threshold.value === null ||
+          threshold.value === ""
+        ) {
+          return [];
+        }
+
+        return [
+          {
+            value:
+              resolvedOrientation === resolvedUnderlayOrientation
+                ? String(threshold.value)
+                : Number(threshold.value),
+            color: threshold.color || undefined,
+            icon: underlayIcons[threshold.icon || "default"],
+            iconColor: threshold.iconColor || undefined,
+          },
+        ];
+      })
+    : [];
+  const underlay =
+    resolvedUnderlayOrientation && underlayThresholds.length > 0 ? (
+      <ChartUnderlay
+        orientation={resolvedUnderlayOrientation}
+        thresholds={underlayThresholds}
+      />
+    ) : undefined;
 
   return (
     <Box sx={{ alignItems: "center", ml: 4, mt: 4 }}>
@@ -394,11 +512,16 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
         legendType={legendType}
         chartHeight={horizontalChartHeight}
         thresholds={
-          threshold !== undefined && threshold !== null && threshold !== ""
+          thresholdValue !== undefined &&
+          thresholdValue !== null &&
+          thresholdValue !== ""
             ? [
                 {
-                  ifAbove: Number(threshold),
-                  color: thresholdColor || undefined,
+                  ifAbove: Number(thresholdValue),
+                  color:
+                    typeof thresholdColor === "string"
+                      ? thresholdColor
+                      : undefined,
                 },
               ]
             : undefined
@@ -413,8 +536,73 @@ const BarChartPreview: PreviewComponent = ({ data }) => {
   );
 };
 
-const generateSnippet: CodeSnippetFunction = (data) =>
-  `<BarChart 
+const generateSnippet: CodeSnippetFunction = (data) => {
+  const resolvedOrientation =
+    data.orientation === "horizontal" || data.orientation === "vertical"
+      ? data.orientation
+      : "vertical";
+  const resolvedUnderlayOrientation =
+    data.underlayOrientation === "horizontal" ||
+    data.underlayOrientation === "vertical"
+      ? data.underlayOrientation
+      : undefined;
+  const underlayThresholds = resolvedUnderlayOrientation
+    ? [
+        {
+          value: data.underlayThresholdOneValue,
+          color: data.underlayThresholdOneColor,
+          icon: data.underlayThresholdOneIcon,
+          iconColor: data.underlayThresholdOneIconColor,
+        },
+        {
+          value: data.underlayThresholdTwoValue,
+          color: data.underlayThresholdTwoColor,
+          icon: data.underlayThresholdTwoIcon,
+          iconColor: data.underlayThresholdTwoIconColor,
+        },
+        {
+          value: data.underlayThresholdThreeValue,
+          color: data.underlayThresholdThreeColor,
+          icon: data.underlayThresholdThreeIcon,
+          iconColor: data.underlayThresholdThreeIconColor,
+        },
+      ].filter(
+        (threshold) =>
+          threshold.value !== undefined &&
+          threshold.value !== null &&
+          threshold.value !== "",
+      )
+    : [];
+  const underlaySnippet =
+    resolvedUnderlayOrientation && underlayThresholds.length > 0
+      ? `underlay={<ChartUnderlay orientation="${
+          resolvedUnderlayOrientation
+        }" thresholds={[${underlayThresholds
+          .map((threshold) => {
+            const value =
+              resolvedOrientation === resolvedUnderlayOrientation
+                ? `"${String(threshold.value)}"`
+                : Number(threshold.value);
+            const icon = threshold.icon as UnderlayIconName | undefined;
+
+            return `{ value: ${value}${
+              threshold.color ? `, color: "${threshold.color}"` : ""
+            }${
+              icon && icon !== "default"
+                ? `, icon: <${
+                    underlayIconComponentNames[
+                      icon as Exclude<UnderlayIconName, "default">
+                    ]
+                  } />`
+                : ""
+            }${
+              threshold.iconColor ? `, iconColor: "${threshold.iconColor}"` : ""
+            } }`;
+          })
+          .join(", ")}]}/>`
+      : "";
+
+  return `<BarChart 
     bars={[{ dataKey: "Battery" }, { dataKey: "EV Charger" }]}
     data={[
     {
@@ -479,34 +667,7 @@ const generateSnippet: CodeSnippetFunction = (data) =>
           }, style: "${data.xReferenceLineStyle || "text"}" }]}`
         : ""
     }
-    ${
-      (data.underlayOrientation === "horizontal" ||
-        data.underlayOrientation === "vertical") &&
-      data.underlayThresholdOne !== "" &&
-      data.underlayThresholdOne !== undefined &&
-      data.underlayThresholdTwo !== "" &&
-      data.underlayThresholdTwo !== undefined
-        ? `underlay={<BarChartUnderlay orientation="${
-            data.underlayOrientation
-          }" thresholds={[${
-            data.orientation === "horizontal"
-              ? data.underlayOrientation === "vertical"
-                ? `${Number(data.underlayThresholdOne)}, ${Number(
-                    data.underlayThresholdTwo,
-                  )}`
-                : `"${String(data.underlayThresholdOne)}", "${String(
-                    data.underlayThresholdTwo,
-                  )}"`
-              : data.underlayOrientation === "horizontal"
-                ? `${Number(data.underlayThresholdOne)}, ${Number(
-                    data.underlayThresholdTwo,
-                  )}`
-                : `"${String(data.underlayThresholdOne)}", "${String(
-                    data.underlayThresholdTwo,
-                  )}"`
-          }]} />}`
-        : ""
-    }
+    ${underlaySnippet}
     ${
       data.yReferenceLineValue !== undefined &&
       data.yReferenceLineValue !== null &&
@@ -519,10 +680,10 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         : ""
     }
     ${
-      data.threshold !== undefined &&
-      data.threshold !== null &&
-      data.threshold !== ""
-        ? `thresholds={[{ ifAbove: ${Number(data.threshold)}, color: ${
+      data.thresholdValue !== undefined &&
+      data.thresholdValue !== null &&
+      data.thresholdValue !== ""
+        ? `thresholds={[{ ifAbove: ${Number(data.thresholdValue)}, color: ${
             data.thresholdColor ? `"${data.thresholdColor}"` : "undefined"
           } }]}`
         : ""
@@ -537,16 +698,27 @@ const generateSnippet: CodeSnippetFunction = (data) =>
         "yReferenceLineLabel",
         "xReferenceLineStyle",
         "yReferenceLineStyle",
-        "threshold",
+        "thresholdValue",
         "thresholdColor",
         "underlayOrientation",
-        "underlayThresholdOne",
-        "underlayThresholdTwo",
+        "underlayThresholdOneValue",
+        "underlayThresholdOneColor",
+        "underlayThresholdOneIcon",
+        "underlayThresholdOneIconColor",
+        "underlayThresholdTwoValue",
+        "underlayThresholdTwoColor",
+        "underlayThresholdTwoIcon",
+        "underlayThresholdTwoIconColor",
+        "underlayThresholdThreeValue",
+        "underlayThresholdThreeColor",
+        "underlayThresholdThreeIcon",
+        "underlayThresholdThreeIconColor",
       ],
     })}
 />`
     .replace(/^\s*$(?:\r\n?|\n)/gm, "")
     .replace(/(?:^|)( {4}|\t)/gm, "    ");
+};
 
 export const BarChartPlaygroundComponent = (): JSX.Element => (
   <Box

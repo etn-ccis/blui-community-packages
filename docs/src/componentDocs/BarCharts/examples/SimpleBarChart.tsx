@@ -5,12 +5,12 @@ import { SimpleBarChartExample } from "./SimpleBarChartExample";
 import SimpleBarChartDescription from "./SimpleBarChartDescription.mdx";
 
 const codeSnippet = `<BarChart
-    data={data}
-    xAxisKey="name"
-    yAxisUnit="W"
-    size="large"
-    bars={[{ dataKey: "Battery" }]}
-    tooltip
+  data={data}
+  xAxisKey="name"
+  yAxisUnit="W"
+  size="large"
+  bars={[{ dataKey: "Battery" }]}
+  tooltip
 />`;
 
 export const SimpleBarChart = (): JSX.Element => (

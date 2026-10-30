@@ -5,7 +5,7 @@
  *  1. Basic rendering      — component mounts without crashing
  *  2. Variants             — pie vs ring, ring center label logic
  *  3. Legend visibility    — left / right / none
- *  4. legendValuesPosition — horizontal / vertical, showVerticalLegendPercentage
+ *  4. legendValueOrientation + showLegendValue/showLegendPercentage
  *  5. Legend item display  — names, values, percentages shown correctly
  *  6. maxSlices            — cap + clamp negatives to 0
  *  7. maxLegendItems       — cap legend independently of slices, clamp negatives
@@ -19,7 +19,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 
@@ -44,6 +44,11 @@ const data = [
 ];
 
 const singleItem = [{ name: 'Only One', value: 100, unit: 'W' }];
+const manyItems = Array.from({ length: 13 }, (_, i) => ({
+    name: `Source ${i + 1}`,
+    value: 1000 - i * 10,
+    unit: 'kWh',
+}));
 
 // ---------------------------------------------------------------------------
 // 1. Basic rendering
@@ -62,7 +67,7 @@ describe('PieChart — basic rendering', () => {
                 size="large"
                 legendPosition="right"
                 variant="pie"
-                legendValuesPosition="horizontal"
+                legendValueOrientation="horizontal"
                 tooltip={true}
             />
         );
@@ -76,8 +81,8 @@ describe('PieChart — basic rendering', () => {
                 size="large"
                 legendPosition="right"
                 variant="ring"
-                legendValuesPosition="vertical"
-                showVerticalLegendPercentage={true}
+                legendValueOrientation="vertical"
+                showLegendPercentage={true}
                 tooltip={false}
                 centralValue="Custom"
                 centralUnit="kWh"
@@ -93,6 +98,54 @@ describe('PieChart — basic rendering', () => {
     });
 });
 
+describe('PieChart hover isolation', () => {
+    it.each(['pie', 'ring'] as const)('does not rerender the %s chart for slice hover', (variant) => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id={`pie-hover-${variant}`} onRender={onRender}>
+                <PieChart data={data} variant={variant} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('pie-chart');
+        const chartNode = screen.getByTestId('recharts-pie');
+        const slices = screen.getAllByTestId('recharts-cell');
+        const legendItem = screen.getByText('Electric Grid').closest('[data-pie-legend-index]')!;
+        onRender.mockClear();
+
+        fireEvent.mouseOver(chartNode);
+        expect(root).toHaveAttribute('data-hovered-slice', '1');
+        fireEvent.mouseLeave(chartNode);
+        expect(root).not.toHaveAttribute('data-hovered-slice');
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-slice', '0');
+        fireEvent.mouseLeave(legendItem);
+        expect(root).not.toHaveAttribute('data-hovered-slice');
+
+        expect(onRender).not.toHaveBeenCalled();
+        expect(screen.getAllByTestId('recharts-cell')).toEqual(slices);
+        expect(container.querySelectorAll('[data-pie-legend-index]')).toHaveLength(data.length);
+    });
+
+    it.each(['left', 'right'] as const)('isolates legend hover with %s-side legend', (legendPosition) => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id={`pie-legend-${legendPosition}`} onRender={onRender}>
+                <PieChart data={data} legendPosition={legendPosition} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('pie-chart');
+        const legendItem = screen.getByText('Solar Panels').closest('[data-pie-legend-index]')!;
+        const originalSlice = container.querySelector('[data-pie-slice="2"]');
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-slice', '1');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-pie-slice="2"]')).toBe(originalSlice);
+    });
+});
+
 // ---------------------------------------------------------------------------
 // 2. Variants — pie vs ring
 // ---------------------------------------------------------------------------
@@ -104,10 +157,10 @@ describe('PieChart — variants', () => {
         expect(screen.queryByText(total.toLocaleString())).not.toBeInTheDocument();
     });
 
-    it('ring variant: renders auto-computed total as center label', () => {
+    it('ring variant: counts up to the auto-computed total as center label', async () => {
         const total = data.reduce((s, d) => s + d.value, 0);
         wrap(<PieChart data={data} variant="ring" />);
-        expect(screen.getByText(total.toLocaleString())).toBeInTheDocument();
+        expect(await screen.findByText(total.toLocaleString(), {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('ring variant: renders unit from data[0].unit in center', () => {
@@ -144,40 +197,48 @@ describe('PieChart — legend visibility', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 4. legendValuesPosition
+// 4. legendValueOrientation + showLegendValue/showLegendPercentage
 // ---------------------------------------------------------------------------
 
-describe('PieChart — legendValuesPosition', () => {
-    it('legendValuesPosition omitted: item values are not shown', () => {
+describe('PieChart — legend value/percentage controls', () => {
+    it('showLegendValue=false + legendValueOrientation=null + showLegendPercentage=false: item values are not shown', () => {
+        wrap(
+            <PieChart data={data} showLegendValue={false} legendValueOrientation={null} showLegendPercentage={false} />
+        );
+        // item values like '5,520' should not be in the DOM
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+    });
+
+    it('legendValueOrientation omitted: item values are not shown', () => {
         wrap(<PieChart data={data} />);
         // item values like '5,520' should not be in the DOM
         expect(screen.queryByText('5,520')).not.toBeInTheDocument();
     });
 
-    it('legendValuesPosition=horizontal: item values are shown', () => {
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" />);
+    it('legendValueOrientation=horizontal: item values are shown', () => {
+        wrap(<PieChart data={data} legendValueOrientation="horizontal" showLegendValue={true} />);
         expect(screen.getByText('5,520')).toBeInTheDocument();
     });
 
-    it('legendValuesPosition=vertical: item values are shown', () => {
-        wrap(<PieChart data={data} legendValuesPosition="vertical" />);
+    it('legendValueOrientation=vertical: item values are shown', () => {
+        wrap(<PieChart data={data} legendValueOrientation="vertical" showLegendValue={true} />);
         expect(screen.getByText('5,520')).toBeInTheDocument();
     });
 
-    it('legendValuesPosition=horizontal: percentage is shown', () => {
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" />);
+    it('legendValueOrientation=horizontal: percentage is shown', () => {
+        wrap(<PieChart data={data} legendValueOrientation="horizontal" showLegendPercentage={true} />);
         // 5520 / 12000 ≈ 46%
         expect(screen.getByText('46')).toBeInTheDocument();
         expect(screen.getAllByText('%').length).toBeGreaterThan(0);
     });
 
-    it('showVerticalLegendPercentage=true: percentage row is shown in vertical mode', () => {
-        wrap(<PieChart data={data} legendValuesPosition="vertical" showVerticalLegendPercentage={true} />);
+    it('showLegendPercentage=true: percentage row is shown in vertical mode', () => {
+        wrap(<PieChart data={data} legendValueOrientation="vertical" showLegendPercentage={true} />);
         expect(screen.getAllByText('%').length).toBeGreaterThan(0);
     });
 
-    it('showVerticalLegendPercentage=false: no percentage shown in vertical mode', () => {
-        wrap(<PieChart data={data} legendValuesPosition="vertical" showVerticalLegendPercentage={false} />);
+    it('showLegendPercentage=false: no percentage shown in vertical mode', () => {
+        wrap(<PieChart data={data} legendValueOrientation="vertical" showLegendPercentage={false} />);
         expect(screen.queryAllByText('%')).toHaveLength(0);
     });
 });
@@ -188,7 +249,7 @@ describe('PieChart — legendValuesPosition', () => {
 
 describe('PieChart — legend item display', () => {
     it('displays all item values in horizontal mode', () => {
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" />);
+        wrap(<PieChart data={data} legendValueOrientation="horizontal" showLegendValue={true} />);
         expect(screen.getByText('5,520')).toBeInTheDocument();
         expect(screen.getByText('3,000')).toBeInTheDocument();
         expect(screen.getByText('1,920')).toBeInTheDocument();
@@ -197,10 +258,158 @@ describe('PieChart — legend item display', () => {
     });
 
     it('displays unit for each value in horizontal mode', () => {
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" />);
+        wrap(<PieChart data={data} legendValueOrientation="horizontal" showLegendValue={true} />);
         const units = screen.getAllByText('kWh');
         // 5 data items × 1 kWh each
         expect(units.length).toBeGreaterThanOrEqual(5);
+    });
+
+    it('left + vertical + percentage-only: shows percentage and hides values', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('left + vertical + value-only: shows values and hides percentage', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + vertical + labels-only uses default vertical legend branch', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={false}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('Electric Grid')).toBeInTheDocument();
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+    });
+
+    it('left + vertical + value and percentage renders both metadata rows', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={true}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+        expect(screen.getAllByText('%').length).toBeGreaterThan(0);
+    });
+
+    it('left + horizontal + many items uses grid path and renders percentage-only', () => {
+        wrap(
+            <PieChart
+                data={manyItems}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.getByText('Source 1')).toBeInTheDocument();
+        expect(screen.queryByText('1,000')).not.toBeInTheDocument();
+        expect(screen.getAllByText('%').length).toBeGreaterThan(0);
+    });
+
+    it('left + horizontal + many items uses grid path and renders value-only', () => {
+        wrap(
+            <PieChart
+                data={manyItems}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('1,000')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + horizontal + small data uses wrap path and renders percentage-only', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('left + horizontal + small data uses wrap path and renders value-only', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="left"
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                showLegendPercentage={false}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.queryAllByText('%')).toHaveLength(0);
+    });
+
+    it('left + label-only + many items renders labels in multi-column default branch', () => {
+        wrap(<PieChart data={manyItems} legendPosition="left" />);
+        expect(screen.getByText('Source 1')).toBeInTheDocument();
+        expect(screen.getByText('Source 13')).toBeInTheDocument();
+    });
+
+    it('right + vertical + percentage-only hides value row and still renders percentages', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="right"
+                legendValueOrientation="vertical"
+                showLegendPercentage={true}
+                showLegendValue={false}
+            />
+        );
+        expect(screen.queryByText('5,520')).not.toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
+    });
+
+    it('right + vertical + value and percentage renders both rows', () => {
+        wrap(
+            <PieChart
+                data={data}
+                legendPosition="right"
+                legendValueOrientation="vertical"
+                showLegendValue={true}
+                showLegendPercentage={true}
+            />
+        );
+        expect(screen.getByText('5,520')).toBeInTheDocument();
+        expect(screen.getByText('46')).toBeInTheDocument();
     });
 });
 
@@ -306,7 +515,14 @@ describe('PieChart — formatLegendValue', () => {
     it('renders custom value string', () => {
         const formatLegendValue = ({ item }: { item: { value: number } }): string =>
             `${(item.value / 1000).toFixed(1)} MWh`;
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" formatLegendValue={formatLegendValue} />);
+        wrap(
+            <PieChart
+                data={data}
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                formatLegendValue={formatLegendValue}
+            />
+        );
         expect(screen.getByText('5.5 MWh')).toBeInTheDocument();
     });
 
@@ -314,7 +530,14 @@ describe('PieChart — formatLegendValue', () => {
         // Return null for first item, normal for rest
         const formatLegendValue = ({ item }: { item: { value: number; name: string } }): string | null =>
             item.name === 'Electric Grid' ? null : item.value.toLocaleString();
-        wrap(<PieChart data={data} legendValuesPosition="horizontal" formatLegendValue={formatLegendValue} />);
+        wrap(
+            <PieChart
+                data={data}
+                legendValueOrientation="horizontal"
+                showLegendValue={true}
+                formatLegendValue={formatLegendValue}
+            />
+        );
         expect(screen.queryByText('5,520')).not.toBeInTheDocument();
         expect(screen.getByText('3,000')).toBeInTheDocument();
     });
@@ -329,7 +552,12 @@ describe('PieChart — formatLegendPercentage', () => {
         const formatLegendPercentage = ({ item, total }: { item: { value: number }; total: number }): string =>
             `${((item.value / total) * 100).toFixed(1)}%`;
         wrap(
-            <PieChart data={data} legendValuesPosition="horizontal" formatLegendPercentage={formatLegendPercentage} />
+            <PieChart
+                data={data}
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                formatLegendPercentage={formatLegendPercentage}
+            />
         );
         // 5520/12000 = 46.0%
         expect(screen.getByText('46.0%')).toBeInTheDocument();
@@ -339,7 +567,12 @@ describe('PieChart — formatLegendPercentage', () => {
         const formatLegendPercentage = ({ item }: { item: { name: string } }): string | null =>
             item.name === 'Electric Grid' ? null : '50';
         wrap(
-            <PieChart data={data} legendValuesPosition="horizontal" formatLegendPercentage={formatLegendPercentage} />
+            <PieChart
+                data={data}
+                legendValueOrientation="horizontal"
+                showLegendPercentage={true}
+                formatLegendPercentage={formatLegendPercentage}
+            />
         );
         // The first item's percentage is suppressed; others show '50'
         const fifties = screen.getAllByText('50');
@@ -352,11 +585,11 @@ describe('PieChart — formatLegendPercentage', () => {
 // ---------------------------------------------------------------------------
 
 describe('PieChart — sliceValueAccessor', () => {
-    it('uses accessor result for total when computing ring center', () => {
+    it('uses accessor result for total when computing ring center', async () => {
         // Double every item's value → total = 24000
         const sliceValueAccessor = (item: { value: number }): number => item.value * 2;
         wrap(<PieChart data={data} variant="ring" sliceValueAccessor={sliceValueAccessor} />);
-        expect(screen.getByText('24,000')).toBeInTheDocument();
+        expect(await screen.findByText('24,000', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('does not crash when accessor returns 0 for all items', () => {
@@ -376,9 +609,9 @@ describe('PieChart — ring center overrides', () => {
         expect(screen.getByText('MAX')).toBeInTheDocument();
     });
 
-    it('centralValue: renders provided number in center', () => {
+    it('centralValue: counts up to provided number and adds separators', async () => {
         wrap(<PieChart data={data} variant="ring" centralValue={9999} />);
-        expect(screen.getByText('9999')).toBeInTheDocument();
+        expect(await screen.findByText('9,999', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('centralValue=null: hides ring center entirely', () => {
@@ -399,11 +632,12 @@ describe('PieChart — ring center overrides', () => {
         expect(screen.getByText('MW')).toBeInTheDocument();
     });
 
-    it('centralUnitPrefix=true: renders unit above the center value', () => {
+    it('centralUnitPrefix=true: renders unit above the center value', async () => {
         const { container } = wrap(
             <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={true} />
         );
         // The prefix unit span should appear before the value span in DOM order
+        await screen.findByText('12,000', {}, { timeout: 2000 });
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
@@ -411,12 +645,13 @@ describe('PieChart — ring center overrides', () => {
         expect(unitIdx).toBeLessThan(valueIdx);
     });
 
-    it('centralUnitPrefix=false (default): renders unit below the center value', () => {
+    it('centralUnitPrefix=false (default): renders unit below the center value', async () => {
         const { container } = wrap(
             <PieChart data={data} variant="ring" legendPosition="none" centralUnit="kWh" centralUnitPrefix={false} />
         );
         const spans = container.querySelectorAll('span');
         const total = data.reduce((acc, d) => acc + d.value, 0);
+        await screen.findByText(total.toLocaleString(), {}, { timeout: 2000 });
         const unitIdx = Array.from(spans).findIndex((s) => s.textContent === 'kWh');
         const valueIdx = Array.from(spans).findIndex((s) => s.textContent === total.toLocaleString());
         expect(unitIdx).toBeGreaterThan(valueIdx);
@@ -441,9 +676,27 @@ describe('PieChart — size prop', () => {
 // ---------------------------------------------------------------------------
 
 describe('PieChart — edge cases', () => {
-    it('renders without crashing when data array is empty', async () => {
+    it('renders the default empty state when data array is empty', () => {
         wrap(<PieChart data={[]} />);
-        expect(await screen.findByTestId('pie-chart')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
+        expect(screen.getByText('There is no data to display for this chart.')).toBeInTheDocument();
+        expect(screen.queryByTestId('pie-chart')).not.toBeInTheDocument();
+    });
+
+    it('renders custom empty state content', () => {
+        wrap(
+            <PieChart
+                data={[]}
+                emptyStateProps={{
+                    title: 'Nothing to chart',
+                    description: 'Try a different time range.',
+                    icon: <span data-testid="custom-empty-state-icon" />,
+                }}
+            />
+        );
+        expect(screen.getByText('Nothing to chart')).toBeInTheDocument();
+        expect(screen.getByText('Try a different time range.')).toBeInTheDocument();
+        expect(screen.getByTestId('custom-empty-state-icon')).toBeInTheDocument();
     });
 
     it('renders with a single data item', () => {
@@ -451,9 +704,9 @@ describe('PieChart — edge cases', () => {
         expect(screen.getByText('Only One')).toBeInTheDocument();
     });
 
-    it("ring with single item: center shows that item's value", () => {
+    it("ring with single item: center shows that item's value", async () => {
         wrap(<PieChart data={singleItem} variant="ring" />);
-        expect(screen.getByText('100')).toBeInTheDocument();
+        expect(await screen.findByText('100', {}, { timeout: 2000 })).toBeInTheDocument();
     });
 
     it('renders correctly when no unit is provided on data items', () => {
@@ -477,9 +730,14 @@ describe('PieChart — edge cases', () => {
     });
 
     it('renders in ring mode with all legend variants without crashing', () => {
-        for (const legendValuesPosition of ['horizontal', 'vertical'] as const) {
+        for (const legendValueOrientation of ['horizontal', 'vertical'] as const) {
             const { unmount } = wrap(
-                <PieChart data={data} variant="ring" legendValuesPosition={legendValuesPosition} />
+                <PieChart
+                    data={data}
+                    variant="ring"
+                    legendValueOrientation={legendValueOrientation}
+                    showLegendValue={true}
+                />
             );
             expect(screen.getByTestId('pie-chart')).toBeInTheDocument();
             unmount();

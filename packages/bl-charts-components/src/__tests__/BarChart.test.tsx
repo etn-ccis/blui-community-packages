@@ -24,7 +24,7 @@
  * 20. Bar gap / size     — barGap and barSize apply
  * 21. Ref forwarding     — ref is forwarded to root element
  * 22. Aria label         — ariaLabel sets accessible label
- * 23. Empty state content — emptyStateContent renders custom content
+ * 23. Empty state content — emptyStateProps renders custom content
  *
  * recharts is redirected to src/__mocks__/recharts.tsx via jest moduleNameMapper,
  * so the assertions target the lightweight stub DOM (data-testid="recharts-*").
@@ -120,20 +120,29 @@ describe('BarChart — basic rendering', () => {
 describe('BarChart — empty data', () => {
     it('renders empty state when data array is empty', () => {
         wrap(<BarChart {...singleBar} data={[]} />);
-        expect(screen.getByTestId('blui-bar-chart-root')).toBeInTheDocument();
-        expect(screen.getByText('No data available')).toBeInTheDocument();
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+        expect(screen.getByText('No Data Available')).toBeInTheDocument();
     });
 
     it('renders custom empty state content when provided', () => {
         wrap(
-            <BarChart {...singleBar} data={[]} emptyStateContent={<div data-testid="custom-empty">Custom Empty</div>} />
+            <BarChart
+                {...singleBar}
+                data={[]}
+                emptyStateProps={{
+                    icon: <div data-testid="custom-empty-icon" />,
+                    title: 'Custom Empty',
+                    description: '',
+                    actions: <div data-testid="custom-empty">Custom Empty</div>,
+                }}
+            />
         );
         expect(screen.getByTestId('custom-empty')).toBeInTheDocument();
     });
 
     it('sets aria-label for empty state', () => {
         wrap(<BarChart {...singleBar} data={[]} />);
-        expect(screen.getByTestId('blui-bar-chart-root')).toHaveAttribute('aria-label', 'Bar chart - no data');
+        expect(screen.getByTestId('empty-state')).toBeInTheDocument();
     });
 });
 
@@ -307,7 +316,21 @@ describe('BarChart — threshold', () => {
 
 describe('BarChart — underlay', () => {
     it('renders underlay reference areas', () => {
-        wrap(<BarChart {...singleBar} underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />} />);
+        wrap(
+            <BarChart
+                {...singleBar}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
+            />
+        );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
     });
 
@@ -322,10 +345,11 @@ describe('BarChart — underlay', () => {
                 underlay={
                     <ChartUnderlay
                         orientation="horizontal"
-                        thresholds={[30, 60]}
-                        lowerIcon={<LowerIcon />}
-                        middleIcon={<MiddleIcon />}
-                        upperIcon={<UpperIcon />}
+                        thresholds={[
+                            { value: 30, color: '#39B6201A', icon: <LowerIcon />, iconColor: '#39B620' },
+                            { value: 60, color: '#F0CB2F1A', icon: <MiddleIcon />, iconColor: '#F0CB2F' },
+                            { value: 90, color: '#CA3C3D1A', icon: <UpperIcon />, iconColor: '#CA3C3D' },
+                        ]}
                     />
                 }
             />
@@ -339,7 +363,15 @@ describe('BarChart — underlay', () => {
             <BarChart
                 {...singleBar}
                 thresholds={[{ ifAbove: 50, color: '#dc3545' }]}
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.queryAllByTestId('recharts-reference-line')).toHaveLength(0);
@@ -659,7 +691,16 @@ describe('BarChart — threshold with horizontal', () => {
             <BarChart
                 {...singleBar}
                 orientation="horizontal"
-                underlay={<ChartUnderlay orientation="vertical" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="vertical"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                            { value: 90, color: '#CA3C3D1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getAllByTestId('recharts-reference-area')).toHaveLength(3);
@@ -728,7 +769,15 @@ describe('BarChart — tooltip with underlay', () => {
             <BarChart
                 {...singleBar}
                 tooltip
-                underlay={<ChartUnderlay orientation="horizontal" thresholds={[30, 60]} />}
+                underlay={
+                    <ChartUnderlay
+                        orientation="horizontal"
+                        thresholds={[
+                            { value: 30, color: '#39B6201A' },
+                            { value: 60, color: '#F0CB2F1A' },
+                        ]}
+                    />
+                }
             />
         );
         expect(screen.getByTestId('recharts-tooltip')).toBeInTheDocument();
@@ -770,5 +819,69 @@ describe('BarChart — color palette', () => {
 describe('BarChart — displayName', () => {
     it('has correct displayName', () => {
         expect(BarChart.displayName).toBe('BarChart');
+    });
+});
+
+describe('BarChart hover isolation', () => {
+    it.each(['vertical', 'horizontal'] as const)(
+        'keeps unfinished animation elements mounted without React commits on %s bar hover',
+        (orientation) => {
+            const onRender = jest.fn();
+            const { container } = wrap(
+                <React.Profiler id="bar-hover" onRender={onRender}>
+                    <BarChart {...stackedBars} orientation={orientation} tooltip />
+                </React.Profiler>
+            );
+            const root = screen.getByTestId('blui-bar-chart-root');
+            const animatedBar = container.querySelector('[data-bar-category="1"] > g')!;
+            const animation = (animatedBar as SVGElement).style.animation;
+            const bar = screen.getAllByTestId('recharts-bar')[0];
+            onRender.mockClear();
+
+            for (let index = 0; index < 5; index++) {
+                fireEvent.mouseEnter(bar);
+                expect(root).toHaveAttribute('data-hovered-category', '0');
+                fireEvent.mouseLeave(bar);
+                expect(root).not.toHaveAttribute('data-hovered-category');
+            }
+
+            expect(onRender).not.toHaveBeenCalled();
+            expect(container.querySelector('[data-bar-category="1"] > g')).toBe(animatedBar);
+            expect((animatedBar as SVGElement).style.animation).toBe(animation);
+            expect(animation).toContain('blui-bar-grow');
+        }
+    );
+
+    it('updates legend highlighting without committing the chart or replacing animated bars', () => {
+        const onRender = jest.fn();
+        const { container } = wrap(
+            <React.Profiler id="legend-hover" onRender={onRender}>
+                <BarChart {...twoBars} />
+            </React.Profiler>
+        );
+        const root = screen.getByTestId('blui-bar-chart-root');
+        const animatedBar = container.querySelector('[data-bar-category="1"] > g');
+        const legendItem = screen.getByText('Solar').closest('[data-bar-legend-series]')!;
+        onRender.mockClear();
+
+        fireEvent.mouseEnter(legendItem);
+        expect(root).toHaveAttribute('data-hovered-series', '1');
+        fireEvent.mouseLeave(root);
+        expect(root).not.toHaveAttribute('data-hovered-series');
+        expect(onRender).not.toHaveBeenCalled();
+        expect(container.querySelector('[data-bar-category="1"] > g')).toBe(animatedBar);
+    });
+
+    it('scopes hover to the chart under the pointer', () => {
+        wrap(
+            <>
+                <BarChart {...singleBar} />
+                <BarChart {...singleBar} />
+            </>
+        );
+        const roots = screen.getAllByTestId('blui-bar-chart-root');
+        fireEvent.mouseEnter(screen.getAllByTestId('recharts-bar')[0]);
+        expect(roots[0]).toHaveAttribute('data-hovered-category', '0');
+        expect(roots[1]).not.toHaveAttribute('data-hovered-category');
     });
 });

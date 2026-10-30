@@ -11,6 +11,8 @@ module.exports = {
     moduleNameMapper: {
         // Redirect recharts to a manual mock
         '^recharts$': '<rootDir>/src/__mocks__/recharts.tsx',
+        // Redirect react-echarts-library to a manual mock (ECharts cannot paint in jsdom).
+        '^react-echarts-library$': '<rootDir>/src/__mocks__/react-echarts-library.tsx',
         // @brightlayer-ui/react-components is an (uninstalled) peer dependency —
         // redirect it to a manual mock so components that import ChannelValue load.
         '^@brightlayer-ui/react-components$': '<rootDir>/src/__mocks__/brightlayer-react-components.tsx',

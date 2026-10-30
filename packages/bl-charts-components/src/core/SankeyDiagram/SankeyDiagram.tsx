@@ -1,550 +1,42 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef, useId } from 'react';
-import ReactDOM from 'react-dom';
-import { Box, useTheme, unstable_composeClasses as composeClasses, ThemeProvider } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
-import {
-    SankeyDiagramProps,
-    SankeyNode,
-    SankeyFlow,
-    LayoutNode,
-    LayoutFlow,
-    SankeyNodeShapeProps,
-    SankeyFlowShapeProps,
-    SankeyTooltipProps,
-    SankeyDiagramInnerProps,
-} from './types';
-import { dataVisLightColors, dataVisDarkColors } from '../../tokens';
-import { getSankeyDiagramUtilityClass, type SankeyDiagramClasses } from './SankeyDiagramClasses';
+import { Description } from '@mui/icons-material';
+import { EmptyState } from '@brightlayer-ui/react-components';
+import { SankeyDiagramProps, SankeyDiagramInnerProps } from './types';
+import { dataVisLightColors, dataVisDarkColors, chartMotion } from '../../tokens';
+import { useUtilityClasses, SankeyTooltip, SankeyNodeShape, SankeyFlowShape } from './SankeyDiagramSubComponents';
+import { computeSankeyLayout } from './SankeyDiagramUtils';
 
-type OwnerState = { classes?: Partial<SankeyDiagramClasses> };
-
-const useUtilityClasses = (ownerState: OwnerState): SankeyDiagramClasses => {
-    const { classes } = ownerState;
-    const slots = {
-        root: ['root'],
-        node: ['node'],
-        flow: ['flow'],
-        tooltip: ['tooltip'],
-        emptyState: ['emptyState'],
-    };
-    return composeClasses(slots, getSankeyDiagramUtilityClass, classes) as SankeyDiagramClasses;
+type SankeyTooltipProps = React.ComponentProps<typeof SankeyTooltip>;
+type SankeyHoverHandle = {
+    select: (node: SankeyTooltipProps['hoveredNode'], flow: SankeyTooltipProps['hoveredFlow']) => void;
+    move: (x: number, y: number) => void;
 };
-
-/**
- * Assigns each node to a column using longest-path BFS from source nodes.
- * Source nodes (no incoming flows) start at column 0.
- * A guard on the iteration count prevents infinite loops for cyclic data.
- */
-const computeNodeColumns = (nodes: SankeyNode[], flows: SankeyFlow[]): Map<string, number> => {
-    const columnMap = new Map<string, number>();
-    nodes.forEach((n) => columnMap.set(n.id, 0));
-
-    let changed = true;
-    let iterations = 0;
-    const maxIterations = nodes.length * flows.length + 1;
-
-    while (changed && iterations < maxIterations) {
-        changed = false;
-        iterations++;
-        flows.forEach((link) => {
-            const srcCol = columnMap.get(link.source) ?? 0;
-            const tgtCol = columnMap.get(link.target) ?? 0;
-            if (tgtCol <= srcCol) {
-                columnMap.set(link.target, srcCol + 1);
-                changed = true;
-            }
-        });
-    }
-
-    if (changed) {
-        // The iteration guard fired — cyclic flow data detected. Column placement is approximate.
-        console.warn(
-            '[SankeyDiagram] Cyclic flow data detected. The diagram may not render correctly. ' +
-                'Sankey diagrams require a directed acyclic graph (DAG).'
-        );
-    }
-
-    return columnMap;
-};
-
-/**
- * Computes the flow value for each node:
- * - Target nodes  → sum of all incoming flow values.
- * - Source nodes (no incoming flows) → sum of all outgoing flow values.
- */
-const computeNodeValues = (nodes: SankeyNode[], flows: SankeyFlow[]): Map<string, number> => {
-    const valueMap = new Map<string, number>();
-    nodes.forEach((n) => valueMap.set(n.id, 0));
-
-    const hasIncoming = new Set<string>();
-    flows.forEach((link) => hasIncoming.add(link.target));
-
-    flows.forEach((link) => {
-        // Accumulate incoming value at the target
-        valueMap.set(link.target, (valueMap.get(link.target) ?? 0) + link.value);
-        // Accumulate outgoing value at a source node (no incoming)
-        if (!hasIncoming.has(link.source)) {
-            valueMap.set(link.source, (valueMap.get(link.source) ?? 0) + link.value);
-        }
-    });
-
-    return valueMap;
-};
-
-/**
- * Computes the full layout for the Sankey diagram:
- *   1. Assigns column positions via longest-path BFS.
- *   2. Derives a single global scale (px / flow-unit) from the most-constrained
- *      column (the one with the most nodes and therefore the most padding).
- *      Using one scale across all columns guarantees that a node's bar height
- *      exactly equals the combined thickness of all its attached flows — no
- *      "empty bar" overhang when all flow is distributed.
- *   3. Sizes every node height as  value × globalScale.
- *   4. Sizes every flow thickness as  value × globalScale.
- *   5. Places flow attachment points (ports) sequentially on each node.
- */
-const computeSankeyLayout = (
-    nodes: SankeyNode[],
-    flows: SankeyFlow[],
-    innerWidth: number,
-    innerHeight: number,
-    nodeWidth: number,
-    nodePadding: number,
-    colorPalette: readonly string[],
-    levelColors?: string[]
-): { processedNodes: LayoutNode[]; processedFlows: LayoutFlow[] } => {
-    if (nodes.length === 0 || innerWidth <= 0 || innerHeight <= 0) {
-        return { processedNodes: [], processedFlows: [] };
-    }
-
-    const columnMap = computeNodeColumns(nodes, flows);
-    const valueMap = computeNodeValues(nodes, flows);
-
-    const numColumns = Math.max(...Array.from(columnMap.values())) + 1;
-
-    // Evenly distribute columns across the available width
-    const columnX = (col: number): number =>
-        numColumns === 1 ? 0 : (col / (numColumns - 1)) * (innerWidth - nodeWidth);
-
-    // Group nodes by column in original order
-    const columnNodes = new Map<number, SankeyNode[]>();
-    nodes.forEach((n) => {
-        const col = columnMap.get(n.id) ?? 0;
-        const colList = columnNodes.get(col) ?? [];
-        colList.push(n);
-        columnNodes.set(col, colList);
-    });
-
-    // --- Global scale ---
-    // For each column compute: availableHeight / columnTotal (px per flow-unit).
-    // The most-constrained column (smallest ratio) dictates the global scale so
-    // that no column overflows innerHeight. Using this single scale everywhere
-    // ensures nodeHeight === sum-of-attached-flow-thicknesses for every node.
-    let globalScale = Infinity;
-    columnNodes.forEach((colNodes) => {
-        const colTotal = colNodes.reduce((sum, n) => sum + Math.max(1, valueMap.get(n.id) ?? 1), 0);
-        const padding = nodePadding * Math.max(0, colNodes.length - 1);
-        const available = Math.max(1, innerHeight - padding);
-        const scale = available / colTotal;
-        if (scale < globalScale) globalScale = scale;
-    });
-    if (!isFinite(globalScale) || globalScale <= 0) globalScale = 1;
-
-    // Build LayoutNode objects using the global scale
-    const processedNodes: LayoutNode[] = [];
-
-    columnNodes.forEach((colNodes, col) => {
-        // Default color = palette slot keyed by column, so every node in the
-        // same level shares one color. levelColors[col] overrides the palette,
-        // and a per-node color prop overrides everything.
-        // levelColors is always populated (defaults to palette in main export).
-        // Wrap around with modulo so diagrams with more columns than entries
-        // cycle back to the first color rather than falling back to undefined.
-        const levelDefaultColor =
-            levelColors && levelColors.length > 0
-                ? levelColors[col % levelColors.length]
-                : colorPalette[col % colorPalette.length];
-
-        let yOffset = 0;
-        colNodes.forEach((n) => {
-            const value = Math.max(1, valueMap.get(n.id) ?? 1);
-            const nodeHeight = Math.max(1, value * globalScale);
-            const resolvedColor = n.color ?? levelDefaultColor;
-
-            processedNodes.push({
-                id: n.id,
-                label: n.label ?? n.id,
-                color: resolvedColor,
-                column: col,
-                x: columnX(col),
-                y: yOffset,
-                width: nodeWidth,
-                height: nodeHeight,
-                value,
-                outY: yOffset,
-                inY: yOffset,
-            });
-
-            yOffset += nodeHeight + nodePadding;
-        });
-    });
-
-    // Build LayoutFlow objects — thickness = value × globalScale, consistent
-    // with the node heights on both ends so flows fill the bars exactly.
-    const hasIncomingFlows = new Set<string>(flows.map((l) => l.target));
-    const processedFlows: LayoutFlow[] = [];
-    flows.forEach((link) => {
-        const sourceNode = processedNodes.find((n) => n.id === link.source);
-        const targetNode = processedNodes.find((n) => n.id === link.target);
-        if (!sourceNode || !targetNode) {
-            console.warn(
-                `[SankeyDiagram] Flow references unknown node id(s): ` +
-                    `source="${link.source}" target="${link.target}". This flow will be skipped.`
-            );
-            return;
-        }
-
-        const thickness = Math.max(1, link.value * globalScale);
-        const sy = sourceNode.outY + thickness / 2;
-        const ty = targetNode.inY + thickness / 2;
-
-        sourceNode.outY += thickness;
-        targetNode.inY += thickness;
-
-        processedFlows.push({
-            source: sourceNode,
-            target: targetNode,
-            value: link.value,
-            secondaryValue: link.secondaryValue,
-            thickness,
-            sy,
-            ty,
-        });
-
-        // Accumulate secondaryValue on nodes (mirrors how `value` is computed)
-        if (link.secondaryValue !== undefined) {
-            targetNode.secondaryValue = (targetNode.secondaryValue ?? 0) + link.secondaryValue;
-            if (!hasIncomingFlows.has(link.source)) {
-                sourceNode.secondaryValue = (sourceNode.secondaryValue ?? 0) + link.secondaryValue;
-            }
-        }
-    });
-
-    return { processedNodes, processedFlows };
-};
-
-// ---------------------------------------------------------------------------
-// Tooltip
-// ---------------------------------------------------------------------------
-
-const SankeyTooltip = ({
-    hoveredNode,
-    hoveredFlow,
-    x,
-    y,
-    primaryValueLabel = '',
-    primaryValueUnit = '',
-    secondaryValueLabel = '',
-    secondaryValueUnit = '',
-    primaryValueUnitType = 'suffix',
-    secondaryValueUnitType = 'suffix',
-    className,
-    tooltipContent,
-}: SankeyTooltipProps): JSX.Element | null => {
-    const base = useTheme();
-    const theme = base;
-    const isDark = base.palette.mode === 'dark';
-    const fontFamily = theme.typography.fontFamily ?? 'Open Sans';
-
-    if (!hoveredNode && !hoveredFlow) return null;
-
-    const OFFSET = 12;
-    const TOOLTIP_WIDTH = 300;
-    const TOOLTIP_HEIGHT_EST = 150;
-
-    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : Infinity;
-    const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : Infinity;
-
-    const safeLeft = x + OFFSET + TOOLTIP_WIDTH > viewportWidth ? x - OFFSET - TOOLTIP_WIDTH : x + OFFSET;
-    const safeTop = y + OFFSET + TOOLTIP_HEIGHT_EST > viewportHeight ? y - OFFSET - TOOLTIP_HEIGHT_EST : y + OFFSET;
-
-    // Build the context for the render prop (includes computed safe position)
-    const context: import('./types').SankeyTooltipContext = hoveredNode
-        ? { type: 'node', node: hoveredNode, position: { left: safeLeft, top: safeTop } }
-        : { type: 'flow', flow: hoveredFlow!, position: { left: safeLeft, top: safeTop } };
-
-    // When the adopter supplies tooltipContent they own the full rendering —
-    // no wrapper is applied, giving them complete control over dimensions and style.
-    if (tooltipContent) {
-        // Cast to any to bridge the dual @types/react version present in the monorepo
-        // (package-local React 19 vs root workspace React).
-        return <>{ReactDOM.createPortal(tooltipContent(context) as any, document.body)}</>;
-    }
-
-    const boxShadow = isDark
-        ? '0 0 2px 0 rgba(0,0,0,0.48), 0 8px 16px 0 rgba(0,0,0,0.48)'
-        : '0 0 2px 0 rgba(0,0,0,0.12), 0 8px 16px 0 rgba(0,0,0,0.12)';
-
-    const unitSpanSx = {
-        fontFamily,
-        fontWeight: 300,
-        fontSize: '16px',
-        lineHeight: '100%',
-        letterSpacing: 0,
-        color: 'text.primary',
-    };
-    const renderRow = (
-        label: string,
-        value: number,
-        unit: string,
-        unitType: 'prefix' | 'suffix' = 'suffix'
-    ): JSX.Element => {
-        const unitEl = unit ? (
-            <Box component="span" sx={unitSpanSx}>
-                {unit}
-            </Box>
-        ) : null;
-        return (
-            <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Box
-                    sx={{
-                        fontFamily,
-                        fontWeight: 400,
-                        fontSize: '16px',
-                        lineHeight: '100%',
-                        letterSpacing: 0,
-                        color: 'text.primary',
-                    }}
-                >
-                    {label}
-                </Box>
-                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', gap: '4px' }}>
-                    {unitType === 'prefix' && unitEl}
-                    <Box
-                        component="span"
-                        sx={{
-                            fontFamily,
-                            fontWeight: 600,
-                            fontSize: '16px',
-                            lineHeight: '100%',
-                            letterSpacing: 0,
-                            color: 'text.primary',
-                        }}
-                    >
-                        {value.toLocaleString()}
-                    </Box>
-                    {unitType === 'suffix' && unitEl}
-                </Box>
-            </Box>
-        );
-    };
-
-    let heading = '';
-    let primaryValue = 0;
-    let secondaryValue: number | undefined;
-
-    if (hoveredNode) {
-        heading = hoveredNode.label;
-        primaryValue = hoveredNode.value;
-        secondaryValue = hoveredNode.secondaryValue;
-    } else if (hoveredFlow) {
-        heading = `${hoveredFlow.source.label} to ${hoveredFlow.target.label}`;
-        primaryValue = hoveredFlow.value;
-        secondaryValue = hoveredFlow.secondaryValue;
-    }
-
-    return (
-        <>
-            {ReactDOM.createPortal(
-                // Re-provide the current theme for the portal content so `sx` palette tokens
-                // (e.g. "text.primary", "background.paper") resolve against the active theme.
-                <ThemeProvider theme={base}>
-                    <Box
-                        className={className}
-                        sx={{
-                            position: 'fixed',
-                            left: safeLeft,
-                            top: safeTop,
-                            pointerEvents: 'none',
-                            zIndex: 9999,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            padding: '16px 24px',
-                            gap: '12px',
-                            bgcolor: 'background.paper',
-                            border: `1px solid rgba(77, 92, 106, 0.12)`,
-                            boxShadow,
-                            borderRadius: '8px',
-                            fontFamily,
-                            minWidth: '180px',
-                            width: '300px',
-                        }}
-                    >
-                        <>
-                            <Box
-                                sx={{
-                                    fontFamily,
-                                    fontWeight: 600,
-                                    fontSize: '16px',
-                                    lineHeight: '100%',
-                                    letterSpacing: 0,
-                                    color: 'text.primary',
-                                }}
-                            >
-                                {heading}
-                            </Box>
-                            {renderRow(primaryValueLabel, primaryValue, primaryValueUnit, primaryValueUnitType)}
-                            {secondaryValue !== undefined &&
-                                secondaryValueLabel &&
-                                renderRow(
-                                    secondaryValueLabel,
-                                    secondaryValue,
-                                    secondaryValueUnit,
-                                    secondaryValueUnitType
-                                )}
-                        </>
-                    </Box>
-                </ThemeProvider>,
-                document.body
-            )}
-        </>
+const HoverSankeyTooltip = React.forwardRef<
+    SankeyHoverHandle,
+    Omit<SankeyTooltipProps, 'hoveredNode' | 'hoveredFlow' | 'x' | 'y'>
+>((props, ref) => {
+    const [selection, setSelection] = useState<{
+        node: SankeyTooltipProps['hoveredNode'];
+        flow: SankeyTooltipProps['hoveredFlow'];
+    }>({ node: null, flow: null });
+    const [position, setPosition] = useState({ x: 0, y: 0 });
+    React.useImperativeHandle(
+        ref,
+        () => ({
+            select: (node, flow): void => setSelection({ node, flow }),
+            move: (x, y): void => setPosition({ x, y }),
+        }),
+        []
     );
-};
+    return <SankeyTooltip {...props} hoveredNode={selection.node} hoveredFlow={selection.flow} {...position} />;
+});
+HoverSankeyTooltip.displayName = 'HoverSankeyTooltip';
 
-// Sub-components
 // ---------------------------------------------------------------------------
-
-const SankeyNodeShape = ({
-    node,
-    showLabels,
-    showNodeValues,
-    primaryValueUnit = '',
-    primaryValueUnitType = 'suffix',
-    nodeWidth,
-    labelColor,
-    fontFamily,
-    nodeOpacity,
-    className,
-    onMouseEnter,
-    onMouseLeave,
-}: SankeyNodeShapeProps): JSX.Element => (
-    <g
-        className={className}
-        opacity={nodeOpacity}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-        style={{ cursor: 'pointer', transition: 'opacity 0.15s ease' }}
-    >
-        <rect x={node.x} y={node.y} width={node.width} height={node.height} fill={node.color} rx={0} ry={0} />
-        {showLabels && (
-            <>
-                <text
-                    x={node.x + nodeWidth + 8}
-                    y={node.y + node.height / 2 + (showNodeValues ? -10 : 0)}
-                    dominantBaseline="middle"
-                    style={{
-                        fontFamily,
-                        fontWeight: 400,
-                        fontSize: '16px',
-                        lineHeight: '100%',
-                        letterSpacing: 0,
-                        fill: labelColor,
-                        userSelect: 'none',
-                    }}
-                >
-                    {node.label}
-                </text>
-                {showNodeValues && (
-                    <text
-                        x={node.x + nodeWidth + 8}
-                        y={node.y + node.height / 2 + 10}
-                        dominantBaseline="middle"
-                        style={{
-                            fontFamily,
-                            fontSize: '16px',
-                            fill: labelColor,
-                            userSelect: 'none',
-                            lineHeight: '100%',
-                            letterSpacing: 0,
-                        }}
-                    >
-                        {primaryValueUnitType === 'prefix' && primaryValueUnit && (
-                            <tspan
-                                style={{
-                                    fontFamily,
-                                    fontWeight: 300,
-                                    fontSize: '16px',
-                                    lineHeight: '100%',
-                                    letterSpacing: 0,
-                                }}
-                            >
-                                {`${primaryValueUnit} `}
-                            </tspan>
-                        )}
-                        <tspan
-                            style={{
-                                fontFamily,
-                                fontWeight: 600,
-                                fontSize: '16px',
-                                lineHeight: '100%',
-                                letterSpacing: 0,
-                            }}
-                        >
-                            {node.value.toLocaleString()}
-                        </tspan>
-                        {primaryValueUnitType === 'suffix' && primaryValueUnit && (
-                            <tspan
-                                style={{
-                                    fontFamily,
-                                    fontWeight: 300,
-                                    fontSize: '16px',
-                                    lineHeight: '100%',
-                                    letterSpacing: 0,
-                                }}
-                            >
-                                {` ${primaryValueUnit}`}
-                            </tspan>
-                        )}
-                    </text>
-                )}
-            </>
-        )}
-    </g>
-);
-
-const SankeyFlowShape = ({
-    flow,
-    gradientId,
-    groupOpacity,
-    className,
-    onMouseEnter,
-    onMouseLeave,
-}: SankeyFlowShapeProps): JSX.Element => {
-    const { source, target, sy, ty, thickness } = flow;
-    const x0 = source.x + source.width;
-    const x1 = target.x;
-    const cpX = (x0 + x1) / 2;
-
-    const d = [
-        `M ${x0},${sy - thickness / 2}`,
-        `C ${cpX},${sy - thickness / 2} ${cpX},${ty - thickness / 2} ${x1},${ty - thickness / 2}`,
-        `L ${x1},${ty + thickness / 2}`,
-        `C ${cpX},${ty + thickness / 2} ${cpX},${sy + thickness / 2} ${x0},${sy + thickness / 2}`,
-        'Z',
-    ].join(' ');
-
-    return (
-        <g
-            className={className}
-            opacity={groupOpacity}
-            onMouseEnter={onMouseEnter}
-            onMouseLeave={onMouseLeave}
-            style={{ transition: 'opacity 0.15s ease' }}
-        >
-            <path d={d} fill={`url(#${gradientId})`} stroke="none" style={{ cursor: 'pointer' }} />
-        </g>
-    );
-};
+// SankeyDiagramInner
+// ---------------------------------------------------------------------------
 
 /**
  * Inner SVG component.
@@ -575,7 +67,6 @@ const SankeyDiagramInner = ({
     ariaLabel = 'Sankey diagram',
     classes: classesProp,
     tooltipContent,
-    emptyStateContent,
 }: SankeyDiagramInnerProps): JSX.Element => {
     const composedClasses = useUtilityClasses({ classes: classesProp });
     const innerWidth = Math.max(0, width - margin.left - margin.right);
@@ -597,92 +88,71 @@ const SankeyDiagramInner = ({
     );
 
     const instanceId = useId();
-    const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-    const [hoveredFlowIndex, setHoveredFlowIndex] = useState<number | null>(null);
-    const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+    const [mounted, setMounted] = useState(false);
+    const svgRef = useRef<SVGSVGElement | null>(null);
+    const tooltipRef = useRef<SankeyHoverHandle>(null);
 
-    const DIM = 0.2;
-    const isInteracting = hoveredNodeId !== null || hoveredFlowIndex !== null;
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
-    // Pre-compute the set of neighbour IDs so getNodeOpacity is O(1) per node rather than O(flows)
-    const neighborSet = useMemo(() => {
-        if (hoveredNodeId === null) return null;
-        const set = new Set<string>();
-        processedFlows.forEach((l) => {
-            if (l.source.id === hoveredNodeId || l.target.id === hoveredNodeId) {
-                set.add(l.source.id);
-                set.add(l.target.id);
+    const NODE_DIM = chartMotion.hover.node.unselectedOpacity;
+    const FLOW_DIM = chartMotion.hover.flow.unselectedOpacity;
+    const selectHover = (nodeIndex: number | null, flowIndex: number | null): void => {
+        const node = nodeIndex !== null ? processedNodes[nodeIndex] : null;
+        const link = flowIndex !== null ? processedFlows[flowIndex] : null;
+        const connectedNodes = new Set<string>();
+        const connectedFlows = new Set<number>();
+        processedFlows.forEach((entry, index) => {
+            if (node ? entry.source.id === node.id || entry.target.id === node.id : index === flowIndex) {
+                connectedNodes.add(entry.source.id);
+                connectedNodes.add(entry.target.id);
+                connectedFlows.add(index);
             }
         });
-        return set;
-    }, [hoveredNodeId, processedFlows]);
-
-    const getNodeOpacity = (nodeId: string): number => {
-        if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) return neighborSet?.has(nodeId) ? 1 : DIM;
-        // hovering a link
-        const link = hoveredFlowIndex !== null ? processedFlows[hoveredFlowIndex] : undefined;
-        return link && (link.source.id === nodeId || link.target.id === nodeId) ? 1 : DIM;
-    };
-
-    const getFlowGroupOpacity = (index: number): number => {
-        if (!isInteracting) return 1;
-        if (hoveredNodeId !== null) {
-            const link = processedFlows[index];
-            return link && (link.source.id === hoveredNodeId || link.target.id === hoveredNodeId) ? 1 : DIM;
-        }
-        return index === hoveredFlowIndex ? 1 : DIM;
+        svgRef.current?.setAttribute('data-sankey-hover', node ? 'node' : 'flow');
+        svgRef.current?.querySelectorAll('[data-sankey-node]').forEach((element) => {
+            const index = Number(element.getAttribute('data-sankey-node'));
+            element.setAttribute('data-dimmed', String(!connectedNodes.has(processedNodes[index].id)));
+        });
+        svgRef.current?.querySelectorAll('[data-sankey-flow]').forEach((element) => {
+            const index = Number(element.getAttribute('data-sankey-flow'));
+            element.setAttribute('data-dimmed', String(!connectedFlows.has(index)));
+        });
+        tooltipRef.current?.select(node ?? null, link ?? null);
     };
 
     const handleMouseLeave = useCallback((): void => {
-        setHoveredNodeId(null);
-        setHoveredFlowIndex(null);
+        svgRef.current?.removeAttribute('data-sankey-hover');
+        tooltipRef.current?.select(null, null);
     }, []);
 
     const handleMouseMove = useCallback((e: React.MouseEvent): void => {
-        setMousePos({ x: e.clientX, y: e.clientY });
+        tooltipRef.current?.move(e.clientX, e.clientY);
     }, []);
 
-    const hoveredNode = hoveredNodeId ? (processedNodes.find((n) => n.id === hoveredNodeId) ?? null) : null;
-    const hoveredFlow = hoveredFlowIndex !== null ? (processedFlows[hoveredFlowIndex] ?? null) : null;
-
-    if (nodes.length === 0) {
-        if (emptyStateContent) {
-            return (
-                <Box
-                    className={composedClasses.emptyState}
-                    sx={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                    {emptyStateContent}
-                </Box>
-            );
-        }
-        return (
-            <svg width={width} height={height} role="img" aria-label={ariaLabel}>
-                <text
-                    x={width / 2}
-                    y={height / 2}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    className={composedClasses.emptyState}
-                    style={{ fontFamily, fontSize: '14px', fill: labelColor, opacity: 0.5 }}
-                >
-                    No data to display
-                </text>
-            </svg>
-        );
-    }
+    const numColumns = processedNodes.length > 0 ? Math.max(...processedNodes.map((n) => n.column)) + 1 : 1;
+    const getEntryDelay = (col: number): number => (col / Math.max(1, numColumns - 1)) * chartMotion.duration.dataEntry;
+    // Labels must wait for the last staggered column to finish before fading in
+    const labelDelay = getEntryDelay(numColumns - 1) + chartMotion.duration.dataEntry;
 
     return (
         <>
             {/* overflow="visible" ensures labels in the last column are not clipped */}
-            <svg
+            <Box
+                component="svg"
+                ref={svgRef}
+                sx={{
+                    '&[data-sankey-hover] [data-sankey-node][data-dimmed="true"]': { opacity: NODE_DIM },
+                    '&[data-sankey-hover] [data-sankey-flow][data-dimmed="true"]': { opacity: FLOW_DIM },
+                }}
                 width={width}
                 height={height}
                 overflow="visible"
                 role="img"
                 aria-label={ariaLabel}
                 onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
             >
                 <g transform={`translate(${margin.left},${margin.top})`}>
                     {/* All gradient definitions hoisted into a single <defs> block */}
@@ -710,43 +180,63 @@ const SankeyDiagramInner = ({
                     {/* Flows are rendered first so nodes appear on top */}
                     {processedFlows.map((link, index) => {
                         const gId = `sankey-flow-grad-${instanceId}-${link.source.id}-${link.target.id}-${index}`;
+                        const flowCol = Math.min(link.source.column, link.target.column);
                         return (
-                            <SankeyFlowShape
+                            <g
                                 key={`flow-${link.source.id}-${link.target.id}-${index}`}
-                                flow={link}
-                                gradientId={gId}
-                                groupOpacity={getFlowGroupOpacity(index)}
-                                className={composedClasses.flow}
-                                onMouseEnter={() => setHoveredFlowIndex(index)}
-                                onMouseLeave={handleMouseLeave}
-                            />
+                                style={{
+                                    opacity: mounted ? 1 : 0,
+                                    transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(flowCol)}ms`,
+                                }}
+                            >
+                                <g data-sankey-flow={index}>
+                                    <SankeyFlowShape
+                                        flow={link}
+                                        gradientId={gId}
+                                        groupOpacity={1}
+                                        className={composedClasses.flow}
+                                        onMouseEnter={() => selectHover(null, index)}
+                                        onMouseLeave={handleMouseLeave}
+                                    />
+                                </g>
+                            </g>
                         );
                     })}
-                    {processedNodes.map((node) => (
-                        <SankeyNodeShape
+                    {processedNodes.map((node, index) => (
+                        <g
                             key={node.id}
-                            node={node}
-                            showLabels={showLabels}
-                            showNodeValues={showNodeValues}
-                            primaryValueUnit={primaryValueUnit}
-                            primaryValueUnitType={primaryValueUnitType}
-                            nodeWidth={nodeWidth}
-                            labelColor={labelColor}
-                            fontFamily={fontFamily}
-                            nodeOpacity={getNodeOpacity(node.id)}
-                            className={composedClasses.node}
-                            onMouseEnter={() => setHoveredNodeId(node.id)}
-                            onMouseLeave={handleMouseLeave}
-                        />
+                            style={{
+                                opacity: mounted ? 1 : 0,
+                                transition: `opacity ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} ${getEntryDelay(node.column)}ms`,
+                            }}
+                        >
+                            <g data-sankey-node={index}>
+                                <SankeyNodeShape
+                                    node={node}
+                                    showLabels={showLabels}
+                                    showNodeValues={showNodeValues}
+                                    primaryValueUnit={primaryValueUnit}
+                                    primaryValueUnitType={primaryValueUnitType}
+                                    nodeWidth={nodeWidth}
+                                    labelColor={labelColor}
+                                    fontFamily={fontFamily}
+                                    nodeOpacity={1}
+                                    className={composedClasses.node}
+                                    onMouseEnter={() => selectHover(index, null)}
+                                    onMouseLeave={handleMouseLeave}
+                                    labelStyle={{
+                                        opacity: mounted ? 1 : 0,
+                                        transition: `opacity ${chartMotion.duration.labelEntry}ms ${chartMotion.easing.labelEntry} ${labelDelay}ms`,
+                                    }}
+                                />
+                            </g>
+                        </g>
                     ))}
                 </g>
-            </svg>
+            </Box>
             {tooltip && (
-                <SankeyTooltip
-                    hoveredNode={hoveredNode}
-                    hoveredFlow={hoveredFlow}
-                    x={mousePos.x}
-                    y={mousePos.y}
+                <HoverSankeyTooltip
+                    ref={tooltipRef}
                     primaryValueLabel={primaryValueLabel}
                     primaryValueUnit={primaryValueUnit}
                     secondaryValueLabel={secondaryValueLabel}
@@ -786,7 +276,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         primaryValuePrefix = false,
         secondaryValuePrefix = false,
         tooltipContent,
-        emptyStateContent,
+        emptyStateProps,
         classes,
     } = props;
 
@@ -845,6 +335,17 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
         return (): void => observer.disconnect();
     }, [width]);
 
+    if (!nodes || nodes.length === 0) {
+        return (
+            <EmptyState
+                title="No Data Available"
+                description="There is no data to display for this chart."
+                icon={<Description />}
+                {...emptyStateProps}
+            />
+        );
+    }
+
     return (
         <Box className={composedClasses.root} data-testid="sankey-diagram">
             <Box ref={containerRef} sx={{ maxWidth: width }}>
@@ -873,7 +374,6 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = (props) => {
                     ariaLabel={ariaLabel}
                     classes={classes}
                     tooltipContent={tooltipContent}
-                    emptyStateContent={emptyStateContent}
                 />
             </Box>
         </Box>

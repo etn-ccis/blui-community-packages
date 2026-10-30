@@ -1,6 +1,8 @@
 import { SxProps, Theme } from '@mui/material/styles';
+import { EmptyStateProps } from '@brightlayer-ui/react-components';
 import { LineBarComposedChartClasses } from './LineBarComposedChartClasses';
 import { ChartUnderlayProps } from '../../components';
+import type { ChartReferenceLine } from '../shared/referenceLines';
 
 /**
  * Configuration for a bar series in the LineBarComposedChart
@@ -57,6 +59,8 @@ export type LineBarComposedChartProps = {
     xAxisKey?: string;
     /** The data for the chart */
     data: any[];
+    /** Empty state content to display when there is no data. */
+    emptyStateProps?: EmptyStateProps;
     /** Unit for y-axis values */
     yAxisUnit?: string;
     /** When true, displays the left-axis unit before the value (e.g., `kWh 100`). */
@@ -68,23 +72,9 @@ export type LineBarComposedChartProps = {
     /** Size of the chart */
     size?: 'small' | 'medium' | 'large';
     /** X-axis reference lines (BarChart-compatible API). */
-    xReferenceLines?: Array<{
-        /** Value where the X-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    xReferenceLines?: ChartReferenceLine[];
     /** Y-axis reference lines (BarChart-compatible API). */
-    yReferenceLines?: Array<{
-        /** Value where the Y-axis reference line should be placed */
-        value: string | number;
-        /** Label text for the reference line */
-        label?: string;
-        /** Style of the label: 'text' or 'chip' */
-        style?: 'text' | 'chip';
-    }>;
+    yReferenceLines?: ChartReferenceLine[];
     /** Thresholds for bar coloring, matching BarChart and LineChart behavior. */
     thresholds?: LineBarComposedChartThreshold[];
     /** @deprecated Use thresholds instead */
@@ -107,4 +97,11 @@ export type LineBarComposedChartProps = {
     style?: React.CSSProperties;
     /** Override or extend the styles applied to the component */
     classes?: LineBarComposedChartClasses;
+};
+
+export type LegendPayloadItem = {
+    dataKey: string;
+    color: string;
+    value: string;
+    icon?: React.ReactNode;
 };
