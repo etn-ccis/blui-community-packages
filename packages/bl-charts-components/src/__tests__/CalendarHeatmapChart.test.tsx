@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
 import { CalendarHeatmapChart } from '../core/CalendarHeatmapChart';
@@ -118,7 +118,7 @@ describe('CalendarHeatmapChart', () => {
         expect(channelValues).toHaveLength(2);
         channelValues.forEach((channelValue) => expect(channelValue).toHaveAttribute('data-font-size', '14'));
         expect(legend).toHaveStyle({ height: 'calc(100% - 23px)' });
-        expect(legend).toHaveStyle({ width: '109.5px', left: '16px', overflow: 'hidden' });
+        expect(legend).toHaveStyle({ width: '109.5px', left: '16px', overflow: 'visible' });
         expect(legend?.firstElementChild).toHaveStyle({ width: '20px', flexShrink: '0', borderRadius: '10px' });
         expect(legend?.parentElement).toHaveStyle({ width: '125.5px', flex: '0 0 125.5px' });
 
@@ -192,6 +192,137 @@ describe('CalendarHeatmapChart', () => {
             'data-tooltip-html',
             '<strong>1st January: 200</strong>'
         );
+    });
+
+    it('reveals the cell grid and dims cells outside the hovered legend bucket', () => {
+        wrap(
+            <CalendarHeatmapChart
+                data={data}
+                year={2026}
+                legendCount={4}
+                legendLabels={['High', 'Medium', 'Low', 'Very low']}
+                tooltipValueLabel="Value"
+            />
+        );
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveClass('heatmap-entry');
+        expect(chart).toHaveAttribute('data-animation', 'false');
+
+        fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '0.1');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');
+        expect(screen.getByRole('button', { name: 'High' })).toHaveStyle({ opacity: '1' });
+        expect(screen.getByRole('button', { name: 'Very low' })).toHaveStyle({ opacity: '0.5' });
+
+        fireEvent.pointerLeave(screen.getByRole('button', { name: 'High' }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
+    });
+
+    it('highlights a focused legend bucket and clears dimming on blur without click selection', () => {
+        wrap(
+            <CalendarHeatmapChart
+                data={data}
+                year={2026}
+                legendCount={4}
+                legendLabels={['High', 'Medium', 'Low', 'Very low']}
+                tooltipValueLabel="Value"
+            />
+        );
+        const high = screen.getByRole('button', { name: 'High' });
+        const low = screen.getByRole('button', { name: 'Very low' });
+
+        fireEvent.focus(high);
+        fireEvent.click(high);
+        expect(high).not.toHaveAttribute('aria-pressed');
+        expect(high).toHaveStyle({ opacity: '1' });
+        expect(low).toHaveStyle({ opacity: '0.5' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');
+
+        fireEvent.blur(high);
+        expect(high).not.toHaveAttribute('aria-pressed');
+        expect(low).toHaveStyle({ opacity: '1' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1]');
+    });
+
+    it.each([
+        ['light', '#005EB8', '#FFFFFF'],
+        ['dark', '#2D71D2', '#1D2529'],
+    ] as const)('uses the %s theme colors for the gradient indicator', (mode, fill, border) => {
+        render(
+            <ThemeProvider theme={createTheme({ palette: { mode } })}>
+                <CalendarHeatmapChart
+                    data={data}
+                    year={2026}
+                    legendStyle="gradient"
+                    legendCount={4}
+                    tooltipValueLabel="Value"
+                />
+            </ThemeProvider>
+        );
+        const gradient = screen.getByRole('slider', { name: 'Highlight heatmap values' });
+        fireEvent.pointerMove(gradient);
+        expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
+            backgroundColor: fill,
+            border: `2px solid ${border}`,
+            width: '10px',
+            height: '10px',
+            boxSizing: 'content-box',
+            borderRadius: '50%',
+        });
+    });
+
+    it('highlights the nearest calendar cell value while hovering the gradient legend', () => {
+        const view = wrap(
+            <CalendarHeatmapChart
+                data={data}
+                year={2026}
+                legendStyle="gradient"
+                legendCount={4}
+                tooltipValueLabel="Value"
+            />
+        );
+        const gradient = screen.getByRole('slider', { name: 'Highlight heatmap values' });
+        Object.defineProperty(gradient, 'getBoundingClientRect', {
+            value: () => ({ top: 0, bottom: 100, left: 0, right: 8, width: 8, height: 100 }),
+        });
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 95, bubbles: true }));
+
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
+        expect(gradient.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+        expect(gradient).toHaveStyle({ cursor: 'pointer' });
+        expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
+            backgroundColor: '#005EB8',
+            border: '2px solid #FFFFFF',
+            width: '10px',
+            height: '10px',
+            boxSizing: 'content-box',
+            top: '95%',
+        });
+
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 0, bubbles: true }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');
+
+        fireEvent.pointerLeave(gradient);
+        expect(view.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1]');
+        expect(gradient.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+    });
+
+    it('keeps the dark-theme outline hover-only after clicking a cell', () => {
+        render(
+            <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+                <CalendarHeatmapChart data={data} year={2026} legendCount={4} tooltipValueLabel="Value" />
+            </ThemeProvider>
+        );
+        fireEvent.click(screen.getByTestId('echarts-mock'));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-selected-stroke', '');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-selected-width', '');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-emphasis-stroke', '#FFFFFF');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-emphasis-width', '2');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1]');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-focus', 'none');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-blur-opacity', '');
     });
 
     it('renders the empty state when no values exist for the selected year', () => {

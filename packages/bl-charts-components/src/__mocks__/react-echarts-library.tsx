@@ -1,5 +1,22 @@
 import React from 'react';
 
+type MockRenderedItem = {
+    shape?: { x?: number; y?: number; width?: number; height?: number; r?: number };
+    style?: {
+        text?: string;
+        font?: string;
+        opacity?: number;
+        fill?: string;
+        stroke?: string;
+        lineWidth?: number;
+    };
+    focus?: string;
+    blurScope?: string;
+    emphasis?: { style?: { stroke?: string; lineWidth?: number; opacity?: number } };
+    blur?: { style?: { opacity?: number } };
+    children?: MockRenderedItem[];
+};
+
 /**
  * Manual mock for `react-echarts-library`.
  *
@@ -13,13 +30,14 @@ type MockEChartsProps = {
     option?: {
         series?: Array<{
             data?: unknown[];
-            renderItem?: (
-                params: unknown,
-                api: unknown
-            ) => { shape?: { width?: number; height?: number; r?: number }; style?: { text?: string; font?: string } };
+            cursor?: string;
+            animationDuration?: number | ((index: number) => number);
+            animationEasing?: string;
+            renderItem?: (params: unknown, api: unknown) => MockRenderedItem;
         }>;
+        animation?: boolean;
         tooltip?: { formatter?: (params: unknown) => string };
-        visualMap?: { type?: string; hoverLink?: boolean };
+        visualMap?: { type?: string; hoverLink?: boolean; show?: boolean };
         xAxis?: { data?: unknown[]; axisLabel?: { formatter?: (label: string, index: number) => string } };
         yAxis?: {
             data?: unknown[];
@@ -40,8 +58,8 @@ const getLabelText = (label: unknown): string =>
 const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: MockEChartsProps): JSX.Element => {
     const firstSeries = option?.series?.[0];
     const firstValue = firstSeries?.data?.[0];
-    const renderedItem = firstSeries?.renderItem?.(
-        { coordSys: { x: 0, y: 0, width: 400, height: 168 } },
+    const renderedRoot = firstSeries?.renderItem?.(
+        { coordSys: { x: 0, y: 0, width: 400, height: 168 }, dataIndex: 0 },
         {
             coord: (): number[] => [50, 40],
             size: (): number[] => [40, 24],
@@ -49,6 +67,20 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             visual: (): string => '#005EB8',
         }
     );
+    const renderedItem = renderedRoot?.children?.[0] ?? renderedRoot;
+    const renderedOutline = renderedRoot?.children?.[1];
+    const cellOpacities = firstSeries?.data?.map((value, dataIndex) => {
+        const item = firstSeries.renderItem?.(
+            { coordSys: { x: 0, y: 0, width: 400, height: 168 }, dataIndex },
+            {
+                coord: (): number[] => [50, 40],
+                size: (): number[] => [40, 24],
+                value: (index: number): unknown => (Array.isArray(value) ? value[index] : undefined),
+                visual: (): string => '#005EB8',
+            }
+        );
+        return (item?.children?.[0] ?? item)?.style?.opacity ?? 1;
+    });
     const secondSeries = option?.series?.[1];
     const secondValue = secondSeries?.data?.[0];
     const renderedSecondItem = secondSeries?.renderItem?.(
@@ -73,6 +105,17 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-render-height={renderedItem?.shape?.height ?? ''}
             data-render-radius={renderedItem?.shape?.r ?? ''}
             data-render-style={JSON.stringify(renderedItem?.style ?? null)}
+            data-render-opacity={renderedItem?.style?.opacity ?? 1}
+            data-render-focus={renderedRoot?.focus ?? ''}
+            data-render-blur-opacity={renderedItem?.blur?.style?.opacity ?? ''}
+            data-render-emphasis-stroke={renderedOutline?.style?.stroke ?? ''}
+            data-render-emphasis-width={renderedOutline?.style?.lineWidth ?? ''}
+            data-render-selected-stroke={renderedOutline?.style?.opacity ? renderedOutline.style.stroke : ''}
+            data-render-selected-width={renderedOutline?.style?.opacity ? renderedOutline.style.lineWidth : ''}
+            data-render-outline-shape={JSON.stringify(renderedOutline?.shape)}
+            data-cell-opacities={JSON.stringify(cellOpacities)}
+            data-series-cursor={firstSeries?.cursor ?? ''}
+            data-animation={String(option?.animation)}
             data-secondary-series-count={secondSeries?.data?.length ?? 0}
             data-secondary-render-text={(renderedSecondItem?.style as { text?: string } | undefined)?.text ?? ''}
             data-secondary-font={(renderedSecondItem?.style as { font?: string } | undefined)?.font ?? ''}
@@ -82,6 +125,7 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-y-font-size={option?.yAxis?.axisLabel?.fontSize ?? ''}
             data-visualmap-type={option?.visualMap?.type ?? ''}
             data-visualmap-hover-link={String(option?.visualMap?.hoverLink)}
+            data-visualmap-show={String(option?.visualMap?.show)}
             data-x-count={option?.xAxis?.data?.length ?? 0}
             data-y-count={option?.yAxis?.data?.length ?? 0}
             data-grid-left={option?.grid?.left ?? ''}
@@ -92,6 +136,7 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-replace-merge={replaceMerge?.join(',') ?? ''}
             onMouseEnter={() => onEvents?.mouseover?.({ value: firstValue, event: { offsetX: 50, offsetY: 40 } }, {})}
             onMouseLeave={() => onEvents?.mouseout?.({}, {})}
+            onClick={() => onEvents?.click?.({ componentType: 'series', seriesIndex: 0, dataIndex: 0 }, {})}
         />
     );
 };

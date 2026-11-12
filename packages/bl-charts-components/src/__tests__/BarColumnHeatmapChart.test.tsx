@@ -18,10 +18,14 @@ import {
     clampGradientBarWidth,
     formatHeatmapValue,
     getHeatmapBucketColors,
+    getHeatmapBucketIndex,
     getHeatmapColorForValue,
     getHeatmapGradientColors,
+    getHeatmapLegendLabels,
+    getNearestHeatmapValue,
     isHexColor,
     normalizeHeatmapBucketCount,
+    renderHeatmapCell,
     withAlpha,
 } from '../core/shared/heatmap';
 
@@ -158,7 +162,49 @@ describe('BarColumnHeatmapChart', () => {
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-render-width', '28');
         expect(chart).toHaveAttribute('data-render-height', '10');
-        expect(chart).toHaveAttribute('data-render-style', '{"fill":"#005EB8"}');
+        expect(chart).toHaveAttribute('data-render-style', '{"fill":"#005EB8","opacity":1}');
+        expect(chart).toHaveAttribute('data-render-focus', 'none');
+        expect(chart).toHaveAttribute('data-render-blur-opacity', '');
+        expect(chart).toHaveAttribute('data-series-cursor', 'pointer');
+        expect(chart).toHaveAttribute('data-render-outline-shape', '{"x":35,"y":34,"width":30,"height":12,"r":2}');
+        expect(chart).toHaveAttribute('data-render-emphasis-stroke', '#000000');
+        expect(chart).toHaveAttribute('data-render-emphasis-width', '2');
+    });
+
+    it('reveals heatmap cells and dims cells outside the hovered legend bucket', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={data}
+                xAxisLabels={days}
+                yAxisLabels={hours}
+                legendCount={4}
+                legendLabels={['High', 'Medium', 'Low', 'Very low']}
+                tooltipValueLabel="Power"
+            />
+        );
+        const chart = screen.getByTestId('echarts-mock');
+        expect(chart).toHaveClass('heatmap-entry');
+        expect(chart).toHaveAttribute('data-animation', 'false');
+
+        fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '0.1');
+        expect(screen.getByRole('button', { name: 'Very low' })).toHaveStyle({ opacity: '0.5' });
+
+        fireEvent.pointerLeave(screen.getByRole('button', { name: 'High' }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
+    });
+
+    it('does not persist a cell outline after clicking', () => {
+        wrap(<BarColumnHeatmapChart data={data} legendCount={4} tooltipValueLabel="Power" />);
+        fireEvent.click(screen.getByTestId('echarts-mock'));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-selected-stroke', '');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-selected-width', '');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-emphasis-stroke', '#000000');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-emphasis-width', '2');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1,1,1,1]');
+
+        fireEvent.click(screen.getByTestId('echarts-mock'));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-selected-stroke', '');
     });
 
     it('uses a piecewise visualMap for the row legend', () => {
@@ -175,6 +221,27 @@ describe('BarColumnHeatmapChart', () => {
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-visualmap-type', 'piecewise');
         expect(chart).toHaveAttribute('data-visualmap-hover-link', 'false');
+    });
+
+    it.each([
+        ['light', '#005EB8', '#FFFFFF'],
+        ['dark', '#2D71D2', '#1D2529'],
+    ] as const)('uses the %s theme colors for the gradient indicator', (mode, fill, border) => {
+        render(
+            <ThemeProvider theme={createTheme({ palette: { mode } })}>
+                <BarColumnHeatmapChart data={data} legendStyle="gradient" legendCount={4} tooltipValueLabel="Power" />
+            </ThemeProvider>
+        );
+        const gradient = screen.getByRole('slider', { name: 'Highlight heatmap values' });
+        fireEvent.pointerMove(gradient);
+        expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
+            backgroundColor: fill,
+            border: `2px solid ${border}`,
+            width: '10px',
+            height: '10px',
+            boxSizing: 'content-box',
+            borderRadius: '50%',
+        });
     });
 
     it('uses a continuous visualMap for the gradient legend', () => {
@@ -256,7 +323,7 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it('moves only the gradient legend and clips labels when gradientGap changes', () => {
-        const { container, rerender } = render(
+        const { rerender } = render(
             <ThemeProvider theme={theme}>
                 <BarColumnHeatmapChart
                     data={data}
@@ -271,7 +338,8 @@ describe('BarColumnHeatmapChart', () => {
         );
         const chart = screen.getByTestId('echarts-mock');
         const gridRight = chart.getAttribute('data-grid-right');
-        const initialLegendOffset = Number(chart.getAttribute('data-graphic-right'));
+        const gradientLegend = screen.getByRole('slider', { name: 'Highlight heatmap values' }).parentElement;
+        expect(gradientLegend).toHaveStyle({ left: 'calc(100% - 82px)', width: '82px', overflow: 'visible' });
 
         rerender(
             <ThemeProvider theme={theme}>
@@ -288,11 +356,7 @@ describe('BarColumnHeatmapChart', () => {
         );
 
         expect(chart).toHaveAttribute('data-grid-right', gridRight ?? '');
-        expect(Number(chart.getAttribute('data-graphic-right'))).toBe(initialLegendOffset + 24);
-        const gradientLabels = Array.from(container.querySelectorAll('div')).find(
-            (element) => getComputedStyle(element).position === 'absolute'
-        );
-        expect(gradientLabels).toHaveStyle({ overflow: 'hidden' });
+        expect(gradientLegend).toHaveStyle({ left: 'calc(100% - 106px)', width: '106px', overflow: 'visible' });
     });
 
     it('derives axis labels from data when not provided', () => {
@@ -365,6 +429,30 @@ describe('BarColumnHeatmapChart', () => {
 });
 
 describe('shared heatmap helpers', () => {
+    it('adds only an outer outline on hover and preserves the cell fill and opacity', () => {
+        const cell = renderHeatmapCell(
+            { x: 10, y: 20, width: 30, height: 8, r: 1 },
+            'rgba(0, 94, 184, 0.25)',
+            1,
+            '#000000'
+        );
+        expect(cell).toMatchObject({
+            type: 'group',
+            focus: 'none',
+            children: [
+                {
+                    style: { fill: 'rgba(0, 94, 184, 0.25)', opacity: 1 },
+                    emphasis: { style: { fill: 'rgba(0, 94, 184, 0.25)' } },
+                },
+                {
+                    shape: { x: 9, y: 19, width: 32, height: 10, r: 2 },
+                    style: { fill: 'none', stroke: '#000000', lineWidth: 2, opacity: 0 },
+                    emphasis: { style: { fill: 'none', stroke: '#000000', lineWidth: 2, opacity: 1 } },
+                },
+            ],
+        });
+    });
+
     it('builds evenly-spaced bucket colors (lightest → darkest)', () => {
         const colors = getHeatmapBucketColors('#005EB8', 4);
         expect(colors).toEqual([
@@ -405,6 +493,29 @@ describe('shared heatmap helpers', () => {
         };
         expect(getHeatmapColorForValue(30, config)).toBe('rgba(194, 19, 14, 1)');
         expect(getHeatmapColorForValue(10, config)).toBe('rgba(0, 94, 184, 0.25)');
+    });
+
+    it('resolves row legend buckets and keeps legend labels ordered highest to lowest', () => {
+        const config = { min: 0, max: 100, bucketCount: 4, bucketBoundaries: [25, 50, 75] };
+        expect(getHeatmapBucketIndex(10, config)).toBe(0);
+        expect(getHeatmapBucketIndex(75, config)).toBe(3);
+        expect(getHeatmapLegendLabels(0, 100, 4, [25, 50, 75], { unit: 'kW' })).toEqual([
+            '>75kW',
+            '50-75kW',
+            '25-50kW',
+            '<25kW',
+        ]);
+        expect(getHeatmapLegendLabels(0, 100, 4, [25, 50, 75], {}, ['High', 'Mid', 'Low', 'Very low'])).toEqual([
+            'High',
+            'Mid',
+            'Low',
+            'Very low',
+        ]);
+    });
+
+    it('snaps gradient hover values to the nearest populated heatmap value', () => {
+        expect(getNearestHeatmapValue([200, 900, 1820], 1000)).toBe(900);
+        expect(getNearestHeatmapValue([], 1000)).toBeNull();
     });
 
     it('runs the gradient scale through the custom bucket colors', () => {

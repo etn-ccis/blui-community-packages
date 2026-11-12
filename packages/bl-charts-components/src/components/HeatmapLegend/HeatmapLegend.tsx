@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, SxProps, Theme } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
+import { chartMotion, chartUILight, dataVisLightPalette } from '../../tokens';
 
 export type HeatmapLegendProps = {
     variant: 'row' | 'gradient';
@@ -16,6 +17,10 @@ export type HeatmapLegendProps = {
     barWidth?: number;
     labelPosition?: 'before' | 'after';
     showBar?: boolean;
+    indicatorColor?: string;
+    indicatorBorderColor?: string;
+    onBucketHover?: (index: number | null) => void;
+    onGradientHover?: (value: number | null) => void;
 };
 
 export const HeatmapLegend = ({
@@ -32,7 +37,39 @@ export const HeatmapLegend = ({
     barWidth = 8,
     labelPosition = 'after',
     showBar = true,
+    indicatorColor = dataVisLightPalette.primaryBlue,
+    indicatorBorderColor = chartUILight.tooltipBg,
+    onBucketHover,
+    onGradientHover,
 }: HeatmapLegendProps): JSX.Element => {
+    const [hoveredBucketIndex, setHoveredBucketIndex] = React.useState<number | null>(null);
+    const [gradientPosition, setGradientPosition] = React.useState<number | null>(null);
+    const pointerTypeRef = React.useRef<string>('mouse');
+
+    const handleBucketHover = (index: number | null): void => {
+        setHoveredBucketIndex(index);
+        onBucketHover?.(index);
+    };
+
+    const handleGradientPointer = (event: React.PointerEvent<HTMLDivElement>): void => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const position = bounds.height > 0 ? Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height)) : 0;
+        setGradientPosition(position);
+        onGradientHover?.(max - position * (max - min));
+    };
+
+    const handleGradientKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        const step = 0.05;
+        const position = Math.min(
+            1,
+            Math.max(0, (gradientPosition ?? 0.5) + (event.key === 'ArrowDown' ? step : -step))
+        );
+        setGradientPosition(position);
+        onGradientHover?.(max - position * (max - min));
+    };
+
     if (variant === 'row') {
         return (
             <Box
@@ -40,7 +77,44 @@ export const HeatmapLegend = ({
                 sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: '20px', pb: '8px', ...sx }}
             >
                 {[...colors].reverse().map((legendColor, index) => (
-                    <Box key={`${legendColor}-${index}`} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Box
+                        key={`${legendColor}-${index}`}
+                        component="button"
+                        type="button"
+                        aria-label={labels[index] ?? `Legend category ${index + 1}`}
+                        data-legend-bucket={index}
+                        onPointerEnter={(event) => {
+                            pointerTypeRef.current = event.pointerType;
+                            if (event.pointerType !== 'touch') handleBucketHover(index);
+                        }}
+                        onPointerDown={(event) => {
+                            pointerTypeRef.current = event.pointerType;
+                        }}
+                        onPointerLeave={(event) => {
+                            if (event.pointerType !== 'touch') handleBucketHover(null);
+                        }}
+                        onFocus={() => {
+                            if (pointerTypeRef.current !== 'touch') handleBucketHover(index);
+                        }}
+                        onBlur={() => handleBucketHover(null)}
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            border: 0,
+                            p: 0,
+                            bgcolor: 'transparent',
+                            color: 'inherit',
+                            font: 'inherit',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            opacity:
+                                hoveredBucketIndex !== null && hoveredBucketIndex !== index
+                                    ? chartMotion.hover.legend.unselectedOpacity
+                                    : 1,
+                            '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: 2 },
+                        }}
+                    >
                         <Box
                             sx={{
                                 width: 24,
@@ -74,14 +148,62 @@ export const HeatmapLegend = ({
 
     const bar = (
         <Box
+            component="div"
+            role="slider"
+            aria-label="Highlight heatmap values"
+            aria-orientation="vertical"
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuenow={gradientPosition === null ? max : Math.round(max - gradientPosition * (max - min))}
+            tabIndex={0}
+            onPointerEnter={handleGradientPointer}
+            onPointerMove={handleGradientPointer}
+            onPointerDown={(event) => {
+                handleGradientPointer(event);
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+            }}
+            onPointerLeave={(event) => {
+                if (event.pointerType === 'touch') return;
+                setGradientPosition(null);
+                onGradientHover?.(null);
+            }}
+            onKeyDown={handleGradientKeyDown}
+            onBlur={() => {
+                setGradientPosition(null);
+                onGradientHover?.(null);
+            }}
             sx={{
+                position: 'relative',
                 width: barWidth,
                 flexShrink: 0,
                 height: '100%',
                 borderRadius: `${barWidth / 2}px`,
                 background: `linear-gradient(to bottom, ${[...colors].reverse().join(', ')})`,
+                cursor: 'pointer',
+                touchAction: 'none',
+                '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: 2 },
             }}
-        />
+        >
+            {gradientPosition !== null && (
+                <Box
+                    aria-hidden="true"
+                    sx={{
+                        position: 'absolute',
+                        zIndex: 1,
+                        left: '50%',
+                        top: `${gradientPosition * 100}%`,
+                        width: 10,
+                        height: 10,
+                        boxSizing: 'content-box',
+                        borderRadius: '50%',
+                        bgcolor: indicatorColor,
+                        border: `2px solid ${indicatorBorderColor}`,
+                        transform: 'translate(-50%, -50%)',
+                        pointerEvents: 'none',
+                    }}
+                />
+            )}
+        </Box>
     );
     const valueLabels = (
         <Box
