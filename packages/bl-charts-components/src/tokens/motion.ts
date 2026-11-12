@@ -14,6 +14,7 @@ export const chartMotion = {
         line: { unselectedOpacity: 0.3 },
         pie: { unselectedOpacity: 0.5 },
         legend: { unselectedOpacity: 0.5 },
+        heatmap: { unselectedOpacity: 0.1 },
         node: { unselectedOpacity: 0.2 },
         flow: { unselectedOpacity: 0.2 },
     },

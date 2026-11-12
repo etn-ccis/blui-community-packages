@@ -1,5 +1,30 @@
-import type { VisualMapComponentOption } from 'echarts';
-import { dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
+import type { CustomSeriesRenderItemReturn, VisualMapComponentOption } from 'echarts';
+import { chartMotion, dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
+
+/**
+ * Reveal and fade the `.heatmap-entry` chart container once using shared motion tokens.
+ * The animations run together and are disabled when reduced motion is requested.
+ */
+export const heatmapEntryMotionSx = {
+    '@keyframes heatmapGridReveal': {
+        from: { clipPath: 'inset(0 100% 0 0)' },
+        to: { clipPath: 'inset(0 0 0 0)' },
+    },
+    '@keyframes heatmapGridFadeIn': {
+        from: { opacity: 0 },
+        to: { opacity: 1 },
+    },
+    '& .heatmap-entry': {
+        animation: `heatmapGridReveal ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} backwards, heatmapGridFadeIn ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.labelEntry} both`,
+    },
+    '@media (prefers-reduced-motion: reduce)': {
+        '& .heatmap-entry': {
+            animation: 'none',
+            clipPath: 'none',
+            opacity: 1,
+        },
+    },
+} as const;
 
 /**
  * Shared heatmap utilities.
@@ -16,6 +41,40 @@ export const heatmapBaseColor = {
     light: dataVisLightPalette.primaryBlue,
     dark: dataVisDarkPalette.primaryBlue,
 } as const;
+
+/**
+ * Group the cell fill with a separate, hover-only 2px outer outline.
+ * Explicit emphasis colors prevent ECharts from lightening the fill on hover;
+ * `focus: 'none'` avoids dimming other cells, leaving opacity control to legend interactions.
+ */
+export const renderHeatmapCell = (
+    shape: { x: number; y: number; width: number; height: number; r: number },
+    fill: string,
+    opacity: number,
+    borderColor: string
+): CustomSeriesRenderItemReturn => ({
+    type: 'group',
+    focus: 'none',
+    children: [
+        {
+            type: 'rect',
+            name: 'cell',
+            shape,
+            style: { fill, opacity },
+            emphasis: { style: { fill } },
+        },
+        {
+            type: 'rect',
+            name: 'outline',
+            silent: true,
+            z2: 1,
+            // ECharts centers strokes on the path; expand by half the 2px stroke to keep it outside the cell.
+            shape: { x: shape.x - 1, y: shape.y - 1, width: shape.width + 2, height: shape.height + 2, r: shape.r + 1 },
+            style: { fill: 'none', stroke: borderColor, lineWidth: 2, opacity: 0 },
+            emphasis: { style: { fill: 'none', stroke: borderColor, lineWidth: 2, opacity: 1 } },
+        },
+    ],
+});
 
 /** Legend presentation for a heatmap. */
 export type HeatmapLegendStyle = 'row' | 'gradient';
@@ -235,13 +294,43 @@ export type HeatmapColorConfig = {
 };
 
 /**
+ * Map a value to a lowest-to-highest bucket index using the shared scale boundaries.
+ * A value equal to a boundary belongs to the higher bucket; values outside the scale
+ * use the first or last bucket. Reverse the index when matching highest-first legend items.
+ */
+export const getHeatmapBucketIndex = (
+    value: number,
+    {
+        min,
+        max,
+        bucketCount,
+        bucketBoundaries,
+    }: Pick<HeatmapColorConfig, 'min' | 'max' | 'bucketCount' | 'bucketBoundaries'>
+): number => {
+    const { count, boundaries } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
+    for (let index = 1; index < count; index += 1) {
+        if (value < boundaries[index - 1]) return index - 1;
+    }
+    return count - 1;
+};
+
+/**
+ * Snap a gradient-hover value to an actual data value so matching cells can be highlighted.
+ * Return null for empty data, and retain the first encountered value when distances tie.
+ */
+export const getNearestHeatmapValue = (values: number[], target: number): number | null => {
+    if (values.length === 0) return null;
+    return values.reduce((nearest, value) => (Math.abs(value - target) < Math.abs(nearest - target) ? value : nearest));
+};
+
+/**
  * Resolve the exact color a value maps to — the same color the cell is painted.
  * Mirrors the `visualMap`: a discrete bucket color for the `row` scale, or the
  * interpolated opacity for the continuous `gradient` scale.
  */
 export const getHeatmapColorForValue = (value: number, config: HeatmapColorConfig): string => {
     const { legendStyle, min, max, baseColor, bucketCount, bucketBoundaries, bucketColors } = config;
-    const { count, boundaries } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
+    const { count } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
 
     if (legendStyle === 'gradient') {
         const span = max - min;
@@ -253,15 +342,8 @@ export const getHeatmapColorForValue = (value: number, config: HeatmapColorConfi
         return withAlpha(baseColor, HEATMAP_GRADIENT_MIN_ALPHA + (1 - HEATMAP_GRADIENT_MIN_ALPHA) * t);
     }
 
-    const bounds = [min, ...boundaries, max];
     const colors = getHeatmapBucketColors(baseColor, count, bucketColors);
-    let index = count - 1;
-    for (let i = 1; i < count; i += 1) {
-        if (value < bounds[i]) {
-            index = i - 1;
-            break;
-        }
-    }
+    const index = getHeatmapBucketIndex(value, { min, max, bucketCount, bucketBoundaries });
     return colors[index];
 };
 
@@ -328,6 +410,26 @@ const buildBucketLabel = (
     if (index === 0) return format.unitPrefix ? `<${unit}${upper}` : `<${upper}${unit}`;
     if (index === count - 1) return format.unitPrefix ? `>${unit}${lower}` : `>${lower}${unit}`;
     return format.unitPrefix ? `${unit}${lower}-${upper}` : `${lower}-${upper}${unit}`;
+};
+
+/**
+ * Build highest-to-lowest row-legend labels from the same scale used for cell colors.
+ * Custom labels override each position; missing entries fall back to formatted bucket ranges.
+ */
+export const getHeatmapLegendLabels = (
+    min: number,
+    max: number,
+    bucketCount: number | undefined,
+    bucketBoundaries: number[] | undefined,
+    valueFormat: HeatmapValueFormatOptions = {},
+    legendLabels?: string[]
+): string[] => {
+    const { count, boundaries } = resolveBucketScale(min, max, bucketCount, bucketBoundaries);
+    const bounds = [min, ...boundaries, max];
+    return Array.from(
+        { length: count },
+        (_, index) => legendLabels?.[index] ?? buildBucketLabel(count - 1 - index, count, bounds, valueFormat)
+    );
 };
 
 /**

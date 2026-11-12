@@ -13,10 +13,16 @@ import {
     buildHeatmapVisualMap,
     clampGradientBarWidth,
     formatHeatmapValue,
+    getHeatmapBucketColors,
+    getHeatmapBucketIndex,
     getHeatmapColorForValue,
     getHeatmapGradientColors,
+    getHeatmapLegendLabels,
+    getNearestHeatmapValue,
+    heatmapEntryMotionSx,
     heatmapBaseColor,
     isHexColor,
+    renderHeatmapCell,
 } from '../shared/heatmap';
 import { HeatmapLegend } from '../../components/HeatmapLegend';
 import { buildHeatmapTooltipHtml } from '../../components/HeatmapTooltip';
@@ -28,6 +34,7 @@ import {
 } from './BarColumnHeatmapChartClasses';
 import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
+import { BLUIColors } from '@brightlayer-ui/colors';
 
 const useUtilityClasses = (ownerState: {
     classes?: Partial<BarColumnHeatmapChartClasses>;
@@ -126,6 +133,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     const fontFamily = theme.typography.fontFamily ?? 'Open Sans, sans-serif';
 
     const isEmpty = !data || data.length === 0;
+    const [hoveredLegendIndex, setHoveredLegendIndex] = React.useState<number | null>(null);
+    const [hoveredValue, setHoveredValue] = React.useState<number | null>(null);
 
     const xLabels = xAxisLabels ?? uniqueInOrder(data ?? [], 'x');
     const yLabels = yAxisLabels ?? uniqueInOrder(data ?? [], 'y');
@@ -146,10 +155,31 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         .filter((entry): entry is number[] => entry !== null);
 
     const values = seriesData.map((entry) => entry[2]);
+    const uniqueValues = Array.from(new Set(values));
     const dataMin = values.length ? Math.min(...values) : 0;
     const dataMax = values.length ? Math.max(...values) : 1;
     const min = dataMin;
     const max = dataMax;
+    const rowLabels = getHeatmapLegendLabels(min, max, legendCount, legendBoundaries, valueFormat, legendLabels);
+
+    const cellHoverBorderColor = isDark ? chartUILight.tooltipBg : BLUIColors.darkBlack[900];
+    const getCellOpacity = (value: number): number => {
+        if (hoveredValue !== null) {
+            return value === hoveredValue ? 1 : chartMotion.hover.heatmap.unselectedOpacity;
+        }
+        if (hoveredLegendIndex !== null) {
+            const bucketIndex = getHeatmapBucketIndex(value, {
+                min,
+                max,
+                bucketCount: legendCount,
+                bucketBoundaries: legendBoundaries,
+            });
+            return bucketIndex === rowLabels.length - 1 - hoveredLegendIndex
+                ? 1
+                : chartMotion.hover.heatmap.unselectedOpacity;
+        }
+        return 1;
+    };
 
     const renderItem = (
         _params: CustomSeriesRenderItemParams,
@@ -159,17 +189,29 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         const size = api.size?.([1, 1]) as number[];
         const cellWidth = Math.max(0, size[0] - columnGap);
         const renderedCellHeight = Math.max(0, Math.min(cellHeight, size[1] - cellGap));
-        return {
-            type: 'rect',
-            shape: {
+        const visualColor = api.visual('color');
+        return renderHeatmapCell(
+            {
                 x: coord[0] - cellWidth / 2,
                 y: coord[1] - renderedCellHeight / 2,
                 width: cellWidth,
                 height: renderedCellHeight,
                 r: cornerRadius,
             },
-            style: { fill: api.visual('color') },
-        };
+            typeof visualColor === 'string' ? visualColor : baseColor,
+            getCellOpacity(Number(api.value(2))),
+            cellHoverBorderColor
+        );
+    };
+
+    const handleLegendHover = (index: number | null): void => {
+        setHoveredLegendIndex(index);
+        setHoveredValue(null);
+    };
+
+    const handleGradientHover = (value: number | null): void => {
+        setHoveredLegendIndex(null);
+        setHoveredValue(value === null ? null : getNearestHeatmapValue(uniqueValues, value));
     };
 
     // Reserve side space only for the active gradient legend; row mode uses the full plot width.
@@ -222,7 +264,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         gradientPosition,
         legendLeft,
     });
-    if (legendStyle === 'gradient') visualMap.show = false;
+    visualMap.show = false;
 
     const gradientLegendCount = legendBoundaries?.filter(Number.isFinite).length
         ? legendBoundaries.filter(Number.isFinite).length + 1
@@ -231,42 +273,18 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         bucketColors: legendColors,
         bucketCount: gradientLegendCount,
     });
+    const rowLegend =
+        legendStyle === 'row' ? (
+            <HeatmapLegend
+                variant="row"
+                colors={getHeatmapBucketColors(baseColor, rowLabels.length, legendColors)}
+                labels={rowLabels}
+                textColor={legendTextColor}
+                onBucketHover={handleLegendHover}
+                sx={{ position: 'absolute', top: 0, left: legendLeft, zIndex: 1 }}
+            />
+        ) : null;
     const gradientLegend =
-        legendStyle === 'gradient'
-            ? {
-                  type: 'group' as const,
-                  top: gridTop,
-                  ...(gradientPosition === 'right' ? { right: gradientBarOffset } : { left: gradientBarOffset }),
-                  children: [
-                      {
-                          type: 'rect' as const,
-                          shape: {
-                              x: 0,
-                              y: 0,
-                              width: gradientWidth,
-                              height: plotHeight,
-                              r: gradientWidth / 2,
-                          },
-                          style: {
-                              fill: {
-                                  type: 'linear' as const,
-                                  x: 0,
-                                  y: 0,
-                                  x2: 0,
-                                  y2: 1,
-                                  colorStops: [...gradientColors].reverse().map((gradientColor, index, colors) => ({
-                                      offset: index / (colors.length - 1),
-                                      color: gradientColor,
-                                  })),
-                              },
-                          },
-                          silent: true,
-                      },
-                  ],
-              }
-            : undefined;
-
-    const gradientLegendLabels =
         legendStyle === 'gradient' ? (
             <HeatmapLegend
                 variant="gradient"
@@ -278,17 +296,18 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 unitPrefix={unitPrefix}
                 barWidth={gradientWidth}
                 labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
-                showBar={false}
+                onGradientHover={handleGradientHover}
+                indicatorColor={isDark ? heatmapBaseColor.dark : heatmapBaseColor.light}
+                indicatorBorderColor={chartUIColors.tooltipBg}
                 sx={{
                     position: 'absolute',
                     top: gridTop,
-                    width: gradientLabelWidth,
+                    width: gradientWidth + gradientLabelGap + gradientLabelWidth,
                     height: plotHeight,
-                    pointerEvents: 'none',
-                    overflow: 'hidden',
+                    overflow: 'visible',
                     ...(gradientPosition === 'right'
-                        ? { left: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }
-                        : { right: `calc(100% - ${gradientBarOffset}px + ${gradientLabelGap}px)` }),
+                        ? { left: `calc(100% - ${gradientBarOffset + gradientWidth}px)` }
+                        : { left: gradientBarOffset - gradientLabelGap - gradientLabelWidth }),
                 }}
             />
         ) : null;
@@ -309,6 +328,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     };
 
     const option: EChartsOption = {
+        animation: false,
         backgroundColor: 'transparent',
         aria: { enabled: true, label: { description: ariaLabel } },
         grid: {
@@ -319,7 +339,6 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             height: gridHeight,
             containLabel: true,
         },
-        graphic: gradientLegend,
         tooltip: {
             show: tooltip,
             trigger: 'item',
@@ -396,12 +415,11 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         series: [
             {
                 type: 'custom',
+                cursor: 'pointer',
                 coordinateSystem: 'cartesian2d',
                 renderItem,
                 encode: { x: 0, y: 1, tooltip: 2 },
                 data: seriesData,
-                animationDuration: chartMotion.duration.barEntry,
-                animationEasing: 'cubicOut',
             },
         ],
     };
@@ -420,6 +438,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         alignItems: 'center',
                         justifyContent: 'center',
                     },
+                    heatmapEntryMotionSx,
                     ...(Array.isArray(sx) ? sx : [sx]),
                 ]}
                 {...otherProps}
@@ -439,16 +458,21 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             ref={ref}
             className={[composedClasses.root, className].filter(Boolean).join(' ')}
             data-testid="blui-bar-column-heatmap-chart-root"
-            sx={[{ position: 'relative', width, height: chartHeight }, ...(Array.isArray(sx) ? sx : [sx])]}
+            sx={[
+                { position: 'relative', width, height: chartHeight },
+                heatmapEntryMotionSx,
+                ...(Array.isArray(sx) ? sx : [sx]),
+            ]}
             {...otherProps}
         >
             <EChartsReact
-                className={composedClasses.chartContainer}
+                className={`${composedClasses.chartContainer} heatmap-entry`}
                 option={option}
                 style={{ width: '100%', height: '100%' }}
                 replaceMerge={['visualMap', 'graphic']}
             />
-            {gradientLegendLabels}
+            {rowLegend}
+            {gradientLegend}
         </Box>
     );
 });
