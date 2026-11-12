@@ -15,7 +15,7 @@ export const heatmapEntryMotionSx = {
         to: { opacity: 1 },
     },
     '& .heatmap-entry': {
-        animation: `heatmapGridReveal ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} both, heatmapGridFadeIn ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.labelEntry} both`,
+        animation: `heatmapGridReveal ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} backwards, heatmapGridFadeIn ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.labelEntry} both`,
     },
     '@media (prefers-reduced-motion: reduce)': {
         '& .heatmap-entry': {
