@@ -43,7 +43,7 @@ type MockEChartsProps = {
             data?: unknown[];
             axisLabel?: { formatter?: (label: string, index: number) => string; fontSize?: number };
         };
-        grid?: { left?: number; right?: number; height?: number };
+        grid?: { left?: number; right?: number; top?: number; height?: number };
         graphic?: { left?: number; right?: number };
     };
     className?: string;
@@ -130,6 +130,7 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-y-count={option?.yAxis?.data?.length ?? 0}
             data-grid-left={option?.grid?.left ?? ''}
             data-grid-right={option?.grid?.right ?? ''}
+            data-grid-top={option?.grid?.top ?? ''}
             data-grid-height={option?.grid?.height ?? ''}
             data-graphic-left={option?.graphic?.left ?? ''}
             data-graphic-right={option?.graphic?.right ?? ''}

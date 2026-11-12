@@ -52,6 +52,23 @@ describe('CalendarHeatmapChart', () => {
         expect(container.firstElementChild).toHaveClass('custom-calendar-root', 'BluiCalendarHeatmapChart-root');
     });
 
+    it.each(['row', 'gradient'] as const)('reserves the outer hover outline above the %s plot', (legendStyle) => {
+        wrap(
+            <CalendarHeatmapChart
+                data={data}
+                year={2026}
+                legendCount={4}
+                legendStyle={legendStyle}
+                tooltipValueLabel="Power"
+            />
+        );
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-grid-top', '2');
+        if (legendStyle === 'gradient') {
+            const legend = screen.getByRole('slider').parentElement;
+            expect(legend).toHaveStyle({ top: '2px', height: 'calc(100% - 25px)' });
+        }
+    });
+
     it('renders dated cells, weekday labels, and all month labels', () => {
         wrap(<CalendarHeatmapChart data={data} year={2026} legendCount={4} unit="kW" tooltipValueLabel="Power" />);
         const chart = screen.getByTestId('echarts-mock');
@@ -117,7 +134,7 @@ describe('CalendarHeatmapChart', () => {
         const channelValues = container.querySelectorAll('[data-testid="channel-value"]');
         expect(channelValues).toHaveLength(2);
         channelValues.forEach((channelValue) => expect(channelValue).toHaveAttribute('data-font-size', '14'));
-        expect(legend).toHaveStyle({ height: 'calc(100% - 23px)' });
+        expect(legend).toHaveStyle({ height: 'calc(100% - 25px)' });
         expect(legend).toHaveStyle({ width: '109.5px', left: '16px', overflow: 'visible' });
         expect(legend?.firstElementChild).toHaveStyle({ width: '20px', flexShrink: '0', borderRadius: '10px' });
         expect(legend?.parentElement).toHaveStyle({ width: '125.5px', flex: '0 0 125.5px' });
