@@ -50,6 +50,7 @@ const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
 const ROOT_HORIZONTAL_PADDING = 24;
 const ROOT_VERTICAL_PADDING = 16;
 const MONTH_LABEL_LANE_HEIGHT = 23;
+const CELL_HOVER_OUTLINE_WIDTH = 2;
 const DEFAULT_GRADIENT_GAP = 40;
 const GRADIENT_LANE_WIDTH = 73.5;
 const DEFAULT_GRADIENT_BAR_WIDTH = 8;
@@ -275,7 +276,13 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         animation: false,
         backgroundColor: 'transparent',
         aria: { enabled: true, label: { description: ariaLabel } },
-        grid: { left: 86, right: 0, top: 0, bottom: MONTH_LABEL_LANE_HEIGHT, containLabel: false },
+        grid: {
+            left: 86,
+            right: 0,
+            top: CELL_HOVER_OUTLINE_WIDTH,
+            bottom: MONTH_LABEL_LANE_HEIGHT,
+            containLabel: false,
+        },
         tooltip: {
             show: tooltip,
             trigger: 'item',
@@ -425,8 +432,9 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                             indicatorBorderColor={uiColors.tooltipBg}
                             sx={{
                                 position: 'absolute',
+                                top: CELL_HOVER_OUTLINE_WIDTH,
                                 width: gradientLegendWidth,
-                                height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT}px)`,
+                                height: `calc(100% - ${MONTH_LABEL_LANE_HEIGHT + CELL_HOVER_OUTLINE_WIDTH}px)`,
                                 overflow: 'visible',
                                 ...(gradientPosition === 'right'
                                     ? { left: `${gradientGap}px` }
