@@ -19,6 +19,7 @@ export type HeatmapLegendProps = {
     showBar?: boolean;
     indicatorColor?: string;
     indicatorBorderColor?: string;
+    indicatorValue?: number | null;
     onBucketHover?: (index: number | null) => void;
     onGradientHover?: (value: number | null) => void;
 };
@@ -39,6 +40,7 @@ export const HeatmapLegend = ({
     showBar = true,
     indicatorColor = dataVisLightPalette.primaryBlue,
     indicatorBorderColor = chartUILight.tooltipBg,
+    indicatorValue,
     onBucketHover,
     onGradientHover,
 }: HeatmapLegendProps): JSX.Element => {
@@ -146,6 +148,7 @@ export const HeatmapLegend = ({
         );
     }
 
+    const highlightedValue = indicatorValue ?? Math.round(max - (gradientPosition ?? 0) * (max - min));
     const bar = (
         <Box
             component="div"
@@ -154,7 +157,7 @@ export const HeatmapLegend = ({
             aria-orientation="vertical"
             aria-valuemin={min}
             aria-valuemax={max}
-            aria-valuenow={gradientPosition === null ? max : Math.round(max - gradientPosition * (max - min))}
+            aria-valuenow={gradientPosition === null ? max : highlightedValue}
             tabIndex={0}
             onPointerEnter={handleGradientPointer}
             onPointerMove={handleGradientPointer}
@@ -185,23 +188,52 @@ export const HeatmapLegend = ({
             }}
         >
             {gradientPosition !== null && (
-                <Box
-                    aria-hidden="true"
-                    sx={{
-                        position: 'absolute',
-                        zIndex: 1,
-                        left: '50%',
-                        top: `${gradientPosition * 100}%`,
-                        width: 10,
-                        height: 10,
-                        boxSizing: 'content-box',
-                        borderRadius: '50%',
-                        bgcolor: indicatorColor,
-                        border: `2px solid ${indicatorBorderColor}`,
-                        transform: 'translate(-50%, -50%)',
-                        pointerEvents: 'none',
-                    }}
-                />
+                <>
+                    <Box
+                        aria-hidden="true"
+                        sx={{
+                            position: 'absolute',
+                            zIndex: 1,
+                            left: '50%',
+                            top: `${gradientPosition * 100}%`,
+                            width: 10,
+                            height: 10,
+                            boxSizing: 'content-box',
+                            borderRadius: '50%',
+                            bgcolor: indicatorBorderColor,
+                            backgroundImage: `linear-gradient(${indicatorColor}, ${indicatorColor})`,
+                            border: `2px solid ${indicatorBorderColor}`,
+                            transform: 'translate(-50%, -50%)',
+                            pointerEvents: 'none',
+                        }}
+                    />
+                    <Box
+                        data-heatmap-hover-value
+                        sx={{
+                            position: 'absolute',
+                            zIndex: 2,
+                            top: `${gradientPosition * 100}%`,
+                            ...(labelPosition === 'after'
+                                ? { left: 'calc(100% + 6px)' }
+                                : { right: 'calc(100% + 6px)' }),
+                            transform: 'translateY(-50%)',
+                            bgcolor: indicatorBorderColor,
+                            color: textColor,
+                            whiteSpace: 'nowrap',
+                            width: 'max-content',
+                            pointerEvents: 'none',
+                            lineHeight: 'normal',
+                        }}
+                    >
+                        <ChannelValue
+                            value={highlightedValue.toLocaleString('en-US')}
+                            units={unit}
+                            prefix={unitPrefix}
+                            unitSpace="show"
+                            fontSize={14}
+                        />
+                    </Box>
+                </>
             )}
         </Box>
     );

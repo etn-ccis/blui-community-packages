@@ -102,6 +102,41 @@ describe('HeatmapLegend row', () => {
 });
 
 describe('HeatmapLegend gradient', () => {
+    it.each(['before', 'after'] as const)(
+        'shows the highlighted value with an opaque background %s the bar',
+        (labelPosition) => {
+            renderLegend({
+                variant: 'gradient',
+                min: 0,
+                max: 2000,
+                indicatorValue: 1850,
+                indicatorColor: 'rgba(20, 40, 60, 0.25)',
+                indicatorBorderColor: '#1D2529',
+                unit: 'kW',
+                labelPosition,
+            });
+            const slider = screen.getByRole('slider');
+            gradientBounds(slider);
+            pointer(slider, 'pointermove', 'mouse', 20);
+            const label = slider.querySelector('[data-heatmap-hover-value]');
+            expect(label).toHaveTextContent('1,850kW');
+            expect(label).toHaveStyle({
+                backgroundColor: '#1D2529',
+                top: '0%',
+                [labelPosition === 'after' ? 'left' : 'right']: 'calc(100% + 6px)',
+            });
+            expect(slider).toHaveAttribute('aria-valuenow', '1850');
+            expect(slider.querySelector('[aria-hidden="true"]')).toHaveStyle({
+                backgroundColor: '#1D2529',
+                backgroundImage: 'linear-gradient(rgba(20, 40, 60, 0.25), rgba(20, 40, 60, 0.25))',
+            });
+            pointer(slider, 'pointermove', 'mouse', 120);
+            expect(label).toHaveStyle({ top: '100%' });
+            pointer(slider, 'pointerout');
+            expect(slider.querySelector('[data-heatmap-hover-value]')).not.toBeInTheDocument();
+        }
+    );
+
     it('uses default scale, dimensions, and indicator color', () => {
         renderLegend({ variant: 'gradient' });
         const slider = screen.getByRole('slider');
@@ -113,7 +148,7 @@ describe('HeatmapLegend gradient', () => {
         expect(slider).toHaveStyle({ width: '8px', borderRadius: '4px', cursor: 'pointer' });
         fireEvent.pointerMove(slider);
         expect(slider.querySelector('[aria-hidden="true"]')).toHaveStyle({
-            backgroundColor: dataVisLightPalette.primaryBlue,
+            backgroundImage: `linear-gradient(${dataVisLightPalette.primaryBlue}, ${dataVisLightPalette.primaryBlue})`,
             top: '0%',
         });
         fireEvent.keyDown(slider, { key: 'ArrowDown' });
@@ -149,7 +184,8 @@ describe('HeatmapLegend gradient', () => {
         gradientBounds(slider);
         pointer(slider, 'pointerover', 'mouse', 70);
         expect(slider.querySelector('[aria-hidden="true"]')).toHaveStyle({
-            backgroundColor: '#FF0000',
+            backgroundColor: '#123456',
+            backgroundImage: 'linear-gradient(#FF0000, #FF0000)',
             border: '2px solid #123456',
             top: '50%',
         });

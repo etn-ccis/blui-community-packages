@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, useTheme, unstable_composeClasses as composeClasses } from '@mui/material';
+import { Box, useTheme, useMediaQuery, unstable_composeClasses as composeClasses } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import EChartsReact from 'react-echarts-library';
 import type {
@@ -19,7 +19,6 @@ import {
     getHeatmapGradientColors,
     getHeatmapLegendLabels,
     getNearestHeatmapValue,
-    heatmapEntryMotionSx,
     heatmapBaseColor,
     isHexColor,
     renderHeatmapCell,
@@ -112,6 +111,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const composedClasses = useUtilityClasses({ classes: classesProp });
     const theme = useTheme();
+    const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const { mode: schemeMode } = useColorScheme();
     // `useColorScheme` reports `undefined`/`'system'` before hydration; fall back
     // to the theme's palette mode so the first paint still picks correct colors.
@@ -182,9 +182,22 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     };
 
     const renderItem = (
-        _params: CustomSeriesRenderItemParams,
+        params: CustomSeriesRenderItemParams,
         api: CustomSeriesRenderItemAPI
     ): CustomSeriesRenderItemReturn => {
+        const plot = params.coordSys;
+        const entryPlot =
+            !reduceMotion &&
+            'x' in plot &&
+            'y' in plot &&
+            'width' in plot &&
+            'height' in plot &&
+            typeof plot.x === 'number' &&
+            typeof plot.y === 'number' &&
+            typeof plot.width === 'number' &&
+            typeof plot.height === 'number'
+                ? { x: plot.x, y: plot.y, width: plot.width, height: plot.height }
+                : undefined;
         const coord = api.coord([api.value(0), api.value(1)]);
         const size = api.size?.([1, 1]) as number[];
         const cellWidth = Math.max(0, size[0] - columnGap);
@@ -200,7 +213,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             },
             typeof visualColor === 'string' ? visualColor : baseColor,
             getCellOpacity(Number(api.value(2))),
-            cellHoverBorderColor
+            cellHoverBorderColor,
+            entryPlot
         );
     };
 
@@ -297,7 +311,16 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 barWidth={gradientWidth}
                 labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                 onGradientHover={handleGradientHover}
-                indicatorColor={isDark ? heatmapBaseColor.dark : heatmapBaseColor.light}
+                indicatorValue={hoveredValue}
+                indicatorColor={getHeatmapColorForValue(hoveredValue ?? max, {
+                    legendStyle: 'gradient',
+                    min,
+                    max,
+                    baseColor,
+                    bucketCount: legendCount,
+                    bucketBoundaries: legendBoundaries,
+                    bucketColors: legendColors,
+                })}
                 indicatorBorderColor={chartUIColors.tooltipBg}
                 sx={{
                     position: 'absolute',
@@ -415,6 +438,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         series: [
             {
                 type: 'custom',
+                animation: !reduceMotion,
+                animationDurationUpdate: 0,
                 cursor: 'pointer',
                 coordinateSystem: 'cartesian2d',
                 renderItem,
@@ -438,7 +463,6 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                         alignItems: 'center',
                         justifyContent: 'center',
                     },
-                    heatmapEntryMotionSx,
                     ...(Array.isArray(sx) ? sx : [sx]),
                 ]}
                 {...otherProps}
@@ -458,15 +482,11 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
             ref={ref}
             className={[composedClasses.root, className].filter(Boolean).join(' ')}
             data-testid="blui-bar-column-heatmap-chart-root"
-            sx={[
-                { position: 'relative', width, height: chartHeight },
-                heatmapEntryMotionSx,
-                ...(Array.isArray(sx) ? sx : [sx]),
-            ]}
+            sx={[{ position: 'relative', width, height: chartHeight }, ...(Array.isArray(sx) ? sx : [sx])]}
             {...otherProps}
         >
             <EChartsReact
-                className={`${composedClasses.chartContainer} heatmap-entry`}
+                className={composedClasses.chartContainer}
                 option={option}
                 style={{ width: '100%', height: '100%' }}
                 replaceMerge={['visualMap', 'graphic']}

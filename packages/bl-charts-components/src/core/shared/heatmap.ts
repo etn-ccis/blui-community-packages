@@ -1,30 +1,6 @@
 import type { CustomSeriesRenderItemReturn, VisualMapComponentOption } from 'echarts';
 import { chartMotion, dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
-
-/**
- * Reveal and fade the `.heatmap-entry` chart container once using shared motion tokens.
- * The animations run together and are disabled when reduced motion is requested.
- */
-export const heatmapEntryMotionSx = {
-    '@keyframes heatmapGridReveal': {
-        from: { clipPath: 'inset(0 100% 0 0)' },
-        to: { clipPath: 'inset(0 0 0 0)' },
-    },
-    '@keyframes heatmapGridFadeIn': {
-        from: { opacity: 0 },
-        to: { opacity: 1 },
-    },
-    '& .heatmap-entry': {
-        animation: `heatmapGridReveal ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.dataEntry} backwards, heatmapGridFadeIn ${chartMotion.duration.dataEntry}ms ${chartMotion.easing.labelEntry} both`,
-    },
-    '@media (prefers-reduced-motion: reduce)': {
-        '& .heatmap-entry': {
-            animation: 'none',
-            clipPath: 'none',
-            opacity: 1,
-        },
-    },
-} as const;
+import { dataEntryEasing } from '../../tokens/motion';
 
 /**
  * Shared heatmap utilities.
@@ -51,16 +27,35 @@ export const renderHeatmapCell = (
     shape: { x: number; y: number; width: number; height: number; r: number },
     fill: string,
     opacity: number,
-    borderColor: string
+    borderColor: string,
+    entryPlot?: { x: number; y: number; width: number; height: number }
 ): CustomSeriesRenderItemReturn => ({
     type: 'group',
     focus: 'none',
+    // Every cell shares the plot-wide reveal mask; axes and legends are not animated.
+    ...(entryPlot && {
+        clipPath: {
+            type: 'rect',
+            shape: {
+                x: entryPlot.x - 2,
+                y: entryPlot.y - 2,
+                width: entryPlot.width + 4,
+                height: entryPlot.height + 4,
+            },
+            enterFrom: { shape: { width: 0 } },
+            enterAnimation: { duration: chartMotion.duration.dataEntry, easing: dataEntryEasing },
+        },
+    }),
     children: [
         {
             type: 'rect',
             name: 'cell',
             shape,
             style: { fill, opacity },
+            ...(entryPlot && {
+                enterFrom: { shape: {}, style: { opacity: 0 } },
+                enterAnimation: { duration: chartMotion.duration.dataEntry, easing: 'linear' },
+            }),
             emphasis: { style: { fill } },
         },
         {

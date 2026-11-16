@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, unstable_composeClasses as composeClasses, useTheme } from '@mui/material';
+import { Box, unstable_composeClasses as composeClasses, useTheme, useMediaQuery } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
 import EChartsReact from 'react-echarts-library';
 import type {
@@ -19,7 +19,6 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     getNearestHeatmapValue,
-    heatmapEntryMotionSx,
     heatmapBaseColor,
     isHexColor,
     renderHeatmapCell,
@@ -103,6 +102,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         ...boxProps
     } = props;
     const theme = useTheme();
+    const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const { mode: schemeMode } = useColorScheme();
     const isDark = (schemeMode === 'system' || schemeMode === undefined ? theme.palette.mode : schemeMode) === 'dark';
     const uiColors = isDark ? chartUIDark : chartUILight;
@@ -211,7 +211,8 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                 bucketColors: legendColors,
             }),
             getCellOpacity(value),
-            cellHoverBorderColor
+            cellHoverBorderColor,
+            reduceMotion ? undefined : coordinateSystem
         );
     };
     const renderMonthLabel = (
@@ -321,6 +322,8 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         series: [
             {
                 type: 'custom',
+                animation: !reduceMotion,
+                animationDurationUpdate: 0,
                 cursor: 'pointer',
                 coordinateSystem: 'cartesian2d',
                 renderItem: renderCalendarCell,
@@ -377,7 +380,6 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
             ref={ref}
             className={[className, classes.root].filter(Boolean).join(' ')}
             sx={{
-                ...heatmapEntryMotionSx,
                 position: 'relative',
                 boxSizing: 'border-box',
                 width,
@@ -401,7 +403,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                 }}
             >
                 <EChartsReact
-                    className={`${classes.chartContainer} heatmap-entry`}
+                    className={classes.chartContainer}
                     option={calendarOption}
                     role="img"
                     aria-label={ariaLabel}
@@ -428,7 +430,16 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                             barWidth={barWidth}
                             labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                             onGradientHover={handleGradientHover}
-                            indicatorColor={isDark ? heatmapBaseColor.dark : heatmapBaseColor.light}
+                            indicatorValue={hoveredValue}
+                            indicatorColor={getHeatmapColorForValue(hoveredValue ?? max, {
+                                legendStyle: 'gradient',
+                                min,
+                                max,
+                                baseColor,
+                                bucketCount: count,
+                                bucketBoundaries: boundaries,
+                                bucketColors: legendColors,
+                            })}
                             indicatorBorderColor={uiColors.tooltipBg}
                             sx={{
                                 position: 'absolute',

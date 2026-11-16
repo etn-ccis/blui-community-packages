@@ -1,6 +1,9 @@
 import React from 'react';
 
 type MockRenderedItem = {
+    enterFrom?: { style?: { opacity?: number } };
+    enterAnimation?: { duration?: number };
+    clipPath?: { enterFrom?: { shape?: { width?: number } } };
     shape?: { x?: number; y?: number; width?: number; height?: number; r?: number };
     style?: {
         text?: string;
@@ -106,6 +109,9 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
             data-render-radius={renderedItem?.shape?.r ?? ''}
             data-render-style={JSON.stringify(renderedItem?.style ?? null)}
             data-render-opacity={renderedItem?.style?.opacity ?? 1}
+            data-cell-entry-duration={renderedItem?.enterAnimation?.duration ?? ''}
+            data-cell-entry-opacity={renderedItem?.enterFrom?.style?.opacity ?? ''}
+            data-cell-entry-mask-width={renderedRoot?.clipPath?.enterFrom?.shape?.width ?? ''}
             data-render-focus={renderedRoot?.focus ?? ''}
             data-render-blur-opacity={renderedItem?.blur?.style?.opacity ?? ''}
             data-render-emphasis-stroke={renderedOutline?.style?.stroke ?? ''}
