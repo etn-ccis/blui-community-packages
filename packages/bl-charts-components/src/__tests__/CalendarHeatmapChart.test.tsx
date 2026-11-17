@@ -222,7 +222,10 @@ describe('CalendarHeatmapChart', () => {
             />
         );
         const chart = screen.getByTestId('echarts-mock');
-        expect(chart).toHaveClass('heatmap-entry');
+        expect(chart).not.toHaveClass('heatmap-entry');
+        expect(chart).toHaveAttribute('data-cell-entry-duration', '1000');
+        expect(chart).toHaveAttribute('data-cell-entry-opacity', '0');
+        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '0');
         expect(chart).toHaveAttribute('data-animation', 'false');
 
         fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
@@ -262,8 +265,8 @@ describe('CalendarHeatmapChart', () => {
     });
 
     it.each([
-        ['light', '#005EB8', '#FFFFFF'],
-        ['dark', '#2D71D2', '#1D2529'],
+        ['light', 'rgba(0, 94, 184, 1)', '#FFFFFF'],
+        ['dark', 'rgba(45, 113, 210, 1)', '#1D2529'],
     ] as const)('uses the %s theme colors for the gradient indicator', (mode, fill, border) => {
         render(
             <ThemeProvider theme={createTheme({ palette: { mode } })}>
@@ -279,7 +282,8 @@ describe('CalendarHeatmapChart', () => {
         const gradient = screen.getByRole('slider', { name: 'Highlight heatmap values' });
         fireEvent.pointerMove(gradient);
         expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
-            backgroundColor: fill,
+            backgroundColor: border,
+            backgroundImage: `linear-gradient(${fill}, ${fill})`,
             border: `2px solid ${border}`,
             width: '10px',
             height: '10px',
@@ -308,8 +312,11 @@ describe('CalendarHeatmapChart', () => {
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
         expect(gradient.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
         expect(gradient).toHaveStyle({ cursor: 'pointer' });
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('200');
+        expect(gradient).toHaveAttribute('aria-valuenow', '200');
         expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
-            backgroundColor: '#005EB8',
+            backgroundColor: '#FFFFFF',
+            backgroundImage: 'linear-gradient(rgba(0, 94, 184, 0.25), rgba(0, 94, 184, 0.25))',
             border: '2px solid #FFFFFF',
             width: '10px',
             height: '10px',
@@ -319,6 +326,7 @@ describe('CalendarHeatmapChart', () => {
 
         fireEvent(gradient, new MouseEvent('pointermove', { clientY: 0, bubbles: true }));
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('1,820');
 
         fireEvent.pointerLeave(gradient);
         expect(view.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');

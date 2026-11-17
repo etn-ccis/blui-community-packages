@@ -13,6 +13,7 @@ import { createTheme, ThemeProvider } from '@mui/material';
 import { BarColumnHeatmapChart } from '../core/BarColumnHeatmapChart/BarColumnHeatmapChart';
 import type { BarColumnHeatmapDataPoint } from '../core/BarColumnHeatmapChart/types';
 import { Description } from '@mui/icons-material';
+import { dataEntryEasing } from '../tokens/motion';
 import {
     buildHeatmapVisualMap,
     clampGradientBarWidth,
@@ -183,7 +184,10 @@ describe('BarColumnHeatmapChart', () => {
             />
         );
         const chart = screen.getByTestId('echarts-mock');
-        expect(chart).toHaveClass('heatmap-entry');
+        expect(chart).not.toHaveClass('heatmap-entry');
+        expect(chart).toHaveAttribute('data-cell-entry-duration', '1000');
+        expect(chart).toHaveAttribute('data-cell-entry-opacity', '0');
+        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '0');
         expect(chart).toHaveAttribute('data-animation', 'false');
 
         fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
@@ -224,8 +228,8 @@ describe('BarColumnHeatmapChart', () => {
     });
 
     it.each([
-        ['light', '#005EB8', '#FFFFFF'],
-        ['dark', '#2D71D2', '#1D2529'],
+        ['light', 'rgba(0, 94, 184, 1)', '#FFFFFF'],
+        ['dark', 'rgba(45, 113, 210, 1)', '#1D2529'],
     ] as const)('uses the %s theme colors for the gradient indicator', (mode, fill, border) => {
         render(
             <ThemeProvider theme={createTheme({ palette: { mode } })}>
@@ -235,7 +239,8 @@ describe('BarColumnHeatmapChart', () => {
         const gradient = screen.getByRole('slider', { name: 'Highlight heatmap values' });
         fireEvent.pointerMove(gradient);
         expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
-            backgroundColor: fill,
+            backgroundColor: border,
+            backgroundImage: `linear-gradient(${fill}, ${fill})`,
             border: `2px solid ${border}`,
             width: '10px',
             height: '10px',
@@ -429,6 +434,32 @@ describe('BarColumnHeatmapChart', () => {
 });
 
 describe('shared heatmap helpers', () => {
+    it('uses the exact shared entry easing endpoints and bezier midpoint', () => {
+        expect(dataEntryEasing(0)).toBe(0);
+        expect(dataEntryEasing(1)).toBe(1);
+        expect(dataEntryEasing(0.5)).toBeCloseTo(0.77556, 4);
+    });
+
+    it('reveals only cells with a plot-wide mask and a simultaneous linear fade', () => {
+        const cell = renderHeatmapCell({ x: 10, y: 20, width: 30, height: 8, r: 1 }, '#005EB8', 1, '#000000', {
+            x: 8,
+            y: 16,
+            width: 400,
+            height: 200,
+        });
+        expect(cell).toMatchObject({
+            clipPath: {
+                shape: { x: 6, y: 14, width: 404, height: 204 },
+                enterFrom: { shape: { width: 0 } },
+                enterAnimation: { duration: 1000, easing: dataEntryEasing },
+            },
+            children: [
+                { enterFrom: { style: { opacity: 0 } }, enterAnimation: { duration: 1000, easing: 'linear' } },
+                { style: { opacity: 0 } },
+            ],
+        });
+    });
+
     it('adds only an outer outline on hover and preserves the cell fill and opacity', () => {
         const cell = renderHeatmapCell(
             { x: 10, y: 20, width: 30, height: 8, r: 1 },
