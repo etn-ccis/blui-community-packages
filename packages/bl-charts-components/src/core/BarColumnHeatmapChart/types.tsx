@@ -41,6 +41,8 @@ export type BarColumnHeatmapTooltipContext = {
 type BarColumnHeatmapChartBaseProps = {
     /** Cells to render. Each references an `x`/`y` category and a `value`. */
     data: BarColumnHeatmapDataPoint[];
+    /** Animate cells once on first populated render. Reduced-motion preferences take precedence. Default: `true`. */
+    animate?: boolean;
     /**
      * Ordered x-axis category labels (left → right). These are the unique cell
      * identities referenced by `data.x` and the default tooltip title.

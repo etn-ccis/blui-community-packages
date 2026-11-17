@@ -11,6 +11,7 @@
 | Prop Name             | Description                                                                                                   | Type                                      | Required | Default                |
 |-----------------------|---------------------------------------------------------------------------------------------------------------|-------------------------------------------|----------|------------------------|
 | `data`                | Cells to render. Each references an `x`/`y` category and a `value`.                                            | `BarColumnHeatmapDataPoint[]`             | Yes      |                        |
+| `animate` | Reveals and fades the plot once on first populated render. Axes/legends stay static; data, hover, and resize updates do not replay entry. | `boolean` | No | `true` |
 | `xAxisLabels`         | Ordered x-axis category labels (left → right) — the unique cell identities referenced by `data.x`. Defaults to the unique `x` values from `data`. | `Array<string \| number>` | No |          |
 | `yAxisLabels`         | Ordered y-axis category labels (top → bottom). Defaults to the unique `y` values from `data`.                  | `Array<string \| number>`                 | No       |                        |
 | `xAxisTooltipLabels`  | Custom formatter function for x-axis label in Tooltip.                                                                   | `Array<string \| number>`                 | No       | `xAxisLabels`          |

@@ -36,7 +36,7 @@ type MockEChartsProps = {
             cursor?: string;
             animationDuration?: number | ((index: number) => number);
             animationEasing?: string;
-            renderItem?: (params: unknown, api: unknown) => MockRenderedItem;
+            renderItem?: (params: unknown, api: unknown) => MockRenderedItem | null;
         }>;
         animation?: boolean;
         tooltip?: { formatter?: (params: unknown) => string };
@@ -53,16 +53,38 @@ type MockEChartsProps = {
     style?: React.CSSProperties;
     replaceMerge?: string[];
     onEvents?: Record<string, (params: unknown, chart: unknown) => void>;
+    onChartReady?: () => void;
+    'aria-hidden'?: string | boolean;
 };
 
 const getLabelText = (label: unknown): string =>
     typeof label === 'string' || typeof label === 'number' ? String(label) : '';
 
-const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: MockEChartsProps): JSX.Element => {
+const EChartsReact = ({
+    option,
+    className,
+    style,
+    replaceMerge,
+    onEvents,
+    onChartReady,
+    'aria-hidden': ariaHidden,
+}: MockEChartsProps): JSX.Element => {
+    React.useEffect(() => {
+        onChartReady?.();
+    }, [onChartReady]);
+    React.useEffect(() => {
+        onEvents?.finished?.(undefined, undefined);
+    }, [option, onEvents]);
     const firstSeries = option?.series?.[0];
     const firstValue = firstSeries?.data?.[0];
+    const coordinateSystem = {
+        x: ariaHidden ? (option?.grid?.left ?? 0) : 0,
+        y: ariaHidden ? (option?.grid?.top ?? 0) : 0,
+        width: 400,
+        height: ariaHidden ? (option?.grid?.height ?? 168) : 168,
+    };
     const renderedRoot = firstSeries?.renderItem?.(
-        { coordSys: { x: 0, y: 0, width: 400, height: 168 }, dataIndex: 0 },
+        { coordSys: coordinateSystem, dataIndex: 0 },
         {
             coord: (): number[] => [50, 40],
             size: (): number[] => [40, 24],
@@ -74,7 +96,7 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
     const renderedOutline = renderedRoot?.children?.[1];
     const cellOpacities = firstSeries?.data?.map((value, dataIndex) => {
         const item = firstSeries.renderItem?.(
-            { coordSys: { x: 0, y: 0, width: 400, height: 168 }, dataIndex },
+            { coordSys: coordinateSystem, dataIndex },
             {
                 coord: (): number[] => [50, 40],
                 size: (): number[] => [40, 24],
@@ -100,7 +122,8 @@ const EChartsReact = ({ option, className, style, replaceMerge, onEvents }: Mock
 
     return (
         <div
-            data-testid="echarts-mock"
+            data-testid={ariaHidden ? 'echarts-axes-mock' : 'echarts-mock'}
+            aria-hidden={ariaHidden ? true : undefined}
             className={['echarts-react', className].filter(Boolean).join(' ')}
             style={style}
             data-series-count={firstSeries?.data?.length ?? 0}

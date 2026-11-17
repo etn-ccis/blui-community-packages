@@ -10,6 +10,7 @@
 | Prop Name | Description | Type | Required | Default |
 |---|---|---|---|---|
 | `data` | Dated values to render. | `CalendarHeatmapDataPoint[]` | Yes | |
+| `animate` | Reveals and fades the plot once on first populated render. Axes/legends stay static; data, hover, and resize updates do not replay entry. | `boolean` | No | `true` |
 | `year` | Calendar year to display. Data from other years is ignored. | `number` | No | First valid data year, then current year |
 | `legendStyle` | Discrete row or continuous gradient legend. | `'row' \| 'gradient'` | No | `'row'` |
 | `legendCount` | Number of generated legend buckets when `legendBoundaries` is omitted. Invalid values resolve to one bucket. Either `legendCount` or `legendBoundaries` must be provided. | `number` | Conditional | |
