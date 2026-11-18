@@ -292,12 +292,16 @@ export const getHeatmapBucketIndex = (
 };
 
 /**
- * Snap a gradient-hover value to an actual data value so matching cells can be highlighted.
- * Return null for empty data, and retain the first encountered value when distances tie.
+ * Find the finest decimal place used by the plotted values, including scientific notation.
  */
-export const getNearestHeatmapValue = (values: number[], target: number): number | null => {
-    if (values.length === 0) return null;
-    return values.reduce((nearest, value) => (Math.abs(value - target) < Math.abs(nearest - target) ? value : nearest));
+export const getHeatmapValuePrecision = (values: Iterable<number>): number => {
+    let precision = 0;
+    for (const value of values) {
+        const [mantissa, exponent = '0'] = String(value).split('e');
+        const fractionLength = mantissa.split('.')[1]?.length ?? 0;
+        precision = Math.max(precision, fractionLength - Number(exponent));
+    }
+    return precision;
 };
 
 /**

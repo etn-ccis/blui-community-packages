@@ -12,7 +12,7 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     getHeatmapLegendLabels,
-    getNearestHeatmapValue,
+    getHeatmapValuePrecision,
     heatmapBaseColor,
     isHexColor,
     renderHeatmapCell,
@@ -151,7 +151,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
         .filter((entry): entry is number[] => entry !== null);
 
     const values = seriesData.map((entry) => entry[2]);
-    const uniqueValues = Array.from(new Set(values));
+    const plottedValues = new Set(values);
     const dataMin = values.length ? Math.min(...values) : 0;
     const dataMax = values.length ? Math.max(...values) : 1;
     const min = dataMin;
@@ -207,7 +207,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
 
     const handleGradientHover = (value: number | null): void => {
         setHoveredLegendIndex(null);
-        setHoveredValue(value === null ? null : getNearestHeatmapValue(uniqueValues, value));
+        setHoveredValue(value);
     };
 
     // Reserve side space only for the active gradient legend; row mode uses the full plot width.
@@ -293,6 +293,8 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 barWidth={gradientWidth}
                 labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                 onGradientHover={handleGradientHover}
+                valuePrecision={getHeatmapValuePrecision(plottedValues)}
+                plottedValues={plottedValues}
                 indicatorValue={hoveredValue}
                 indicatorColor={getHeatmapColorForValue(hoveredValue ?? max, {
                     legendStyle: 'gradient',

@@ -13,7 +13,7 @@ import {
     getHeatmapBucketColors,
     getHeatmapColorForValue,
     getHeatmapGradientColors,
-    getNearestHeatmapValue,
+    getHeatmapValuePrecision,
     heatmapBaseColor,
     isHexColor,
     renderHeatmapCell,
@@ -109,7 +109,8 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
     const [hoveredLegendIndex, setHoveredLegendIndex] = React.useState<number | null>(null);
     const [hoveredValue, setHoveredValue] = React.useState<number | null>(null);
     const entryPlayedRef = React.useRef(false);
-    const uniqueValues = Array.from(new Set(yearData.map((point) => point.value)));
+    const values = yearData.map((point) => point.value);
+    const plottedValues = new Set(values);
     const requestedColor = color?.trim();
     const baseColor =
         requestedColor && isHexColor(requestedColor)
@@ -117,11 +118,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
             : isDark
               ? heatmapBaseColor.dark
               : heatmapBaseColor.light;
-    const { min, max, count, boundaries } = getCalendarScale(
-        yearData.map((point) => point.value),
-        legendCount,
-        legendBoundaries
-    );
+    const { min, max, count, boundaries } = getCalendarScale(values, legendCount, legendBoundaries);
     const valueFormat = { unit, unitPrefix };
     const bucketColors = getHeatmapBucketColors(baseColor, count, legendColors);
     const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors: legendColors, bucketCount: count });
@@ -148,7 +145,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
     };
     const handleGradientHover = (value: number | null): void => {
         setHoveredLegendIndex(null);
-        setHoveredValue(value === null ? null : getNearestHeatmapValue(uniqueValues, value));
+        setHoveredValue(value);
     };
     const barWidth = clampGradientBarWidth(gradientBarWidth);
     const gradientGap = Math.max(0, gradientGapProp);
@@ -425,6 +422,8 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                             barWidth={barWidth}
                             labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                             onGradientHover={handleGradientHover}
+                            valuePrecision={getHeatmapValuePrecision(plottedValues)}
+                            plottedValues={plottedValues}
                             indicatorValue={hoveredValue}
                             indicatorColor={getHeatmapColorForValue(hoveredValue ?? max, {
                                 legendStyle: 'gradient',

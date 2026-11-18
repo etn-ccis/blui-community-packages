@@ -362,7 +362,7 @@ describe('CalendarHeatmapChart', () => {
         });
     });
 
-    it('highlights the nearest calendar cell value while hovering the gradient legend', () => {
+    it('highlights nearby calendar values and dims all cells for unmatched gradient values', () => {
         const view = wrap(
             <CalendarHeatmapChart
                 data={data}
@@ -378,21 +378,28 @@ describe('CalendarHeatmapChart', () => {
         });
         fireEvent(gradient, new MouseEvent('pointermove', { clientY: 95, bubbles: true }));
 
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
         expect(gradient.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
         expect(gradient).toHaveStyle({ cursor: 'pointer' });
-        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('200');
-        expect(gradient).toHaveAttribute('aria-valuenow', '200');
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('281');
+        expect(gradient).toHaveAttribute('aria-valuenow', '281');
         expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
             backgroundColor: '#FFFFFF',
-            backgroundImage: 'linear-gradient(rgba(0, 94, 184, 0.25), rgba(0, 94, 184, 0.25))',
+            backgroundImage: 'linear-gradient(rgba(0, 94, 184, 0.2875), rgba(0, 94, 184, 0.2875))',
             border: '2px solid #FFFFFF',
             width: '10px',
             height: '10px',
             boxSizing: 'content-box',
             top: '95%',
         });
+
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 97, bubbles: true }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('200');
+
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 60, bubbles: true }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,1]');
+        expect(gradient).toHaveAttribute('aria-valuenow', '900');
 
         fireEvent(gradient, new MouseEvent('pointermove', { clientY: 0, bubbles: true }));
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');

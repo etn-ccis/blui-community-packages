@@ -64,7 +64,7 @@ type BarColumnHeatmapChartBaseProps = {
     xAxisLabelFormatter?: (label: string, index: number) => string;
     /** Custom formatter function for y-axis labels. */
     yAxisLabelFormatter?: (label: string, index: number) => string;
-    /** Legend presentation. Default: `'row'`. */
+    /** Legend presentation. Gradient hover dims nonmatching cells, or all cells if no value matches. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
     /** Custom text for each `row` legend segment, ordered highest → lowest. */
     legendLabels?: string[];

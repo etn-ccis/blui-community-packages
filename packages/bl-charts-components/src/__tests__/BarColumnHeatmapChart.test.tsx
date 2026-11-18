@@ -22,7 +22,7 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     getHeatmapLegendLabels,
-    getNearestHeatmapValue,
+    getHeatmapValuePrecision,
     isHexColor,
     normalizeHeatmapBucketCount,
     renderHeatmapCell,
@@ -284,6 +284,37 @@ describe('BarColumnHeatmapChart', () => {
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-visualmap-type', 'continuous');
         expect(chart).toHaveAttribute('data-replace-merge', 'series,visualMap,graphic');
+    });
+
+    it('snaps to nearby decimal values and dims all cells beyond the snap radius', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[0.12, 0.12, 1.12].map((value, x) => ({ x, y: 'Power', value }))}
+                legendStyle="gradient"
+                legendCount={4}
+                tooltipValueLabel="Power"
+            />
+        );
+        const slider = screen.getByRole('slider');
+        jest.spyOn(slider, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 8, 100));
+        const hover = (clientY: number): void => {
+            fireEvent(slider, new MouseEvent('pointermove', { clientY, bubbles: true }));
+        };
+        hover(30);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.82');
+        expect(slider.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('0.82');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
+
+        hover(96);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.12');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,0.1]');
+
+        hover(95);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.17');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
+
+        fireEvent.pointerLeave(slider);
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1]');
     });
 
     it('renders all matching cells across the data range', () => {
@@ -562,9 +593,10 @@ describe('shared heatmap helpers', () => {
         ]);
     });
 
-    it('snaps gradient hover values to the nearest populated heatmap value', () => {
-        expect(getNearestHeatmapValue([200, 900, 1820], 1000)).toBe(900);
-        expect(getNearestHeatmapValue([], 1000)).toBeNull();
+    it('finds the finest decimal precision, including values in scientific notation', () => {
+        expect(getHeatmapValuePrecision([1, 10])).toBe(0);
+        expect(getHeatmapValuePrecision([1.2, 1.125])).toBe(3);
+        expect(getHeatmapValuePrecision([1.25e-7, 1e21])).toBe(9);
     });
 
     it('runs the gradient scale through the custom bucket colors', () => {

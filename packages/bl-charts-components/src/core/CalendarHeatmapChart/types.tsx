@@ -28,7 +28,7 @@ type CalendarHeatmapChartBaseProps = Omit<BoxProps, 'color'> & {
     animate?: boolean;
     /** Calendar year to display. Defaults to the year of the first valid data point. */
     year?: number;
-    /** Legend presentation. Default: `'row'`. */
+    /** Legend presentation. Gradient hover dims nonmatching cells, or all cells if no value matches. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
     /** Custom row-legend labels, ordered highest to lowest. */
     legendLabels?: string[];

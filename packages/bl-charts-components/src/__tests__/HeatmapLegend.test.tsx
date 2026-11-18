@@ -215,6 +215,29 @@ describe('HeatmapLegend gradient', () => {
         expect(slider).toHaveAttribute('aria-valuenow', '120');
     });
 
+    it('chooses the closest value in overlapping snap zones and measures the radius in pixels', () => {
+        const onGradientHover = jest.fn();
+        renderLegend({
+            variant: 'gradient',
+            max: 100,
+            plottedValues: new Set([0, 50, 56, 100]),
+            onGradientHover,
+        });
+        const slider = screen.getByRole('slider');
+        gradientBounds(slider);
+        pointer(slider, 'pointermove', 'mouse', 66);
+        expect(onGradientHover).toHaveBeenLastCalledWith(56);
+        pointer(slider, 'pointermove', 'mouse', 68);
+        expect(onGradientHover).toHaveBeenLastCalledWith(50);
+
+        slider.getBoundingClientRect = jest.fn(() => new DOMRect(0, 20, 8, 200));
+        pointer(slider, 'pointermove', 'mouse', 112);
+        expect(onGradientHover).toHaveBeenLastCalledWith(56);
+        pointer(slider, 'pointermove', 'mouse', 113);
+        expect(onGradientHover).toHaveBeenLastCalledWith(53.5);
+        expect(slider).toHaveAttribute('aria-valuenow', '54');
+    });
+
     it('handles a zero-height bar without dividing by zero', () => {
         const onGradientHover = jest.fn();
         renderLegend({ variant: 'gradient', min: 10, max: 50, onGradientHover });
