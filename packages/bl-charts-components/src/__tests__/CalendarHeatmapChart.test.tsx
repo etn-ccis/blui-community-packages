@@ -18,6 +18,28 @@ const wrap = (ui: React.ReactElement): ReturnType<typeof render> =>
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
 describe('CalendarHeatmapChart', () => {
+    it.each(['running', 'completed'])('does not replay a %s entry after data becomes empty', (entryState) => {
+        const chart = (chartData: typeof data): React.ReactElement => (
+            <ThemeProvider theme={theme}>
+                <CalendarHeatmapChart data={chartData} year={2026} legendCount={4} tooltipValueLabel="Power" />
+            </ThemeProvider>
+        );
+        const { rerender } = render(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+
+        rerender(chart(data));
+        const layer = screen.getByTestId('echarts-mock').parentElement;
+        if (!layer) throw new Error('Missing heatmap plot layer');
+        expect(getComputedStyle(layer).animation).toContain('heatmapPlotReveal');
+        if (entryState === 'completed') fireEvent.animationEnd(layer);
+
+        rerender(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+        rerender(chart(data));
+        expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ animation: 'none' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
+    });
+
     it('reuses ECharts cell elements on legend hover instead of replaying entry', () => {
         const renderer = jest.spyOn(EChartsLibrary, 'default');
         const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 400, height: 200 });

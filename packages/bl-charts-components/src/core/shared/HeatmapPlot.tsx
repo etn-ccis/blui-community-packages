@@ -25,6 +25,7 @@ type HeatmapPlotProps = {
     className?: string;
     ariaLabel: string;
     animate: boolean;
+    entryPlayedRef: React.RefObject<boolean>;
 };
 
 const plotEntrySx = {
@@ -40,24 +41,28 @@ const plotEntrySx = {
 
 /**
  * Render the cell series against the static chart's measured grid, with axes hidden.
- * Animate the host once per mount rather than each cell; updates reuse the same layer.
+ * Animate the host once per chart lifetime rather than each cell or populated plot mount.
  */
 const PlotLayer = ({
     option,
     bounds,
     animate,
+    entryPlayedRef,
 }: {
     option: HeatmapPlotOption;
     bounds: PlotBounds;
     animate: boolean;
+    entryPlayedRef: React.RefObject<boolean>;
 }): JSX.Element => {
     const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-    const [entering, setEntering] = React.useState(animate && !reduceMotion);
+    const [entering, setEntering] = React.useState(animate && !reduceMotion && !entryPlayedRef.current);
 
     React.useEffect(() => {
+        // Consume entry in the chart-owned ref, even if an empty state interrupts the animation.
+        entryPlayedRef.current = true;
         // Cancel entry permanently for this mount if motion is disabled while it is running.
         if (!animate || reduceMotion) setEntering(false);
-    }, [animate, reduceMotion]);
+    }, [animate, reduceMotion, entryPlayedRef]);
 
     return (
         <Box
@@ -106,7 +111,13 @@ const PlotLayer = ({
  * A silent layout probe uses renderItem's public coordinate system, including single-category axes.
  * The first series contains cells; remaining series (such as month labels) stay in the static chart.
  */
-export const HeatmapPlot = ({ option, className, ariaLabel, animate }: HeatmapPlotProps): JSX.Element => {
+export const HeatmapPlot = ({
+    option,
+    className,
+    ariaLabel,
+    animate,
+    entryPlayedRef,
+}: HeatmapPlotProps): JSX.Element => {
     const measuredBounds = React.useRef<PlotBounds | null>(null);
     const [bounds, setBounds] = React.useState<PlotBounds | null>(null);
 
@@ -183,7 +194,7 @@ export const HeatmapPlot = ({ option, className, ariaLabel, animate }: HeatmapPl
                 onChartReady={publishBounds}
                 onEvents={layoutEvents}
             />
-            {bounds && <PlotLayer option={option} bounds={bounds} animate={animate} />}
+            {bounds && <PlotLayer option={option} bounds={bounds} animate={animate} entryPlayedRef={entryPlayedRef} />}
         </Box>
     );
 };

@@ -42,6 +42,28 @@ const data: BarColumnHeatmapDataPoint[] = hours.flatMap((hour) =>
 );
 
 describe('BarColumnHeatmapChart', () => {
+    it.each(['running', 'completed'])('does not replay a %s entry after data becomes empty', (entryState) => {
+        const chart = (chartData: typeof data): React.ReactElement => (
+            <ThemeProvider theme={theme}>
+                <BarColumnHeatmapChart data={chartData} legendCount={4} tooltipValueLabel="Power" />
+            </ThemeProvider>
+        );
+        const { rerender } = render(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+
+        rerender(chart(data));
+        const layer = screen.getByTestId('echarts-mock').parentElement;
+        if (!layer) throw new Error('Missing heatmap plot layer');
+        expect(getComputedStyle(layer).animation).toContain('heatmapPlotReveal');
+        if (entryState === 'completed') fireEvent.animationEnd(layer);
+
+        rerender(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+        rerender(chart(data));
+        expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ animation: 'none' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
+    });
+
     it.each([
         ['populated', data],
         ['empty', []],

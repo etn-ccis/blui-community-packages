@@ -130,6 +130,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
     const isEmpty = !data || data.length === 0;
     const [hoveredLegendIndex, setHoveredLegendIndex] = React.useState<number | null>(null);
     const [hoveredValue, setHoveredValue] = React.useState<number | null>(null);
+    const entryPlayedRef = React.useRef(false);
 
     const xLabels = xAxisLabels ?? uniqueInOrder(data ?? [], 'x');
     const yLabels = yAxisLabels ?? uniqueInOrder(data ?? [], 'y');
@@ -469,6 +470,7 @@ export const BarColumnHeatmapChart = React.forwardRef<HTMLDivElement, BarColumnH
                 option={option}
                 ariaLabel={ariaLabel}
                 animate={animate}
+                entryPlayedRef={entryPlayedRef}
             />
             {rowLegend}
             {gradientLegend}

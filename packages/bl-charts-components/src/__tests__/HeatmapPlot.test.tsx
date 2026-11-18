@@ -26,7 +26,8 @@ const plotLayer = (): HTMLElement => {
 
 describe('shared heatmap plot', () => {
     it('animates only the plot and supports a single row/column without per-cell animators', () => {
-        render(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate />);
+        const entryPlayedRef = { current: false };
+        render(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate entryPlayedRef={entryPlayedRef} />);
         expect(screen.getAllByRole('img')).toHaveLength(1);
         const axes = screen.getByTestId('echarts-axes-mock');
         expect(axes).toHaveAttribute('aria-hidden', 'true');
@@ -44,7 +45,10 @@ describe('shared heatmap plot', () => {
     });
 
     it('removes the reveal clip on completion and does not replay on data or layout updates', () => {
-        const { rerender } = render(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate />);
+        const entryPlayedRef = { current: false };
+        const { rerender } = render(
+            <HeatmapPlot option={option} ariaLabel="Test heatmap" animate entryPlayedRef={entryPlayedRef} />
+        );
         const layer = plotLayer();
         fireEvent.animationEnd(layer);
         expect(layer).toHaveStyle({ animation: 'none' });
@@ -66,6 +70,7 @@ describe('shared heatmap plot', () => {
                 }}
                 ariaLabel="Test heatmap"
                 animate
+                entryPlayedRef={entryPlayedRef}
             />
         );
         expect(plotLayer()).toBe(layer);
@@ -76,27 +81,46 @@ describe('shared heatmap plot', () => {
     });
 
     it('waits for a nonzero plot before starting entry', () => {
+        const entryPlayedRef = { current: false };
         const { rerender } = render(
-            <HeatmapPlot option={{ ...option, grid: { ...option.grid, height: 0 } }} ariaLabel="Test heatmap" animate />
+            <HeatmapPlot
+                option={{ ...option, grid: { ...option.grid, height: 0 } }}
+                ariaLabel="Test heatmap"
+                animate
+                entryPlayedRef={entryPlayedRef}
+            />
         );
         expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
-        rerender(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate />);
+        rerender(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate entryPlayedRef={entryPlayedRef} />);
         expect(getComputedStyle(plotLayer()).animation).toContain('heatmapPlotReveal');
     });
 
     it('cancels entry when opted out and does not start it again when re-enabled', () => {
-        const { rerender } = render(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate />);
-        rerender(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate={false} />);
+        const entryPlayedRef = { current: false };
+        const { rerender } = render(
+            <HeatmapPlot option={option} ariaLabel="Test heatmap" animate entryPlayedRef={entryPlayedRef} />
+        );
+        rerender(
+            <HeatmapPlot option={option} ariaLabel="Test heatmap" animate={false} entryPlayedRef={entryPlayedRef} />
+        );
         expect(plotLayer()).toHaveStyle({ animation: 'none' });
-        rerender(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate />);
+        rerender(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate entryPlayedRef={entryPlayedRef} />);
         expect(plotLayer()).toHaveStyle({ animation: 'none' });
     });
 
     it.each(['app opt-out', 'reduced motion'])('skips entry for %s', (reason) => {
+        const entryPlayedRef = { current: false };
         const media = jest.spyOn(window, 'matchMedia');
         if (reason === 'reduced motion') media.mockReturnValue({ ...window.matchMedia(''), matches: true });
         try {
-            render(<HeatmapPlot option={option} ariaLabel="Test heatmap" animate={reason !== 'app opt-out'} />);
+            render(
+                <HeatmapPlot
+                    option={option}
+                    ariaLabel="Test heatmap"
+                    animate={reason !== 'app opt-out'}
+                    entryPlayedRef={entryPlayedRef}
+                />
+            );
             expect(plotLayer()).toHaveStyle({ animation: 'none' });
         } finally {
             media.mockRestore();

@@ -108,6 +108,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
     const yearData = normalizedData.filter((point) => point.date.getFullYear() === year);
     const [hoveredLegendIndex, setHoveredLegendIndex] = React.useState<number | null>(null);
     const [hoveredValue, setHoveredValue] = React.useState<number | null>(null);
+    const entryPlayedRef = React.useRef(false);
     const uniqueValues = Array.from(new Set(yearData.map((point) => point.value)));
     const requestedColor = color?.trim();
     const baseColor =
@@ -402,6 +403,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                     option={calendarOption}
                     ariaLabel={ariaLabel}
                     animate={animate}
+                    entryPlayedRef={entryPlayedRef}
                 />
                 {legendStyle === 'gradient' && (
                     <Box
