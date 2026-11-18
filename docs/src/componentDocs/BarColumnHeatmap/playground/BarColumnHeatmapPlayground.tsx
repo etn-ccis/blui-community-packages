@@ -410,7 +410,7 @@ const BarColumnHeatmapPreview: PreviewComponent = ({ data }) => {
 
 const generateSnippet: CodeSnippetFunction = (data) =>
   `<BarColumnHeatmapChart
-    data={barColumnHeatmapData}
+    ${data.showEmptyState ? `data={[]}` : "data={barColumnHeatmapData}"}
     xAxisLabels={heatmapDays}
     yAxisLabels={heatmapHours}
     xAxisLabelFormatter={(day) => day.charAt(0)}
