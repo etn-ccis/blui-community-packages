@@ -3,6 +3,8 @@ import { Box, SxProps, Theme } from '@mui/material';
 import { ChannelValue } from '@brightlayer-ui/react-components';
 import { chartMotion, chartUILight, dataVisLightPalette } from '../../tokens';
 
+const GRADIENT_SNAP_RADIUS_PX = 4;
+
 export type HeatmapLegendProps = {
     variant: 'row' | 'gradient';
     colors: string[];
@@ -20,6 +22,8 @@ export type HeatmapLegendProps = {
     indicatorColor?: string;
     indicatorBorderColor?: string;
     indicatorValue?: number | null;
+    valuePrecision?: number;
+    plottedValues?: ReadonlySet<number>;
     onBucketHover?: (index: number | null) => void;
     onGradientHover?: (value: number | null) => void;
 };
@@ -41,6 +45,8 @@ export const HeatmapLegend = ({
     indicatorColor = dataVisLightPalette.primaryBlue,
     indicatorBorderColor = chartUILight.tooltipBg,
     indicatorValue,
+    valuePrecision = 0,
+    plottedValues,
     onBucketHover,
     onGradientHover,
 }: HeatmapLegendProps): JSX.Element => {
@@ -53,11 +59,39 @@ export const HeatmapLegend = ({
         onBucketHover?.(index);
     };
 
+    const roundValue = (value: number): number =>
+        valuePrecision <= 100 ? Number(value.toFixed(valuePrecision)) : value;
+
+    const valueAtPosition = (position: number): number => {
+        if (position === 0) return max;
+        if (position === 1) return min;
+        return max - position * (max - min);
+    };
+
     const handleGradientPointer = (event: React.PointerEvent<HTMLDivElement>): void => {
         const bounds = event.currentTarget.getBoundingClientRect();
-        const position = bounds.height > 0 ? Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height)) : 0;
+        const offset = Math.max(0, Math.min(bounds.height, event.clientY - bounds.top));
+        const position = bounds.height > 0 ? offset / bounds.height : 0;
         setGradientPosition(position);
-        onGradientHover?.(max - position * (max - min));
+        const pointerValue = valueAtPosition(position);
+        const span = max - min;
+        if (!plottedValues || bounds.height <= 0 || span <= 0 || plottedValues.has(pointerValue)) {
+            onGradientHover?.(plottedValues ? pointerValue : roundValue(pointerValue));
+            return;
+        }
+
+        // Compare in pixels so the hit area stays the same as the data range or legend height changes.
+        let closestValue = pointerValue;
+        let closestDistance = Infinity;
+        for (const value of plottedValues) {
+            const distance = Math.abs(((max - value) / span) * bounds.height - offset);
+            if (distance <= GRADIENT_SNAP_RADIUS_PX && distance < closestDistance) {
+                closestValue = value;
+                closestDistance = distance;
+            }
+        }
+        // Keep unmatched values unrounded so a rounded label cannot trigger a false cell match.
+        onGradientHover?.(closestValue);
     };
 
     const handleGradientKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
@@ -69,7 +103,7 @@ export const HeatmapLegend = ({
             Math.max(0, (gradientPosition ?? 0.5) + (event.key === 'ArrowDown' ? step : -step))
         );
         setGradientPosition(position);
-        onGradientHover?.(max - position * (max - min));
+        onGradientHover?.(roundValue(valueAtPosition(position)));
     };
 
     if (variant === 'row') {
@@ -148,7 +182,11 @@ export const HeatmapLegend = ({
         );
     }
 
-    const highlightedValue = indicatorValue ?? Math.round(max - (gradientPosition ?? 0) * (max - min));
+    const highlightedValue = roundValue(indicatorValue ?? valueAtPosition(gradientPosition ?? 0));
+    const formatValue = (value: number): string =>
+        valuePrecision <= 100
+            ? value.toLocaleString('en-US', { maximumFractionDigits: Math.max(3, valuePrecision) })
+            : String(value);
     const bar = (
         <Box
             component="div"
@@ -226,7 +264,7 @@ export const HeatmapLegend = ({
                         }}
                     >
                         <ChannelValue
-                            value={highlightedValue.toLocaleString('en-US')}
+                            value={formatValue(highlightedValue)}
                             units={unit}
                             prefix={unitPrefix}
                             unitSpace="show"
@@ -267,7 +305,7 @@ export const HeatmapLegend = ({
                     }}
                 >
                     <ChannelValue
-                        value={value.toLocaleString('en-US')}
+                        value={formatValue(value)}
                         units={unit}
                         prefix={unitPrefix}
                         unitSpace="show"

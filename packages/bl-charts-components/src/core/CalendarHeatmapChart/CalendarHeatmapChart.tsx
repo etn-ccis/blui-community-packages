@@ -1,24 +1,19 @@
 import React from 'react';
-import { Box, unstable_composeClasses as composeClasses, useTheme, useMediaQuery } from '@mui/material';
+import { Box, unstable_composeClasses as composeClasses, useTheme } from '@mui/material';
 import { useColorScheme } from '@mui/material/styles';
-import EChartsReact from 'react-echarts-library';
-import type {
-    EChartsOption,
-    CustomSeriesRenderItemAPI,
-    CustomSeriesRenderItemParams,
-    CustomSeriesRenderItemReturn,
-} from 'echarts';
+import type { CustomSeriesRenderItemAPI, CustomSeriesRenderItemParams, CustomSeriesRenderItemReturn } from 'echarts';
 import { EmptyState } from '@brightlayer-ui/react-components';
 import { Description } from '@mui/icons-material';
 import { chartMotion, chartUIDark, chartUILight } from '../../tokens';
 import {
+    CELL_HOVER_OUTLINE_WIDTH,
     clampGradientBarWidth,
     formatHeatmapValue,
     getHeatmapBucketIndex,
     getHeatmapBucketColors,
     getHeatmapColorForValue,
     getHeatmapGradientColors,
-    getNearestHeatmapValue,
+    getHeatmapValuePrecision,
     heatmapBaseColor,
     isHexColor,
     renderHeatmapCell,
@@ -43,13 +38,13 @@ import {
     NormalizedCalendarPoint,
 } from './calendarUtils';
 import { BLUIColors } from '@brightlayer-ui/colors';
+import { HeatmapPlot, HeatmapPlotOption } from '../shared/HeatmapPlot';
 
 const DEFAULT_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ROOT_HORIZONTAL_PADDING = 24;
 const ROOT_VERTICAL_PADDING = 16;
 const MONTH_LABEL_LANE_HEIGHT = 23;
-const CELL_HOVER_OUTLINE_WIDTH = 2;
 const DEFAULT_GRADIENT_GAP = 40;
 const GRADIENT_LANE_WIDTH = 73.5;
 const DEFAULT_GRADIENT_BAR_WIDTH = 8;
@@ -92,6 +87,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         tooltip = true,
         tooltipValueLabel,
         tooltipFormatter,
+        animate = true,
         height = 236,
         width = '100%',
         ariaLabel = 'Calendar heatmap',
@@ -102,7 +98,6 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         ...boxProps
     } = props;
     const theme = useTheme();
-    const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const { mode: schemeMode } = useColorScheme();
     const isDark = (schemeMode === 'system' || schemeMode === undefined ? theme.palette.mode : schemeMode) === 'dark';
     const uiColors = isDark ? chartUIDark : chartUILight;
@@ -113,7 +108,9 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
     const yearData = normalizedData.filter((point) => point.date.getFullYear() === year);
     const [hoveredLegendIndex, setHoveredLegendIndex] = React.useState<number | null>(null);
     const [hoveredValue, setHoveredValue] = React.useState<number | null>(null);
-    const uniqueValues = Array.from(new Set(yearData.map((point) => point.value)));
+    const entryPlayedRef = React.useRef(false);
+    const values = yearData.map((point) => point.value);
+    const plottedValues = new Set(values);
     const requestedColor = color?.trim();
     const baseColor =
         requestedColor && isHexColor(requestedColor)
@@ -121,11 +118,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
             : isDark
               ? heatmapBaseColor.dark
               : heatmapBaseColor.light;
-    const { min, max, count, boundaries } = getCalendarScale(
-        yearData.map((point) => point.value),
-        legendCount,
-        legendBoundaries
-    );
+    const { min, max, count, boundaries } = getCalendarScale(values, legendCount, legendBoundaries);
     const valueFormat = { unit, unitPrefix };
     const bucketColors = getHeatmapBucketColors(baseColor, count, legendColors);
     const gradientColors = getHeatmapGradientColors(baseColor, 5, { bucketColors: legendColors, bucketCount: count });
@@ -152,7 +145,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
     };
     const handleGradientHover = (value: number | null): void => {
         setHoveredLegendIndex(null);
-        setHoveredValue(value === null ? null : getNearestHeatmapValue(uniqueValues, value));
+        setHoveredValue(value);
     };
     const barWidth = clampGradientBarWidth(gradientBarWidth);
     const gradientGap = Math.max(0, gradientGapProp);
@@ -211,8 +204,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                 bucketColors: legendColors,
             }),
             getCellOpacity(value),
-            cellHoverBorderColor,
-            reduceMotion ? undefined : coordinateSystem
+            cellHoverBorderColor
         );
     };
     const renderMonthLabel = (
@@ -273,7 +265,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         );
     };
 
-    const calendarOption: EChartsOption = {
+    const calendarOption: HeatmapPlotOption = {
         animation: false,
         backgroundColor: 'transparent',
         aria: { enabled: true, label: { description: ariaLabel } },
@@ -321,9 +313,9 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
         },
         series: [
             {
+                // replaceMerge matches by id; preserve cell elements during legend updates.
+                id: 'calendar-cells',
                 type: 'custom',
-                animation: !reduceMotion,
-                animationDurationUpdate: 0,
                 cursor: 'pointer',
                 coordinateSystem: 'cartesian2d',
                 renderItem: renderCalendarCell,
@@ -331,6 +323,7 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                 encode: { tooltip: 3 },
             },
             {
+                id: 'calendar-month-labels',
                 type: 'custom',
                 coordinateSystem: 'cartesian2d',
                 renderItem: renderMonthLabel,
@@ -402,13 +395,12 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                     flexDirection: gradientPosition === 'left' ? 'row-reverse' : 'row',
                 }}
             >
-                <EChartsReact
+                <HeatmapPlot
                     className={classes.chartContainer}
                     option={calendarOption}
-                    role="img"
-                    aria-label={ariaLabel}
-                    style={{ width: '100%', height: '100%' }}
-                    replaceMerge={['series']}
+                    ariaLabel={ariaLabel}
+                    animate={animate}
+                    entryPlayedRef={entryPlayedRef}
                 />
                 {legendStyle === 'gradient' && (
                     <Box
@@ -430,6 +422,8 @@ export const CalendarHeatmapChart = React.forwardRef<HTMLDivElement, CalendarHea
                             barWidth={barWidth}
                             labelPosition={gradientPosition === 'left' ? 'before' : 'after'}
                             onGradientHover={handleGradientHover}
+                            valuePrecision={getHeatmapValuePrecision(plottedValues)}
+                            plottedValues={plottedValues}
                             indicatorValue={hoveredValue}
                             indicatorColor={getHeatmapColorForValue(hoveredValue ?? max, {
                                 legendStyle: 'gradient',

@@ -1,6 +1,5 @@
 import type { CustomSeriesRenderItemReturn, VisualMapComponentOption } from 'echarts';
-import { chartMotion, dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
-import { dataEntryEasing } from '../../tokens/motion';
+import { dataVisDarkPalette, dataVisLightPalette } from '../../tokens';
 
 /**
  * Shared heatmap utilities.
@@ -18,6 +17,8 @@ export const heatmapBaseColor = {
     dark: dataVisDarkPalette.primaryBlue,
 } as const;
 
+export const CELL_HOVER_OUTLINE_WIDTH = 2;
+
 /**
  * Group the cell fill with a separate, hover-only 2px outer outline.
  * Explicit emphasis colors prevent ECharts from lightening the fill on hover;
@@ -27,35 +28,16 @@ export const renderHeatmapCell = (
     shape: { x: number; y: number; width: number; height: number; r: number },
     fill: string,
     opacity: number,
-    borderColor: string,
-    entryPlot?: { x: number; y: number; width: number; height: number }
+    borderColor: string
 ): CustomSeriesRenderItemReturn => ({
     type: 'group',
     focus: 'none',
-    // Every cell shares the plot-wide reveal mask; axes and legends are not animated.
-    ...(entryPlot && {
-        clipPath: {
-            type: 'rect',
-            shape: {
-                x: entryPlot.x - 2,
-                y: entryPlot.y - 2,
-                width: entryPlot.width + 4,
-                height: entryPlot.height + 4,
-            },
-            enterFrom: { shape: { width: 0 } },
-            enterAnimation: { duration: chartMotion.duration.dataEntry, easing: dataEntryEasing },
-        },
-    }),
     children: [
         {
             type: 'rect',
             name: 'cell',
             shape,
             style: { fill, opacity },
-            ...(entryPlot && {
-                enterFrom: { shape: {}, style: { opacity: 0 } },
-                enterAnimation: { duration: chartMotion.duration.dataEntry, easing: 'linear' },
-            }),
             emphasis: { style: { fill } },
         },
         {
@@ -310,12 +292,16 @@ export const getHeatmapBucketIndex = (
 };
 
 /**
- * Snap a gradient-hover value to an actual data value so matching cells can be highlighted.
- * Return null for empty data, and retain the first encountered value when distances tie.
+ * Find the finest decimal place used by the plotted values, including scientific notation.
  */
-export const getNearestHeatmapValue = (values: number[], target: number): number | null => {
-    if (values.length === 0) return null;
-    return values.reduce((nearest, value) => (Math.abs(value - target) < Math.abs(nearest - target) ? value : nearest));
+export const getHeatmapValuePrecision = (values: Iterable<number>): number => {
+    let precision = 0;
+    for (const value of values) {
+        const [mantissa, exponent = '0'] = String(value).split('e');
+        const fractionLength = mantissa.split('.')[1]?.length ?? 0;
+        precision = Math.max(precision, fractionLength - Number(exponent));
+    }
+    return precision;
 };
 
 /**

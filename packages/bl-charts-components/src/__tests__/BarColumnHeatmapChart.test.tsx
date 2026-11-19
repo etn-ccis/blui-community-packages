@@ -13,7 +13,6 @@ import { createTheme, ThemeProvider } from '@mui/material';
 import { BarColumnHeatmapChart } from '../core/BarColumnHeatmapChart/BarColumnHeatmapChart';
 import type { BarColumnHeatmapDataPoint } from '../core/BarColumnHeatmapChart/types';
 import { Description } from '@mui/icons-material';
-import { dataEntryEasing } from '../tokens/motion';
 import {
     buildHeatmapVisualMap,
     clampGradientBarWidth,
@@ -23,7 +22,7 @@ import {
     getHeatmapColorForValue,
     getHeatmapGradientColors,
     getHeatmapLegendLabels,
-    getNearestHeatmapValue,
+    getHeatmapValuePrecision,
     isHexColor,
     normalizeHeatmapBucketCount,
     renderHeatmapCell,
@@ -43,6 +42,28 @@ const data: BarColumnHeatmapDataPoint[] = hours.flatMap((hour) =>
 );
 
 describe('BarColumnHeatmapChart', () => {
+    it.each(['running', 'completed'])('does not replay a %s entry after data becomes empty', (entryState) => {
+        const chart = (chartData: typeof data): React.ReactElement => (
+            <ThemeProvider theme={theme}>
+                <BarColumnHeatmapChart data={chartData} legendCount={4} tooltipValueLabel="Power" />
+            </ThemeProvider>
+        );
+        const { rerender } = render(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+
+        rerender(chart(data));
+        const layer = screen.getByTestId('echarts-mock').parentElement;
+        if (!layer) throw new Error('Missing heatmap plot layer');
+        expect(getComputedStyle(layer).animation).toContain('heatmapPlotReveal');
+        if (entryState === 'completed') fireEvent.animationEnd(layer);
+
+        rerender(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+        rerender(chart(data));
+        expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ animation: 'none' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
+    });
+
     it.each([
         ['populated', data],
         ['empty', []],
@@ -185,9 +206,9 @@ describe('BarColumnHeatmapChart', () => {
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).not.toHaveClass('heatmap-entry');
-        expect(chart).toHaveAttribute('data-cell-entry-duration', '1000');
-        expect(chart).toHaveAttribute('data-cell-entry-opacity', '0');
-        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '0');
+        expect(chart).toHaveAttribute('data-cell-entry-duration', '');
+        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '');
+        expect(chart.parentElement).toHaveAttribute('data-heatmap-plot');
         expect(chart).toHaveAttribute('data-animation', 'false');
 
         fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
@@ -262,7 +283,38 @@ describe('BarColumnHeatmapChart', () => {
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-visualmap-type', 'continuous');
-        expect(chart).toHaveAttribute('data-replace-merge', 'visualMap,graphic');
+        expect(chart).toHaveAttribute('data-replace-merge', 'series,visualMap,graphic');
+    });
+
+    it('snaps to nearby decimal values and dims all cells beyond the snap radius', () => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[0.12, 0.12, 1.12].map((value, x) => ({ x, y: 'Power', value }))}
+                legendStyle="gradient"
+                legendCount={4}
+                tooltipValueLabel="Power"
+            />
+        );
+        const slider = screen.getByRole('slider');
+        jest.spyOn(slider, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 8, 100));
+        const hover = (clientY: number): void => {
+            fireEvent(slider, new MouseEvent('pointermove', { clientY, bubbles: true }));
+        };
+        hover(30);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.82');
+        expect(slider.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('0.82');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
+
+        hover(96);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.12');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,0.1]');
+
+        hover(95);
+        expect(slider).toHaveAttribute('aria-valuenow', '0.17');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
+
+        fireEvent.pointerLeave(slider);
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,1,1]');
     });
 
     it('renders all matching cells across the data range', () => {
@@ -364,6 +416,27 @@ describe('BarColumnHeatmapChart', () => {
         expect(gradientLegend).toHaveStyle({ left: 'calc(100% - 106px)', width: '106px', overflow: 'visible' });
     });
 
+    it.each([8, 24])('reserves the full unit label width for a left gradient with a %s px bar', (barWidth) => {
+        wrap(
+            <BarColumnHeatmapChart
+                data={[...data, { x: 'Sunday', y: '12 AM', value: 4830 }]}
+                legendStyle="gradient"
+                gradientPosition="left"
+                gradientBarWidth={barWidth}
+                legendCount={4}
+                unit="kW"
+                tooltipValueLabel="Power"
+            />
+        );
+        const legend = screen.getByRole('slider', { name: 'Highlight heatmap values' }).parentElement;
+        expect(legend).toHaveStyle({ left: '0px', width: `${barWidth + 6 + 60}px` });
+        expect(screen.getByTestId('echarts-axes-mock')).toHaveAttribute(
+            'data-grid-left',
+            String(40 + barWidth + 6 + 60)
+        );
+        expect(screen.getByText('4,830kW')).toBeInTheDocument();
+    });
+
     it('derives axis labels from data when not provided', () => {
         wrap(<BarColumnHeatmapChart data={data} legendCount={4} tooltipValueLabel="Power" />);
         const chart = screen.getByTestId('echarts-mock');
@@ -377,12 +450,14 @@ describe('BarColumnHeatmapChart', () => {
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-grid-height', '68');
-        expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ height: '120px' });
+        expect(
+            screen.getByTestId('echarts-mock').closest('[data-testid="blui-bar-column-heatmap-chart-root"]')
+        ).toHaveStyle({ height: '120px' });
     });
 
     it('honors an explicit chart height and width', () => {
         wrap(<BarColumnHeatmapChart data={data} legendCount={4} height={420} width={640} tooltipValueLabel="Power" />);
-        const root = screen.getByTestId('echarts-mock').parentElement;
+        const root = screen.getByTestId('blui-bar-column-heatmap-chart-root');
         expect(root).toHaveStyle({ width: '640px', height: '420px' });
     });
 
@@ -395,8 +470,8 @@ describe('BarColumnHeatmapChart', () => {
                 tooltipValueLabel="Power"
             />
         );
-        expect(screen.getByTestId('echarts-mock')).toHaveClass('custom-chart');
-        expect(screen.getByTestId('echarts-mock').parentElement).toHaveClass('custom-root');
+        expect(screen.getByRole('img', { name: 'Bar column heatmap' })).toHaveClass('custom-chart');
+        expect(screen.getByTestId('blui-bar-column-heatmap-chart-root')).toHaveClass('custom-root');
     });
 
     it('passes custom empty-state props over the default values', () => {
@@ -434,32 +509,6 @@ describe('BarColumnHeatmapChart', () => {
 });
 
 describe('shared heatmap helpers', () => {
-    it('uses the exact shared entry easing endpoints and bezier midpoint', () => {
-        expect(dataEntryEasing(0)).toBe(0);
-        expect(dataEntryEasing(1)).toBe(1);
-        expect(dataEntryEasing(0.5)).toBeCloseTo(0.77556, 4);
-    });
-
-    it('reveals only cells with a plot-wide mask and a simultaneous linear fade', () => {
-        const cell = renderHeatmapCell({ x: 10, y: 20, width: 30, height: 8, r: 1 }, '#005EB8', 1, '#000000', {
-            x: 8,
-            y: 16,
-            width: 400,
-            height: 200,
-        });
-        expect(cell).toMatchObject({
-            clipPath: {
-                shape: { x: 6, y: 14, width: 404, height: 204 },
-                enterFrom: { shape: { width: 0 } },
-                enterAnimation: { duration: 1000, easing: dataEntryEasing },
-            },
-            children: [
-                { enterFrom: { style: { opacity: 0 } }, enterAnimation: { duration: 1000, easing: 'linear' } },
-                { style: { opacity: 0 } },
-            ],
-        });
-    });
-
     it('adds only an outer outline on hover and preserves the cell fill and opacity', () => {
         const cell = renderHeatmapCell(
             { x: 10, y: 20, width: 30, height: 8, r: 1 },
@@ -544,9 +593,10 @@ describe('shared heatmap helpers', () => {
         ]);
     });
 
-    it('snaps gradient hover values to the nearest populated heatmap value', () => {
-        expect(getNearestHeatmapValue([200, 900, 1820], 1000)).toBe(900);
-        expect(getNearestHeatmapValue([], 1000)).toBeNull();
+    it('finds the finest decimal precision, including values in scientific notation', () => {
+        expect(getHeatmapValuePrecision([1, 10])).toBe(0);
+        expect(getHeatmapValuePrecision([1.2, 1.125])).toBe(3);
+        expect(getHeatmapValuePrecision([1.25e-7, 1e21])).toBe(9);
     });
 
     it('runs the gradient scale through the custom bucket colors', () => {

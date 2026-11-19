@@ -41,6 +41,8 @@ export type BarColumnHeatmapTooltipContext = {
 type BarColumnHeatmapChartBaseProps = {
     /** Cells to render. Each references an `x`/`y` category and a `value`. */
     data: BarColumnHeatmapDataPoint[];
+    /** Animate cells once on first populated render. Reduced-motion preferences take precedence. Default: `true`. */
+    animate?: boolean;
     /**
      * Ordered x-axis category labels (left → right). These are the unique cell
      * identities referenced by `data.x` and the default tooltip title.
@@ -62,7 +64,7 @@ type BarColumnHeatmapChartBaseProps = {
     xAxisLabelFormatter?: (label: string, index: number) => string;
     /** Custom formatter function for y-axis labels. */
     yAxisLabelFormatter?: (label: string, index: number) => string;
-    /** Legend presentation. Default: `'row'`. */
+    /** Legend presentation. Gradient hover dims nonmatching cells, or all cells if no value matches. Default: `'row'`. */
     legendStyle?: HeatmapLegendStyle;
     /** Custom text for each `row` legend segment, ordered highest → lowest. */
     legendLabels?: string[];

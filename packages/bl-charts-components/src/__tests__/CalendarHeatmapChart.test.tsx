@@ -2,6 +2,8 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material';
+import { init } from 'echarts';
+import * as EChartsLibrary from 'react-echarts-library';
 import { CalendarHeatmapChart } from '../core/CalendarHeatmapChart';
 import { getMonthGeometry, getMonthWeekCounts } from '../core/CalendarHeatmapChart/calendarUtils';
 
@@ -16,6 +18,73 @@ const wrap = (ui: React.ReactElement): ReturnType<typeof render> =>
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
 describe('CalendarHeatmapChart', () => {
+    it.each(['running', 'completed'])('does not replay a %s entry after data becomes empty', (entryState) => {
+        const chart = (chartData: typeof data): React.ReactElement => (
+            <ThemeProvider theme={theme}>
+                <CalendarHeatmapChart data={chartData} year={2026} legendCount={4} tooltipValueLabel="Power" />
+            </ThemeProvider>
+        );
+        const { rerender } = render(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+
+        rerender(chart(data));
+        const layer = screen.getByTestId('echarts-mock').parentElement;
+        if (!layer) throw new Error('Missing heatmap plot layer');
+        expect(getComputedStyle(layer).animation).toContain('heatmapPlotReveal');
+        if (entryState === 'completed') fireEvent.animationEnd(layer);
+
+        rerender(chart([]));
+        expect(screen.queryByTestId('echarts-mock')).not.toBeInTheDocument();
+        rerender(chart(data));
+        expect(screen.getByTestId('echarts-mock').parentElement).toHaveStyle({ animation: 'none' });
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-series-count', String(data.length));
+    });
+
+    it('reuses ECharts cell elements on legend hover instead of replaying entry', () => {
+        const renderer = jest.spyOn(EChartsLibrary, 'default');
+        const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 400, height: 200 });
+        const updateChart = (): void => {
+            const option = renderer.mock.calls[renderer.mock.calls.length - 1][0].option;
+            chart.setOption(
+                {
+                    ...option,
+                    aria: { enabled: false },
+                    yAxis: { ...option.yAxis, axisLabel: { show: false } },
+                    series: Array.isArray(option.series) ? option.series.slice(0, 1) : option.series,
+                },
+                { replaceMerge: ['series'] }
+            );
+        };
+        const cells = (): ReturnType<ReturnType<typeof chart.getZr>['storage']['getDisplayList']> =>
+            chart
+                .getZr()
+                .storage.getDisplayList(true)
+                .filter((element) => element.name === 'cell');
+        try {
+            wrap(
+                <CalendarHeatmapChart
+                    data={data}
+                    year={2026}
+                    legendCount={4}
+                    legendLabels={['High', 'Medium', 'Low', 'Very low']}
+                    tooltipValueLabel="Value"
+                />
+            );
+            updateChart();
+            const originalCells = [...cells()];
+            expect(originalCells).toHaveLength(data.length);
+            fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
+            updateChart();
+            cells().forEach((cell, index) => expect(cell).toBe(originalCells[index]));
+            fireEvent.pointerLeave(screen.getByRole('button', { name: 'High' }));
+            updateChart();
+            cells().forEach((cell, index) => expect(cell).toBe(originalCells[index]));
+        } finally {
+            chart.dispose();
+            renderer.mockRestore();
+        }
+    });
+
     it.each([0, 8])('adds a default week-column only at non-overlapping boundaries plus %s px', (extraGap) => {
         const year = 2026;
         const plotWidth = 1200;
@@ -73,10 +142,11 @@ describe('CalendarHeatmapChart', () => {
         wrap(<CalendarHeatmapChart data={data} year={2026} legendCount={4} unit="kW" tooltipValueLabel="Power" />);
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).toHaveAttribute('data-series-count', String(data.length));
-        expect(chart).toHaveAttribute('data-secondary-series-count', '12');
+        const axes = screen.getByTestId('echarts-axes-mock');
+        expect(axes).toHaveAttribute('data-secondary-series-count', '12');
         expect(chart).toHaveAttribute('data-y-label', 'Monday');
-        expect(chart).toHaveAttribute('data-secondary-render-text', 'Jan');
-        expect(chart).toHaveAttribute('data-secondary-font', expect.stringMatching(/^600 14px/));
+        expect(axes).toHaveAttribute('data-secondary-render-text', 'Jan');
+        expect(axes).toHaveAttribute('data-secondary-font', expect.stringMatching(/^600 14px/));
         expect(chart).toHaveAttribute('data-y-font-size', '14');
     });
 
@@ -92,7 +162,7 @@ describe('CalendarHeatmapChart', () => {
             />
         );
         const chart = screen.getByTestId('echarts-mock');
-        expect(chart).toHaveAttribute('data-secondary-render-text', 'Jan.');
+        expect(screen.getByTestId('echarts-axes-mock')).toHaveAttribute('data-secondary-render-text', 'Jan.');
         expect(chart).toHaveAttribute('data-y-label', 'Mon');
     });
 
@@ -223,9 +293,9 @@ describe('CalendarHeatmapChart', () => {
         );
         const chart = screen.getByTestId('echarts-mock');
         expect(chart).not.toHaveClass('heatmap-entry');
-        expect(chart).toHaveAttribute('data-cell-entry-duration', '1000');
-        expect(chart).toHaveAttribute('data-cell-entry-opacity', '0');
-        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '0');
+        expect(chart).toHaveAttribute('data-cell-entry-duration', '');
+        expect(chart).toHaveAttribute('data-cell-entry-mask-width', '');
+        expect(chart.parentElement).toHaveAttribute('data-heatmap-plot');
         expect(chart).toHaveAttribute('data-animation', 'false');
 
         fireEvent.pointerEnter(screen.getByRole('button', { name: 'High' }));
@@ -292,7 +362,7 @@ describe('CalendarHeatmapChart', () => {
         });
     });
 
-    it('highlights the nearest calendar cell value while hovering the gradient legend', () => {
+    it('highlights nearby calendar values and dims all cells for unmatched gradient values', () => {
         const view = wrap(
             <CalendarHeatmapChart
                 data={data}
@@ -308,21 +378,28 @@ describe('CalendarHeatmapChart', () => {
         });
         fireEvent(gradient, new MouseEvent('pointermove', { clientY: 95, bubbles: true }));
 
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-render-opacity', '1');
-        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,0.1]');
         expect(gradient.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
         expect(gradient).toHaveStyle({ cursor: 'pointer' });
-        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('200');
-        expect(gradient).toHaveAttribute('aria-valuenow', '200');
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('281');
+        expect(gradient).toHaveAttribute('aria-valuenow', '281');
         expect(gradient.querySelector('[aria-hidden="true"]')).toHaveStyle({
             backgroundColor: '#FFFFFF',
-            backgroundImage: 'linear-gradient(rgba(0, 94, 184, 0.25), rgba(0, 94, 184, 0.25))',
+            backgroundImage: 'linear-gradient(rgba(0, 94, 184, 0.2875), rgba(0, 94, 184, 0.2875))',
             border: '2px solid #FFFFFF',
             width: '10px',
             height: '10px',
             boxSizing: 'content-box',
             top: '95%',
         });
+
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 97, bubbles: true }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[1,0.1,0.1]');
+        expect(gradient.querySelector('[data-heatmap-hover-value]')).toHaveTextContent('200');
+
+        fireEvent(gradient, new MouseEvent('pointermove', { clientY: 60, bubbles: true }));
+        expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,0.1,1]');
+        expect(gradient).toHaveAttribute('aria-valuenow', '900');
 
         fireEvent(gradient, new MouseEvent('pointermove', { clientY: 0, bubbles: true }));
         expect(screen.getByTestId('echarts-mock')).toHaveAttribute('data-cell-opacities', '[0.1,1,0.1]');
