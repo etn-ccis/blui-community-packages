@@ -232,19 +232,10 @@ export const LineBarComposedChart: React.FC<LineBarComposedChartProps> = (props)
             ])
         ),
         ...Object.fromEntries(
-            bars.map((_, index) => [
+            legendPayload.map((_, index) => [
                 `&[data-hovered-series="${index}"] [data-composed-series]:not([data-composed-series="${index}"]), &[data-hovered-series="${index}"] [data-composed-legend-series]:not([data-composed-legend-series="${index}"])`,
                 { opacity: chartMotion.hover.legend.unselectedOpacity },
             ])
-        ),
-        ...Object.fromEntries(
-            lines.map((_, index) => {
-                const seriesIndex = bars.length + index;
-                return [
-                    `&[data-hovered-series="${seriesIndex}"] [data-composed-legend-series]:not([data-composed-legend-series="${seriesIndex}"])`,
-                    { opacity: chartMotion.hover.legend.unselectedOpacity },
-                ];
-            })
         ),
         ...Object.fromEntries(
             lines.map((_, index) => {
